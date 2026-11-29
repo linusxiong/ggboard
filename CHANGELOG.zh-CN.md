@@ -6,9 +6,15 @@
 
 ## [Unreleased]
 
+## [1.1.2] - 2026-11-29
+
+群发消息支持 Markdown 和 Telegram，易支付支持 V2 接口（RSA 签名）和 API 下单，服务器错误提示跟随面板语言。没有数据库变更；易支付的新设置默认保持原来的行为。
+
 ### 新增
 
 - 群发消息（**用户 → 群发消息**）支持 Markdown 并可预览，除了邮件，还可以同时（或只）发到用户的 Telegram。Telegram 只发给筛选结果里已绑定的用户，需要配置机器人并开启 `telegram_user_notify`，Markdown 会转成 Telegram 支持的格式，内容过长时拆成几条发送。API：`POST /admin/users/mail` 新增 `markdown`、`send_email`、`send_telegram`，返回值在 `queued` 之外新增 `telegram`。
+- 易支付支持新版彩虹易支付的 V2 接口（RSA 签名）：把 **签名方式** 设为 `RSA`，填入服务商商户后台“API信息”里的商户私钥和平台公钥。结账跳转到 `/api/pay/submit` 并带上签名的时间戳；回调用平台公钥验签，且时间戳不能超过 5 分钟。已有的易支付配置继续使用 MD5（`submit.php`），不受影响；商户密钥只在 MD5 方式下必填。
+- 易支付新增 **下单方式**：`submit`（默认，与以前相同）跳转到服务商收银台；`api` 由面板直接下单（`mapi.php`，RSA 方式为 `api/pay/create`），带上买家 IP 和设备类型，在面板里显示服务商返回的二维码或支付页面，或跳转到它的支付链接。此方式必须填写支付方式。需要微信或支付宝 App 才能完成的支付（小程序、JSAPI、App 支付）会被拒绝，并提示改用 `submit`。
 
 ### 修复
 
@@ -234,7 +240,8 @@
 - 定时任务：订单超时、佣金结算、流量重置、到期与流量提醒、每日统计；`GET /healthz` 用于存活探针。
 - `make bench`：可复现的压测（10,000 个用户、50 个节点），结果见 `docs/perf/`。
 
-[Unreleased]: https://github.com/linusxiong/ggboard/compare/v1.1.1...HEAD
+[Unreleased]: https://github.com/linusxiong/ggboard/compare/v1.1.2...HEAD
+[1.1.2]: https://github.com/linusxiong/ggboard/releases/tag/v1.1.2
 [1.1.1]: https://github.com/linusxiong/ggboard/releases/tag/v1.1.1
 [1.1.0]: https://github.com/linusxiong/ggboard/releases/tag/v1.1.0
 [1.0.4]: https://github.com/linusxiong/ggboard/releases/tag/v1.0.4

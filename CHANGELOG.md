@@ -6,9 +6,15 @@ Notable changes to GG Bond (ggboard), per version. The format follows [Keep a Ch
 
 ## [Unreleased]
 
+## [1.1.2] - 2026-11-29
+
+Markdown and Telegram for bulk messages, the RSA-signed V2 API and API checkout for EPay, and server errors in the panel's language. No database changes; new EPay settings default to the old behaviour.
+
 ### Added
 
 - Bulk messages to users (**Users → Send a message**) are written in Markdown, with a preview, and can go to the users' Telegram as well as, or instead of, their e-mail. Telegram reaches the matching users who bound it, needs the bot and `telegram_user_notify`, and gets the Markdown in the formats Telegram supports; a long message is split into several. API: `POST /admin/users/mail` takes `markdown`, `send_email` and `send_telegram` and returns `telegram` next to `queued`.
+- EPay payments can use the RSA-signed V2 API of newer Caihong EPay providers: set **Sign type** to `RSA` and enter the merchant private key and the platform public key from the provider's merchant console (API info). The checkout then goes to `/api/pay/submit` with a signed timestamp, and callbacks are verified with the platform public key and must be at most 5 minutes old. Existing EPay payments keep MD5 (`submit.php`) unchanged; the merchant key is now only required with MD5.
+- EPay payments have a **Mode**: `submit` (default, as before) redirects to the provider's cashier; `api` creates the order from the panel (`mapi.php`, or `api/pay/create` with RSA) with the buyer's IP and device type, and shows the provider's QR code or payment page in the panel, or follows its payment link. It needs a payment type. Payment types that need the WeChat or Alipay app (mini programs, JSAPI, app payments) are refused with a message to use `submit`.
 
 ### Fixed
 
@@ -234,7 +240,8 @@ The first stable release: a single Go binary with the React frontend, scheduled 
 - Scheduled jobs: order timeout, commission settlement, traffic reset, expiry and traffic reminders, daily statistics; `GET /healthz` for liveness probes.
 - `make bench`: a reproducible load test (10,000 users, 50 nodes); results in `docs/perf/`.
 
-[Unreleased]: https://github.com/linusxiong/ggboard/compare/v1.1.1...HEAD
+[Unreleased]: https://github.com/linusxiong/ggboard/compare/v1.1.2...HEAD
+[1.1.2]: https://github.com/linusxiong/ggboard/releases/tag/v1.1.2
 [1.1.1]: https://github.com/linusxiong/ggboard/releases/tag/v1.1.1
 [1.1.0]: https://github.com/linusxiong/ggboard/releases/tag/v1.1.0
 [1.0.4]: https://github.com/linusxiong/ggboard/releases/tag/v1.0.4
