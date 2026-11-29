@@ -270,7 +270,7 @@ func shopCheckout(a *app.App) gin.HandlerFunc {
 			return
 		}
 		res, err := ordersvc.New(a).Checkout(c.Request.Context(), auth.CurrentUser(c).ID, c.Param("trade_no"), ordersvc.CheckoutInput{
-			PaymentID: in.PaymentID, ClientIP: c.ClientIP(), BaseURL: shopRequestBase(c), Actor: auth.CurrentClaims(c),
+			PaymentID: in.PaymentID, ClientIP: c.ClientIP(), UserAgent: c.Request.UserAgent(), BaseURL: shopRequestBase(c), Actor: auth.CurrentClaims(c),
 		})
 		if err != nil {
 			httpx.Fail(c, err)

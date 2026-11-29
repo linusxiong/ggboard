@@ -6,14 +6,8 @@ package alipayf2f
 import (
 	"bytes"
 	"context"
-	"crypto"
-	"crypto/rand"
 	"crypto/rsa"
-	"crypto/sha256"
-	"crypto/x509"
-	"encoding/base64"
 	"encoding/json"
-	"encoding/pem"
 	"errors"
 	"fmt"
 	"net/http"
@@ -35,7 +29,7 @@ const (
 )
 
 // MinKeyBits is the smallest accepted RSA key size.
-const MinKeyBits = 2048
+const MinKeyBits = gwutil.MinRSAKeyBits
 
 var cst = time.FixedZone("CST", 8*3600)
 
@@ -81,103 +75,22 @@ func (*Gateway) ValidateConfig(cfg map[string]string, siteCurrency string) error
 	return nil
 }
 
-func keyDER(raw string) (block *pem.Block, der []byte, err error) {
-	s := strings.TrimSpace(strings.ReplaceAll(raw, "\r", ""))
-	if s == "" {
-		return nil, nil, errors.New("empty key")
-	}
-	if strings.Contains(s, "-----BEGIN") {
-		b, _ := pem.Decode([]byte(s))
-		if b == nil {
-			return nil, nil, errors.New("invalid PEM")
-		}
-		return b, b.Bytes, nil
-	}
-	der, err = base64.StdEncoding.DecodeString(strings.Join(strings.Fields(s), ""))
-	if err != nil {
-		return nil, nil, errors.New("invalid base64")
-	}
-	return nil, der, nil
-}
-
-// ParsePrivateKey accepts PKCS#1 or PKCS#8 RSA private keys as PEM or bare base64.
+// ParsePrivateKey accepts PKCS#1 or PKCS#8 RSA private keys as PEM or bare base64 (gwutil.ParseRSAPrivateKey).
 func ParsePrivateKey(raw string) (*rsa.PrivateKey, error) {
-	block, der, err := keyDER(raw)
+	k, err := gwutil.ParseRSAPrivateKey(raw)
 	if err != nil {
-		return nil, fmt.Errorf("alipay_f2f: private key: %w", err)
+		return nil, fmt.Errorf("alipay_f2f: %w", err)
 	}
-	var key *rsa.PrivateKey
-	switch {
-	case block != nil && block.Type == "RSA PRIVATE KEY":
-		key, err = x509.ParsePKCS1PrivateKey(der)
-	case block != nil && block.Type == "PRIVATE KEY":
-		key, err = pkcs8RSA(der)
-	case block != nil:
-		err = fmt.Errorf("unsupported PEM type %q", block.Type)
-	default:
-		if key, err = pkcs8RSA(der); err != nil {
-			key, err = x509.ParsePKCS1PrivateKey(der)
-		}
-	}
-	if err != nil {
-		return nil, fmt.Errorf("alipay_f2f: private key: %w", err)
-	}
-	if key.N.BitLen() < MinKeyBits {
-		return nil, fmt.Errorf("alipay_f2f: private key must be at least %d bits", MinKeyBits)
-	}
-	return key, nil
+	return k, nil
 }
 
-func pkcs8RSA(der []byte) (*rsa.PrivateKey, error) {
-	k, err := x509.ParsePKCS8PrivateKey(der)
-	if err != nil {
-		return nil, err
-	}
-	rk, ok := k.(*rsa.PrivateKey)
-	if !ok {
-		return nil, errors.New("not an RSA key")
-	}
-	return rk, nil
-}
-
-// ParsePublicKey accepts X.509 SPKI or PKCS#1 RSA public keys as PEM or bare base64.
+// ParsePublicKey accepts X.509 SPKI or PKCS#1 RSA public keys as PEM or bare base64 (gwutil.ParseRSAPublicKey).
 func ParsePublicKey(raw string) (*rsa.PublicKey, error) {
-	block, der, err := keyDER(raw)
+	k, err := gwutil.ParseRSAPublicKey(raw)
 	if err != nil {
-		return nil, fmt.Errorf("alipay_f2f: public key: %w", err)
+		return nil, fmt.Errorf("alipay_f2f: %w", err)
 	}
-	var key *rsa.PublicKey
-	switch {
-	case block != nil && block.Type == "RSA PUBLIC KEY":
-		key, err = x509.ParsePKCS1PublicKey(der)
-	case block != nil && block.Type == "PUBLIC KEY":
-		key, err = pkixRSA(der)
-	case block != nil:
-		err = fmt.Errorf("unsupported PEM type %q", block.Type)
-	default:
-		if key, err = pkixRSA(der); err != nil {
-			key, err = x509.ParsePKCS1PublicKey(der)
-		}
-	}
-	if err != nil {
-		return nil, fmt.Errorf("alipay_f2f: public key: %w", err)
-	}
-	if key.N.BitLen() < MinKeyBits {
-		return nil, fmt.Errorf("alipay_f2f: public key must be at least %d bits", MinKeyBits)
-	}
-	return key, nil
-}
-
-func pkixRSA(der []byte) (*rsa.PublicKey, error) {
-	k, err := x509.ParsePKIXPublicKey(der)
-	if err != nil {
-		return nil, err
-	}
-	rk, ok := k.(*rsa.PublicKey)
-	if !ok {
-		return nil, errors.New("not an RSA key")
-	}
-	return rk, nil
+	return k, nil
 }
 
 // SignContent is the request sign string: every param except sign (sign_type included), empty values
@@ -191,23 +104,13 @@ func VerifyContent(params map[string]string) string {
 
 // SignRSA2 signs content with SHA256withRSA and returns standard base64.
 func SignRSA2(key *rsa.PrivateKey, content string) (string, error) {
-	sum := sha256.Sum256([]byte(content))
-	sig, err := rsa.SignPKCS1v15(rand.Reader, key, crypto.SHA256, sum[:])
-	if err != nil {
-		return "", err
-	}
-	return base64.StdEncoding.EncodeToString(sig), nil
+	return gwutil.SignSHA256RSA(key, content)
 }
 
 // VerifyRSA2 verifies a base64 SHA256withRSA signature.
 func VerifyRSA2(pub *rsa.PublicKey, content, sign string) error {
-	sig, err := base64.StdEncoding.DecodeString(strings.TrimSpace(sign))
-	if err != nil {
-		return errors.New("alipay_f2f: invalid signature encoding")
-	}
-	sum := sha256.Sum256([]byte(content))
-	if err := rsa.VerifyPKCS1v15(pub, crypto.SHA256, sum[:], sig); err != nil {
-		return errors.New("alipay_f2f: signature mismatch")
+	if err := gwutil.VerifySHA256RSA(pub, content, sign); err != nil {
+		return fmt.Errorf("alipay_f2f: %w", err)
 	}
 	return nil
 }

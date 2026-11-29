@@ -29,6 +29,7 @@ type PayRequest struct {
     NotifyURL   string // <base>/api/v1/guest/payment/notify/<gateway>/<uuid>
     ReturnURL   string // <base>/api/v1/guest/payment/return/<trade_no> (302 → /orders/<trade_no>)
     ClientIP    string
+    UserAgent   string // the buyer's browser (EPay API mode picks the device type from it)
 }
 
 type PayResult struct {
@@ -193,7 +194,7 @@ generated from it and pre-fills `Field.Default`); every admin payment response c
 
 | name | label | config fields | pay | notify |
 | --- | --- | --- | --- | --- |
-| `epay` | 易支付 (EPay); also GM Pay v2's EPay endpoint | url, pid, key, type (free text; suggestions alipay/wxpay/qqpay) | GET `<url>/submit.php?…&sign=md5(sorted k=v + key)&sign_type=MD5` → `url` | GET or form POST; refuse a signed string that contains `notify_url=` or `return_url=` (a checkout request, not a callback); verify MD5 (excluding sign/sign_type), `pid`; `trade_status=TRADE_SUCCESS`; respond `success` |
+| `epay` | 易支付 (EPay); also GM Pay v2's EPay endpoint | url, pid, sign_type (`MD5` default / `RSA`), mode (`submit` default / `api`), key (MD5), merchant_private_key + platform_public_key (RSA), type (free text; suggestions alipay/wxpay/qqpay) | MD5: GET `<url>/submit.php?…&sign=md5(sorted k=v + key)&sign_type=MD5`; RSA (Caihong V2): GET `<url>/api/pay/submit?…&timestamp=…&sign=base64(SHA256withRSA)&sign_type=RSA` → `url`; mode `api`: POST `<url>/mapi.php` / `<url>/api/pay/create` with `clientip` and `device` → `url` / `qrcode` / `html` | GET or form POST; refuse a signed string that contains `notify_url=` or `return_url=` (a checkout request, not a callback); verify MD5 (excluding sign/sign_type) or RSA with the platform public key plus `timestamp` within 300 s, `pid`; `trade_status=TRADE_SUCCESS`; respond `success` |
 | `epusdt` | Epusdt / BEpusdt (legacy protocol) | api_url, api_token, currency_type (free text, default `usdt.trc20`) | POST `/api/v1/order/create-transaction` JSON `{amount, order_id, notify_url, redirect_url, trade_type, fiat?, signature}` (MD5 of sorted `k=v` + token) → `payment_url` | POST JSON; refuse a signed string that contains `notify_url=` or `redirect_url=`; verify signature, `status==2`; respond `ok` |
 | `alipay_f2f` | 支付宝当面付 (Alipay F2F) | app_id, private_key, alipay_public_key, sandbox (`0`/`1`) | `alipay.trade.precreate` (RSA2) → `qrcode` | form POST; verify RSA2 sign, `app_id`; `trade_status` in (TRADE_SUCCESS, TRADE_FINISHED); respond `success` |
 | `stripe` | Stripe Checkout | secret_key, webhook_secret, currency, exchange_rate (needed when currency ≠ site currency), payment_methods (`auto`/`card`/`alipay`/`wechat_pay`) | `stripe-go/v87` Checkout Session (`mode=payment`, `client_reference_id=trade_no`, `expires_at`) → `url` | `checkout.session.completed` (paid) + `checkout.session.async_payment_succeeded`, `Stripe-Signature` verified with `WithIgnoreAPIVersionMismatch()`; respond `200 {"received":true}` |

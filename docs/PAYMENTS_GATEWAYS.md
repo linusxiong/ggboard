@@ -129,14 +129,19 @@ headers or JWTs, EPay/Epusdt sign strings (they end with the key), or raw Alipay
 
 Sources: 彩虹易支付 (Caihong EPay) mirror `github.com/itxve/epay` (`submit.php`, `mapi.php`, `includes/lib/Payment.php`
 `makeSign`/`verifySign`, `includes/functions.php` `creat_callback`/`do_notify`); Xboard `EPay.php`,
-`plugins-core/Epay/Plugin.php`; GM Pay v2.0.0 `wiki/API.md`.
+`plugins-core/Epay/Plugin.php`; GM Pay v2.0.0 `wiki/API.md`; for the V2 API (§2.6) the docs of a Caihong V2 provider
+(`/doc/index.html`, `sign_note.html`, `pay_submit.html`, `pay_notify.html`) and its PHP SDK 2.0 `lib/EpayCore.class.php`.
 
 | key | label | type | req | description |
 | --- | --- | --- | --- | --- |
 | `url` | 网关地址 | text | ✓ | Base URL, e.g. `https://pay.example.com`. No `/submit.php`, no trailing `/`. |
 | `pid` | 商户 ID | text | ✓ | Merchant id (numeric on Caihong). |
-| `key` | 商户密钥 | password | ✓ | MD5 key. |
-| `type` | 支付方式 | text | – | `alipay`/`wxpay`/`qqpay` or a provider value. Empty lets the provider's cashier ask. |
+| `sign_type` | 签名方式 | select | – | `MD5` (default; empty in configs saved before V2 support) or `RSA` (§2.6). |
+| `key` | 商户密钥 | password | MD5 | MD5 key. |
+| `merchant_private_key` | 商户私钥 | textarea | RSA | Merchant RSA private key (PKCS#8 or PKCS#1, bare base64 as the console shows it, or PEM), ≥ 2048 bits. |
+| `platform_public_key` | 平台公钥 | textarea | RSA | Platform RSA public key (SPKI or PKCS#1, bare base64 or PEM), ≥ 2048 bits. |
+| `mode` | 下单方式 | select | – | `submit` (default) or `api` (§2.4). |
+| `type` | 支付方式 | text | api | `alipay`/`wxpay`/`qqpay` or a provider value. Empty lets the provider's cashier ask (`submit` mode only). |
 
 ### 2.1 Signature (MD5)
 
@@ -225,13 +230,25 @@ money=12.34&name=202610211234567a8b9c0d1e2f3a4b5c&out_trade_no=202610211234567a8
 md5(<above> + "epay_test_key_123") = 33c9590808c14643afc49d9b1d12ed8a
 ```
 
-### 2.4 `mapi.php` (API mode; reference only, not implemented)
+### 2.4 API mode (`mode = api`)
 
-- Request: POST a form to `<url>/mapi.php` with the §2.2 fields plus `clientip` (required; `PayRequest.ClientIP`)
-  and `device` (`pc` default, `mobile`, `qq`, `wechat`, `alipay`). `type` is required in this mode.
-- Response JSON: `{"code":1,"msg":"…","trade_no":"…","payurl":"…"}`, where `payurl` may be replaced by `qrcode`
-  (→ `qrcode`) or `urlscheme` (→ `url`).
-- `code != 1` → error with `msg`.
+`mode` is `submit` (default; empty in older configs) or `api`. In `api` mode the panel creates the order server side
+and shows the provider's answer, so the buyer stays in the panel for a QR code. `type` is required (the
+admin API refuses an `api` payment without one).
+
+- Request: POST `application/x-www-form-urlencoded` to `<url>/mapi.php` (MD5) or `<url>/api/pay/create` (RSA, §2.6,
+  plus `method=web` and `timestamp`) with the §2.2 fields plus `clientip` (`PayRequest.ClientIP`) and `device` from
+  `PayRequest.UserAgent`: `wechat` (`MicroMessenger`), `alipay` (`AlipayClient`), `qq` (`QQ/`), `mobile` (`Mobile`,
+  `Android`, `iPhone`, `iPad`), else `pc`. The signature covers the extra fields.
+- MD5 response: `{"code":1,"msg":"…","trade_no":"…","payurl":"…"}` (`code` number or string; `1` is success), with
+  `payurl` → `url` (http(s) only), `qrcode` → `qrcode`, or `urlscheme` (mini program) → refused.
+- RSA response: `{"code":0,"trade_no":"…","pay_type":"…","pay_info":"…","timestamp":"…","sign":"…","sign_type":"RSA"}`,
+  verified like a §2.6 notify: the decoded fields rendered as PHP strings (numbers as written, `true` → `1`), null,
+  arrays and objects left out, the platform public key, and `timestamp` within 300 s. `pay_type` `jump` → `url`
+  (http(s) only), `qrcode` → `qrcode`, `html` → `html`; `urlscheme`, `jsapi`, `app`, `scan`, `wxplugin`, `wxapp` need a
+  WeChat/Alipay app or SDK and are refused with a user message to use `submit` mode.
+- Another `code` → `msg` is shown to the buyer as `payment provider: <msg>` (402); no `msg` → generic gateway error.
+- The order and notify are the same as in `submit` mode (§2.3, §2.6), including the resubmit gotcha of §2.2.
 
 ### 2.5 GM Pay v2 through `epay`
 
@@ -243,6 +260,28 @@ Config:
 
 Fiat defaults to GM Pay's `epay.default_currency` (`cny`). GM Pay notifies with a GET of EPay parameters
 (`money=100.0000`) signed with MD5, and accepts `ok`/`success`.
+
+### 2.6 Caihong V2 API (`sign_type = RSA`)
+
+Newer Caihong installations keep the V1 endpoints (`submit.php`, `mapi.php`, `api.php`, MD5) and add a V2 API under
+`/api/…` signed with RSA. The merchant generates an RSA key pair in the console (个人资料 → API信息 → 生成商户RSA密钥对)
+and copies the merchant private key and the platform public key; the same merchant may keep using V1 with its MD5 key.
+
+- **Sign string**: as §2.1 (every non-empty param except `sign`/`sign_type`, sorted, raw `k=v` joined with `&`), with
+  no key appended. The SDK also skips values that are only whitespace; we never send one.
+- **Sign**: `base64(SHA256withRSA(PKCS#1 v1.5, merchant private key, string))`, `sign_type=RSA`. Verify callbacks
+  with the platform public key the same way.
+- **Pay**: `PayResult{url}` = `<url>/api/pay/submit?` + the §2.2 fields plus `timestamp` (Unix seconds, signed).
+  `type` may be omitted (cashier). Optional V2 fields we do not send: `channel_id` (merchants with onboarded
+  sub-channels), `cert_no`/`cert_name`/`min_age` (buyer restrictions, Alipay official channel only), `param`.
+- **Notify**: GET (form POST accepted) with `pid, trade_no, out_trade_no, api_trade_no, type, trade_status, addtime,
+  endtime, name, money, param, buyer, timestamp, sign, sign_type`; the provider may add fields, which are signed.
+  Steps 0, 2–4 of §2.3, with step 1 an RSA verification, then require `|now − timestamp| ≤ 300 s` (the SDK's
+  `verify` window; the return redirect hands the buyer the same signed query). Response `200 success`.
+- A merchant request can never pass as a callback here: it is signed with the merchant key, callbacks with the
+  platform key. The §2.3 step 0 checks still run.
+- `api/pay/create` is API mode (§2.4). Not implemented: `api/pay/query`, `api/pay/refund`, `api/merchant/info`; the
+  panel has no gateway refund or query flow.
 
 ---
 

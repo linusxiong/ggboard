@@ -443,7 +443,7 @@ The notify URL is shown after saving, in this form:
 
 | Gateway `gateway` | Required settings | Callback setup |
 | --- | --- | --- |
-| EPay `epay` | `url` (without `/submit.php`), `pid`, `key`; optional `type` (`alipay`/`wxpay`/`qqpay` and so on) | Sent automatically with each order, nothing to configure; CNY only |
+| EPay `epay` | `url` (without `/submit.php`), `pid`, and the credentials of `sign_type`: `MD5` (default) needs `key`; `RSA` (Caihong EPay V2 API, `/api/pay/submit`) needs `merchant_private_key` and `platform_public_key` from the provider's merchant console (API info). Optional `type` (`alipay`/`wxpay`/`qqpay` and so on; empty lets the provider's cashier ask). `mode` `api` creates the order from the panel and shows the provider's QR code or payment page there instead of redirecting; it needs `type` | Sent automatically with each order, nothing to configure; CNY only |
 | Epusdt / BEpusdt `epusdt` | `api_url`, `api_token`; `currency_type` defaults to `usdt.trc20` | Sent automatically |
 | Alipay F2F `alipay_f2f` | `app_id`, `private_key` (RSA2 ≥ 2048), `alipay_public_key` (the Alipay public key); `sandbox` | Sent automatically; public-key mode only, CNY only |
 | Stripe `stripe` | `secret_key`, `webhook_secret`; optional `currency`, `exchange_rate`, `payment_methods` (`auto`/`card`/`alipay`/`wechat_pay`) | In Dashboard → Developers → Webhooks, add an endpoint with the notify URL and subscribe it at least to `checkout.session.completed` and `checkout.session.async_payment_succeeded` (`async_payment_failed` and `expired` are optional and only acknowledged) |

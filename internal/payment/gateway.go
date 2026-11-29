@@ -43,6 +43,7 @@ type PayRequest struct {
 	NotifyURL   string // https://host/api/v1/guest/payment/notify/<gateway>/<uuid>
 	ReturnURL   string // https://host/api/v1/guest/payment/return/<trade_no> (302 -> SPA)
 	ClientIP    string
+	UserAgent   string // the buyer's browser (EPay API mode picks the device type from it)
 }
 
 // Pay result types.

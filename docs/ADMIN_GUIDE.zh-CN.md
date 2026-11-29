@@ -391,7 +391,7 @@ soga 请求 `/soga/api/v1/{node,users,audit_rules,white_list,traffic,alive_ip,au
 
 | 网关 `gateway` | 必填配置 | 回调设置 |
 | --- | --- | --- |
-| 易支付 `epay` | `url`（不含 `/submit.php`）、`pid`、`key`；可选 `type`（`alipay`/`wxpay`/`qqpay` 等） | 下单时自动携带，无需手动配置；仅人民币 |
+| 易支付 `epay` | `url`（不含 `/submit.php`）、`pid`，以及 `sign_type` 对应的凭据：`MD5`（默认）填 `key`；`RSA`（彩虹易支付 V2 接口，`/api/pay/submit`）填服务商商户后台“API信息”里的 `merchant_private_key`（商户私钥）和 `platform_public_key`（平台公钥）。可选 `type`（`alipay`/`wxpay`/`qqpay` 等；留空由服务商收银台让用户选择）。`mode` 设为 `api` 时由面板直接向服务商下单，在面板里显示二维码或支付页面而不跳转，此时必须填 `type` | 下单时自动携带，无需手动配置；仅人民币 |
 | Epusdt / BEpusdt `epusdt` | `api_url`、`api_token`；`currency_type` 默认 `usdt.trc20` | 自动携带 |
 | 支付宝当面付 `alipay_f2f` | `app_id`、`private_key`（RSA2 ≥ 2048）、`alipay_public_key`（支付宝公钥）；`sandbox` | 自动携带；仅公钥模式、仅人民币 |
 | Stripe `stripe` | `secret_key`、`webhook_secret`；可选 `currency`、`exchange_rate`、`payment_methods`（`auto`/`card`/`alipay`/`wechat_pay`） | Dashboard → Developers → Webhooks 添加端点，URL 填回调地址，至少订阅 `checkout.session.completed` 与 `checkout.session.async_payment_succeeded`（`async_payment_failed`、`expired` 可选，只做确认） |

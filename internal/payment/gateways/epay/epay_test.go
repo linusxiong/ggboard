@@ -135,10 +135,10 @@ func TestNotify(t *testing.T) {
 
 func TestMetadata(t *testing.T) {
 	gw := &Gateway{}
-	if gw.Name() != "epay" || gw.Label() == "" || len(gw.Fields()) != 4 {
+	if gw.Name() != "epay" || gw.Label() == "" || len(gw.Fields()) != 8 {
 		t.Fatal("metadata")
 	}
-	if err := gw.ValidateConfig(map[string]string{"url": "http://pay.example.com"}, "CNY"); err != nil {
+	if err := gw.ValidateConfig(map[string]string{"url": "http://pay.example.com", "key": key}, "CNY"); err != nil {
 		t.Fatalf("http allowed with warn: %v", err)
 	}
 	if err := gw.ValidateConfig(map[string]string{"url": "pay"}, "CNY"); err == nil {

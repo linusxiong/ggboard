@@ -58,7 +58,7 @@
     "numberInvalid": "请输入数字"
   },
   "help": {
-    "epay": "填写易支付网关地址（不含 /submit.php，结尾不要带 /）、商户 ID 与商户密钥（MD5）。\n“支付方式”可填 alipay / wxpay / qqpay，或服务商自定义值（如 GM Pay 的 usdt.tron）；留空由收银台让用户选择。\n易支付通常仅支持人民币。回调会自动发送到下方回调地址。",
+    "epay": "填写易支付网关地址（不含 /submit.php 或 /api/pay/submit，结尾不要带 /）和商户 ID。\n签名方式选 MD5 时填商户密钥；选 RSA（彩虹易支付 V2 接口）时，在服务商商户后台 → 个人资料 → API信息 生成商户 RSA 密钥对，填入商户私钥和平台公钥。\n“支付方式”可填 alipay / wxpay / qqpay，或服务商自定义值（如 GM Pay 的 usdt.tron）；留空由收银台让用户选择。\n“下单方式”选 api 时由面板直接下单，在面板内显示二维码或支付页面，需要填写支付方式。\n易支付通常仅支持人民币。回调会自动发送到下方回调地址。",
     "epusdt": "适用于 epusdt v1 及兼容分支 BEpusdt：填写 API 地址与对接令牌（BEpusdt：系统管理 → 基本设置 → API 设置 → 对接令牌）。\n交易类型默认 usdt.trc20，BEpusdt 还支持 usdc.trc20、tron.trx、usdt.polygon 等。\nGM Pay v2 已不兼容此协议，请改用“易支付”网关对接。",
     "alipay_f2f": "需要在支付宝开放平台创建应用并签约“当面付”。\n应用私钥：RSA2（≥2048 位），PKCS#1/PKCS#8，PEM 或纯 base64 均可。\n支付宝公钥：填写“支付宝公钥”而不是“应用公钥”。仅支持公钥模式，不支持公钥证书模式。仅支持人民币。",
     "stripe": "Secret key：sk_live_… / sk_test_…，或具有 Checkout Sessions 写权限的受限密钥 rk_…。\n在 Stripe 后台 → 开发者 → Webhooks 添加端点，URL 填下方回调地址，事件选择 checkout.session.completed 与 checkout.session.async_payment_succeeded，然后把签名密钥 whsec_… 填到 Webhook signing secret。\n收款币种与站点币种不同时，请填写汇率。支付宝/微信支付需先在 Stripe 后台开启。",

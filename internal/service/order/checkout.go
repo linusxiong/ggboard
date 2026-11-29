@@ -25,6 +25,7 @@ const payTimeout = 30 * time.Second
 type CheckoutInput struct {
 	PaymentID *uint64
 	ClientIP  string
+	UserAgent string
 	Actor     *auth.Claims
 	// BaseURL (scheme://host of the request) is used when settings.app_url is empty.
 	BaseURL string
@@ -150,6 +151,7 @@ func (s *Service) Checkout(ctx context.Context, userID uint64, tradeNo string, i
 		NotifyURL:   s.PaymentNotifyURL(&p, in.BaseURL),
 		ReturnURL:   s.SiteURL(in.BaseURL) + ReturnPath + o.TradeNo,
 		ClientIP:    in.ClientIP,
+		UserAgent:   in.UserAgent,
 	}
 	pctx, cancel := context.WithTimeout(ctx, payTimeout)
 	defer cancel()
