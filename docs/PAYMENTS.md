@@ -86,7 +86,10 @@ Optional extensions (duck-typed, no change to the interface):
 
 Admin API: `GET /admin/payments/gateways` returns `{name, label, fields}` per registered gateway (the admin form is
 generated from it and pre-fills `Field.Default`); every admin payment response carries `gateway_label` and the
-`notify_url` to register with the provider.
+`notify_url` to register with the provider. The admin UI shows built-in gateways in its own language: their name and
+each field's label and description come from `web/src/i18n/<locale>/admin-payments.json` (`gateways.<name>`,
+`fields.<name>.<key>.label|description`), falling back to the backend text; a new or changed field of a built-in
+gateway needs both locales (`internal/payment/gateways` `TestFieldsTranslated` fails otherwise).
 
 ## Order lifecycle (`internal/service/order`)
 

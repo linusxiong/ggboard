@@ -71,5 +71,139 @@
     "custom": "自定义 URL",
     "customHint": "正方形 SVG / PNG 地址（https:// 或 / 开头），也可以填一个 Emoji。",
     "customInvalid": "请输入 https:// 或 / 开头的图片地址，或单个 Emoji"
+  },
+  "gateways": {
+    "epay": "易支付 (EPay)",
+    "epusdt": "Epusdt / BEpusdt",
+    "alipay_f2f": "支付宝当面付",
+    "stripe": "Stripe Checkout",
+    "coinbase": "Coinbase Business (USDC)",
+    "btcpay": "BTCPay Server"
+  },
+  "fields": {
+    "epay": {
+      "url": {
+        "label": "网关地址",
+        "description": "网关根地址，例如 https://pay.example.com（不含 /submit.php 或 /api/pay/submit，结尾不带 /）。GM Pay v2：https://<主机>/payments/epay/v1/order/create-transaction"
+      },
+      "pid": {
+        "label": "商户 ID",
+        "description": "服务商分配的商户 ID"
+      },
+      "sign_type": {
+        "label": "签名方式",
+        "description": "MD5 = 经典易支付（V1，submit.php），使用商户密钥；RSA = 彩虹易支付 V2 接口（api/pay/submit，SHA256WithRSA），使用商户私钥和平台公钥"
+      },
+      "key": {
+        "label": "商户密钥",
+        "description": "MD5 签名密钥（签名方式为 MD5 时必填）"
+      },
+      "merchant_private_key": {
+        "label": "商户私钥",
+        "description": "签名方式为 RSA 时填写：在服务商商户后台“API信息”生成的商户 RSA 私钥，纯 base64 或 PEM 均可"
+      },
+      "platform_public_key": {
+        "label": "平台公钥",
+        "description": "签名方式为 RSA 时填写：服务商商户后台“API信息”显示的平台公钥，纯 base64 或 PEM 均可"
+      },
+      "mode": {
+        "label": "下单方式",
+        "description": "submit = 跳转到服务商收银台；api = 由面板直接下单（mapi.php，RSA 方式为 api/pay/create），在面板内显示服务商返回的二维码或支付页面。api 方式必须填写支付方式"
+      },
+      "type": {
+        "label": "支付方式",
+        "description": "alipay / wxpay / qqpay，或服务商自定义值（如 usdt.tron）；留空由收银台让用户选择。易支付以人民币结算。"
+      }
+    },
+    "epusdt": {
+      "api_url": {
+        "label": "API 地址",
+        "description": "根地址，例如 https://usdt.example.com"
+      },
+      "api_token": {
+        "label": "API Token",
+        "description": "BEpusdt：系统管理 → 基本设置 → API 设置 → 对接令牌"
+      },
+      "currency_type": {
+        "label": "交易类型",
+        "description": "作为 trade_type 发送（BEpusdt）；旧版 epusdt 会忽略此项"
+      }
+    },
+    "alipay_f2f": {
+      "app_id": {
+        "label": "APPID",
+        "description": "支付宝开放平台中已签约“当面付”的应用 ID"
+      },
+      "private_key": {
+        "label": "应用私钥",
+        "description": "RSA ≥ 2048 位的应用私钥（PKCS#1 或 PKCS#8，PEM 或纯 base64）。仅支持公钥模式，不支持公钥证书模式。"
+      },
+      "alipay_public_key": {
+        "label": "支付宝公钥",
+        "description": "支付宝公钥（不是应用公钥），PEM 或纯 base64"
+      },
+      "sandbox": {
+        "label": "沙箱",
+        "description": "1 = 使用沙箱网关"
+      }
+    },
+    "stripe": {
+      "secret_key": {
+        "label": "Secret key",
+        "description": "sk_live_… / sk_test_…，或具有 Checkout Sessions 写权限的受限密钥 rk_…"
+      },
+      "webhook_secret": {
+        "label": "Webhook 签名密钥",
+        "description": "指向回调地址的 Webhook 端点的 whsec_…；需订阅 checkout.session.completed、checkout.session.async_payment_succeeded、checkout.session.async_payment_failed 和 checkout.session.expired"
+      },
+      "currency": {
+        "label": "收款币种",
+        "description": "ISO 4217 代码；留空则使用站点币种"
+      },
+      "exchange_rate": {
+        "label": "汇率",
+        "description": "每单位站点货币对应的收款币种数量；收款币种与站点币种不同时必填"
+      },
+      "payment_methods": {
+        "label": "支付方式",
+        "description": "auto = Stripe 后台已启用的全部方式；支付宝 / 微信支付需先在 Stripe 后台开启"
+      }
+    },
+    "coinbase": {
+      "api_key_name": {
+        "label": "CDP API Key 名称",
+        "description": "organizations/{org_id}/apiKeys/{key_id}"
+      },
+      "api_key_secret": {
+        "label": "CDP API Key 私钥",
+        "description": "ECDSA P-256 私钥（PEM；可用字面量 \\n 表示换行）。创建 Key 时请选择 ECDSA。"
+      },
+      "webhook_secret": {
+        "label": "Webhook secret",
+        "description": "指向回调地址的 Webhook 订阅（事件 checkout.payment.success/failed/expired、checkout.refund.*）的 secret"
+      },
+      "exchange_rate": {
+        "label": "汇率",
+        "description": "每单位站点货币对应的 USDC；仅美元站点可留空（= 1）"
+      }
+    },
+    "btcpay": {
+      "server_url": {
+        "label": "服务器地址",
+        "description": "例如 https://btcpay.example.com"
+      },
+      "store_id": {
+        "label": "Store ID",
+        "description": "商店 → 设置 → 常规"
+      },
+      "api_key": {
+        "label": "API Key",
+        "description": "账户 → API Keys，需要 btcpay.store.cancreateinvoice 和 btcpay.store.canviewinvoices 权限"
+      },
+      "webhook_secret": {
+        "label": "Webhook secret",
+        "description": "商店 → 设置 → Webhooks；Payload URL 填回调地址"
+      }
+    }
   }
 }

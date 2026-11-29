@@ -58,7 +58,7 @@
     "numberInvalid": "Enter a number"
   },
   "help": {
-    "epay": "Enter the EPay gateway base URL (without /submit.php or /api/pay/submit and without a trailing /) and the merchant ID.\nWith sign type MD5, enter the merchant key; with RSA (Caihong EPay V2 API), generate the merchant RSA key pair in the provider's merchant console (Profile → API info) and enter the merchant private key and the platform public key.\n“Type” may be alipay / wxpay / qqpay or a provider value (e.g. usdt.tron for GM Pay); leave it empty to let the cashier ask.\n“Mode” api creates the order from the panel and shows the provider's QR code or payment page there; it needs a type.\nEPay is effectively CNY-only. Callbacks are sent to the notify URL automatically.",
+    "epay": "Enter the EPay gateway base URL (without /submit.php or /api/pay/submit and without a trailing /) and the merchant ID.\nWith sign type MD5, enter the merchant key; with RSA (Caihong EPay V2 API), generate the merchant RSA key pair in the provider's merchant console (Profile → API info) and enter the merchant private key and the platform public key.\n“Payment type” may be alipay / wxpay / qqpay or a provider value (e.g. usdt.tron for GM Pay); leave it empty to let the cashier ask.\n“Checkout mode” api creates the order from the panel and shows the provider's QR code or payment page there; it needs a type.\nEPay is effectively CNY-only. Callbacks are sent to the notify URL automatically.",
     "epusdt": "For epusdt v1 and the compatible fork BEpusdt: enter the API URL and API token (BEpusdt: System → Basic settings → API settings).\nTrade type defaults to usdt.trc20; BEpusdt also supports usdc.trc20, tron.trx, usdt.polygon and more.\nGM Pay v2 dropped this protocol — connect it through the EPay gateway instead.",
     "alipay_f2f": "Requires an Alipay Open Platform app with Face-to-Face payment signed.\nApp private key: RSA2 (≥ 2048 bits), PKCS#1 or PKCS#8, PEM or bare base64.\nAlipay public key: the Alipay public key, not your app public key. Only public-key mode is supported (no certificate mode). CNY only.",
     "stripe": "Secret key: sk_live_… / sk_test_…, or a restricted rk_… key with Checkout Sessions write access.\nIn Dashboard → Developers → Webhooks add an endpoint for the notify URL below with checkout.session.completed and checkout.session.async_payment_succeeded, then paste its signing secret (whsec_…).\nSet an exchange rate when charging in a currency other than the site currency. Alipay/WeChat Pay must be enabled in the Dashboard first.",
@@ -71,5 +71,139 @@
     "custom": "Custom URL",
     "customHint": "A square SVG / PNG (https:// or a /path), or a single emoji.",
     "customInvalid": "Enter an image URL starting with https:// or /, or a single emoji"
+  },
+  "gateways": {
+    "epay": "EPay",
+    "epusdt": "Epusdt / BEpusdt",
+    "alipay_f2f": "Alipay Face-to-Face",
+    "stripe": "Stripe Checkout",
+    "coinbase": "Coinbase Business (USDC)",
+    "btcpay": "BTCPay Server"
+  },
+  "fields": {
+    "epay": {
+      "url": {
+        "label": "Gateway URL",
+        "description": "Base URL, e.g. https://pay.example.com (no /submit.php or /api/pay/submit, no trailing slash). GM Pay v2: https://<host>/payments/epay/v1/order/create-transaction"
+      },
+      "pid": {
+        "label": "Merchant ID",
+        "description": "The merchant ID the provider assigned"
+      },
+      "sign_type": {
+        "label": "Sign type",
+        "description": "MD5 = classic EPay (V1, submit.php) with the merchant key; RSA = Caihong EPay V2 API (api/pay/submit, SHA256WithRSA) with the merchant private key and the platform public key"
+      },
+      "key": {
+        "label": "Merchant key",
+        "description": "MD5 signing key (required with sign type MD5)"
+      },
+      "merchant_private_key": {
+        "label": "Merchant private key",
+        "description": "Sign type RSA: the merchant RSA private key generated in the provider's merchant console (API info), bare base64 or PEM"
+      },
+      "platform_public_key": {
+        "label": "Platform public key",
+        "description": "Sign type RSA: the platform public key shown in the provider's merchant console (API info), bare base64 or PEM"
+      },
+      "mode": {
+        "label": "Checkout mode",
+        "description": "submit = redirect the buyer to the provider's cashier; api = create the order from the panel (mapi.php, or api/pay/create with RSA) and show the provider's QR code or payment page in the panel. api needs a payment type"
+      },
+      "type": {
+        "label": "Payment type",
+        "description": "alipay / wxpay / qqpay or a provider value such as usdt.tron; leave empty to let the cashier ask. EPay settles in CNY."
+      }
+    },
+    "epusdt": {
+      "api_url": {
+        "label": "API URL",
+        "description": "Base URL, e.g. https://usdt.example.com"
+      },
+      "api_token": {
+        "label": "API token",
+        "description": "BEpusdt: System → Basic settings → API settings → API token"
+      },
+      "currency_type": {
+        "label": "Trade type",
+        "description": "Sent as trade_type (BEpusdt); legacy epusdt ignores it"
+      }
+    },
+    "alipay_f2f": {
+      "app_id": {
+        "label": "App ID",
+        "description": "Alipay Open Platform app with Face-to-Face payment signed"
+      },
+      "private_key": {
+        "label": "App private key",
+        "description": "RSA ≥ 2048 app private key (PKCS#1 or PKCS#8, PEM or bare base64). Public-key mode only; certificate mode is not supported."
+      },
+      "alipay_public_key": {
+        "label": "Alipay public key",
+        "description": "The Alipay public key (not the app public key), PEM or bare base64"
+      },
+      "sandbox": {
+        "label": "Sandbox",
+        "description": "1 = use the sandbox gateway"
+      }
+    },
+    "stripe": {
+      "secret_key": {
+        "label": "Secret key",
+        "description": "sk_live_… / sk_test_… or a restricted rk_… key with Checkout Sessions write"
+      },
+      "webhook_secret": {
+        "label": "Webhook signing secret",
+        "description": "whsec_… of the endpoint targeting the notify URL; subscribe to checkout.session.completed, checkout.session.async_payment_succeeded, checkout.session.async_payment_failed and checkout.session.expired"
+      },
+      "currency": {
+        "label": "Currency",
+        "description": "ISO 4217 code; defaults to the site currency"
+      },
+      "exchange_rate": {
+        "label": "Exchange rate",
+        "description": "Units of currency per site-currency unit; required when the currency differs from the site currency"
+      },
+      "payment_methods": {
+        "label": "Payment methods",
+        "description": "auto = every method enabled in the Stripe Dashboard; Alipay / WeChat Pay must be enabled there"
+      }
+    },
+    "coinbase": {
+      "api_key_name": {
+        "label": "CDP API key name",
+        "description": "organizations/{org_id}/apiKeys/{key_id}"
+      },
+      "api_key_secret": {
+        "label": "CDP API key secret",
+        "description": "ECDSA P-256 private key (PEM; literal \\n accepted). Create the key as ECDSA."
+      },
+      "webhook_secret": {
+        "label": "Webhook secret",
+        "description": "Secret of the webhook subscription (events checkout.payment.success/failed/expired, checkout.refund.*) targeting the notify URL"
+      },
+      "exchange_rate": {
+        "label": "Exchange rate",
+        "description": "USDC per site-currency unit; leave empty (= 1) only for a USD site"
+      }
+    },
+    "btcpay": {
+      "server_url": {
+        "label": "Server URL",
+        "description": "e.g. https://btcpay.example.com"
+      },
+      "store_id": {
+        "label": "Store ID",
+        "description": "Store → Settings → General"
+      },
+      "api_key": {
+        "label": "API key",
+        "description": "Account → API keys with btcpay.store.cancreateinvoice and btcpay.store.canviewinvoices"
+      },
+      "webhook_secret": {
+        "label": "Webhook secret",
+        "description": "Store → Settings → Webhooks; payload URL = the notify URL"
+      }
+    }
   }
 }

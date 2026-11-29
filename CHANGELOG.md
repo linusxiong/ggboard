@@ -6,6 +6,10 @@ Notable changes to GG Bond (ggboard), per version. The format follows [Keep a Ch
 
 ## [Unreleased]
 
+### Fixed
+
+- The admin payment form shows built-in gateways' names, field labels and field descriptions in the panel's language. They used to come straight from the backend, so the Chinese panel showed English descriptions (such as the EPay sign type) and the English panel showed some Chinese labels. Third-party gateways still show the text their backend sends.
+
 ## [1.1.2] - 2026-11-29
 
 Markdown and Telegram for bulk messages, the RSA-signed V2 API and API checkout for EPay, and server errors in the panel's language. No database changes; new EPay settings default to the old behaviour.

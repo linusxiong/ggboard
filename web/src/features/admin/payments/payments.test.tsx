@@ -2,10 +2,10 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
-import { loadNamespaces } from '@/i18n'
+import { loadNamespaces, t } from '@/i18n'
 import type { Payment, PaymentGateway } from '@/lib/api/types'
 import { useUiStore } from '@/stores/ui'
-import { defaultConfig, fieldSuggestions, notifyUrlFor, validateConfig } from './gateways'
+import { defaultConfig, fieldSuggestions, localizeGateways, notifyUrlFor, validateConfig } from './gateways'
 import { PaymentSheet } from './PaymentSheet'
 
 const gateways: PaymentGateway[] = [
@@ -94,6 +94,23 @@ describe('gateway helpers', () => {
         'https://x.example.com',
       ),
     ).toBe('https://pay.example.com/api/v1/guest/payment/notify/stripe/u1')
+  })
+
+  it('shows built-in gateways in the UI language and keeps a third-party gateway as sent', async () => {
+    await loadNamespaces(['admin-payments'], 'zh-CN')
+    const zh = (key: string) => t('admin-payments', key, undefined, 'zh-CN')
+    const custom: PaymentGateway = {
+      name: 'acme',
+      label: 'Acme Pay',
+      fields: [{ key: 'token', label: 'Token', description: 'From Acme', type: 'text' }],
+    }
+    const [epay, stripe, acme] = localizeGateways([...gateways, custom], zh)
+    expect(epay!.label).toBe('易支付 (EPay)')
+    expect(epay!.fields[0]).toMatchObject({ key: 'url', label: '网关地址', type: 'text', required: true })
+    expect(epay!.fields[0]!.description).toContain('网关根地址')
+    expect(stripe!.fields.map((f) => f.label)).toEqual(['Secret key', '汇率', 'Notes'])
+    expect(stripe!.fields[2]!.description).toBe('Free text')
+    expect(acme).toBe(custom)
   })
 })
 

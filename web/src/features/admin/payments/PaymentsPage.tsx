@@ -20,7 +20,7 @@ import { errorMessage } from '@/lib/errors'
 import { formatNumber } from '@/lib/format'
 import { toast } from '@/lib/toast'
 import { useLocale } from '@/i18n'
-import { notifyUrlFor, WEBHOOK_GATEWAYS } from './gateways'
+import { localizeGateways, notifyUrlFor, WEBHOOK_GATEWAYS } from './gateways'
 import { PaymentSheet } from './PaymentSheet'
 
 export function PaymentsPage() {
@@ -40,7 +40,8 @@ export function PaymentsPage() {
     () => [...(payments.data ?? [])].sort((a, b) => a.sort - b.sort || a.id - b.id),
     [payments.data],
   )
-  const labelOf = useMemo(() => new Map((gateways.data ?? []).map((g) => [g.name, g.label])), [gateways.data])
+  const gatewayList = useMemo(() => localizeGateways(gateways.data ?? [], t), [gateways.data, t])
+  const labelOf = useMemo(() => new Map(gatewayList.map((g) => [g.name, g.label])), [gatewayList])
   const appUrl = config.data?.app_url ?? ''
 
   const setList = (next: Payment[]) => qc.setQueryData(qk.admin.payments(), next)
@@ -226,7 +227,7 @@ export function PaymentsPage() {
         isOpen={sheet.open}
         onOpenChange={(open) => setSheet((s) => ({ ...s, open }))}
         payment={sheet.payment}
-        gateways={gateways.data ?? []}
+        gateways={gatewayList}
         currency={currency}
         appUrl={appUrl}
       />

@@ -33,6 +33,34 @@ export function fieldSuggestions(gateway: string, field: GatewayField): readonly
   return field.options?.length ? field.options : (SUGGESTIONS[`${gateway}.${field.key}`] ?? [])
 }
 
+/**
+ * Built-in gateways with their name, field labels and descriptions in the UI language
+ * (`admin-payments:gateways.<name>` and `fields.<name>.<key>.label|description`). The backend sends
+ * one fixed language; a gateway or field without a translation keeps the backend text.
+ */
+export function localizeGateways(
+  list: readonly PaymentGateway[],
+  t: (key: string) => string,
+): PaymentGateway[] {
+  const tr = (key: string, fallback: string) => {
+    const s = t(key)
+    return s === key ? fallback : s
+  }
+  return list.map((g) =>
+    (KNOWN_GATEWAYS as readonly string[]).includes(g.name)
+      ? {
+          ...g,
+          label: tr(`gateways.${g.name}`, g.label),
+          fields: g.fields.map((f) => ({
+            ...f,
+            label: tr(`fields.${g.name}.${f.key}.label`, f.label),
+            description: tr(`fields.${g.name}.${f.key}.description`, f.description),
+          })),
+        }
+      : g,
+  )
+}
+
 /** Default config for a newly selected gateway (`Field.default`). */
 export function defaultConfig(gateway: PaymentGateway | undefined): Record<string, string> {
   const out: Record<string, string> = {}
