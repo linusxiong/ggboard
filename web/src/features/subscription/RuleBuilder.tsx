@@ -6,7 +6,6 @@ import { Button, FieldError, Input, Label, NumberField, TextField } from '@herou
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { ArrowDown, ArrowUp, ExternalLink, Lock, Plus, Trash2 } from 'lucide-react'
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
-import { FormError } from '@/components/FormError'
 import { confirm } from '@/components/feedback/confirm'
 import { focusFirstInvalid } from '@/components/form/focus'
 import { FieldHint, FieldLabel } from '@/components/form/parts'
@@ -21,6 +20,7 @@ import { errorMessage } from '@/lib/errors'
 import { isImeEnter } from '@/lib/ime'
 import { toast } from '@/lib/toast'
 import { OptionSelect, SectionTitle, Toggle, type Option } from '@/components/form/controls'
+import { BuilderBar } from './BuilderBar'
 import {
   addGroup,
   applyTemplate,
@@ -432,39 +432,24 @@ export function RuleBuilder({
 
       {/* ------------------------------------------------------------ save bar */}
       {readOnly ? null : (
-        <div className="glass glass-border-t sticky bottom-20 z-20 -mx-6 -mb-6 flex flex-wrap items-center justify-between gap-3 rounded-b-card px-6 py-4 md:bottom-0">
-          <div className="min-w-0 flex-1">
-            <FormError message={formError} />
-            {formError ? null : (
-              <p className="text-footnote text-label-secondary" aria-live="polite">
-                {blocking ? t('builder.fixErrors') : dirty ? t('builder.unsaved') : t('builder.upToDate')}
-              </p>
-            )}
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            {template ? (
-              <Button size="sm" variant="ghost" onPress={() => void resetToTemplate()}>
+        <BuilderBar
+          formError={formError}
+          status={blocking ? t('builder.fixErrors') : dirty ? t('builder.unsaved') : t('builder.upToDate')}
+          extra={
+            template ? (
+              <Button size="sm" variant="tertiary" onPress={() => void resetToTemplate()}>
                 {t('builder.reset')}
               </Button>
-            ) : null}
-            <Button
-              size="sm"
-              variant="secondary"
-              isDisabled={!dirty || save.isPending}
-              onPress={() => setDraft(normalizeProfile(saved))}
-            >
-              {t('builder.discard')}
-            </Button>
-            <Button
-              size="sm"
-              isDisabled={!dirty || blocking}
-              isPending={save.isPending}
-              onPress={() => save.mutate(draft)}
-            >
-              {t('builder.save')}
-            </Button>
-          </div>
-        </div>
+            ) : null
+          }
+          discardLabel={t('builder.discard')}
+          canDiscard={dirty && !save.isPending}
+          onDiscard={() => setDraft(normalizeProfile(saved))}
+          saveLabel={t('builder.save')}
+          canSave={dirty && !blocking}
+          saving={save.isPending}
+          onSave={() => save.mutate(draft)}
+        />
       )}
     </section>
   )

@@ -12,6 +12,7 @@ Notable changes to GG Bond (ggboard), per version. The format follows [Keep a Ch
 
 ### Fixed
 
+- On phones, the save bar of the subscription rule builder and node operations squeezed its status ("All changes saved") into a column one character wide and left a gap above the tab bar. It now sits on the tab bar, keeps the status on one line, and puts Discard and Save side by side on their own row; long labels wrap instead of overlapping. "Restore template defaults" and "Clear node operations" are tinted text buttons.
 - The admin payment form shows built-in gateways' names, field labels and field descriptions in the panel's language. They used to come straight from the backend, so the Chinese panel showed English descriptions (such as the EPay sign type) and the English panel showed some Chinese labels. Third-party gateways still show the text their backend sends.
 
 ## [1.1.2] - 2026-11-29

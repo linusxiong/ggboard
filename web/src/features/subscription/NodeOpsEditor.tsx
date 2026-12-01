@@ -18,7 +18,6 @@ import {
 import { useMutation } from '@tanstack/react-query'
 import { ArrowDown, ArrowUp, Lock, Plus, Trash2 } from 'lucide-react'
 import { type ReactNode, useEffect, useId, useMemo, useRef, useState } from 'react'
-import { FormError } from '@/components/FormError'
 import { focusFirstInvalid } from '@/components/form/focus'
 import { FieldHint, FieldLabel } from '@/components/form/parts'
 import { TitleWithHelp } from '@/components/HelpTip'
@@ -33,6 +32,7 @@ import { errorMessage } from '@/lib/errors'
 import { isImeEnter } from '@/lib/ime'
 import { toast } from '@/lib/toast'
 import { ChipLabel, ChipSelect, SectionTitle, Toggle } from '@/components/form/controls'
+import { BuilderBar } from './BuilderBar'
 import {
   applyNodeOps,
   compilePattern,
@@ -381,43 +381,32 @@ export function NodeOpsEditor({
       </div>
 
       {readOnly ? null : (
-        <div className="glass glass-border-t sticky bottom-20 z-20 -mx-6 -mb-6 flex flex-wrap items-center justify-between gap-3 rounded-b-card px-6 py-4 md:bottom-0">
-          <div className="min-w-0 flex-1">
-            <FormError message={formError} />
-            {formError ? null : (
-              <p className="text-footnote text-label-secondary" aria-live="polite">
-                {blocking ? t('builder.fixErrors') : dirty ? t('builder.unsaved') : t('builder.upToDate')}
-                {preview && nodes && nodes.length > 0 ? (
-                  <span className="xl:hidden">
-                    {' · '}
-                    {t('nodeOps.previewCount', { kept: preview.kept.length, total: nodes.length })}
-                  </span>
-                ) : null}
-              </p>
-            )}
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <Button size="sm" variant="ghost" onPress={() => void clearAll()}>
+        <BuilderBar
+          formError={formError}
+          status={
+            <>
+              {blocking ? t('builder.fixErrors') : dirty ? t('builder.unsaved') : t('builder.upToDate')}
+              {preview && nodes && nodes.length > 0 ? (
+                <span className="xl:hidden">
+                  {' · '}
+                  {t('nodeOps.previewCount', { kept: preview.kept.length, total: nodes.length })}
+                </span>
+              ) : null}
+            </>
+          }
+          extra={
+            <Button size="sm" variant="tertiary" onPress={() => void clearAll()}>
               {t('nodeOps.clear')}
             </Button>
-            <Button
-              size="sm"
-              variant="secondary"
-              isDisabled={!dirty || mutation.isPending}
-              onPress={() => setDraft(baseline)}
-            >
-              {t('builder.discard')}
-            </Button>
-            <Button
-              size="sm"
-              isDisabled={!dirty || blocking}
-              isPending={mutation.isPending}
-              onPress={() => mutation.mutate(draft)}
-            >
-              {t('nodeOps.save')}
-            </Button>
-          </div>
-        </div>
+          }
+          discardLabel={t('builder.discard')}
+          canDiscard={dirty && !mutation.isPending}
+          onDiscard={() => setDraft(baseline)}
+          saveLabel={t('nodeOps.save')}
+          canSave={dirty && !blocking}
+          saving={mutation.isPending}
+          onSave={() => mutation.mutate(draft)}
+        />
       )}
     </section>
   )
