@@ -132,7 +132,7 @@ export function Captcha({ provider, siteKey, onToken, ref, className }: CaptchaP
   return (
     <div className={className}>
       <p className="mb-1.5 text-footnote font-medium text-label-secondary">{t('captcha.label')}</p>
-      <div ref={container} className="min-h-[65px]" />
+      <div ref={container} className="min-h-16.25" />
       {state === 'loading' ? (
         <p className="text-footnote text-label-secondary">{t('captcha.loading')}</p>
       ) : null}

@@ -122,10 +122,10 @@ function TicketsPage() {
       )}
       emptyState={
         query.isError ? (
-          <EmptyState compact title={t('common:states.error')} description={errorMessage(query.error)} />
+          <EmptyState size="sm" title={t('common:states.error')} description={errorMessage(query.error)} />
         ) : (
           <EmptyState
-            compact
+            size="sm"
             icon={<LifeBuoy className="size-5" strokeWidth={1.75} />}
             title={t('list.empty')}
             description={t('list.emptyHint')}

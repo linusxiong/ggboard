@@ -84,7 +84,7 @@ export function TicketList({
       {isLoading && !data ? (
         <div className="flex flex-col gap-2 p-3" aria-busy="true">
           {[0, 1, 2, 3].map((i) => (
-            <div key={i} className="h-16 shimmer rounded-[12px] bg-fill-tertiary" />
+            <div key={i} className="h-16 shimmer rounded-xl bg-fill-tertiary" />
           ))}
         </div>
       ) : data && data.items.length === 0 ? (
@@ -107,7 +107,7 @@ export function TicketList({
                   aria-current={active ? 'true' : undefined}
                   onClick={() => select(ticket.id)}
                   className={cx(
-                    'pressable flex w-full flex-col gap-1 rounded-[12px] px-3 py-2.5 text-start outline-none',
+                    'pressable flex w-full flex-col gap-1 rounded-xl px-3 py-2.5 text-start outline-none',
                     'focus-visible:ring-2 focus-visible:ring-focus',
                     active ? 'bg-fill-secondary' : 'hover:bg-fill-quaternary',
                   )}
@@ -124,11 +124,9 @@ export function TicketList({
                     >
                       {ticket.subject}
                     </span>
-                    <DateTime
-                      value={ticket.updated_at}
-                      format="relative"
-                      className="shrink-0 text-caption text-label-secondary"
-                    />
+                    <span className="shrink-0 text-caption text-label-secondary">
+                      <DateTime value={ticket.updated_at} format="relative" />
+                    </span>
                   </span>
                   <span className="flex flex-wrap items-center gap-1.5 text-footnote text-label-secondary">
                     <span className="min-w-0 truncate">{ticket.user?.email ?? `#${ticket.user_id}`}</span>

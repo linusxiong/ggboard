@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { RuleProfileSummary, UserSubscription } from '@/lib/api/types'
-import { ageClients, ageSnippet, clientLabel, recentIpCount, sortAccess } from './accessLog'
+import { ageClients, ageSnippet, clientLabel, recentIpCount, sortAccess } from '@/lib/accessLog'
 import {
   orderProfiles,
   pickActive,

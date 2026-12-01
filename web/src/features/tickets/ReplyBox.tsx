@@ -41,7 +41,7 @@ export function ReplyBox({ ticketId }: { ticketId: ID }) {
 
   return (
     <form
-      className="flex flex-col gap-2 border-t-[0.5px] border-hairline p-4 sm:px-6"
+      className="flex flex-col gap-2 hairline-t p-4 sm:px-6"
       noValidate
       onSubmit={(e) => {
         e.preventDefault()

@@ -41,7 +41,7 @@ export function TwoFactorCard({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 items-start gap-3">
           <span
-            className="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-fill-tertiary text-label-secondary"
+            className="flex size-9 shrink-0 items-center justify-center rounded-input bg-fill-tertiary text-label-secondary"
             aria-hidden="true"
           >
             <Smartphone className="size-5" />
@@ -75,7 +75,7 @@ export function TwoFactorCard({
       </div>
 
       {overview.totp_enabled ? (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] bg-fill-quaternary px-4 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-fill-quaternary px-4 py-3">
           <div className="min-w-0">
             <p className="flex items-center gap-0.5 text-subhead text-label">
               {t('backup.remaining', { count: overview.backup_codes_remaining })}
@@ -308,19 +308,16 @@ function EnableDialog({ email, appName, onClose }: { email: string; appName: str
           </p>
           <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-start">
             {setup ? (
-              <Suspense fallback={<div className="size-[168px] shimmer rounded-[12px] bg-fill-quaternary" />}>
+              <Suspense fallback={<div className="size-42 shimmer rounded-xl bg-fill-quaternary" />}>
                 <QRCode value={setup.otpauth_url} size={168} label={t('totp.qrLabel')} className="shrink-0" />
               </Suspense>
             ) : (
-              <div
-                className="size-[168px] shrink-0 shimmer rounded-[12px] bg-fill-quaternary"
-                aria-busy="true"
-              />
+              <div className="size-42 shrink-0 shimmer rounded-xl bg-fill-quaternary" aria-busy="true" />
             )}
             <div className="flex min-w-0 flex-col gap-2">
               <p className="text-footnote text-label-secondary">{t('totp.manual')}</p>
               <div className="flex items-center gap-2">
-                <code className="min-w-0 rounded-[8px] bg-fill-quaternary px-2 py-1 font-mono text-footnote break-all text-label">
+                <code className="min-w-0 rounded-lg bg-fill-quaternary px-2 py-1 font-mono text-footnote break-all text-label">
                   {setup ? groupSecret(setup.secret) : '•••• •••• •••• ••••'}
                 </code>
                 {setup ? <CopyButton value={setup.secret} /> : null}

@@ -3,16 +3,24 @@
  * (masked IPs) and the admin user drawer (full IPs). The location (resolved from the full IP) is secondary text
  * after the IP; it wraps under it on narrow screens and is truncated with the full text in `title`. Labels come
  * from the caller so either i18n namespace works.
+ *
+ * `variant`: `inset` (default) is a grouped list on a fill, for inside a card; `scroll` is a plain grouped list capped
+ * at 28 rem that scrolls (the admin drawer, which already sits on a grouped background).
  */
 import { Chip } from '@heroui/react'
 import { DateTime } from '@/components/Formatters'
 import type { SubscriptionAccess } from '@/lib/api/types'
-import { clientLabel } from './accessLog'
+import { clientLabel } from '@/lib/accessLog'
+
+const VARIANT = {
+  inset: 'inset-group inset-group-fill',
+  scroll: 'inset-group max-h-112 overflow-auto',
+} as const
 
 export function AccessLogList({
   entries,
   labels,
-  className,
+  variant = 'inset',
 }: {
   entries: readonly SubscriptionAccess[]
   labels: {
@@ -27,10 +35,10 @@ export function AccessLogList({
     /** Screen-reader label of the IP location (shown when the server sends one). */
     location?: string
   }
-  className?: string
+  variant?: keyof typeof VARIANT
 }) {
   return (
-    <ol aria-label={labels.list} className={className ?? 'inset-group bg-fill-quaternary!'}>
+    <ol aria-label={labels.list} className={VARIANT[variant]}>
       {entries.map((entry, i) => (
         <li
           key={`${entry.at}-${entry.ip}-${i}`}

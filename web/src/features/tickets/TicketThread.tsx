@@ -52,10 +52,10 @@ export function TicketThread({ messages }: { messages: readonly TicketMessage[] 
               <span className="sr-only">{message.is_me ? t('detail.me') : t('detail.staff')}</span>
               <p
                 className={cx(
-                  'rounded-[20px] px-4 py-2.5 text-body break-words whitespace-pre-wrap',
+                  'rounded-bubble px-4 py-2.5 text-body break-words whitespace-pre-wrap',
                   message.is_me
-                    ? 'rounded-ee-[6px] bg-tint text-white'
-                    : 'rounded-es-[6px] bg-fill-tertiary text-label',
+                    ? 'rounded-ee-md bg-tint text-white'
+                    : 'rounded-es-md bg-fill-tertiary text-label',
                 )}
               >
                 {message.message}

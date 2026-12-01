@@ -83,7 +83,7 @@ export function TrafficChart({ days }: { days: readonly DayTraffic[] }) {
               y={y(tick)}
               dy="0.32em"
               textAnchor="end"
-              className="fill-label-secondary text-[11px] tabular"
+              className="fill-label-secondary text-caption2 tabular"
             >
               {formatBytes(tick, locale, { digits: 0 })}
             </text>
@@ -107,7 +107,9 @@ export function TrafficChart({ days }: { days: readonly DayTraffic[] }) {
                 y={HEIGHT - 6}
                 textAnchor="middle"
                 className={
-                  hover === i ? 'fill-label text-[11px] tabular' : 'fill-label-secondary text-[11px] tabular'
+                  hover === i
+                    ? 'fill-label text-caption2 tabular'
+                    : 'fill-label-secondary text-caption2 tabular'
                 }
               >
                 {label(day.date)}
@@ -128,7 +130,7 @@ export function TrafficChart({ days }: { days: readonly DayTraffic[] }) {
       </svg>
 
       {empty ? (
-        <p className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 pl-[52px] text-center text-footnote text-label-secondary">
+        <p className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 pl-13 text-center text-footnote text-label-secondary">
           {t('traffic.empty')}
         </p>
       ) : null}
@@ -136,7 +138,7 @@ export function TrafficChart({ days }: { days: readonly DayTraffic[] }) {
       {active && hover !== null ? (
         <div
           role="presentation"
-          className="pointer-events-none absolute z-10 min-w-36 -translate-x-1/2 rounded-[10px] bg-overlay px-3 py-2 text-footnote shadow-overlay"
+          className="pointer-events-none absolute z-10 min-w-36 -translate-x-1/2 rounded-input bg-overlay px-3 py-2 text-footnote shadow-overlay"
           style={{
             left: Math.min(Math.max(PAD.left + band * hover + band / 2, 80), Math.max(80, width - 80)),
             top: Math.max(0, y(active.total) - 76),

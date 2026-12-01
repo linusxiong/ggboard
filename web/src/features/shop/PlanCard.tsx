@@ -11,8 +11,8 @@ import { useT } from '@/i18n'
 import type { Plan, PlanPeriod } from '@/lib/api/types'
 import { cx } from '@/lib/cn'
 import { isSoldOut, offeredPeriods, perMonth, savingPercent } from './pricing'
-import { useFormatMoney } from './site'
-import { SiteMoney } from './SiteMoney'
+import { useFormatMoney } from '@/hooks/useSite'
+import { SiteMoney } from '@/components/SiteMoney'
 
 interface PlanCardProps {
   plan: Plan
@@ -82,7 +82,9 @@ export function PlanCard({ plan, isCurrent, onBuy }: PlanCardProps) {
       {offer ? (
         <div className="flex flex-col gap-1">
           <p className="flex items-baseline gap-1.5">
-            <SiteMoney cents={offer.cents} trimZeros className="text-large-title text-label" />
+            <span className="text-large-title text-label">
+              <SiteMoney cents={offer.cents} trimZeros />
+            </span>
             <span className="text-subhead text-label-secondary">
               / {t(`common:periodUnit.${offer.period}`)}
             </span>
@@ -130,9 +132,7 @@ export function PlanCard({ plan, isCurrent, onBuy }: PlanCardProps) {
         </Spec>
       </ul>
 
-      {plan.content ? (
-        <Markdown source={plan.content} className="text-subhead text-label-secondary [&_li]:ps-0.5" />
-      ) : null}
+      {plan.content ? <Markdown source={plan.content} size="subhead" variant="secondary" /> : null}
 
       <div className="mt-auto flex flex-col gap-2 pt-1">
         <Button

@@ -6,6 +6,10 @@ Notable changes to GG Bond (ggboard), per version. The format follows [Keep a Ch
 
 ## [Unreleased]
 
+### Changed
+
+- The frontend lint also checks design-system rules ([outtrue](https://github.com/jakubkrehel/outtrue), all rules, in Oxlint): lengths, radii and colours come from theme tokens, shared components take a closed `variant` or `size` prop instead of restyling classes, and features no longer import each other. Visible differences are a pixel or two: ticket chat bubbles have 18 px corners on both the user and admin side (the user side had 20 px), and the dashboard plan icon tile has 8 px corners (was 9 px).
+
 ### Fixed
 
 - The admin payment form shows built-in gateways' names, field labels and field descriptions in the panel's language. They used to come straight from the backend, so the Chinese panel showed English descriptions (such as the EPay sign type) and the English panel showed some Chinese labels. Third-party gateways still show the text their backend sends.

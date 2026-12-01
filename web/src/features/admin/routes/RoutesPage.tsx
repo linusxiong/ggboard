@@ -55,7 +55,7 @@ export function RoutesPage() {
                 {match.slice(0, 2).map((m, i) => (
                   <code
                     key={i}
-                    className="max-w-56 truncate rounded-[6px] bg-fill-tertiary px-1.5 py-0.5 font-mono text-footnote"
+                    className="max-w-56 truncate rounded-md bg-fill-tertiary px-1.5 py-0.5 font-mono text-footnote"
                   >
                     {m}
                   </code>
@@ -121,7 +121,7 @@ export function RoutesPage() {
         isLoading={routes.isPending}
         isFetching={routes.isFetching && !routes.isPending}
         getRowId={(r) => String(r.id)}
-        emptyState={<EmptyState compact icon={<Route />} title={t('routes.empty')} />}
+        emptyState={<EmptyState size="sm" icon={<Route />} title={t('routes.empty')} />}
         rowActions={(r) => (
           <>
             <Button

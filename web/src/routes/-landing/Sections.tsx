@@ -48,15 +48,12 @@ function Plans({ signedIn, currency, symbol }: SectionsProps) {
             <p className="mt-2 text-center text-subhead text-label-secondary">{t('plans.subtitle')}</p>
           }
         >
-          <BlurText
-            text={t('plans.subtitle')}
-            className="mt-2 justify-center text-center text-subhead text-label-secondary"
-            delay={60}
-            animateBy="words"
-          />
+          <div className="mt-2 text-center text-subhead text-label-secondary">
+            <BlurText text={t('plans.subtitle')} className="justify-center" delay={60} animateBy="words" />
+          </div>
         </WhenIdle>
 
-        <div className="mt-10 min-h-[320px]">
+        <div className="mt-10 min-h-80">
           {isError || plans.length === 0 ? (
             <p className="py-16 text-center text-subhead text-label-secondary">
               {isError ? t('plans.error') : t('plans.empty')}
@@ -77,13 +74,9 @@ function Plans({ signedIn, currency, symbol }: SectionsProps) {
                     </div>
                     {price ? (
                       <p className="mt-4 flex items-baseline gap-1">
-                        <Money
-                          cents={price.cents}
-                          currency={currency}
-                          symbol={symbol}
-                          trimZeros
-                          className="text-large-title text-label"
-                        />
+                        <span className="text-large-title text-label">
+                          <Money cents={price.cents} currency={currency} symbol={symbol} trimZeros />
+                        </span>
                         <span className="text-subhead text-label-secondary">
                           / {t(`periodUnit.${price.period}`)}
                         </span>

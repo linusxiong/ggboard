@@ -24,14 +24,30 @@ function loadRenderer(): Promise<Renderer> {
   return rendererPromise
 }
 
+const SIZE = {
+  body: '',
+  subhead: 'text-subhead',
+} as const
+
+const VARIANT = {
+  default: '',
+  /** Secondary copy in a card (plan descriptions): muted, lists indented a little. */
+  secondary: 'text-label-secondary [&_li]:ps-0.5',
+  /** A preview panel on a fill. */
+  panel: 'rounded-xl bg-fill-quaternary p-4',
+} as const
+
 interface MarkdownProps {
   /** Markdown source (notices, knowledge articles, plan descriptions). */
   source: string
+  size?: keyof typeof SIZE
+  variant?: keyof typeof VARIANT
+  /** Layout only (margin, size, position). */
   className?: string
 }
 
 /** Sanitised Markdown → HTML. Shows a skeleton while the renderer loads. */
-export function Markdown({ source, className }: MarkdownProps) {
+export function Markdown({ source, size = 'body', variant = 'default', className }: MarkdownProps) {
   const [html, setHtml] = useState<string | null>(null)
 
   useEffect(() => {
@@ -50,7 +66,7 @@ export function Markdown({ source, className }: MarkdownProps) {
 
   if (html === null) {
     return (
-      <div className={cx('flex flex-col gap-2', className)} aria-busy="true">
+      <div className={cx('flex flex-col gap-2', VARIANT[variant], className)} aria-busy="true">
         <div className="h-4 w-3/4 shimmer rounded bg-fill-tertiary" />
         <div className="h-4 w-full shimmer rounded bg-fill-tertiary" />
         <div className="h-4 w-2/3 shimmer rounded bg-fill-tertiary" />
@@ -58,7 +74,12 @@ export function Markdown({ source, className }: MarkdownProps) {
     )
   }
   // Sanitised by DOMPurify above.
-  return <div className={cx('markdown', className)} dangerouslySetInnerHTML={{ __html: html }} />
+  return (
+    <div
+      className={cx('markdown', SIZE[size], VARIANT[variant], className)}
+      dangerouslySetInnerHTML={{ __html: html }}
+    />
+  )
 }
 
 export default Markdown

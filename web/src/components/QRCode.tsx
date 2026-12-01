@@ -5,7 +5,7 @@ import { cx } from '@/lib/cn'
 interface QRCodeProps {
   value: string
   /** CSS pixel size (square). */
-  size?: number
+  size?: 168 | 176 | 192 | 208
   /** Accessible description; defaults to "二维码：<value>". */
   label?: string
   className?: string
@@ -49,7 +49,7 @@ export function QRCode({ value, size = 192, label, className }: QRCodeProps) {
     <div
       role="img"
       aria-label={label ?? t('qr.label', { value })}
-      className={cx('overflow-hidden rounded-[12px] bg-white [&>svg]:block [&>svg]:size-full', className)}
+      className={cx('overflow-hidden rounded-xl bg-white [&>svg]:block [&>svg]:size-full', className)}
       style={{ width: size, height: size }}
       // `qrcode` emits a self-contained <svg> of <path>s; the encoded value never appears as markup.
       dangerouslySetInnerHTML={svg ? { __html: svg } : undefined}

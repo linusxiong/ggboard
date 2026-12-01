@@ -60,9 +60,9 @@ export function IconPicker({ choice, customValue, onChoiceChange, onCustomChange
               ) : (
                 <span
                   aria-hidden="true"
-                  className="flex size-8 shrink-0 items-center justify-center rounded-[8px] bg-fill-secondary text-label-secondary"
+                  className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-fill-secondary text-label-secondary"
                 >
-                  <Link2 className="size-[18px]" strokeWidth={1.75} />
+                  <Link2 className="size-4.5" strokeWidth={1.75} />
                 </span>
               )
             }
@@ -94,7 +94,7 @@ function IconTile({ value, label, icon }: { value: string; label: string; icon: 
     <Radio value={value} className="group min-w-0">
       <Radio.Content
         className={cx(
-          'flex w-full min-w-0 flex-col items-center gap-1.5 rounded-[12px] px-1 pt-2.5 pb-2 ring-1 ring-transparent',
+          'flex w-full min-w-0 flex-col items-center gap-1.5 rounded-xl px-1 pt-2.5 pb-2 ring-1 ring-transparent',
           'transition-[box-shadow,background-color] duration-200 ease-apple-out hover:bg-fill-quaternary',
           'group-data-selected:bg-selection group-data-selected:ring-2 group-data-selected:ring-tint',
           'data-focus-visible:ring-2 data-focus-visible:ring-tint',

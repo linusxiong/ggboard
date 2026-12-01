@@ -19,7 +19,7 @@ function Snippet({
   unsupported: string
 }) {
   return (
-    <section className="flex flex-col gap-2 rounded-[14px] bg-fill-quaternary p-4">
+    <section className="flex flex-col gap-2 rounded-tile bg-fill-quaternary p-4">
       <div className="flex items-center justify-between gap-2">
         <TitleWithHelp help={code ? hint : undefined} subject={title}>
           <h3 className="text-headline text-label">{title}</h3>
@@ -27,7 +27,7 @@ function Snippet({
         {code ? <CopyButton value={code} /> : null}
       </div>
       {code ? (
-        <pre className="overflow-x-auto rounded-[10px] bg-elevated p-3 font-mono text-footnote text-label">
+        <pre className="overflow-x-auto rounded-input bg-elevated p-3 font-mono text-footnote text-label">
           <code>{code}</code>
         </pre>
       ) : (
@@ -74,9 +74,9 @@ export function NodeIntegration({
           </>
         )}
         {isChild ? (
-          <HelpTip subject={t('nodes.integration.childSubject')} className="ms-1 align-middle">
-            {t('nodes.integration.child')}
-          </HelpTip>
+          <span className="ms-1 inline-flex align-middle">
+            <HelpTip subject={t('nodes.integration.childSubject')}>{t('nodes.integration.child')}</HelpTip>
+          </span>
         ) : null}
       </p>
       {nodeId === null ? (

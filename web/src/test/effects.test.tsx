@@ -35,7 +35,15 @@ describe('effects', () => {
   })
 
   it('ShinyText renders its text with the colour variables', () => {
-    render(<ShinyText text="GG Bond" color="#111" shineColor="#fff" speed={2} delay={1} />)
+    render(
+      <ShinyText
+        text="GG Bond"
+        color="var(--label)"
+        shineColor="var(--label-secondary)"
+        speed={2}
+        delay={1}
+      />,
+    )
     const el = screen.getByText('GG Bond')
     expect(el.className).toContain('gg-shine')
     expect(el.style.getPropertyValue('--gg-speed')).toBe('2s')
@@ -60,13 +68,13 @@ describe('effects', () => {
 
   it('SpotlightCard renders children and forwards attributes', () => {
     render(
-      <SpotlightCard data-testid="card" theme="dark" className="extra">
+      <SpotlightCard data-testid="card" theme="dark" className="h-full">
         <p>Body</p>
       </SpotlightCard>,
     )
     const card = screen.getByTestId('card')
     expect(card.className).toContain('gg-spotlight')
-    expect(card.className).toContain('extra')
+    expect(card.className).toContain('h-full')
     expect(screen.getByText('Body')).toBeInTheDocument()
   })
 

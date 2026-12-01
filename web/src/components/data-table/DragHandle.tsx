@@ -13,7 +13,7 @@ export function DragHandle({ label }: { label: string }) {
     <span
       {...{ [DRAG_HANDLE_ATTR]: '' }}
       // The row opts out of being a drag source (DataTable); in Chromium/WebKit the handle is the source.
-      className="inline-flex cursor-grab touch-none rounded-[10px] [-webkit-user-drag:element] has-[[data-disabled]]:cursor-default has-[[data-disabled]]:[-webkit-user-drag:none]"
+      className="inline-flex cursor-grab touch-none rounded-input [-webkit-user-drag:element] has-[[data-disabled]]:cursor-default has-[[data-disabled]]:[-webkit-user-drag:none]"
     >
       <Button
         slot="drag"
@@ -32,7 +32,7 @@ export function DragHandle({ label }: { label: string }) {
 /** What a pointer drag carries: grip + row label on the overlay surface, readable in both themes. */
 export function RowDragPreview({ label }: { label: string }) {
   return (
-    <div className="flex max-w-72 items-center gap-2 rounded-[12px] border border-hairline bg-overlay-surface px-3 py-2 text-subhead font-medium text-label">
+    <div className="flex max-w-72 items-center gap-2 rounded-xl border border-hairline bg-overlay-surface px-3 py-2 text-subhead font-medium text-label">
       <GripVertical className="size-4 shrink-0 text-label-secondary" aria-hidden="true" />
       <span className="truncate">{label}</span>
     </div>

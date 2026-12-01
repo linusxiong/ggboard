@@ -7,7 +7,7 @@ import { FormError, useAppForm } from '@/components/form'
 import { fieldErrorMessage } from '@/components/form/fieldError'
 import { submitError } from '@/components/form/submitError'
 import { TextInput } from '@/features/admin/settings/inputs/Controlled'
-import { TagInput } from '@/features/admin/settings/inputs/TagInput'
+import { TagListInput } from '@/features/admin/settings/inputs/TagListInput'
 import { useT } from '@/i18n'
 import { adminApi } from '@/lib/api'
 import { qk } from '@/lib/api/queries'
@@ -119,7 +119,7 @@ function NoticeDialogInner({ isOpen, onOpenChange, notice }: NoticeDialogProps) 
                       error={fieldErrorMessage(f.state.meta)}
                       className="min-w-0 flex-1"
                     />
-                    <span className="mt-6 flex h-16 w-28 shrink-0 items-center justify-center overflow-hidden rounded-[10px] bg-fill-tertiary">
+                    <span className="mt-6 flex h-16 w-28 shrink-0 items-center justify-center overflow-hidden rounded-input bg-fill-tertiary">
                       {isUrl(f.state.value.trim()) ? (
                         <img
                           src={f.state.value.trim()}
@@ -137,7 +137,7 @@ function NoticeDialogInner({ isOpen, onOpenChange, notice }: NoticeDialogProps) 
               </form.Field>
               <form.Field name="tags">
                 {(f) => (
-                  <TagInput
+                  <TagListInput
                     label={t('notices.fields.tags')}
                     name="tags"
                     value={f.state.value}

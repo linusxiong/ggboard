@@ -46,7 +46,7 @@ export function NodeStatsDrawer({ node, onClose }: DrawerProps) {
             [t('nodes.stats.download'), down],
             [t('nodes.stats.total'), up + down],
           ].map(([label, value]) => (
-            <div key={String(label)} className="rounded-[14px] bg-fill-quaternary p-3">
+            <div key={String(label)} className="rounded-tile bg-fill-quaternary p-3">
               <dt className="text-footnote text-label-secondary">{label}</dt>
               <dd className="text-headline text-label">{fmt.bytes(Number(value))}</dd>
             </div>
@@ -108,7 +108,7 @@ export function NodeOnlineDrawer({ node, onClose }: DrawerProps) {
         {online.isPending ? (
           <p className="text-subhead text-label-secondary">{t('common:states.loading')}</p>
         ) : rows.length === 0 ? (
-          <p className="rounded-[14px] bg-fill-quaternary p-6 text-center text-subhead text-label-secondary">
+          <p className="rounded-tile bg-fill-quaternary p-6 text-center text-subhead text-label-secondary">
             {t('nodes.online.empty')}
           </p>
         ) : (

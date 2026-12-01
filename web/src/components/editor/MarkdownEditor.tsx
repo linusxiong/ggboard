@@ -212,7 +212,7 @@ export function MarkdownEditor({
         </>
       ) : (
         <div
-          className="markdown-preview rounded-input border-[0.5px] border-hairline bg-elevated-secondary p-4"
+          className="markdown-preview rounded-input hairline bg-elevated-secondary p-4"
           style={{ minHeight }}
           aria-live="polite"
         >

@@ -32,10 +32,7 @@ function Fact({
     <div className="relative min-w-0 ps-11">
       <dt className="text-footnote text-label-secondary">
         <span
-          className={cx(
-            'absolute start-0 top-0.5 flex size-8 items-center justify-center rounded-[9px]',
-            tint,
-          )}
+          className={cx('absolute start-0 top-0.5 flex size-8 items-center justify-center rounded-lg', tint)}
           aria-hidden="true"
         >
           {icon}
@@ -59,7 +56,7 @@ export function PlanCard({ sub }: { sub: UserSubscription }) {
         aria-labelledby="plan-title"
       >
         <span
-          className="flex size-12 items-center justify-center rounded-[14px] bg-system-blue text-white"
+          className="flex size-12 items-center justify-center rounded-tile bg-system-blue text-white"
           aria-hidden="true"
         >
           <Package className="size-6" />
@@ -113,9 +110,9 @@ export function PlanCard({ sub }: { sub: UserSubscription }) {
         </div>
       </div>
 
-      <dl className="grid gap-x-6 gap-y-4 border-t-[0.5px] border-hairline pt-5 sm:grid-cols-2">
+      <dl className="grid gap-x-6 gap-y-4 hairline-t pt-5 sm:grid-cols-2">
         <Fact
-          icon={<CalendarClock className="size-[18px]" />}
+          icon={<CalendarClock className="size-4.5" />}
           tint="bg-system-blue/12 text-system-blue"
           label={t('plan.expires')}
         >
@@ -134,7 +131,7 @@ export function PlanCard({ sub }: { sub: UserSubscription }) {
           )}
         </Fact>
         <Fact
-          icon={<RotateCcw className="size-[18px]" />}
+          icon={<RotateCcw className="size-4.5" />}
           tint="bg-system-teal/14 text-system-teal"
           label={t('plan.reset')}
         >
@@ -151,14 +148,14 @@ export function PlanCard({ sub }: { sub: UserSubscription }) {
           )}
         </Fact>
         <Fact
-          icon={<Gauge className="size-[18px]" />}
+          icon={<Gauge className="size-4.5" />}
           tint="bg-system-orange/14 text-system-orange"
           label={t('plan.speed')}
         >
           {sub.speed_limit ? t('plan.mbps', { value: sub.speed_limit }) : t('plan.unlimitedSpeed')}
         </Fact>
         <Fact
-          icon={<MonitorSmartphone className="size-[18px]" />}
+          icon={<MonitorSmartphone className="size-4.5" />}
           tint="bg-system-purple/12 text-system-purple"
           label={t('plan.devices')}
         >
@@ -168,7 +165,7 @@ export function PlanCard({ sub }: { sub: UserSubscription }) {
         </Fact>
         {sub.conn_limit ? (
           <Fact
-            icon={<Cable className="size-[18px]" />}
+            icon={<Cable className="size-4.5" />}
             tint="bg-system-indigo/12 text-system-indigo"
             label={t('plan.connections')}
           >
@@ -178,7 +175,7 @@ export function PlanCard({ sub }: { sub: UserSubscription }) {
       </dl>
 
       {state !== 'active' ? (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[14px] bg-fill-quaternary px-4 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-tile bg-fill-quaternary px-4 py-3">
           <p className="text-subhead text-label">{t(`plan.${state}Hint`)}</p>
           <Link to="/shop" className={buttonClass({ size: 'sm' })}>
             {t('plan.renew')}

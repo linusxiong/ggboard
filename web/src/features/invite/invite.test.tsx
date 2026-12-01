@@ -1,7 +1,7 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it } from 'vitest'
-import { mockApi, renderApp, resetApp, testConfig } from '@/features/shop/testing'
+import { mockApi, renderApp, resetApp, testConfig } from '@/test/app'
 import { buildInviteLink, parseAmount } from './inviteLink'
 
 describe('invite link builder', () => {

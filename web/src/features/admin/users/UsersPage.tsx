@@ -14,12 +14,13 @@ import { useT } from '@/i18n'
 import * as adminApi from '@/lib/api/admin'
 import { adminGroupsQuery, adminPlansQuery, adminUsersQuery } from '@/lib/api/queries'
 import type { AdminUser } from '@/lib/api/types'
+import { cx } from '@/lib/cn'
 import { errorMessage } from '@/lib/errors'
 import { toast } from '@/lib/toast'
 import { downloadBlob, stampedName } from '../shared/download'
 import { useIsAdmin } from '../shared/permissions'
 import { useFormatters } from '../shared/useFormatters'
-import { useNow } from '../shared/useNow'
+import { useNow } from '@/hooks/useNow'
 import { clearFilters, toFilterParams, toUserFilters, type UserSearch } from './filters'
 import { LoginAsDialog, UserActionsMenu } from './UserActionsMenu'
 import { CreateUserDialog, GenerateUsersDialog, MailUsersDialog } from './UserDialogs'
@@ -103,7 +104,7 @@ export function UsersPage() {
                 <button
                   type="button"
                   onClick={() => setOpenUser(u.id)}
-                  className="break-all text-start font-medium text-label-blue underline-offset-2 hover:underline focus-visible:rounded-[6px] focus-visible:outline-2 focus-visible:outline-focus"
+                  className="break-all text-start font-medium text-label-blue underline-offset-2 hover:underline focus-visible:rounded-md focus-visible:outline-2 focus-visible:outline-focus"
                 >
                   {u.email}
                 </button>
@@ -158,7 +159,7 @@ export function UsersPage() {
                   aria-hidden="true"
                 >
                   <span
-                    className={`block h-full rounded-full ${tone}`}
+                    className={cx('block h-full rounded-full', tone)}
                     style={{ width: `${Math.round(ratio * 100)}%` }}
                   />
                 </span>
@@ -249,7 +250,7 @@ export function UsersPage() {
         isLoading={users.isPending}
         isFetching={users.isFetching && !users.isPending}
         getRowId={(u) => String(u.id)}
-        emptyState={<EmptyState compact icon={<UsersRound />} title={t('empty')} />}
+        emptyState={<EmptyState size="sm" icon={<UsersRound />} title={t('empty')} />}
         rowActions={(u) => (
           <>
             <Button

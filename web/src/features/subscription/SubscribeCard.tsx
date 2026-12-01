@@ -10,7 +10,7 @@ import { HelpTip, TitleWithHelp } from '@/components/HelpTip'
 import { useLocale, useT } from '@/i18n'
 import type { RulesetCatalog } from '@/lib/api/types'
 import { buttonClass } from '@/lib/button'
-import { OptionSelect } from './controls'
+import { OptionSelect } from '@/components/form/controls'
 import { COPY_ONLY_CLIENTS, IMPORT_CLIENTS, importLink } from './importLinks'
 import { localized } from './ruleProfile'
 
@@ -106,7 +106,7 @@ export function SubscribeCard({
           id="subscribe-qr"
           className="flex flex-col items-center gap-2 sm:flex-row sm:items-center sm:gap-4"
         >
-          <Suspense fallback={<div className="size-[192px] shimmer rounded-[12px] bg-fill-quaternary" />}>
+          <Suspense fallback={<div className="size-48 shimmer rounded-xl bg-fill-quaternary" />}>
             <QRCode value={url} size={192} label={t('link.qrLabel')} />
           </Suspense>
           <p className="max-w-xs text-footnote text-label-secondary">{t('link.qrHint')}</p>
@@ -128,7 +128,7 @@ export function SubscribeCard({
                 className={buttonClass({
                   variant: 'secondary',
                   fullWidth: true,
-                  className: 'h-auto! min-w-0 flex-col! items-start! gap-0! py-2.5! text-start',
+                  className: 'h-auto min-w-0 flex-col items-start gap-0 py-2.5 text-start',
                 })}
               >
                 <span className="max-w-full truncate text-subhead font-semibold">

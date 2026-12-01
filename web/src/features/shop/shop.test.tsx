@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it } from 'vitest'
-import { bodyOf, callsTo, makePlan, mockApi, renderApp, reply, resetApp, testUser } from './testing'
+import { bodyOf, callsTo, makePlan, mockApi, renderApp, reply, resetApp, testUser } from '@/test/app'
 
 const plans = [
   makePlan({ id: 1, name: 'Lite', prices: { monthly: 1500, quarterly: 4000 } }),

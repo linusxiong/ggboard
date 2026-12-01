@@ -19,3 +19,7 @@ export function errorMessage(error: unknown): string {
   if (error instanceof Error && error.message) return error.message
   return t('core', 'errors.unknown')
 }
+
+/** 404/405 = the server predates the endpoint (feature hidden / legacy behaviour). */
+export const isMissing = (error: unknown) =>
+  isApiError(error) && (error.status === 404 || error.status === 405)

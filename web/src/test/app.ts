@@ -11,8 +11,8 @@ import { queryClient } from '@/lib/queryClient'
 import { routeTree } from '@/routeTree.gen'
 import { useAuthStore } from '@/stores/auth'
 import { useUiStore } from '@/stores/ui'
-import config from '../../../scripts/fixtures/guest-config.json'
-import userFixture from '../../../scripts/fixtures/user.json'
+import config from '../../scripts/fixtures/guest-config.json'
+import userFixture from '../../scripts/fixtures/user.json'
 
 export interface MockRequest {
   method: string

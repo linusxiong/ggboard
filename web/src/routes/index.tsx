@@ -9,7 +9,7 @@ import { loadNamespaces, useT } from '@/i18n'
 import { getGuestConfig, getGuestPlans, withDeadline } from '@/lib/publicData'
 import { buttonClass } from '@/lib/button'
 import { isPrerendering } from '@/lib/snapshot'
-import { Features } from './-landing/Features'
+import { FeatureGrid } from './-landing/FeatureGrid'
 import { useAuthStore } from '@/stores/auth'
 
 export const Route = createFileRoute('/')({
@@ -42,23 +42,23 @@ function LandingPage() {
     <div className="flex min-h-dvh flex-col">
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-[10px] focus:bg-elevated focus:px-3 focus:py-2"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-input focus:bg-elevated focus:px-3 focus:py-2"
       >
         {t('core:a11y.skipToContent')}
       </a>
       <header className="glass glass-border-b sticky top-0 z-30">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
-          <Link to="/" className="rounded-[10px]">
+          <Link to="/" className="rounded-input">
             <Logo withText text={appName} />
           </Link>
           <nav aria-label={t('nav.label')} className="flex items-center gap-1">
             <a
               href="#plans"
-              className="hidden rounded-[10px] px-3 py-1.5 text-subhead text-label hover:bg-fill-quaternary sm:block"
+              className="hidden rounded-input px-3 py-1.5 text-subhead text-label hover:bg-fill-quaternary sm:block"
             >
               {t('nav.plans')}
             </a>
-            <LocaleToggle compact />
+            <LocaleToggle />
             <ThemeToggle />
             <BySession
               signedIn={signedIn}
@@ -79,9 +79,9 @@ function LandingPage() {
 
       <main id="main" className="flex-1">
         <Hero signedIn={signedIn} />
-        <Features />
+        <FeatureGrid />
         {/* Reserved height keeps the footer from jumping while the plans chunk loads (CLS 0). */}
-        <Suspense fallback={<div className="min-h-[880px]" aria-hidden="true" />}>
+        <Suspense fallback={<div className="min-h-220" aria-hidden="true" />}>
           <LandingSections signedIn={signedIn} currency={config?.currency} symbol={config?.currency_symbol} />
         </Suspense>
       </main>
@@ -129,7 +129,7 @@ function Hero({ signedIn }: { signedIn: boolean }) {
           <ShinyText text={t('hero.eyebrow')} color={shine} shineColor={shineHighlight} speed={3} delay={2} />
         </WhenIdle>
       </p>
-      <h1 className="text-[2.5rem] leading-[1.08] font-bold tracking-[-0.02em] text-label sm:text-[4rem]">
+      <h1 className="text-hero font-bold text-label sm:text-hero-lg">
         {t('hero.title')}
         <br />
         <WhenIdle fallback={<GradientFallback>{t('hero.highlight')}</GradientFallback>}>

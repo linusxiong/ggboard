@@ -26,18 +26,18 @@ export function AuthLayout({ title, subtitle, children, footer, icon }: AuthLayo
     <div className="flex min-h-dvh flex-col">
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-[10px] focus:bg-elevated focus:px-3 focus:py-2"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-input focus:bg-elevated focus:px-3 focus:py-2"
       >
         {t('a11y.skipToContent')}
       </a>
       {/* Same box as the landing header's inner row (routes/index.tsx), so the logo and toggles don't jump
           when moving between the landing page and sign-in / sign-up. */}
       <header className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
-        <Link to="/" className="rounded-[10px]" aria-label={t('appName')}>
+        <Link to="/" className="rounded-input" aria-label={t('appName')}>
           <Logo withText text={t('appName')} />
         </Link>
         <div className="flex items-center gap-1">
-          <LocaleToggle compact />
+          <LocaleToggle />
           <ThemeToggle />
         </div>
       </header>
@@ -45,7 +45,7 @@ export function AuthLayout({ title, subtitle, children, footer, icon }: AuthLayo
         id="main"
         className="flex flex-1 items-start justify-center px-4 pt-[6vh] pb-16 sm:items-center sm:pt-0"
       >
-        <div className="w-full max-w-[420px]">
+        <div className="w-full max-w-105">
           <div className="surface-card px-6 py-8 sm:px-8">
             <div className="mb-6 flex flex-col items-center text-center">
               {icon ? (

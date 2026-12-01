@@ -65,7 +65,7 @@ export function SourcesView({ sources, customIds, locale }: SourcesViewProps) {
           ) : null}
           {s.license ? <p className="mt-1 text-footnote text-label-secondary">{s.license}</p> : null}
           <div
-            className="mt-3 overflow-x-auto rounded-[8px] focus-visible:ring-2 focus-visible:ring-focus focus-visible:outline-none"
+            className="mt-3 overflow-x-auto rounded-lg focus-visible:ring-2 focus-visible:ring-focus focus-visible:outline-none"
             tabIndex={0}
             role="region"
             aria-label={t('rulesets.urlTemplatesOf', { name: s.name })}

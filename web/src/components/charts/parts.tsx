@@ -60,7 +60,7 @@ export function ChartTooltip({
     <div
       aria-hidden="true"
       data-testid="chart-tooltip"
-      className="pointer-events-none absolute top-1 z-10 min-w-36 rounded-[12px] bg-elevated px-3 py-2 shadow-float"
+      className="pointer-events-none absolute top-1 z-10 min-w-36 rounded-xl bg-elevated px-3 py-2 shadow-float"
       style={flip ? { left: x - 12, transform: 'translateX(-100%)' } : { left: x + 12 }}
     >
       <p className="text-caption text-label-secondary">{title}</p>
@@ -133,7 +133,7 @@ export function ChartDataTable({
 export function ChartEmpty({ height, label }: { height: number; label: string }) {
   return (
     <div
-      className="flex items-center justify-center rounded-[12px] bg-fill-quaternary text-subhead text-label-secondary"
+      className="flex items-center justify-center rounded-xl bg-fill-quaternary text-subhead text-label-secondary"
       style={{ height }}
     >
       {label}

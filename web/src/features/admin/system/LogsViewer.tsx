@@ -113,7 +113,7 @@ export function LogsViewer() {
         </div>
       </div>
 
-      <div ref={scrollRef} className="max-h-[36rem] overflow-auto" aria-busy={logs.isFetching}>
+      <div ref={scrollRef} className="max-h-144 overflow-auto" aria-busy={logs.isFetching}>
         {logs.isError ? (
           <p className="p-5 text-subhead text-label-red">{errorMessage(logs.error)}</p>
         ) : logs.isPending ? (
@@ -161,7 +161,7 @@ export function LogsViewer() {
                         type="button"
                         aria-expanded={expanded}
                         onClick={() => toggle(rowKey)}
-                        className="inline-flex shrink-0 items-center gap-0.5 rounded-[6px] px-1 text-label-blue outline-none focus-visible:ring-2 focus-visible:ring-focus"
+                        className="inline-flex shrink-0 items-center gap-0.5 rounded-md px-1 text-label-blue outline-none focus-visible:ring-2 focus-visible:ring-focus"
                       >
                         <ChevronRight
                           className={cx(
@@ -175,7 +175,7 @@ export function LogsViewer() {
                     ) : null}
                   </div>
                   {attrs && expanded ? (
-                    <pre className="mt-1 ms-4 overflow-x-auto rounded-[8px] bg-fill-quaternary p-2 text-caption text-label">
+                    <pre className="mt-1 ms-4 overflow-x-auto rounded-lg bg-fill-quaternary p-2 text-caption text-label">
                       {JSON.stringify(attrs, null, 2)}
                     </pre>
                   ) : null}

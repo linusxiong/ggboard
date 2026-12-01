@@ -105,10 +105,14 @@ function OrdersPage() {
           )}
           emptyState={
             query.isError ? (
-              <EmptyState compact title={t('common:states.error')} description={errorMessage(query.error)} />
+              <EmptyState
+                size="sm"
+                title={t('common:states.error')}
+                description={errorMessage(query.error)}
+              />
             ) : (
               <EmptyState
-                compact
+                size="sm"
                 icon={<Receipt className="size-5" strokeWidth={1.75} />}
                 title={search.status === undefined ? t('list.empty') : t('list.emptyFiltered')}
                 action={

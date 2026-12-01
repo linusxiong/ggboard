@@ -371,7 +371,7 @@ function AddCategoryForm({
               return (
                 <div
                   key={src}
-                  className="grid items-start gap-3 rounded-[12px] bg-fill-quaternary p-3 sm:grid-cols-[9rem_1fr_1fr_1fr]"
+                  className="grid items-start gap-3 rounded-xl bg-fill-quaternary p-3 sm:grid-cols-[9rem_1fr_1fr_1fr]"
                 >
                   <div className="pt-1">
                     <p className="font-mono text-subhead text-label">{src}</p>

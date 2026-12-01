@@ -7,7 +7,7 @@ import { TitleWithHelp } from '@/components/HelpTip'
 import { DateTime } from '@/components/Formatters'
 import { useT } from '@/i18n'
 import type { InviteCode } from '@/lib/api/types'
-import { useSite } from '@/features/shop/site'
+import { useSite } from '@/hooks/useSite'
 import { buildInviteLink } from './inviteLink'
 
 interface CodesListProps {
@@ -49,7 +49,7 @@ export function CodesList({ codes, limit, onGenerate, isGenerating }: CodesListP
       </div>
       {codes.length === 0 ? (
         <div className="surface-card">
-          <EmptyState compact title={t('codes.empty')} />
+          <EmptyState size="sm" title={t('codes.empty')} />
         </div>
       ) : (
         <ul className="inset-group shadow-card">

@@ -38,7 +38,7 @@ export function SaveBar({
     <div
       className={cx(
         'sticky bottom-[calc(env(safe-area-inset-bottom)+4.25rem)] z-20 md:bottom-4',
-        'glass flex items-center gap-2 rounded-[16px] py-2.5 ps-4 pe-2.5 shadow-float',
+        'glass flex items-center gap-2 rounded-2xl py-2.5 ps-4 pe-2.5 shadow-float',
         // Phones: only surface the bar when there is something to save (it would cover content).
         !dirty && 'max-md:hidden',
         className,

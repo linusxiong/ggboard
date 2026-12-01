@@ -261,7 +261,7 @@ function PaymentSheetInner({
   return (
     <Drawer.Backdrop isOpen={isOpen} onOpenChange={onOpenChange}>
       <Drawer.Content placement="right">
-        <Drawer.Dialog className="sm:w-[34rem]">
+        <Drawer.Dialog className="sm:w-136">
           <DrawerClose />
           <Drawer.Header>
             <Drawer.Heading>{isEdit ? t('form.editTitle') : t('form.createTitle')}</Drawer.Heading>
@@ -294,7 +294,7 @@ function PaymentSheetInner({
 
               {helpKey ? (
                 // The setup guide is read step by step while filling the fields: collapsed, not a popover.
-                <Disclosure key={values.gateway} className="rounded-[12px] bg-fill-quaternary">
+                <Disclosure key={values.gateway} className="rounded-xl bg-fill-quaternary">
                   <Disclosure.Heading>
                     <Disclosure.Trigger className="flex w-full items-center justify-between gap-2 px-3 py-2.5 text-start text-subhead text-label">
                       {t('form.helpTitle', { gateway: gateway?.label ?? values.gateway })}

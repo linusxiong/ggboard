@@ -45,7 +45,7 @@ export function StatCard({
         {icon ? (
           <span
             className={cx(
-              'flex size-7 shrink-0 items-center justify-center rounded-[8px] text-white [&_svg]:size-4',
+              'flex size-7 shrink-0 items-center justify-center rounded-lg text-white [&_svg]:size-4',
               accent,
             )}
             aria-hidden="true"

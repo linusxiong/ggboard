@@ -8,7 +8,7 @@ import { ExternalLink, RefreshCw } from 'lucide-react'
 import { QRCode } from '@/components/QRCode'
 import { useT } from '@/i18n'
 import type { CheckoutResult } from '@/lib/api/types'
-import { SiteMoney } from '@/features/shop/SiteMoney'
+import { SiteMoney } from '@/components/SiteMoney'
 
 interface CheckoutResultViewProps {
   result: CheckoutResult
@@ -34,7 +34,9 @@ export function CheckoutResultView({
         <QRCode value={result.data} size={208} label={t('pay.qrLabel', { method: methodName ?? '' })} />
         <div>
           <p className="text-footnote text-label-secondary">{t('pay.amount')}</p>
-          <SiteMoney cents={amount} className="text-title2 text-label" />
+          <p className="text-title2 text-label">
+            <SiteMoney cents={amount} />
+          </p>
         </div>
         <p className="max-w-xs text-subhead text-label-secondary">
           {t('pay.qrHint', { method: methodName ?? t('pay.app') })}
@@ -56,7 +58,7 @@ export function CheckoutResultView({
           // No allow-same-origin: the gateway markup can run its form/script but never reads the app's storage.
           sandbox="allow-forms allow-scripts allow-popups allow-popups-to-escape-sandbox allow-top-navigation"
           referrerPolicy="no-referrer"
-          className="h-[520px] w-full rounded-[14px] border-[0.5px] border-hairline bg-white"
+          className="h-130 w-full rounded-tile hairline bg-white"
         />
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-footnote text-label-secondary">{t('pay.htmlHint')}</p>

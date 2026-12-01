@@ -13,7 +13,7 @@ const ROW =
 function Badge({ tint, children }: { tint: string; children: ReactNode }) {
   return (
     <span
-      className={cx('flex size-[30px] shrink-0 items-center justify-center rounded-[8px] text-white', tint)}
+      className={cx('flex size-7.5 shrink-0 items-center justify-center rounded-lg text-white', tint)}
       aria-hidden="true"
     >
       {children}

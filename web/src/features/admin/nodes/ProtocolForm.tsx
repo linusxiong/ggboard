@@ -119,7 +119,7 @@ function NetworkFields() {
           />
         </>
       ) : null}
-      <details className="rounded-[12px] bg-fill-quaternary px-3 py-2">
+      <details className="rounded-xl bg-fill-quaternary px-3 py-2">
         <summary className="cursor-pointer text-subhead text-label-secondary">{tp('networkJson')}</summary>
         <div className="pt-3">
           <PJson

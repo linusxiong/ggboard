@@ -32,7 +32,7 @@ import { cx } from '@/lib/cn'
 import { errorMessage } from '@/lib/errors'
 import { isImeEnter } from '@/lib/ime'
 import { toast } from '@/lib/toast'
-import { ChipLabel, ChipSelect, SectionTitle, Toggle } from './controls'
+import { ChipLabel, ChipSelect, SectionTitle, Toggle } from '@/components/form/controls'
 import {
   applyNodeOps,
   compilePattern,
@@ -196,7 +196,7 @@ export function NodeOpsEditor({
       </TitleWithHelp>
 
       {readOnly ? (
-        <div className="flex items-start gap-3 rounded-[12px] bg-fill-quaternary px-4 py-3" role="note">
+        <div className="flex items-start gap-3 rounded-xl bg-fill-quaternary px-4 py-3" role="note">
           <Lock className="mt-0.5 size-4 shrink-0 text-label-secondary" aria-hidden="true" />
           <p className="text-subhead text-label">{t('builder.readOnly')}</p>
         </div>
@@ -580,7 +580,7 @@ function RenameRow({
   const n = index + 1
   const affected = match ? countMatches(nodes, match) : null
   return (
-    <li className="flex flex-col gap-3 rounded-[14px] bg-fill-quaternary p-4" aria-labelledby={`${id}-title`}>
+    <li className="flex flex-col gap-3 rounded-tile bg-fill-quaternary p-4" aria-labelledby={`${id}-title`}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h4 id={`${id}-title`} className="text-subhead font-semibold text-label">
           {t('nodeOps.ruleN', { n })}
@@ -678,7 +678,7 @@ function NodePreview({
   return (
     <aside
       aria-labelledby="nodeops-preview-title"
-      className="flex min-w-0 flex-col gap-3 self-start rounded-[14px] bg-fill-quaternary p-4 xl:sticky xl:top-20"
+      className="flex min-w-0 flex-col gap-3 self-start rounded-tile bg-fill-quaternary p-4 xl:sticky xl:top-20"
     >
       <TitleWithHelp help={t('nodeOps.previewHint')} subject={t('nodeOps.preview')}>
         <h3 id="nodeops-preview-title" className="text-headline text-label">
@@ -686,7 +686,7 @@ function NodePreview({
         </h3>
       </TitleWithHelp>
       {!preview ? (
-        <div className="h-40 shimmer rounded-[10px] bg-fill-tertiary" aria-busy="true" />
+        <div className="h-40 shimmer rounded-input bg-fill-tertiary" aria-busy="true" />
       ) : total === 0 ? (
         <p className="text-subhead text-label-secondary">{t('nodeOps.previewEmpty')}</p>
       ) : (
@@ -699,7 +699,7 @@ function NodePreview({
           ) : (
             <ol
               aria-label={t('nodeOps.previewList')}
-              className="flex max-h-[26rem] flex-col divide-y divide-hairline overflow-auto rounded-[10px] bg-elevated"
+              className="flex max-h-104 flex-col divide-y divide-hairline overflow-auto rounded-input bg-elevated"
             >
               {preview.kept.map((node) => (
                 <li key={node.id} className="flex items-start justify-between gap-2 px-3 py-2">

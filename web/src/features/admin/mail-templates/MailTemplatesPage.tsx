@@ -165,8 +165,8 @@ export function MailTemplatesPage({
             ) : !detail.data ? (
               <div className="flex flex-col gap-6" aria-busy="true">
                 <Skeleton className="h-8 w-64" />
-                <Skeleton className="h-[30rem] w-full rounded-card" />
-                <Skeleton className="h-[36rem] w-full rounded-card" />
+                <Skeleton className="h-120 w-full rounded-card" />
+                <Skeleton className="h-144 w-full rounded-card" />
               </div>
             ) : (
               <TemplateEditor

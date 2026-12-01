@@ -154,7 +154,7 @@ export function PlanSheet({ plan, isOpen, onOpenChange }: PlanSheetProps) {
               />
             )}
           </form.AppField>
-          <div className="separated flex flex-col rounded-[14px] bg-fill-quaternary px-4 [&>*]:py-3">
+          <div className="separated flex flex-col rounded-tile bg-fill-quaternary px-4 [&>*]:py-3">
             <form.AppField name="show">
               {(f) => <f.SwitchField label={t('fields.show')} description={t('fields.showHint')} />}
             </form.AppField>
@@ -240,7 +240,7 @@ export function PlanSheet({ plan, isOpen, onOpenChange }: PlanSheetProps) {
             </form.AppField>
           </div>
           {canSync ? (
-            <div className="rounded-[14px] bg-fill-quaternary px-4 py-3">
+            <div className="rounded-tile bg-fill-quaternary px-4 py-3">
               <form.AppField name="force_update">
                 {(f) => <f.SwitchField label={t('sync.label')} description={t('sync.hint')} />}
               </form.AppField>
@@ -296,7 +296,7 @@ export function PlanSheet({ plan, isOpen, onOpenChange }: PlanSheetProps) {
                 </SegmentedTabs.Panel>
                 <SegmentedTabs.Panel id="preview">
                   {content.trim() ? (
-                    <Markdown source={content} className="rounded-[12px] bg-fill-quaternary p-4" />
+                    <Markdown source={content} variant="panel" />
                   ) : (
                     <p className="text-subhead text-label-secondary">{t('contentEmpty')}</p>
                   )}

@@ -22,8 +22,8 @@ import { toast } from '@/lib/toast'
 import { useAuthStore } from '@/stores/auth'
 import { estimateCheckout } from './pricing'
 import { findPendingOrder } from './pendingOrder'
-import { useFormatMoney } from './site'
-import { SiteMoney } from './SiteMoney'
+import { useFormatMoney } from '@/hooks/useSite'
+import { SiteMoney } from '@/components/SiteMoney'
 
 export interface CheckoutSelection {
   plan: Plan
@@ -162,7 +162,7 @@ export default function CheckoutSheet({ selection, isCurrent, onClose }: Checkou
             {period !== 'reset_traffic' || price > 0 ? (
               <div className="flex flex-col gap-2">
                 {coupon ? (
-                  <div className="flex items-center justify-between gap-3 rounded-[12px] bg-fill-quaternary px-4 py-3">
+                  <div className="flex items-center justify-between gap-3 rounded-xl bg-fill-quaternary px-4 py-3">
                     <div className="flex min-w-0 items-center gap-2">
                       <TicketPercent className="size-5 shrink-0 text-system-green" aria-hidden="true" />
                       <div className="min-w-0">
@@ -245,7 +245,7 @@ export default function CheckoutSheet({ selection, isCurrent, onClose }: Checkou
               <div
                 className={cx(
                   'flex items-baseline justify-between gap-4',
-                  hasDeductions && 'mt-1 border-t-[0.5px] border-hairline pt-3',
+                  hasDeductions && 'mt-1 hairline-t pt-3',
                 )}
               >
                 <dt className="flex items-center gap-0.5 text-headline text-label">

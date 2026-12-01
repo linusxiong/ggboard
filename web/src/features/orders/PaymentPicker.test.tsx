@@ -5,7 +5,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { loadNamespaces } from '@/i18n'
 import type { Order, PaymentMethod } from '@/lib/api/types'
 import { useUiStore } from '@/stores/ui'
-import { mockApi, renderApp, resetApp } from '@/features/shop/testing'
+import { mockApi, renderApp, resetApp } from '@/test/app'
 import { PaymentPicker } from './PaymentPicker'
 
 const methods: PaymentMethod[] = [

@@ -55,7 +55,7 @@ export function PasskeysCard({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 items-start gap-3">
           <span
-            className="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-fill-tertiary text-label-secondary"
+            className="flex size-9 shrink-0 items-center justify-center rounded-input bg-fill-tertiary text-label-secondary"
             aria-hidden="true"
           >
             <KeyRound className="size-5" />
@@ -73,15 +73,15 @@ export function PasskeysCard({
       </div>
 
       {supported ? null : (
-        <p className="rounded-[12px] bg-fill-quaternary px-4 py-3 text-subhead text-label" role="note">
+        <p className="rounded-xl bg-fill-quaternary px-4 py-3 text-subhead text-label" role="note">
           {t(siteEnabled ? 'passkeys.unsupported' : 'passkeys.notConfigured')}
         </p>
       )}
 
       {passkeys.length === 0 ? (
-        <EmptyState compact icon={<KeyRound className="size-5" />} title={t('passkeys.empty')} />
+        <EmptyState size="sm" icon={<KeyRound className="size-5" />} title={t('passkeys.empty')} />
       ) : (
-        <ul className="inset-group bg-fill-quaternary!">
+        <ul className="inset-group inset-group-fill">
           {passkeys.map((passkey) => (
             <li key={passkey.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
               <div className="min-w-0 flex-1">

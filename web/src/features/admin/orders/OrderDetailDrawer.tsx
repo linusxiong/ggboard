@@ -48,7 +48,7 @@ export function OrderDetailDrawer({ orderId, preview, onClose }: OrderDetailDraw
   return (
     <Drawer.Backdrop isOpen={isOpen} onOpenChange={(open) => !open && onClose()}>
       <Drawer.Content placement="right">
-        <Drawer.Dialog className="sm:w-[28rem]">
+        <Drawer.Dialog className="sm:w-112">
           <DrawerClose />
           <Drawer.Header>
             <Drawer.Heading>{t('detail.title')}</Drawer.Heading>

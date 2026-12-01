@@ -127,7 +127,7 @@ export function DataTable<TData extends RowData>(props: DataTableProps<TData>) {
     ? { column: sorting[0].id, direction: sorting[0].desc ? 'descending' : 'ascending' }
     : undefined
 
-  const empty = emptyState ?? <EmptyState compact title={t('states.empty')} />
+  const empty = emptyState ?? <EmptyState size="sm" title={t('states.empty')} />
 
   const pagination =
     total !== undefined && total > 0 ? (

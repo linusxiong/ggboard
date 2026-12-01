@@ -43,7 +43,7 @@ export function RawJsonEditor({ value, onChange, issues }: RawJsonEditorProps) {
         <FieldError>{error}</FieldError>
       </TextField>
       {entries.length ? (
-        <div role="alert" className="rounded-[12px] bg-fill-quaternary p-3 text-footnote">
+        <div role="alert" className="rounded-xl bg-fill-quaternary p-3 text-footnote">
           <p className="font-semibold text-label-red">{t('nodes.json.issues')}</p>
           <ul className="mt-1 list-disc ps-4 text-label">
             {entries.map(([path, message]) => (

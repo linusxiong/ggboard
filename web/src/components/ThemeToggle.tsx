@@ -25,7 +25,7 @@ export function ThemeToggle({ className }: { className?: string }) {
       onClick={cycleTheme}
       className={className}
     >
-      <Icon className="size-[18px]" aria-hidden="true" />
+      <Icon className="size-4.5" aria-hidden="true" />
     </NativeButton>
   )
 }

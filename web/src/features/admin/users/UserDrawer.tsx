@@ -14,12 +14,12 @@ import { adminGroupsQuery, adminPlansQuery, adminUserQuery } from '@/lib/api/que
 import type { AdminUser, AdminUserDetail, AdminUserUpdateInput } from '@/lib/api/types'
 import { toast } from '@/lib/toast'
 import { FieldGroup } from '../shared/FieldGroup'
-import { DateTimeField } from '../shared/fields'
+import { DateTimeField } from '../shared/pickerFields'
 import { FormDrawer } from '../shared/FormDrawer'
 import { CONN_LIMIT_MAX } from '../shared/units'
 import { useAdminMutation } from '../shared/useAdminMutation'
 import { useFormatters } from '../shared/useFormatters'
-import { useNow } from '../shared/useNow'
+import { useNow } from '@/hooks/useNow'
 import { useSite } from '../shared/useSite'
 import { LoginAsDialog } from './UserActionsMenu'
 import { useUserActions } from './useUserActions'
@@ -58,11 +58,11 @@ function Summary({
   return (
     <div className="flex flex-col gap-5">
       <dl className="grid grid-cols-2 gap-3">
-        <div className="rounded-[14px] bg-fill-quaternary p-3">
+        <div className="rounded-tile bg-fill-quaternary p-3">
           <dt className="text-footnote text-label-secondary">{t('detail.ordersTotal')}</dt>
           <dd className="text-headline text-label">{fmt.money(user.stats.orders_total)}</dd>
         </div>
-        <div className="rounded-[14px] bg-fill-quaternary p-3">
+        <div className="rounded-tile bg-fill-quaternary p-3">
           <dt className="text-footnote text-label-secondary">{t('detail.commissionTotal')}</dt>
           <dd className="text-headline text-label">{fmt.money(user.stats.commission_total)}</dd>
         </div>
@@ -505,7 +505,7 @@ export function UserDrawer({
       ) : !user ? (
         <div className="flex flex-col gap-3" aria-busy="true">
           {Array.from({ length: 6 }, (_, i) => (
-            <span key={i} className="block h-10 shimmer rounded-[10px] bg-fill-tertiary" />
+            <span key={i} className="block h-10 shimmer rounded-input bg-fill-tertiary" />
           ))}
         </div>
       ) : canEdit ? (

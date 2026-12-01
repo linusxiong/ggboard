@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it } from 'vitest'
-import { callsTo, mockApi, renderApp, resetApp, urlOfCall } from '@/features/shop/testing'
+import { callsTo, mockApi, renderApp, resetApp, urlOfCall } from '@/test/app'
 
 const ARTICLES = [
   {

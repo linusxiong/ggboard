@@ -7,7 +7,7 @@ import { TitleWithHelp } from '@/components/HelpTip'
 import { QRCode } from '@/components/QRCode'
 import { useT } from '@/i18n'
 import type { InviteCode } from '@/lib/api/types'
-import { useSite } from '@/features/shop/site'
+import { useSite } from '@/hooks/useSite'
 import { buildInviteLink } from './inviteLink'
 
 interface InviteLinkCardProps {
@@ -29,7 +29,7 @@ export function InviteLinkCard({ codes, canGenerate, onGenerate, isGenerating }:
     <section className="surface-card flex flex-col gap-4 p-5" aria-labelledby="invite-link-title">
       <div className="flex items-center gap-3">
         <span
-          className="flex size-9 items-center justify-center rounded-[10px] bg-system-indigo text-white"
+          className="flex size-9 items-center justify-center rounded-input bg-system-indigo text-white"
           aria-hidden="true"
         >
           <Link2 className="size-5" />
@@ -66,7 +66,7 @@ export function InviteLinkCard({ codes, canGenerate, onGenerate, isGenerating }:
               </Select.Popover>
             </Select>
           ) : null}
-          <div className="flex items-center gap-2 rounded-[12px] bg-fill-quaternary py-1.5 ps-3 pe-1.5">
+          <div className="flex items-center gap-2 rounded-xl bg-fill-quaternary py-1.5 ps-3 pe-1.5">
             <output
               className="min-w-0 flex-1 truncate font-mono text-footnote text-label"
               aria-label={t('link.label')}

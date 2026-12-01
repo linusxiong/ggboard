@@ -18,9 +18,10 @@ import { userApi } from '@/lib/api'
 import { paymentMethodsQuery, qk } from '@/lib/api/queries'
 import { type CheckoutResult, type ID, ORDER_STATUS, type Order } from '@/lib/api/types'
 import { buttonClass } from '@/lib/button'
+import { cx } from '@/lib/cn'
 import { errorMessage } from '@/lib/errors'
 import { toast } from '@/lib/toast'
-import { SiteMoney } from '@/features/shop/SiteMoney'
+import { SiteMoney } from '@/components/SiteMoney'
 import { AmountBreakdown } from './AmountBreakdown'
 import { CheckoutResultView } from './CheckoutResultView'
 import { OrderTimeline } from './OrderTimeline'
@@ -93,7 +94,7 @@ function StatusHero({ order, polling }: { order: Order; polling: OrderPolling })
     return (
       <Hero
         icon={
-          <Suspense fallback={<span className="block size-[72px] rounded-full bg-system-green" />}>
+          <Suspense fallback={<span className="block size-18 rounded-full bg-system-green" />}>
             <SuccessCheck label={t('hero.completed')} />
           </Suspense>
         }
@@ -225,7 +226,7 @@ const TONES = {
 function IconBadge({ icon, tone }: { icon: ReactNode; tone: keyof typeof TONES }) {
   return (
     <span
-      className={`flex size-[72px] items-center justify-center rounded-full text-white ${TONES[tone]}`}
+      className={cx('flex size-18 items-center justify-center rounded-full text-white', TONES[tone])}
       aria-hidden="true"
     >
       {icon}
@@ -327,13 +328,13 @@ function PaymentSection({ order, polling }: { order: Order; polling: OrderPollin
       <div className="flex flex-col gap-5">
         {methods.isPending ? (
           <div className="grid gap-2 sm:grid-cols-2" aria-busy="true">
-            <div className="h-[66px] shimmer rounded-[14px] bg-fill-quaternary" />
-            <div className="h-[66px] shimmer rounded-[14px] bg-fill-quaternary" />
+            <div className="h-16.5 shimmer rounded-tile bg-fill-quaternary" />
+            <div className="h-16.5 shimmer rounded-tile bg-fill-quaternary" />
           </div>
         ) : methods.isError ? (
           <FormError message={errorMessage(methods.error)} />
         ) : list.length === 0 ? (
-          <EmptyState compact title={t('pay.noMethods')} description={t('pay.noMethodsHint')} />
+          <EmptyState size="sm" title={t('pay.noMethods')} description={t('pay.noMethodsHint')} />
         ) : (
           <PaymentPicker
             methods={list}
@@ -347,12 +348,14 @@ function PaymentSection({ order, polling }: { order: Order; polling: OrderPollin
           <CheckoutResultView result={result} amount={amount} onCheckNow={() => check.mutate()} />
         ) : null}
         <FormError message={error} />
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t-[0.5px] border-hairline pt-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 hairline-t pt-4">
           <div>
             <p className="text-footnote text-label-secondary">
               {fee > 0 ? t('pay.amountWithFee') : t('pay.amount')}
             </p>
-            <SiteMoney cents={amount} className="text-title2 text-label" />
+            <p className="text-title2 text-label">
+              <SiteMoney cents={amount} />
+            </p>
           </div>
           <Button
             size="lg"

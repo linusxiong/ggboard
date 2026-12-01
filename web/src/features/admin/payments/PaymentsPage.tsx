@@ -124,7 +124,7 @@ export function PaymentsPage() {
       {payments.isPending ? (
         <div className="surface-card flex flex-col gap-3 p-4" aria-busy="true">
           {[0, 1, 2].map((i) => (
-            <Skeleton key={i} className="h-14 w-full rounded-[12px]" />
+            <Skeleton key={i} className="h-14 w-full rounded-xl" />
           ))}
         </div>
       ) : list.length === 0 ? (

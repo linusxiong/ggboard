@@ -1,6 +1,6 @@
 import { screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { makePlan } from '@/features/shop/testing'
+import { makePlan } from '@/test/app'
 import { GUEST_CONFIG, mockApi, renderAt, resetStores, signIn } from './fe1-helpers'
 
 describe('landing plans', () => {

@@ -98,11 +98,13 @@ export function TelegramActions({
 
   return (
     <section aria-labelledby="telegram-actions" className="flex flex-col gap-2">
-      <TitleWithHelp help={t('telegram.help')} subject={t('telegram.title')} className="px-1">
-        <h3 id="telegram-actions" className="text-headline text-label">
-          {t('telegram.title')}
-        </h3>
-      </TitleWithHelp>
+      <div className="px-1">
+        <TitleWithHelp help={t('telegram.help')} subject={t('telegram.title')}>
+          <h3 id="telegram-actions" className="text-headline text-label">
+            {t('telegram.title')}
+          </h3>
+        </TitleWithHelp>
+      </div>
       <div className="surface-card flex flex-col gap-3 px-5 py-4 sm:px-6">
         <div className="flex flex-wrap gap-2">
           <Button

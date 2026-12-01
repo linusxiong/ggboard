@@ -8,7 +8,7 @@ interface TrafficRingProps {
   /** Bytes total (`transfer_enable`). 0 = no quota. */
   total: number
   /** Diameter in px. */
-  size?: number
+  size?: 104 | 112
   className?: string
 }
 

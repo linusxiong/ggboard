@@ -17,9 +17,10 @@ import type { AgeKey, SubscriptionFormatInfo } from '@/lib/api/types'
 import { createAgeKey, deleteAgeKey, setAgeEnabled } from '@/lib/api/user'
 import { errorMessage } from '@/lib/errors'
 import { toast } from '@/lib/toast'
-import { ageClients, ageSnippet } from './accessLog'
-import { Toggle } from './controls'
-import { ageKeyKey, ageKeyQuery, isMissing } from './queries'
+import { ageClients, ageSnippet } from '@/lib/accessLog'
+import { Toggle } from '@/components/form/controls'
+import { isMissing } from '@/lib/errors'
+import { ageKeyKey, ageKeyQuery } from './queries'
 
 /** `AGE-SECRET-KEY-1QQQ…` → `AGE-SECRET-KEY-1` + dots (nothing secret is rendered). */
 const maskSecret = (key: string) => `${key.slice(0, 'AGE-SECRET-KEY-1'.length)}${'•'.repeat(24)}`
@@ -136,7 +137,7 @@ export function AgeCard({
     <section className="surface-card flex min-w-0 flex-col gap-4 p-6" aria-labelledby="age-title">
       <div className="flex items-start gap-3">
         <span
-          className="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-fill-tertiary text-label-secondary"
+          className="flex size-9 shrink-0 items-center justify-center rounded-input bg-fill-tertiary text-label-secondary"
           aria-hidden="true"
         >
           <Lock className="size-5" />
@@ -154,11 +155,11 @@ export function AgeCard({
       </div>
 
       {unsupported ? (
-        <p className="rounded-[12px] bg-fill-quaternary px-4 py-3 text-subhead text-label-secondary">
+        <p className="rounded-xl bg-fill-quaternary px-4 py-3 text-subhead text-label-secondary">
           {t('age.unavailable')}
         </p>
       ) : query.isPending ? (
-        <div className="h-28 shimmer rounded-[12px] bg-fill-quaternary" aria-busy="true" />
+        <div className="h-28 shimmer rounded-xl bg-fill-quaternary" aria-busy="true" />
       ) : query.isError ? (
         <div role="alert" className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-subhead text-label-red">{errorMessage(query.error)}</p>
@@ -167,7 +168,7 @@ export function AgeCard({
           </Button>
         </div>
       ) : !hasKey || !key ? (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] bg-fill-quaternary px-4 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-fill-quaternary px-4 py-3">
           <p className="text-subhead text-label">{t('age.noKey')}</p>
           <Button size="sm" isPending={create.isPending} onPress={() => create.mutate(false)}>
             <KeyRound className="size-4" aria-hidden="true" />
@@ -256,7 +257,7 @@ export function AgeCard({
 
       {unsupported ? null : (
         <>
-          <details className="group rounded-[12px] bg-fill-quaternary px-4 py-3">
+          <details className="group rounded-xl bg-fill-quaternary px-4 py-3">
             <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-subhead font-medium text-label [&::-webkit-details-marker]:hidden">
               {t('age.howto')}
               <ChevronDown
@@ -280,7 +281,7 @@ export function AgeCard({
                 <pre
                   tabIndex={0}
                   aria-label={t('age.snippet')}
-                  className="overflow-x-auto rounded-[10px] bg-elevated p-3 font-mono text-caption leading-relaxed text-label"
+                  className="overflow-x-auto rounded-input bg-elevated p-3 font-mono text-caption leading-relaxed text-label"
                 >
                   {ageSnippet(subscribeUrl)}
                 </pre>

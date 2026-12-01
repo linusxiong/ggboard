@@ -102,7 +102,7 @@ export function PreviewPanel({ name, draft }: PreviewPanelProps) {
             </p>
             <div
               className={cx(
-                'overflow-hidden rounded-[14px] border-[0.5px] border-hairline transition-opacity duration-200',
+                'overflow-hidden rounded-tile hairline transition-opacity duration-200',
                 preview.isPlaceholderData && 'opacity-60',
               )}
               aria-busy={updating || undefined}
@@ -114,10 +114,10 @@ export function PreviewPanel({ name, draft }: PreviewPanelProps) {
                   // Empty sandbox: no scripts, forms, popups, navigation or same-origin access.
                   sandbox=""
                   referrerPolicy="no-referrer"
-                  className="block h-[min(75dvh,760px)] min-h-[560px] w-full bg-canvas"
+                  className="block h-[min(75dvh,760px)] min-h-140 w-full bg-canvas"
                 />
               ) : (
-                <pre className="h-[min(75dvh,760px)] min-h-[560px] overflow-auto bg-elevated-secondary p-4 font-mono text-footnote leading-5 whitespace-pre-wrap break-words text-label">
+                <pre className="h-[min(75dvh,760px)] min-h-140 overflow-auto bg-elevated-secondary p-4 font-mono text-footnote leading-5 whitespace-pre-wrap break-words text-label">
                   {shown.text}
                 </pre>
               )}
@@ -126,7 +126,7 @@ export function PreviewPanel({ name, draft }: PreviewPanelProps) {
         ) : preview.isError ? null : (
           <div className="flex flex-col gap-3" aria-busy="true">
             <Skeleton className="h-5 w-2/3 rounded" />
-            <Skeleton className="h-[560px] w-full rounded-[14px]" />
+            <Skeleton className="h-140 w-full rounded-tile" />
           </div>
         )}
       </div>

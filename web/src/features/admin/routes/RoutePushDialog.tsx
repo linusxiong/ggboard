@@ -122,7 +122,7 @@ export function RoutePushDialog({ route, nodes, isOpen, onOpenChange }: RoutePus
                 {count > 0 && withdrawn > 0 ? (
                   <p
                     role="status"
-                    className="rounded-[10px] bg-warning-soft px-3 py-2 text-footnote text-label-orange-soft"
+                    className="rounded-input bg-warning-soft px-3 py-2 text-footnote text-label-orange-soft"
                   >
                     {t('routes.push.withdrawNote', { count: withdrawn })}
                   </p>

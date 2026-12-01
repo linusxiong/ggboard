@@ -3,13 +3,16 @@
   // Oxlint replaces ESLint here (see README, Tooling notes). Type-aware rules run on oxlint-tsgolint, which is built on the
   // same TypeScript 7 compiler as `tsc`. Everything in the three categories below is on for the plugins that fit this
   // stack; `rules` adds what the old ESLint presets enabled from other categories and switches off what cannot be on.
+  "extends": ["./node_modules/outtrue/configs/all.json"],
   "options": {
     "typeAware": true,
     "reportUnusedDisableDirectives": "warn"
   },
   "plugins": ["typescript", "unicorn", "oxc", "react", "import", "jsx-a11y", "promise", "vitest"],
   // The TanStack Query rules have no native port, so they run as a JS plugin. JS plugins get no type information, which
-  // leaves out `@tanstack/query/no-void-query-fn` (it would silently check nothing).
+  // leaves out `@tanstack/query/no-void-query-fn` (it would silently check nothing). The design-system rules (outtrue, also
+  // a JS plugin) come in through `extends`: every rule of its `all` config, set up for this tree under `settings` and in
+  // `rules` below (README, Tooling notes).
   "jsPlugins": ["@tanstack/eslint-plugin-query"],
   "categories": {
     "correctness": "error",
@@ -20,6 +23,12 @@
     "builtin": true,
     "es2023": true,
     "browser": true
+  },
+  "settings": {
+    "design-system": {
+      "functions": ["cx", "cn", "tv"],
+      "primitives": "src/components"
+    }
   },
   "ignorePatterns": ["dist", "coverage", ".lighthouseci", ".heroui-css", "src/routeTree.gen.ts"],
   "rules": {
@@ -43,6 +52,21 @@
     "react/only-export-components": ["warn", { "allowConstantExport": true, "allowExportNames": ["Route"] }],
     "react/rules-of-hooks": "error",
     "react/unsupported-syntax": "warn",
+
+    // outtrue: `src/components` holds the primitives; each folder of `src/features` is a surface. `single-export-default`
+    // is in 0.3.0's `all` but was withdrawn in 0.3.1 (it contradicts `import/no-default-export`): delete this line
+    // when upgrading past 0.3.0.
+    "design-system/single-export-default": "off",
+    "design-system/known-tokens": [
+      "error",
+      { "theme": ["src/styles/theme.css", "node_modules/@heroui/styles/dist/themes/default/index.css"] }
+    ],
+    "design-system/no-cross-surface-imports": ["error", { "surfaces": ["src/features"] }],
+    "design-system/one-way-imports": [
+      "error",
+      { "layers": ["src/components", "src/features", "src/routes"] }
+    ],
+    "design-system/index-in-sync": ["error", { "index": "src/components/INDEX.md" }],
 
     "@tanstack/query/exhaustive-deps": "error",
     "@tanstack/query/infinite-query-property-order": "error",

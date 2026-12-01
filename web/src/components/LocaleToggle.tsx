@@ -3,8 +3,8 @@ import { NativeButton } from '@/components/native/NativeButton'
 import { useT } from '@/i18n'
 import { useUiStore } from '@/stores/ui'
 
-/** Switches between the two bundled locales; the visible text is the target language. */
-export function LocaleToggle({ className, compact = false }: { className?: string; compact?: boolean }) {
+/** Icon button that switches between the two bundled locales; its name says the target language. */
+export function LocaleToggle({ className }: { className?: string }) {
   const t = useT('core')
   const locale = useUiStore((s) => s.locale)
   const setLocale = useUiStore((s) => s.setLocale)
@@ -13,14 +13,13 @@ export function LocaleToggle({ className, compact = false }: { className?: strin
     <NativeButton
       variant="ghost"
       size="sm"
-      iconOnly={compact}
-      aria-label={compact ? `${t('locale.toggle')}: ${t(`locale.${next}`)}` : undefined}
+      iconOnly
+      aria-label={`${t('locale.toggle')}: ${t(`locale.${next}`)}`}
       title={t('locale.toggle')}
       onClick={() => setLocale(next)}
       className={className}
     >
-      <Languages className="size-[18px]" aria-hidden="true" />
-      {compact ? null : <span lang={next}>{t(`locale.${next}`)}</span>}
+      <Languages className="size-4.5" aria-hidden="true" />
     </NativeButton>
   )
 }

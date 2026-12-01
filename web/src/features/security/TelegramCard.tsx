@@ -12,7 +12,8 @@ import { CopyButton } from '@/components/CopyButton'
 import { confirm } from '@/components/feedback/confirm'
 import { ModalClose } from '@/components/feedback/ModalClose'
 import { TitleWithHelp } from '@/components/HelpTip'
-import { isMissing, telegramKey, telegramQuery } from '@/features/subscription/queries'
+import { telegramKey, telegramQuery } from '@/lib/api/queries'
+import { isMissing } from '@/lib/errors'
 import { useT } from '@/i18n'
 import { isApiError } from '@/lib/api/client'
 import type { TelegramBindCode, TelegramStatus } from '@/lib/api/types'
@@ -68,7 +69,7 @@ export function TelegramCard() {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 items-start gap-3">
           <span
-            className="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-fill-tertiary text-label-secondary"
+            className="flex size-9 shrink-0 items-center justify-center rounded-input bg-fill-tertiary text-label-secondary"
             aria-hidden="true"
           >
             <Send className="size-5" />
@@ -113,13 +114,13 @@ export function TelegramCard() {
       </div>
 
       {data && data.enabled === false && !data.bound ? (
-        <p className="rounded-[12px] bg-fill-quaternary px-4 py-3 text-subhead text-label-secondary">
+        <p className="rounded-xl bg-fill-quaternary px-4 py-3 text-subhead text-label-secondary">
           {t('telegram.disabled')}
         </p>
       ) : null}
 
       {status.isPending ? (
-        <div className="h-8 shimmer rounded-[10px] bg-fill-quaternary" aria-busy="true" />
+        <div className="h-8 shimmer rounded-input bg-fill-quaternary" aria-busy="true" />
       ) : status.isError ? (
         <div role="alert" className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-footnote text-label-red">{errorMessage(status.error)}</p>
@@ -226,9 +227,7 @@ function BindDialog({
             ) : (
               <>
                 <p className="text-subhead text-label">{t('telegram.step1', { bot })}</p>
-                <Suspense
-                  fallback={<div className="size-[176px] shimmer rounded-[12px] bg-fill-quaternary" />}
-                >
+                <Suspense fallback={<div className="size-44 shimmer rounded-xl bg-fill-quaternary" />}>
                   <QRCode value={code.deep_link} size={176} label={t('telegram.qrLabel')} />
                 </Suspense>
                 <a

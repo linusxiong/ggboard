@@ -92,7 +92,7 @@ export function LineChart(props: LineChartProps) {
               height={height}
               viewBox={`0 0 ${width} ${height}`}
               className={cx(
-                'block touch-pan-y overflow-visible rounded-[8px] outline-offset-2 transition-opacity duration-200 focus-visible:outline-2 focus-visible:outline-focus',
+                'block touch-pan-y overflow-visible rounded-lg outline-offset-2 transition-opacity duration-200 focus-visible:outline-2 focus-visible:outline-focus',
                 isFetching && 'opacity-60',
               )}
               onPointerMove={onPointerMove}

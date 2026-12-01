@@ -53,13 +53,15 @@ export function EmailCodeButton({ purpose, getEmail, captcha, onSent, onResult }
   return (
     <NativeButton
       variant="secondary"
-      className="h-auto min-w-[7.5rem] shrink-0 whitespace-nowrap tabular-nums"
+      className="h-auto min-w-30 shrink-0"
       // Not `disabled`: the button has focus when the cooldown starts and must keep it.
       aria-disabled={remaining > 0}
       pending={pending}
       onClick={() => void send()}
     >
-      {remaining > 0 ? t('code.resend', { seconds: remaining }) : t('code.send')}
+      <span className="whitespace-nowrap tabular-nums">
+        {remaining > 0 ? t('code.resend', { seconds: remaining }) : t('code.send')}
+      </span>
     </NativeButton>
   )
 }

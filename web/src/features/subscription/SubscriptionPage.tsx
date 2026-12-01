@@ -14,7 +14,7 @@ import { TitleWithHelp } from '@/components/HelpTip'
 import { PageShell } from '@/components/PageShell'
 import { confirm } from '@/components/feedback/confirm'
 import { SegmentedTabs } from '@/components/SegmentedControl'
-import { QueryStatus } from '@/features/dashboard/QueryStatus'
+import { QueryStatus } from '@/components/QueryStatus'
 import { useT } from '@/i18n'
 import { guestConfigQuery, qk, subscriptionQuery, userCatalogQuery, userNodesQuery } from '@/lib/api/queries'
 import type { NodeOperations, RuleProfile, RuleProfileSummary } from '@/lib/api/types'
@@ -109,7 +109,7 @@ export function SubscriptionPage() {
   return (
     <PageShell title={t('title')} help={t('subtitle')}>
       {list.isPending ? (
-        <div className="h-10 shimmer rounded-[12px] bg-fill-quaternary" aria-busy="true" />
+        <div className="h-10 shimmer rounded-xl bg-fill-quaternary" aria-busy="true" />
       ) : null}
       {supportsProfiles ? (
         <ProfileTabs
@@ -249,7 +249,7 @@ function ProfileEditors({
           <section className="surface-card flex flex-col gap-4 p-6" aria-labelledby="preview-title">
             <div className="flex min-w-0 items-center gap-3">
               <span
-                className="flex size-8 items-center justify-center rounded-[10px] bg-fill-tertiary text-label-secondary"
+                className="flex size-8 items-center justify-center rounded-input bg-fill-tertiary text-label-secondary"
                 aria-hidden="true"
               >
                 <FileCode2 className="size-4" />
@@ -263,7 +263,7 @@ function ProfileEditors({
                 </h2>
               </TitleWithHelp>
             </div>
-            <Suspense fallback={<div className="h-48 shimmer rounded-[12px] bg-fill-quaternary" />}>
+            <Suspense fallback={<div className="h-48 shimmer rounded-xl bg-fill-quaternary" />}>
               <PreviewPanel
                 profile={active.is_default || !active.slug ? override || undefined : active.slug}
               />

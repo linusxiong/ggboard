@@ -164,7 +164,7 @@ export function RankingCards({ fmt, serverDay, zone, overviewLoading }: RankingC
           <h2 className="text-title3 text-label">{t('sections.ranking')}</h2>
         </TitleWithHelp>
         <div className="flex flex-wrap items-end gap-3">
-          <label className="flex flex-col gap-1.5 text-[0.8125rem] leading-[1.125rem] font-semibold text-label-secondary">
+          <label className="flex flex-col gap-1.5 text-footnote font-semibold text-label-secondary">
             {t('rankingDate')}
             <input
               type="date"
@@ -211,7 +211,7 @@ export function RankingCards({ fmt, serverDay, zone, overviewLoading }: RankingC
             isLoading={nodes.isPending}
             isFetching={nodes.isFetching && !nodes.isPending}
             getRowId={(r) => String(r.node_id)}
-            emptyState={<EmptyState compact icon={<ChartNoAxesColumn />} title={t('empty')} />}
+            emptyState={<EmptyState size="sm" icon={<ChartNoAxesColumn />} title={t('empty')} />}
           />
         </div>
         <div className="flex flex-col gap-2">
@@ -223,7 +223,7 @@ export function RankingCards({ fmt, serverDay, zone, overviewLoading }: RankingC
             isLoading={users.isPending}
             isFetching={users.isFetching && !users.isPending}
             getRowId={(r) => String(r.user_id)}
-            emptyState={<EmptyState compact icon={<ChartNoAxesColumn />} title={t('empty')} />}
+            emptyState={<EmptyState size="sm" icon={<ChartNoAxesColumn />} title={t('empty')} />}
           />
         </div>
       </div>

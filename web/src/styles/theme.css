@@ -60,6 +60,16 @@
   --text-caption2: 0.6875rem;
   --text-caption2--line-height: 0.8125rem;
   --text-caption2--letter-spacing: 0.006em;
+  /* Tab bar item label (10 pt) */
+  --text-tab: 0.625rem;
+  --text-tab--line-height: 0.75rem;
+  /* Landing hero headline: 40 px, 64 px from `sm` */
+  --text-hero: 2.5rem;
+  --text-hero--line-height: 1.08;
+  --text-hero--letter-spacing: -0.02em;
+  --text-hero-lg: 4rem;
+  --text-hero-lg--line-height: 1.08;
+  --text-hero-lg--letter-spacing: -0.02em;
 
   /* Radii */
   --radius-card: 20px;
@@ -67,6 +77,12 @@
   --radius-button: 12px;
   --radius-input: 10px;
   --radius-inner: 12px;
+  --radius-tile: 14px; /* inset panel inside a card (fill-quaternary blocks, option tiles) */
+  --radius-bubble: 18px; /* ticket chat bubble */
+
+  /* Brand mark (fixed in both themes) */
+  --color-logo-blue: #0a84ff;
+  --color-logo-indigo: #5e5ce6;
 
   /* Page content width (1120 px) → `max-w-page` */
   --container-page: 70rem;

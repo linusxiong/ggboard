@@ -6,6 +6,7 @@
 import { MonitorSmartphone, Route as RouteIcon, ShieldCheck } from './icons'
 import { SpotlightCard, WhenIdle } from '@/components/effects'
 import { useT } from '@/i18n'
+import { cx } from '@/lib/cn'
 import { useResolvedTheme } from '@/lib/theme'
 
 const FEATURES = [
@@ -14,7 +15,7 @@ const FEATURES = [
   { key: 'clients', icon: MonitorSmartphone, tint: 'bg-system-green' },
 ] as const
 
-export function Features() {
+export function FeatureGrid() {
   const t = useT('landing')
   const theme = useResolvedTheme()
   return (
@@ -27,7 +28,7 @@ export function Features() {
           const body = (
             <>
               <span
-                className={`mb-4 flex size-10 items-center justify-center rounded-[12px] text-white ${tint}`}
+                className={cx('mb-4 flex size-10 items-center justify-center rounded-xl text-white', tint)}
                 aria-hidden="true"
               >
                 <Icon className="size-5" />
@@ -43,7 +44,7 @@ export function Features() {
                   <div className="surface-card relative isolate h-full overflow-hidden p-6">{body}</div>
                 }
               >
-                <SpotlightCard theme={theme} className="surface-card h-full !rounded-card !p-6">
+                <SpotlightCard theme={theme} variant="surface" className="h-full">
                   {body}
                 </SpotlightCard>
               </WhenIdle>

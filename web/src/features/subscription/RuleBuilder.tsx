@@ -20,7 +20,7 @@ import { cx } from '@/lib/cn'
 import { errorMessage } from '@/lib/errors'
 import { isImeEnter } from '@/lib/ime'
 import { toast } from '@/lib/toast'
-import { OptionSelect, SectionTitle, Toggle, type Option } from './controls'
+import { OptionSelect, SectionTitle, Toggle, type Option } from '@/components/form/controls'
 import {
   addGroup,
   applyTemplate,
@@ -169,7 +169,7 @@ export function RuleBuilder({
       </TitleWithHelp>
 
       {readOnly ? (
-        <div className="flex items-start gap-3 rounded-[12px] bg-fill-quaternary px-4 py-3" role="note">
+        <div className="flex items-start gap-3 rounded-xl bg-fill-quaternary px-4 py-3" role="note">
           <Lock className="mt-0.5 size-4 shrink-0 text-label-secondary" aria-hidden="true" />
           <p className="text-subhead text-label">{t('builder.readOnly')}</p>
         </div>
@@ -187,7 +187,7 @@ export function RuleBuilder({
               <label
                 key={tpl.id}
                 className={cx(
-                  'pressable flex cursor-pointer flex-col gap-1 rounded-[14px] border p-4',
+                  'pressable flex cursor-pointer flex-col gap-1 rounded-tile border p-4',
                   'has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-focus',
                   selected ? 'border-tint bg-accent-soft' : 'border-hairline hover:bg-fill-quaternary',
                   readOnly && 'cursor-default opacity-70',
@@ -235,7 +235,7 @@ export function RuleBuilder({
               <div
                 key={id}
                 className={cx(
-                  'flex flex-col gap-2 rounded-[14px] border p-4 transition-colors',
+                  'flex flex-col gap-2 rounded-tile border p-4 transition-colors',
                   'has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-focus',
                   selected ? 'border-tint bg-accent-soft' : 'border-hairline',
                 )}
@@ -295,7 +295,7 @@ export function RuleBuilder({
                 {t('builder.usedSources')}
               </h4>
             </TitleWithHelp>
-            <ul className="inset-group bg-fill-quaternary!" aria-labelledby="src-used-title">
+            <ul className="inset-group inset-group-fill" aria-labelledby="src-used-title">
               {usedSources.map((row) => (
                 <li
                   key={row.clients.join()}
@@ -336,7 +336,7 @@ export function RuleBuilder({
             <h4 className="px-1 text-footnote font-semibold uppercase tracking-wide text-label-secondary">
               {t(`bands.${band}`)}
             </h4>
-            <ul className="inset-group bg-fill-quaternary!">
+            <ul className="inset-group inset-group-fill">
               {items.map((category) => (
                 <CategoryRow
                   key={category.id}
@@ -594,7 +594,7 @@ function GroupEditor({
   }
 
   return (
-    <li className="flex flex-col gap-3 rounded-[14px] bg-fill-quaternary p-4" aria-labelledby={`${id}-name`}>
+    <li className="flex flex-col gap-3 rounded-tile bg-fill-quaternary p-4" aria-labelledby={`${id}-name`}>
       <div className="flex flex-wrap items-start gap-3">
         <TextField
           value={name}

@@ -3,7 +3,7 @@ import { act, renderHook } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { qk } from '@/lib/api/queries'
-import { callsTo, mockApi } from '@/features/shop/testing'
+import { callsTo, mockApi } from '@/test/app'
 import { POLL_INTERVAL_MS, POLL_WINDOW_MS, useOrderPolling } from './useOrderPolling'
 
 function setup(statuses: number[]) {

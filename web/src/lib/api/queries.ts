@@ -345,3 +345,10 @@ export const adminMailTemplatePreviewQuery = (name: string, draft: MailTemplateD
     staleTime: 5 * MINUTE,
     retry: false,
   })
+
+// ---------------------------------------------------------------- telegram (subscription + security pages)
+
+export const telegramKey = () => [...userKeys.all, 'telegram'] as const
+
+export const telegramQuery = () =>
+  queryOptions({ queryKey: telegramKey(), queryFn: ({ signal }) => userApi.telegram(signal) })

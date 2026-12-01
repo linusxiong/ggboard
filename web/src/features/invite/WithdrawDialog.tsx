@@ -16,9 +16,9 @@ import { isApiError, userApi } from '@/lib/api'
 import { qk } from '@/lib/api/queries'
 import type { ID } from '@/lib/api/types'
 import { buttonClass } from '@/lib/button'
-import { useFormatMoney } from '@/features/shop/site'
+import { useFormatMoney } from '@/hooks/useSite'
 import { WITHDRAW_METHOD_SUGGESTIONS } from './inviteLink'
-import { findOpenTicket } from '@/features/tickets/openTicket'
+import { findOpenTicket } from '@/lib/openTicket'
 
 interface WithdrawDialogProps {
   isOpen: boolean

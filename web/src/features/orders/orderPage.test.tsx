@@ -2,7 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Order } from '@/lib/api/types'
-import { bodyOf, callsTo, mockApi, renderApp, resetApp, testUser } from '@/features/shop/testing'
+import { bodyOf, callsTo, mockApi, renderApp, resetApp, testUser } from '@/test/app'
 import { redirectToGateway } from './redirect'
 
 vi.mock('./redirect', () => ({ redirectToGateway: vi.fn(() => true) }))

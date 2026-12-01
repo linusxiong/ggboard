@@ -11,7 +11,7 @@ import { useT } from '@/i18n'
 import { qk } from '@/lib/api/queries'
 import { previewSubscription } from '@/lib/api/user'
 import { errorMessage } from '@/lib/errors'
-import { OptionSelect } from './controls'
+import { OptionSelect } from '@/components/form/controls'
 
 const PREVIEW_CLIENTS = [
   { value: 'clash-meta', label: 'Clash Meta / mihomo' },
@@ -66,7 +66,7 @@ export default function PreviewPanel({ profile }: { profile?: string | undefined
         ) : null}
       </div>
       {query.isError ? (
-        <p role="alert" className="rounded-[12px] bg-fill-quaternary px-4 py-3 text-subhead text-label-red">
+        <p role="alert" className="rounded-xl bg-fill-quaternary px-4 py-3 text-subhead text-label-red">
           {errorMessage(query.error)}
         </p>
       ) : (
@@ -74,7 +74,7 @@ export default function PreviewPanel({ profile }: { profile?: string | undefined
           aria-label={t('preview.output', { client })}
           aria-busy={query.isPending || undefined}
           tabIndex={0}
-          className="max-h-[28rem] min-h-40 overflow-auto rounded-[12px] bg-fill-quaternary p-4 font-mono text-caption leading-relaxed text-label"
+          className="max-h-112 min-h-40 overflow-auto rounded-xl bg-fill-quaternary p-4 font-mono text-caption leading-relaxed text-label"
         >
           {query.isPending ? t('common:states.loading') : shown || t('preview.empty')}
         </pre>

@@ -11,8 +11,8 @@ import { PageShell } from '@/components/PageShell'
 import { StatCard } from '@/components/StatCard'
 import { CodesList } from '@/features/invite/CodesList'
 import { InviteLinkCard } from '@/features/invite/InviteLinkCard'
-import { useFormatMoney } from '@/features/shop/site'
-import { SiteMoney } from '@/features/shop/SiteMoney'
+import { useFormatMoney } from '@/hooks/useSite'
+import { SiteMoney } from '@/components/SiteMoney'
 import { loadNamespaces, type TFunction, useT } from '@/i18n'
 import * as userApi from '@/lib/api/user'
 import { commissionsQuery, inviteQuery, qk } from '@/lib/api/queries'
@@ -62,7 +62,11 @@ function commissionColumns(t: TFunction) {
       header: t('history.commission'),
       enableSorting: false,
       meta: { align: 'end' },
-      cell: (c) => <SiteMoney cents={c.getValue()} className="font-semibold text-label-green" />,
+      cell: (c) => (
+        <span className="font-semibold text-label-green">
+          <SiteMoney cents={c.getValue()} />
+        </span>
+      ),
     }),
     col.accessor('created_at', {
       header: t('history.date'),
@@ -150,7 +154,7 @@ function InvitePage() {
         <section className="surface-card flex flex-col gap-4 p-5" aria-labelledby="wallet-title">
           <div className="flex items-center gap-3">
             <span
-              className="flex size-9 items-center justify-center rounded-[10px] bg-system-green text-white"
+              className="flex size-9 items-center justify-center rounded-input bg-system-green text-white"
               aria-hidden="true"
             >
               <Wallet className="size-5" />
@@ -161,7 +165,9 @@ function InvitePage() {
               </h2>
             </TitleWithHelp>
           </div>
-          <SiteMoney cents={commission} className="text-large-title text-label" />
+          <p className="text-large-title text-label">
+            <SiteMoney cents={commission} />
+          </p>
           <div className="mt-auto flex flex-wrap gap-2">
             <Button variant="secondary" isDisabled={commission <= 0} onPress={() => setDialog('transfer')}>
               <ArrowRightLeft className="size-4" aria-hidden="true" />
@@ -201,12 +207,12 @@ function InvitePage() {
           emptyState={
             history.isError ? (
               <EmptyState
-                compact
+                size="sm"
                 title={t('common:states.error')}
                 description={errorMessage(history.error)}
               />
             ) : (
-              <EmptyState compact title={t('history.empty')} description={t('history.emptyHint')} />
+              <EmptyState size="sm" title={t('history.empty')} description={t('history.emptyHint')} />
             )
           }
         />

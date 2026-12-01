@@ -8,7 +8,7 @@ import type { RulesetCatalogFull, SettingDef } from '@/lib/api/types'
 import { ComboInput } from './inputs/ComboInput'
 import { NumberInput, SelectInput, SwitchInput, TextAreaInput, TextInput } from './inputs/Controlled'
 import { SecretInput } from './inputs/SecretInput'
-import { TagInput } from './inputs/TagInput'
+import { TagListInput } from './inputs/TagListInput'
 import { DEPENDS_ON, UNITS } from './layout'
 import { randomToken } from './settingsMeta'
 import { UrlListEditor } from './UrlListEditor'
@@ -90,7 +90,7 @@ export function SettingField({ def, value, onChange, error, ctx }: SettingFieldP
       return <SwitchInput {...common} value={value !== true} onChange={(open) => onChange(!open)} />
     case 'email_whitelist_suffix':
       return (
-        <TagInput
+        <TagListInput
           {...common}
           value={strings(value)}
           onChange={onChange}
@@ -216,7 +216,7 @@ export function SettingField({ def, value, onChange, error, ctx }: SettingFieldP
       )
     case 'telegram_admin_chat_ids':
       return (
-        <TagInput
+        <TagListInput
           {...common}
           value={strings(value)}
           onChange={onChange}
@@ -313,7 +313,7 @@ export function SettingField({ def, value, onChange, error, ctx }: SettingFieldP
               aria-label={t('keys.frontend_accent.picker')}
               value={/^#[0-9a-fA-F]{6}$/.test(str(value)) ? str(value) : '#007aff'}
               onChange={(e) => onChange(e.target.value.toUpperCase())}
-              className="size-7 cursor-pointer rounded-[8px] border-0 bg-transparent p-0"
+              className="size-7 cursor-pointer rounded-lg border-0 bg-transparent p-0"
             />
           }
         />
@@ -353,7 +353,12 @@ export function SettingField({ def, value, onChange, error, ctx }: SettingFieldP
           />
         )
       return (
-        <TagInput {...common} value={strings(value)} onChange={onChange} monospace={MONO_KEYS.has(def.key)} />
+        <TagListInput
+          {...common}
+          value={strings(value)}
+          onChange={onChange}
+          monospace={MONO_KEYS.has(def.key)}
+        />
       )
     case 'json':
       return (

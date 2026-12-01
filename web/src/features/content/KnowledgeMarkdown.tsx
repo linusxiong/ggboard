@@ -40,8 +40,8 @@ function loadRenderer(): Promise<Renderer> {
 
 /** Utility classes for the gated-content callout (`<div class="knowledge-no-access">`). */
 const NO_ACCESS = cx(
-  '[&_.knowledge-no-access]:my-4 [&_.knowledge-no-access]:rounded-[14px] [&_.knowledge-no-access]:border-[0.5px]',
-  '[&_.knowledge-no-access]:border-hairline [&_.knowledge-no-access]:bg-fill-quaternary [&_.knowledge-no-access]:px-4',
+  '[&_.knowledge-no-access]:my-4 [&_.knowledge-no-access]:rounded-tile [&_.knowledge-no-access]:hairline',
+  '[&_.knowledge-no-access]:bg-fill-quaternary [&_.knowledge-no-access]:px-4',
   '[&_.knowledge-no-access]:py-3 [&_.knowledge-no-access]:text-subhead [&_.knowledge-no-access]:text-label-secondary',
 )
 

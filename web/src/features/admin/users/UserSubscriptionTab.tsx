@@ -9,9 +9,9 @@ import { useQuery } from '@tanstack/react-query'
 import { KeyRound, RotateCw } from 'lucide-react'
 import { confirm } from '@/components/feedback/confirm'
 import { TitleWithHelp } from '@/components/HelpTip'
-import { AccessLogList } from '@/features/subscription/AccessLogList'
-import { recentIpCount, sortAccess } from '@/features/subscription/accessLog'
-import { isMissing } from '@/features/subscription/queries'
+import { AccessLogList } from '@/components/AccessLogList'
+import { recentIpCount, sortAccess } from '@/lib/accessLog'
+import { isMissing } from '@/lib/errors'
 import { useT } from '@/i18n'
 import * as adminApi from '@/lib/api/admin'
 import { qk } from '@/lib/api/queries'
@@ -19,7 +19,7 @@ import type { AdminUser } from '@/lib/api/types'
 import { errorMessage } from '@/lib/errors'
 import { toast } from '@/lib/toast'
 import { useAdminMutation } from '../shared/useAdminMutation'
-import { useNow } from '../shared/useNow'
+import { useNow } from '@/hooks/useNow'
 
 const userAccessLogKey = (id: number) => [...qk.admin.user(id), 'subscription-access'] as const
 const userAgeKey = (id: number) => [...qk.admin.user(id), 'subscription-age'] as const
@@ -93,7 +93,7 @@ export function UserSubscriptionTab({ user }: { user: AdminUser }) {
         {log.isPending ? (
           <div className="flex flex-col gap-2" aria-busy="true">
             {Array.from({ length: 3 }, (_, i) => (
-              <span key={i} className="block h-12 shimmer rounded-[10px] bg-fill-tertiary" />
+              <span key={i} className="block h-12 shimmer rounded-input bg-fill-tertiary" />
             ))}
           </div>
         ) : log.isError ? (
@@ -105,7 +105,7 @@ export function UserSubscriptionTab({ user }: { user: AdminUser }) {
         ) : (
           <AccessLogList
             entries={entries}
-            className="inset-group max-h-[28rem] overflow-auto"
+            variant="scroll"
             labels={{
               list: t('subscription.accessLog'),
               ip: t('subscription.ip'),
@@ -131,7 +131,7 @@ export function UserSubscriptionTab({ user }: { user: AdminUser }) {
             ) : null}
           </h3>
           {hasAgeKey ? (
-            <dl className="rounded-[12px] bg-fill-quaternary px-4 py-3">
+            <dl className="rounded-xl bg-fill-quaternary px-4 py-3">
               <dt className="text-footnote text-label-secondary">{t('subscription.publicKey')}</dt>
               <dd className="break-all font-mono text-footnote text-label">{age.data.public_key}</dd>
             </dl>

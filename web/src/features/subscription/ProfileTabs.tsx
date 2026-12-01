@@ -25,7 +25,7 @@ import {
 } from '@/lib/api/user'
 import { errorMessage } from '@/lib/errors'
 import { toast } from '@/lib/toast'
-import { OptionSelect } from './controls'
+import { OptionSelect } from '@/components/form/controls'
 import { MAX_PROFILES, profileIssues, suggestSlug, tabKey } from './profiles'
 import { profileKey, profilesKey } from './queries'
 

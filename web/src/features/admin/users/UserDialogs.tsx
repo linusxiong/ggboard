@@ -14,7 +14,7 @@ import type { AdminUserGenerateResult, AdminUserMailInput } from '@/lib/api/type
 import { toast } from '@/lib/toast'
 import { localInputToIso } from '../shared/datetime'
 import { downloadText, stampedName } from '../shared/download'
-import { DateTimeField } from '../shared/fields'
+import { DateTimeField } from '../shared/pickerFields'
 import { CONN_LIMIT_MAX } from '../shared/units'
 import { useAdminMutation } from '../shared/useAdminMutation'
 import { useSite } from '../shared/useSite'
@@ -343,7 +343,7 @@ export function GenerateUsersDialog({ isOpen, onOpenChange }: DialogProps) {
       }
     >
       {result ? (
-        <div role="status" className="flex flex-col gap-2 rounded-[14px] bg-fill-quaternary p-4">
+        <div role="status" className="flex flex-col gap-2 rounded-tile bg-fill-quaternary p-4">
           <p className="text-headline text-label">{t('generate.done', { count: result.count })}</p>
           <p className="text-subhead text-label-secondary">{t('generate.doneHint')}</p>
         </div>
@@ -459,7 +459,7 @@ export function MailUsersDialog({
         </>
       }
     >
-      <div className="flex flex-col gap-2 rounded-[14px] bg-fill-quaternary p-3">
+      <div className="flex flex-col gap-2 rounded-tile bg-fill-quaternary p-3">
         <p className="text-subhead text-label">
           {matching === undefined ? t('mail.recipientsUnknown') : t('mail.recipients', { count: matching })}
         </p>

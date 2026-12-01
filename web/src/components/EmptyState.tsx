@@ -9,22 +9,16 @@ interface EmptyStateProps {
   /** Action area (button/link). */
   action?: ReactNode
   className?: string
-  /** Compact variant for table bodies / cards. */
-  compact?: boolean
+  /** `sm` for table bodies / cards. */
+  size?: 'sm' | 'md'
 }
 
 /**
  * Empty / placeholder state in the style of Apple's ContentUnavailableView: a large secondary
  * symbol, a title, a short explanation and an optional action.
  */
-export function EmptyState({
-  title,
-  description,
-  icon,
-  action,
-  className,
-  compact = false,
-}: EmptyStateProps) {
+export function EmptyState({ title, description, icon, action, className, size = 'md' }: EmptyStateProps) {
+  const compact = size === 'sm'
   return (
     <div
       className={cx(

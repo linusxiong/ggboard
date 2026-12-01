@@ -10,16 +10,18 @@ import { RotateCw, ShieldCheck } from 'lucide-react'
 import { useState } from 'react'
 import { confirm } from '@/components/feedback/confirm'
 import { HelpTip, TitleWithHelp } from '@/components/HelpTip'
-import { useNow } from '@/features/admin/shared/useNow'
+import { useNow } from '@/hooks/useNow'
 import { useT } from '@/i18n'
 import { qk } from '@/lib/api/queries'
 import type { UserSubscription } from '@/lib/api/types'
 import { rotateSubscriptionToken } from '@/lib/api/user'
 import { errorMessage } from '@/lib/errors'
 import { toast } from '@/lib/toast'
-import { AccessLogList } from './AccessLogList'
-import { recentIpCount, sortAccess } from './accessLog'
-import { accessLogQuery, isMissing, telegramQuery } from './queries'
+import { AccessLogList } from '@/components/AccessLogList'
+import { recentIpCount, sortAccess } from '@/lib/accessLog'
+import { telegramQuery } from '@/lib/api/queries'
+import { isMissing } from '@/lib/errors'
+import { accessLogQuery } from './queries'
 import { ResetSubscription } from './ResetSubscription'
 
 const PREVIEW_ROWS = 5
@@ -64,7 +66,7 @@ export function AccessCard() {
     <section className="surface-card flex min-w-0 flex-col gap-4 p-6" aria-labelledby="access-title">
       <div className="flex items-start gap-3">
         <span
-          className="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-fill-tertiary text-label-secondary"
+          className="flex size-9 shrink-0 items-center justify-center rounded-input bg-fill-tertiary text-label-secondary"
           aria-hidden="true"
         >
           <ShieldCheck className="size-5" />
@@ -81,7 +83,7 @@ export function AccessCard() {
       </div>
 
       {log.data || (telegramAvailable && !telegramBound) ? (
-        <div className="flex flex-col gap-1 rounded-[12px] bg-fill-quaternary px-4 py-3">
+        <div className="flex flex-col gap-1 rounded-xl bg-fill-quaternary px-4 py-3">
           {log.data ? (
             <p className="text-subhead text-label">
               {t('access.distinct', { count: recentIpCount(log.data, now) })}
@@ -100,7 +102,7 @@ export function AccessCard() {
           {t('access.recent')}
         </h3>
         {log.isPending ? (
-          <div className="h-24 shimmer rounded-[12px] bg-fill-quaternary" aria-busy="true" />
+          <div className="h-24 shimmer rounded-xl bg-fill-quaternary" aria-busy="true" />
         ) : log.isError ? (
           isMissing(log.error) ? (
             <p className="text-footnote text-label-secondary">{t('access.unavailable')}</p>

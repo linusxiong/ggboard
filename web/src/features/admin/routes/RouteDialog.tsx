@@ -129,7 +129,7 @@ export function RouteDialog({ route, isOpen, onOpenChange }: RouteDialogProps) {
                           prefixes ? (
                             <p
                               role="status"
-                              className="rounded-[10px] bg-warning-soft px-3 py-2 text-footnote text-label-orange-soft"
+                              className="rounded-input bg-warning-soft px-3 py-2 text-footnote text-label-orange-soft"
                             >
                               {t('routes.sogaOnly', { prefixes: prefixes.split(' ').join(' / ') })}
                             </p>

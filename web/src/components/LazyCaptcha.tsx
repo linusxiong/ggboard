@@ -15,7 +15,7 @@ interface LazyCaptchaProps {
 export function LazyCaptcha(props: LazyCaptchaProps) {
   if (props.provider === 'none' || !props.siteKey) return null
   return (
-    <Suspense fallback={<div className="min-h-[88px]" aria-hidden="true" />}>
+    <Suspense fallback={<div className="min-h-22" aria-hidden="true" />}>
       <Captcha {...props} />
     </Suspense>
   )

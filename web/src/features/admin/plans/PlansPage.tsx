@@ -193,7 +193,7 @@ export function PlansPage() {
         isLoading={plans.isPending}
         isFetching={plans.isFetching && !plans.isPending}
         getRowId={(p) => String(p.id)}
-        emptyState={<EmptyState compact icon={<Package />} title={t('empty')} />}
+        emptyState={<EmptyState size="sm" icon={<Package />} title={t('empty')} />}
         rowActions={(p) => (
           <>
             <Button

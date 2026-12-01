@@ -1,5 +1,5 @@
 /**
- * Query factories for the subscription page (profiles, age key, access log) and the Telegram card.
+ * Query factories for the subscription page (profiles, age key, access log).
  * Feature-local (like `features/security/api.ts`) so the shared `queries.ts` stays untouched; keys live
  * under `qk.user.*` prefixes so the existing invalidations keep working.
  */
@@ -7,25 +7,13 @@ import { type QueryKey, queryOptions } from '@tanstack/react-query'
 import { isApiError } from '@/lib/api/client'
 import { qk } from '@/lib/api/queries'
 import type { RuleProfile, RuleProfileSummary } from '@/lib/api/types'
-import {
-  ageKey,
-  ruleProfile,
-  ruleProfileBySlug,
-  ruleProfiles,
-  subscriptionAccessLog,
-  telegram,
-} from '@/lib/api/user'
+import { ageKey, ruleProfile, ruleProfileBySlug, ruleProfiles, subscriptionAccessLog } from '@/lib/api/user'
 
 export const profilesKey = () => [...qk.user.all, 'rule-profiles'] as const
 /** Under `qk.user.ruleProfile()` so invalidating the default profile refreshes every profile. */
 export const profileKey = (slug: string) => [...qk.user.ruleProfile(), 'slug', slug] as const
 export const ageKeyKey = () => [...qk.user.subscription(), 'age'] as const
 export const accessLogKey = () => [...qk.user.subscription(), 'access-log'] as const
-export const telegramKey = () => [...qk.user.all, 'telegram'] as const
-
-/** 404/405 = the server predates the endpoint (feature hidden / legacy behaviour). */
-export const isMissing = (error: unknown) =>
-  isApiError(error) && (error.status === 404 || error.status === 405)
 
 export const ruleProfilesQuery = () =>
   queryOptions({ queryKey: profilesKey(), queryFn: ({ signal }) => ruleProfiles(signal) })
@@ -63,6 +51,3 @@ export const ageKeyQuery = () =>
 
 export const accessLogQuery = () =>
   queryOptions({ queryKey: accessLogKey(), queryFn: ({ signal }) => subscriptionAccessLog(signal) })
-
-export const telegramQuery = () =>
-  queryOptions({ queryKey: telegramKey(), queryFn: ({ signal }) => telegram(signal) })

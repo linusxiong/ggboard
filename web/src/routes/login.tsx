@@ -250,7 +250,7 @@ function LoginPage() {
       ) : mfa ? (
         <Suspense
           fallback={
-            <div className="flex min-h-[220px] items-center justify-center" role="status">
+            <div className="flex min-h-55 items-center justify-center" role="status">
               <Spinner />
             </div>
           }

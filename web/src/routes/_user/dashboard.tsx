@@ -7,7 +7,7 @@ import { StatCard } from '@/components/StatCard'
 import { NodesList } from '@/features/dashboard/NodesList'
 import { NoticesCard } from '@/features/dashboard/NoticesCard'
 import { PlanCard } from '@/features/dashboard/PlanCard'
-import { QueryStatus } from '@/features/dashboard/QueryStatus'
+import { QueryStatus } from '@/components/QueryStatus'
 import { QuickActions } from '@/features/dashboard/QuickActions'
 import { TrafficChart } from '@/features/dashboard/TrafficChart'
 import { lastDays } from '@/features/dashboard/traffic'
@@ -135,12 +135,12 @@ function DashboardPage() {
           ) : logs.isError ? (
             <p
               role="alert"
-              className="flex h-[180px] items-center justify-center text-subhead text-label-secondary"
+              className="flex h-45 items-center justify-center text-subhead text-label-secondary"
             >
               {t('traffic.error')}
             </p>
           ) : (
-            <div className="h-[180px] shimmer rounded-[12px] bg-fill-quaternary" aria-busy="true" />
+            <div className="h-45 shimmer rounded-xl bg-fill-quaternary" aria-busy="true" />
           )}
         </section>
         <div className="lg:col-span-2">

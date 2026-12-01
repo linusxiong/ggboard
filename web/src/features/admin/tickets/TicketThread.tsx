@@ -142,8 +142,8 @@ export function TicketThread({ id, onBack, className }: TicketThreadProps) {
           <p className="text-subhead text-label-red">{errorMessage(q.error)}</p>
         ) : !ticket ? (
           <div className="flex flex-col gap-3">
-            <Skeleton className="h-14 w-2/3 rounded-[18px]" />
-            <Skeleton className="ms-auto h-14 w-1/2 rounded-[18px]" />
+            <Skeleton className="h-14 w-2/3 rounded-bubble" />
+            <Skeleton className="ms-auto h-14 w-1/2 rounded-bubble" />
           </div>
         ) : (
           <ol className="flex flex-col gap-3">
@@ -152,15 +152,17 @@ export function TicketThread({ id, onBack, className }: TicketThreadProps) {
                 <span className="sr-only">{m.is_me ? t('tickets.staff') : t('tickets.user')}</span>
                 <div
                   className={cx(
-                    'max-w-[85%] rounded-[18px] px-3.5 py-2 text-body whitespace-pre-wrap break-words',
+                    'max-w-[85%] rounded-bubble px-3.5 py-2 text-body whitespace-pre-wrap break-words',
                     m.is_me
-                      ? 'rounded-br-[6px] bg-accent text-accent-foreground'
-                      : 'rounded-bl-[6px] bg-fill-secondary text-label',
+                      ? 'rounded-br-md bg-accent text-accent-foreground'
+                      : 'rounded-bl-md bg-fill-secondary text-label',
                   )}
                 >
                   {m.message}
                 </div>
-                <DateTime value={m.created_at} className="px-1 text-caption text-label-secondary" />
+                <span className="px-1 text-caption text-label-secondary">
+                  <DateTime value={m.created_at} />
+                </span>
               </li>
             ))}
           </ol>

@@ -20,7 +20,7 @@ import { errorMessage } from '@/lib/errors'
 import { toast } from '@/lib/toast'
 import { useAdminMutation } from '../shared/useAdminMutation'
 import { useFormatters } from '../shared/useFormatters'
-import { useNow } from '../shared/useNow'
+import { useNow } from '@/hooks/useNow'
 import { LoadBars, StatusBadge, VisibilityToggle } from './NodeBits'
 import { NodeOnlineDrawer, NodeStatsDrawer } from './NodeDrawers'
 import { NodeSheet } from './NodeSheet'
@@ -193,7 +193,7 @@ export function NodesPage() {
                     onClick={() => setPanel({ kind: 'sheet', node: n })}
                     aria-label={t('nodes.editNamed', { name: n.name })}
                     className={cx(
-                      'text-start font-medium underline-offset-2 hover:underline focus-visible:rounded-[6px] focus-visible:outline-2 focus-visible:outline-focus',
+                      'text-start font-medium underline-offset-2 hover:underline focus-visible:rounded-md focus-visible:outline-2 focus-visible:outline-focus',
                       // Hidden from users → dimmed (the eye-off toggle in the row says why).
                       n.show ? 'text-label-blue' : 'text-label-secondary',
                     )}
@@ -288,7 +288,7 @@ export function NodesPage() {
                     type="button"
                     onClick={() => setPanel({ kind: 'online', node: c.row.original })}
                     aria-label={t('nodes.online.open', { name: c.row.original.name, count })}
-                    className="tabular text-footnote text-label-blue underline-offset-2 hover:underline focus-visible:rounded-[6px] focus-visible:outline-2 focus-visible:outline-focus"
+                    className="tabular text-footnote text-label-blue underline-offset-2 hover:underline focus-visible:rounded-md focus-visible:outline-2 focus-visible:outline-focus"
                   >
                     {t('nodes.onlineCount', { count: fmt.count(count) })}
                   </button>
@@ -417,7 +417,7 @@ export function NodesPage() {
         isFetching={nodes.isFetching && !nodes.isPending}
         getRowId={(n) => String(n.id)}
         emptyState={
-          <EmptyState compact icon={<Server />} title={filtered ? t('nodes.noMatch') : t('nodes.empty')} />
+          <EmptyState size="sm" icon={<Server />} title={filtered ? t('nodes.noMatch') : t('nodes.empty')} />
         }
         dragAndDropHooks={dragAndDropHooks}
         rowActions={(n) => (

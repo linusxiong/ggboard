@@ -55,7 +55,7 @@ export function RulesetsPage({ tab, onTabChange }: RulesetsPageProps) {
         </Alert>
       ) : q.isPending ? (
         <div className="flex flex-col gap-4" aria-busy="true">
-          <Skeleton className="h-10 w-full max-w-xl rounded-[12px]" />
+          <Skeleton className="h-10 w-full max-w-xl rounded-xl" />
           <Skeleton className="h-96 w-full rounded-card" />
         </div>
       ) : (

@@ -96,7 +96,7 @@ function TicketDetailPage() {
         {open ? (
           <ReplyBox ticketId={id} />
         ) : (
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t-[0.5px] border-hairline px-4 py-4 sm:px-6">
+          <div className="flex flex-wrap items-center justify-between gap-3 hairline-t px-4 py-4 sm:px-6">
             <p className="flex items-center gap-2 text-subhead text-label-secondary">
               <Lock className="size-4" aria-hidden="true" />
               {t('detail.closedHint')}

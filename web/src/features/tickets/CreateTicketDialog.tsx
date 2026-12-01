@@ -14,7 +14,7 @@ import { qk } from '@/lib/api/queries'
 import type { ID, TicketLevel } from '@/lib/api/types'
 import { buttonClass } from '@/lib/button'
 import { LEVEL_KEY, TICKET_LEVELS } from './meta'
-import { findOpenTicket } from './openTicket'
+import { findOpenTicket } from '@/lib/openTicket'
 
 interface CreateTicketDialogProps {
   isOpen: boolean

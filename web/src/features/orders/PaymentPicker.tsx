@@ -10,7 +10,7 @@ import { useT } from '@/i18n'
 import { paymentMethodsQuery } from '@/lib/api/queries'
 import type { ID, PaymentMethod } from '@/lib/api/types'
 import { cx } from '@/lib/cn'
-import { useFormatMoney } from '@/features/shop/site'
+import { useFormatMoney } from '@/hooks/useSite'
 import { handlingFee } from './status'
 
 interface PaymentPickerProps {
@@ -40,7 +40,7 @@ export function PaymentPicker({ methods, value, onChange, total, isDisabled }: P
           <Radio key={method.id} value={String(method.id)} className="group mt-0 w-full">
             <Radio.Content
               className={cx(
-                'flex w-full items-center gap-3 rounded-[14px] bg-fill-quaternary px-4 py-3 ring-1 ring-transparent transition-[box-shadow,background-color]',
+                'flex w-full items-center gap-3 rounded-tile bg-fill-quaternary px-4 py-3 ring-1 ring-transparent transition-[box-shadow,background-color]',
                 'group-data-selected:bg-accent-soft group-data-selected:ring-2 group-data-selected:ring-tint',
                 'data-focus-visible:ring-2 data-focus-visible:ring-tint',
               )}

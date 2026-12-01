@@ -70,7 +70,7 @@ export function NoticesPage() {
       {q.isPending ? (
         <div className="surface-card flex flex-col gap-3 p-4" aria-busy="true">
           {[0, 1, 2].map((i) => (
-            <Skeleton key={i} className="h-16 w-full rounded-[12px]" />
+            <Skeleton key={i} className="h-16 w-full rounded-xl" />
           ))}
         </div>
       ) : items.length === 0 ? (
@@ -105,7 +105,7 @@ export function NoticesPage() {
                   width={72}
                   height={48}
                   loading="lazy"
-                  className="h-12 w-18 shrink-0 rounded-[8px] bg-fill-tertiary object-cover"
+                  className="h-12 w-18 shrink-0 rounded-lg bg-fill-tertiary object-cover"
                 />
               ) : null}
               <div className="min-w-0 flex-1 basis-48">

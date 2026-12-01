@@ -3,7 +3,7 @@ import { createDataTableColumns } from '@/components/data-table'
 import { DateTime } from '@/components/Formatters'
 import type { TFunction } from '@/i18n'
 import type { Order } from '@/lib/api/types'
-import { SiteMoney } from '@/features/shop/SiteMoney'
+import { SiteMoney } from '@/components/SiteMoney'
 import { OrderStatusChip } from './OrderStatusChip'
 import { ORDER_TYPE_KEY } from './status'
 

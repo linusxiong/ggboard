@@ -22,8 +22,16 @@ export interface NativeFieldProps extends Omit<InputHTMLAttributes<HTMLInputElem
   error?: string | undefined
   /** Rendered to the right of the input (e.g. "send code" button). */
   end?: ReactNode
+  /** `code`: centred monospace (backup codes); `otp`: the same, large and spaced out (6-digit codes). */
+  variant?: 'text' | 'code' | 'otp'
   className?: string
 }
+
+const INPUT_VARIANT = {
+  text: '',
+  code: 'text-center font-mono',
+  otp: 'text-center font-mono text-title3 tracking-[0.4em]',
+} as const
 
 export function NativeField({
   name,
@@ -32,6 +40,7 @@ export function NativeField({
   error,
   end,
   required,
+  variant = 'text',
   className,
   id,
   ...input
@@ -55,7 +64,7 @@ export function NativeField({
       aria-describedby={describedBy}
       data-slot="input"
       data-invalid={invalid || undefined}
-      className={cx('input input--full-width min-w-0', end ? 'flex-1' : undefined)}
+      className={cx('input input--full-width min-w-0', INPUT_VARIANT[variant], end ? 'flex-1' : undefined)}
     />
   )
 

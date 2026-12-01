@@ -25,7 +25,7 @@ function Card({ icon, title, children }: { icon: ReactNode; title: string; child
     <section className="surface-card flex flex-col gap-3 p-5">
       <h2 className="flex items-center gap-2 text-subhead font-semibold text-label-secondary">
         <span
-          className="flex size-7 items-center justify-center rounded-[8px] bg-fill-tertiary text-label"
+          className="flex size-7 items-center justify-center rounded-lg bg-fill-tertiary text-label"
           aria-hidden
         >
           {icon}

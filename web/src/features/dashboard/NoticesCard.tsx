@@ -19,18 +19,16 @@ export function NoticesCard({ notices }: { notices: readonly Notice[] }) {
         </Link>
       </div>
       {notices.length === 0 ? (
-        <EmptyState compact icon={<Megaphone className="size-5" />} title={t('notices.empty')} />
+        <EmptyState size="sm" icon={<Megaphone className="size-5" />} title={t('notices.empty')} />
       ) : (
         <ul className="flex flex-col">
           {notices.map((notice) => (
-            <li key={notice.id} className="border-b-[0.5px] border-hairline py-3 last:border-b-0">
+            <li key={notice.id} className="hairline-b py-3 last:border-b-0">
               <div className="flex items-baseline justify-between gap-3">
                 <p className="truncate text-subhead font-semibold text-label">{notice.title}</p>
-                <DateTime
-                  value={notice.created_at}
-                  format="short"
-                  className="shrink-0 text-caption text-label-secondary"
-                />
+                <span className="shrink-0 text-caption text-label-secondary">
+                  <DateTime value={notice.created_at} format="short" />
+                </span>
               </div>
               {notice.content ? (
                 <p className="mt-0.5 line-clamp-2 text-footnote text-label-secondary">

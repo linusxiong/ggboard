@@ -250,7 +250,7 @@ export function SettingsPage({
       ) : (
         <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 md:grid-cols-[220px_minmax(0,1fr)] md:gap-8">
           {/* ------------------------------------------------ group list */}
-          <nav aria-label={t('groupsLabel')} className="-mx-4 md:sticky md:top-[5.5rem] md:mx-0">
+          <nav aria-label={t('groupsLabel')} className="-mx-4 md:sticky md:top-22 md:mx-0">
             <ul
               ref={stripRef}
               className="no-scrollbar gg-scroll-fade flex gap-1.5 overflow-x-auto px-4 md:flex-col md:gap-0.5 md:overflow-visible md:px-0"
@@ -265,7 +265,7 @@ export function SettingsPage({
                       aria-current={selected ? 'page' : undefined}
                       onClick={() => onGroupChange(g.name)}
                       className={cx(
-                        'flex w-full items-center gap-2.5 rounded-[10px] py-1.5 ps-1.5 pe-3 text-start text-subhead text-label transition-colors duration-150',
+                        'flex w-full items-center gap-2.5 rounded-input py-1.5 ps-1.5 pe-3 text-start text-subhead text-label transition-colors duration-150',
                         'max-md:rounded-full max-md:bg-fill-quaternary max-md:py-1 max-md:ps-1',
                         selected
                           ? 'bg-selection font-semibold text-label-blue-soft max-md:bg-selection'
@@ -274,7 +274,7 @@ export function SettingsPage({
                     >
                       <span
                         className={cx(
-                          'flex size-7 shrink-0 items-center justify-center rounded-[8px] text-white max-md:size-6 max-md:rounded-full',
+                          'flex size-7 shrink-0 items-center justify-center rounded-lg text-white max-md:size-6 max-md:rounded-full',
                           tint,
                         )}
                         aria-hidden="true"
@@ -407,7 +407,7 @@ function EmailLogOnlyNote({ onOpenEmail }: { onOpenEmail: () => void }) {
   const t = useT('admin-settings')
   return (
     <div
-      className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[12px] bg-warning-soft px-3.5 py-2.5 text-footnote text-label-orange-soft"
+      className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl bg-warning-soft px-3.5 py-2.5 text-footnote text-label-orange-soft"
       role="note"
     >
       <p className="min-w-0 flex-1 basis-60">{t('register.logWarning')}</p>

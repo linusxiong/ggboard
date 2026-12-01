@@ -10,7 +10,7 @@ import { isApiError } from '@/lib/api/client'
 import { qk } from '@/lib/api/queries'
 import { toast } from '@/lib/toast'
 import { useAuthStore } from '@/stores/auth'
-import { useFormatMoney } from '@/features/shop/site'
+import { useFormatMoney } from '@/hooks/useSite'
 import { parseAmount } from './inviteLink'
 
 interface TransferDialogProps {

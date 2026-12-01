@@ -6,7 +6,7 @@ import type { NodeLoadValue, NodeStatus } from '@/lib/api/types'
 import { cx } from '@/lib/cn'
 import { formatPercent } from '@/lib/format'
 import type { Formatters } from '../shared/useFormatters'
-import { useNow } from '../shared/useNow'
+import { useNow } from '@/hooks/useNow'
 import { loadRatio, nodeState } from './status'
 
 const DOT = { online: 'bg-system-green', idle: 'bg-system-orange', offline: 'bg-system-gray' } as const
@@ -22,7 +22,7 @@ export function StatusBadge({ status, fmt }: { status: NodeStatus | null | undef
   ]
   return (
     <Tooltip delay={200}>
-      <Tooltip.Trigger className="inline-flex items-center gap-1.5 rounded-[8px] text-subhead text-label outline-offset-2">
+      <Tooltip.Trigger className="inline-flex items-center gap-1.5 rounded-lg text-subhead text-label outline-offset-2">
         <span className={cx('size-2 shrink-0 rounded-full', DOT[state])} aria-hidden="true" />
         {t(`nodes.status.${state}`)}
         <span className="sr-only">{`: ${detail.join('; ')}`}</span>

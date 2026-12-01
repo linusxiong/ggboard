@@ -48,7 +48,7 @@
 /* iOS-style inset grouped list: a card whose children are rows separated by hairlines.
    Indent the separators with `[--separator-inset:20px]` (iOS aligns them with the row text). */
 @utility inset-group {
-  background-color: var(--bg-grouped-secondary);
+  background-color: var(--inset-group-bg, var(--bg-grouped-secondary));
   border-radius: var(--radius-card);
   overflow: hidden;
   & > * + * {
@@ -63,6 +63,11 @@
     background-color: var(--hairline);
     pointer-events: none;
   }
+}
+
+/* `inset-group` on a fill (a grouped list nested inside a card). */
+@utility inset-group-fill {
+  --inset-group-bg: var(--fill-quaternary);
 }
 
 /* Same hairline separators without the card chrome (rows inside an existing card). */

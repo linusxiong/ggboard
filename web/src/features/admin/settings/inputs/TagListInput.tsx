@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { TagInput as BaseTagInput } from '@/components/form/TagInput'
 import { useT } from '@/i18n'
 
-export interface TagInputProps {
+export interface TagListInputProps {
   label: ReactNode
   value: readonly string[]
   onChange: (value: string[]) => void
@@ -26,7 +26,7 @@ export interface TagInputProps {
  * Localized wrapper of the shared token field (`@/components/form/TagInput`) for `strings`
  * settings and other admin tag lists. Needs the `admin-settings` i18n namespace.
  */
-export function TagInput({ placeholder, ...props }: TagInputProps) {
+export function TagListInput({ placeholder, ...props }: TagListInputProps) {
   const t = useT('admin-settings')
   return (
     <BaseTagInput

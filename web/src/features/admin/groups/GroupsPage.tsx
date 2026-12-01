@@ -123,7 +123,7 @@ export function GroupsPage() {
         isLoading={groups.isPending}
         isFetching={groups.isFetching && !groups.isPending}
         getRowId={(g) => String(g.id)}
-        emptyState={<EmptyState compact icon={<Layers />} title={t('groups.empty')} />}
+        emptyState={<EmptyState size="sm" icon={<Layers />} title={t('groups.empty')} />}
         rowActions={(g) =>
           editing?.id === g.id ? (
             <>

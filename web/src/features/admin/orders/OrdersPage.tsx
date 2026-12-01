@@ -93,12 +93,9 @@ export function OrdersPage({ search, onSearchChange }: OrdersPageProps) {
             (c.row.original.commission_balance ?? 0) > 0 ? (
               <span className="inline-flex flex-col items-start gap-0.5">
                 <CommissionStatusChip status={c.getValue()} />
-                <Money
-                  cents={c.row.original.commission_balance ?? 0}
-                  currency={currency}
-                  symbol={symbol}
-                  className="text-footnote text-label-secondary"
-                />
+                <span className="text-footnote text-label-secondary">
+                  <Money cents={c.row.original.commission_balance ?? 0} currency={currency} symbol={symbol} />
+                </span>
               </span>
             ) : (
               <span className="text-label-secondary">—</span>

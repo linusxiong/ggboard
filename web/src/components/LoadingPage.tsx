@@ -6,7 +6,8 @@ export function Spinner({
   className,
   label,
 }: {
-  size?: number
+  /** Diameter in px. */
+  size?: 20 | 24
   className?: string
   label?: string
 }) {

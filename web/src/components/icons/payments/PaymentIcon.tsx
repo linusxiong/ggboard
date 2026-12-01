@@ -14,20 +14,20 @@ export type PaymentIconSize = 20 | 24 | 32 | 40
 
 /** Box + corner radius (25 %, like the preset tiles' rx = 6 / 24). */
 const BOX: Record<PaymentIconSize, string> = {
-  20: 'size-5 rounded-[5px]',
-  24: 'size-6 rounded-[6px]',
-  32: 'size-8 rounded-[8px]',
-  40: 'size-10 rounded-[10px]',
+  20: 'size-5 rounded-[25%]',
+  24: 'size-6 rounded-[25%]',
+  32: 'size-8 rounded-[25%]',
+  40: 'size-10 rounded-[25%]',
 }
 const EMOJI_TEXT: Record<PaymentIconSize, string> = {
-  20: 'text-[0.875rem]',
-  24: 'text-[1.0625rem]',
-  32: 'text-[1.375rem]',
-  40: 'text-[1.75rem]',
+  20: 'text-sm',
+  24: 'text-body',
+  32: 'text-title2',
+  40: 'text-title1',
 }
 const GLYPH: Record<PaymentIconSize, string> = {
   20: 'size-4',
-  24: 'size-[18px]',
+  24: 'size-4.5',
   32: 'size-6',
   40: 'size-7',
 }

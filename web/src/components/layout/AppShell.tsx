@@ -69,7 +69,7 @@ function Shell({ area, items }: Omit<AppShellProps, 'queryClient'>) {
     <div className="min-h-dvh md:flex">
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-[10px] focus:bg-elevated focus:px-3 focus:py-2"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-input focus:bg-elevated focus:px-3 focus:py-2"
       >
         {t('core:a11y.skipToContent')}
       </a>
@@ -79,7 +79,7 @@ function Shell({ area, items }: Omit<AppShellProps, 'queryClient'>) {
         className={cx(
           'sticky top-0 hidden h-dvh shrink-0 flex-col bg-elevated shadow-[inset_-0.5px_0_0_var(--hairline)] md:flex',
           'transition-[width] duration-200 ease-apple-out motion-reduce:transition-none',
-          collapsed ? 'w-[72px]' : 'w-[248px]',
+          collapsed ? 'w-18' : 'w-62',
         )}
       >
         <div
@@ -88,7 +88,7 @@ function Shell({ area, items }: Omit<AppShellProps, 'queryClient'>) {
             collapsed ? 'flex-col justify-center px-2' : 'justify-between ps-5 pe-3',
           )}
         >
-          <Link to={home} className="rounded-[10px]" title={collapsed ? t('core:appName') : undefined}>
+          <Link to={home} className="rounded-input" title={collapsed ? t('core:appName') : undefined}>
             <Logo withText={!collapsed} text={t('core:appName')} />
           </Link>
           {collapsed ? null : (
@@ -152,7 +152,7 @@ function Shell({ area, items }: Omit<AppShellProps, 'queryClient'>) {
             <Link
               to={area === 'admin' ? '/dashboard' : '/admin/dashboard'}
               className={cx(
-                'flex h-9 items-center gap-3 rounded-[10px] px-3 text-subhead text-label-secondary transition-colors hover:bg-fill-quaternary hover:text-label',
+                'flex h-9 items-center gap-3 rounded-input px-3 text-subhead text-label-secondary transition-colors hover:bg-fill-quaternary hover:text-label',
                 collapsed && 'justify-center px-0',
               )}
               title={collapsed ? (area === 'admin' ? t('userPanel') : t('adminPanel')) : undefined}
@@ -174,7 +174,7 @@ function Shell({ area, items }: Omit<AppShellProps, 'queryClient'>) {
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="glass glass-border-b sticky top-0 z-30 flex h-14 items-center justify-between gap-3 px-4 sm:px-6">
           <div className="flex min-w-0 items-center gap-2.5">
-            <Link to={home} className="rounded-[10px] md:hidden">
+            <Link to={home} className="rounded-input md:hidden">
               <Logo text={t('core:appName')} />
             </Link>
             <span className="truncate text-headline text-label md:text-subhead md:font-semibold md:text-label-secondary">
@@ -182,7 +182,7 @@ function Shell({ area, items }: Omit<AppShellProps, 'queryClient'>) {
             </span>
           </div>
           <div className="flex items-center gap-0.5">
-            <LocaleToggle compact />
+            <LocaleToggle />
             <ThemeToggle />
             <UserMenu area={area} />
           </div>
@@ -205,7 +205,7 @@ function Shell({ area, items }: Omit<AppShellProps, 'queryClient'>) {
         data-tabbar=""
         className="glass glass-border-t pb-safe fixed inset-x-0 bottom-0 z-30 md:hidden"
       >
-        <ul className="mx-auto flex h-[50px] max-w-lg items-stretch justify-around px-1">
+        <ul className="mx-auto flex h-12.5 max-w-lg items-stretch justify-around px-1">
           {primary.map((item) => (
             <li key={item.to} className="flex flex-1">
               <TabLink item={item} label={t(item.label)} />
@@ -217,7 +217,7 @@ function Shell({ area, items }: Omit<AppShellProps, 'queryClient'>) {
                 <Button
                   variant="ghost"
                   className={cx(
-                    'h-full w-full flex-col gap-0.5 rounded-none px-0 pt-1 text-[0.625rem] leading-3 [&_svg]:m-0',
+                    'size-full flex-col gap-0.5 rounded-none px-0 pt-1 text-tab [&_svg]:m-0',
                     moreActive ? 'font-semibold text-label-blue' : 'font-medium text-label-secondary',
                   )}
                 >
@@ -264,7 +264,7 @@ function SidebarLink({ item, label, collapsed }: { item: NavItem; label: string;
       to={item.to}
       title={collapsed ? label : undefined}
       className={cx(
-        'group flex h-9 items-center gap-3 rounded-[10px] px-3 text-subhead text-label transition-colors duration-150',
+        'group flex h-9 items-center gap-3 rounded-input px-3 text-subhead text-label transition-colors duration-150',
         'hover:bg-fill-quaternary data-[status=active]:bg-selection data-[status=active]:font-semibold data-[status=active]:text-label-blue-soft',
         collapsed && 'justify-center px-0',
       )}
@@ -283,7 +283,7 @@ function TabLink({ item, label }: { item: NavItem; label: string }) {
   return (
     <Link
       to={item.to}
-      className="flex flex-1 flex-col items-center justify-center gap-0.5 pt-1 text-[0.625rem] leading-3 font-medium text-label-secondary data-[status=active]:font-semibold data-[status=active]:text-label-blue"
+      className="flex flex-1 flex-col items-center justify-center gap-0.5 pt-1 text-tab font-medium text-label-secondary data-[status=active]:font-semibold data-[status=active]:text-label-blue"
     >
       <Icon className="size-6" aria-hidden="true" />
       <span>{label}</span>

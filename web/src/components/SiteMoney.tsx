@@ -1,5 +1,5 @@
 import { Money } from '@/components/Formatters'
-import { useSite } from './site'
+import { useSite } from '@/hooks/useSite'
 
 /** `<Money>` in the site currency. */
 export function SiteMoney({

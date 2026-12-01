@@ -53,7 +53,7 @@ export function NoticeCard({ notice, priority = false }: { notice: Notice; prior
           </div>
         </header>
         <div id={bodyId} className={cx('relative', long && !expanded && 'max-h-40 overflow-hidden')}>
-          <Markdown source={notice.content} className="text-subhead" />
+          <Markdown source={notice.content} size="subhead" />
           {long && !expanded ? (
             <div
               className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-elevated to-transparent"

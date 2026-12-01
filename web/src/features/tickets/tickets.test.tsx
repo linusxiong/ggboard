@@ -2,7 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it } from 'vitest'
 import type { Ticket } from '@/lib/api/types'
-import { bodyOf, callsTo, mockApi, renderApp, reply, resetApp } from '@/features/shop/testing'
+import { bodyOf, callsTo, mockApi, renderApp, reply, resetApp } from '@/test/app'
 
 const openTicket: Ticket = {
   id: 7,

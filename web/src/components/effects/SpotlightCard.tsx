@@ -10,12 +10,17 @@ export type SpotlightCardProps = HTMLAttributes<HTMLDivElement> & {
   /** Glow diameter in px. */
   spotlightSize?: number
   theme?: 'light' | 'dark'
+  /** `surface`: the grouped-content card look (`surface-card`, 24 px padding). */
+  variant?: 'plain' | 'surface'
 }
+
+const VARIANT = { plain: '', surface: 'surface-card p-6' } as const
 
 export default function SpotlightCard({
   spotlightColor,
   spotlightSize = 420,
   theme = 'light',
+  variant = 'plain',
   className,
   style,
   children,
@@ -35,7 +40,12 @@ export default function SpotlightCard({
   )
   const vars = { '--gg-glow': glow, '--gg-size': `${spotlightSize}px`, ...style } as CSSProperties
   return (
-    <div className={cx('gg-spotlight', className)} style={vars} onPointerMove={handleMove} {...rest}>
+    <div
+      className={cx('gg-spotlight', VARIANT[variant], className)}
+      style={vars}
+      onPointerMove={handleMove}
+      {...rest}
+    >
       <div className="gg-spotlight-glow" aria-hidden="true" />
       <div className="relative">{children}</div>
     </div>

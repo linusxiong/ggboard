@@ -23,7 +23,7 @@ interface FormDrawerProps {
   onSubmit?: () => void
 }
 
-const WIDTH = { md: 'sm:w-[28rem]', lg: 'sm:w-[36rem]', xl: 'sm:w-[48rem]' }
+const WIDTH = { md: 'sm:w-112', lg: 'sm:w-144', xl: 'sm:w-192' }
 
 /**
  * Sheet for create/edit forms and detail panels: a floating inspector on the right on desktop, a

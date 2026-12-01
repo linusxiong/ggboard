@@ -100,7 +100,7 @@ export default function MfaStep({
           maxLength={6}
           autoFocus
           required
-          className="[&_input]:text-center [&_input]:font-mono [&_input]:text-title3 [&_input]:tracking-[0.4em]"
+          variant="otp"
           onChange={(e) => {
             const next = e.currentTarget.value.replace(/\D/g, '').slice(0, 6)
             setCode(next)
@@ -124,7 +124,7 @@ export default function MfaStep({
           maxLength={11}
           autoFocus
           required
-          className="[&_input]:text-center [&_input]:font-mono"
+          variant="code"
           onChange={(e) => {
             setCode(e.currentTarget.value.slice(0, 11))
             setFieldError(undefined)

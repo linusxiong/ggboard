@@ -59,7 +59,7 @@ export function TemplateList({ items, active, dirty, onSelect }: TemplateListPro
   const stripRef = useRef<HTMLUListElement>(null)
   useScrollFade(stripRef, items.length)
   return (
-    <nav aria-label={t('mailTemplates.listLabel')} className="-mx-4 md:sticky md:top-[5.5rem] md:mx-0">
+    <nav aria-label={t('mailTemplates.listLabel')} className="-mx-4 md:sticky md:top-22 md:mx-0">
       <ul
         ref={stripRef}
         className="no-scrollbar gg-scroll-fade flex gap-1.5 overflow-x-auto px-4 md:flex-col md:gap-0.5 md:overflow-visible md:px-0"
@@ -75,14 +75,14 @@ export function TemplateList({ items, active, dirty, onSelect }: TemplateListPro
                 aria-current={selected ? 'page' : undefined}
                 onClick={() => onSelect(item.name)}
                 className={cx(
-                  'flex w-full items-start gap-2.5 rounded-[12px] py-2 ps-2 pe-3 text-start text-label transition-colors duration-150',
+                  'flex w-full items-start gap-2.5 rounded-xl py-2 ps-2 pe-3 text-start text-label transition-colors duration-150',
                   'max-md:items-center max-md:rounded-full max-md:bg-fill-quaternary max-md:py-1 max-md:ps-1',
                   selected ? 'bg-selection max-md:bg-selection' : 'hover:bg-fill-quaternary',
                 )}
               >
                 <span
                   className={cx(
-                    'mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-[8px] text-white max-md:mt-0 max-md:size-6 max-md:rounded-full',
+                    'mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-lg text-white max-md:mt-0 max-md:size-6 max-md:rounded-full',
                     tint,
                   )}
                   aria-hidden="true"

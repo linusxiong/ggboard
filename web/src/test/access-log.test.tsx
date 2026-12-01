@@ -6,10 +6,10 @@ import type { AdminUser, SubscriptionAccess } from '@/lib/api/types'
 import { createQueryClient } from '@/lib/queryClient'
 import { useAuthStore } from '@/stores/auth'
 import { useUiStore } from '@/stores/ui'
-import fixtureUser from '../../../scripts/fixtures/user.json'
-import { UserSubscriptionTab } from '../admin/users/UserSubscriptionTab'
-import { AccessCard } from './AccessCard'
-import { AccessLogList } from './AccessLogList'
+import fixtureUser from '../../scripts/fixtures/user.json'
+import { UserSubscriptionTab } from '@/features/admin/users/UserSubscriptionTab'
+import { AccessCard } from '@/features/subscription/AccessCard'
+import { AccessLogList } from '@/components/AccessLogList'
 
 const LABELS = {
   ip: 'IP',

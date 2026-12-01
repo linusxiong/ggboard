@@ -107,12 +107,16 @@ function KnowledgePage() {
             </div>
           ) : index.isError ? (
             <div className="surface-card">
-              <EmptyState compact title={t('knowledge.loadError')} description={errorMessage(index.error)} />
+              <EmptyState
+                size="sm"
+                title={t('knowledge.loadError')}
+                description={errorMessage(index.error)}
+              />
             </div>
           ) : categories.length === 0 ? (
             <div className="surface-card">
               <EmptyState
-                compact
+                size="sm"
                 icon={<BookOpen className="size-5" strokeWidth={1.75} />}
                 title={
                   search.keyword

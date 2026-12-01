@@ -171,7 +171,7 @@ export function BackupCodesView({
       <ol
         role="list"
         aria-label={t('backup.title')}
-        className="grid grid-cols-2 gap-x-4 gap-y-1.5 rounded-[12px] bg-fill-quaternary p-4 font-mono text-subhead text-label"
+        className="grid grid-cols-2 gap-x-4 gap-y-1.5 rounded-xl bg-fill-quaternary p-4 font-mono text-subhead text-label"
       >
         {codes.map((code) => (
           <li key={code} className="tabular select-all">

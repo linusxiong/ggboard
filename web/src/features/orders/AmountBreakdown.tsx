@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import { HelpTip } from '@/components/HelpTip'
 import { useT } from '@/i18n'
 import type { Order } from '@/lib/api/types'
-import { SiteMoney } from '@/features/shop/SiteMoney'
+import { SiteMoney } from '@/components/SiteMoney'
 import { orderPrice } from './status'
 
 export function AmountBreakdown({ order, fee }: { order: Order; fee?: number }) {
@@ -40,7 +40,7 @@ export function AmountBreakdown({ order, fee }: { order: Order; fee?: number }) 
           <SiteMoney cents={handling} />
         </Row>
       ) : null}
-      <div className="mt-1 flex items-baseline justify-between gap-4 border-t-[0.5px] border-hairline pt-3">
+      <div className="mt-1 flex items-baseline justify-between gap-4 hairline-t pt-3">
         <dt className="text-headline text-label">{t('amounts.total')}</dt>
         <dd className="text-title2 text-label">
           <SiteMoney cents={order.total_amount + handling} />
