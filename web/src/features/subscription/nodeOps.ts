@@ -383,7 +383,11 @@ export function regionCounts(nodes: readonly UserNode[]): Map<string, number> {
 // ---------------------------------------------------------------- validation
 
 export type NodeOpsIssue =
-  `regex.${PatternIssue}` | 'regex.tooMany' | 'replace.tooLong' | 'affix.tooLong' | 'limit.invalid'
+  | `regex.${PatternIssue}`
+  | 'regex.tooMany'
+  | 'replace.tooLong'
+  | 'affix.tooLong'
+  | 'limit.invalid'
 
 /** Client-side checks; keys follow the server's error paths below `nodes.` (`include.0`, `rename.1.match`, `limit`). */
 export function validateNodeOps(ops: NodeOperations): Record<string, NodeOpsIssue> {

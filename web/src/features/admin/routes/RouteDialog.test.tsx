@@ -37,6 +37,8 @@ describe('route dialog match box', () => {
     expect(note).toHaveTextContent('XrayR / V2bX')
 
     await user.tab()
-    expect(match).toHaveValue('(.*\\.)?doubleclick\\.net\nregexp:.*\\.example\\.cn\ngeosite:falungong\ndomain:rfa.org')
+    expect(match).toHaveValue(
+      '(.*\\.)?doubleclick\\.net\nregexp:.*\\.example\\.cn\ngeosite:falungong\ndomain:rfa.org',
+    )
   })
 })

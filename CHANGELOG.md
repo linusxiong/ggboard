@@ -8,7 +8,7 @@ Notable changes to GG Bond (ggboard), per version. The format follows [Keep a Ch
 
 ### Changed
 
-- The frontend lint also checks design-system rules ([outtrue](https://github.com/jakubkrehel/outtrue), all rules, in Oxlint): lengths, radii and colours come from theme tokens, shared components take a closed `variant` or `size` prop instead of restyling classes, and features no longer import each other. Visible differences are a pixel or two: ticket chat bubbles have 18 px corners on both the user and admin side (the user side had 20 px), and the dashboard plan icon tile has 8 px corners (was 9 px).
+- The frontend lint also checks design-system rules ([outtrue](https://github.com/jakubkrehel/outtrue), all rules, in Oxlint): lengths, radii and colours come from theme tokens, shared components take a closed `variant` or `size` prop instead of restyling classes, and features no longer import each other. Formatting moved from Prettier to oxfmt (same options, about 60 times faster), and CI now fails on unformatted files. Visible differences are a pixel or two: ticket chat bubbles have 18 px corners on both the user and admin side (the user side had 20 px), and the dashboard plan icon tile has 8 px corners (was 9 px).
 
 ### Fixed
 

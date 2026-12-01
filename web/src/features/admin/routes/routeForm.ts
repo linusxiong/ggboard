@@ -114,7 +114,9 @@ export function goRegexpError(pattern: string): string | null {
 }
 
 export type MatchIssue =
-  { key: 'required' } | { key: 'tooMany'; max: number } | { key: 'regexp'; detail: string }
+  | { key: 'required' }
+  | { key: 'tooMany'; max: number }
+  | { key: 'regexp'; detail: string }
 
 export function checkMatch(text: string, action: NodeRouteAction): MatchIssue | undefined {
   const lines = parseMatchList(text, action)

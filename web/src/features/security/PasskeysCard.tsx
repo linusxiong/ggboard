@@ -30,7 +30,10 @@ import { PlainField, UsernameHint } from './shared'
 import { ModalClose } from '@/components/feedback/ModalClose'
 
 type Dialog =
-  { kind: 'add' } | { kind: 'rename'; passkey: Passkey } | { kind: 'delete'; passkey: Passkey } | null
+  | { kind: 'add' }
+  | { kind: 'rename'; passkey: Passkey }
+  | { kind: 'delete'; passkey: Passkey }
+  | null
 
 const NAME_MAX = 64
 

@@ -8,7 +8,7 @@
 
 ### 变更
 
-- 前端 lint 增加设计系统规则检查（[outtrue](https://github.com/jakubkrehel/outtrue) 全部规则，运行在 Oxlint 中）：长度、圆角和颜色一律来自主题 token，共享组件的外观通过取值固定的 `variant` / `size` 属性设置而不是用 class 覆盖，各功能模块之间不再互相导入。界面上的差异只有一两个像素：工单对话气泡在用户端和后台都是 18 px 圆角（用户端原为 20 px），仪表盘套餐图标的圆角从 9 px 改为 8 px。
+- 前端 lint 增加设计系统规则检查（[outtrue](https://github.com/jakubkrehel/outtrue) 全部规则，运行在 Oxlint 中）：长度、圆角和颜色一律来自主题 token，共享组件的外观通过取值固定的 `variant` / `size` 属性设置而不是用 class 覆盖，各功能模块之间不再互相导入。代码格式化从 Prettier 换成 oxfmt（选项相同，速度约快 60 倍），CI 发现未格式化的文件即失败。界面上的差异只有一两个像素：工单对话气泡在用户端和后台都是 18 px 圆角（用户端原为 20 px），仪表盘套餐图标的圆角从 9 px 改为 8 px。
 
 ### 修复
 

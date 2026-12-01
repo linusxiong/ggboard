@@ -40,7 +40,7 @@ pnpm -C web install && pnpm -C web dev     # Vite 开发服务器，/api 与 /s/
 ## 前端脚本
 
 `pnpm -C web <script>`：`dev`、`build`、`preview`、`preview:mock`（mock 数据预览，Lighthouse 用）、`typecheck`（`tsc -b`）、
-`lint`（Oxlint，带类型信息）、`format` / `format:check`（Prettier）、`test` / `test:watch`（Vitest）、`lh`（构建后依次跑 `lh:desktop` 与
+`lint`（Oxlint，带类型信息）、`format` / `format:check`（oxfmt；CI 发现未格式化的文件即失败）、`test` / `test:watch`（Vitest）、`lh`（构建后依次跑 `lh:desktop` 与
 `lh:mobile` 两套 Lighthouse CI，要求四项 100）、`ui:smoke`（对运行中的实例用 puppeteer 逐页巡检：控制台错误、失败请求、
 漏翻的 i18n 键、横向溢出；`--axe` 加跑 axe-core）、`routes`。
 `typecheck`、`lint`、`test` 会先运行 `scripts/gen-routes.mjs` 生成 `src/routeTree.gen.ts`（已 gitignore）。
@@ -74,7 +74,7 @@ pnpm -C web typecheck && pnpm -C web lint && pnpm -C web test && pnpm -C web bui
 - **路由**：每个 API 包在自己的 `Register` 里挂路由，由 `internal/router/router.go` 统一调用。
 - **所有权**：只改分配给你的目录。共享文件（`go.mod`、`internal/model/*`、路由总表、`web/package.json`、导航、i18n 公共词条）只做追加；
   不要跑 `go mod tidy`；不要为了让自己的代码通过而修改别人的测试。
-- **风格**：`gofmt` / `go vet` 干净；前端 Oxlint + `tsc` 干净。界面遵循 Apple HIG（AGENTS.md §5）与性能预算（§6），
+- **风格**：`gofmt` / `go vet` 干净；前端 Oxlint、oxfmt 与 `tsc` 干净。界面遵循 Apple HIG（AGENTS.md §5）与性能预算（§6），
   颜色只用 token，不加载 web 字体。
 - **提交信息**：Conventional Commits，如 `feat(api): ...`、`fix(web): ...`、`docs: ...`。
 - **错题本**：踩过的坑（反复的编译错误、误解契约、库 API 用错、破坏他人代码、性能回退、安全问题）都要追加到

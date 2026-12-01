@@ -32,7 +32,9 @@ const col = createDataTableColumns<Node>()
 const ALL = '__all__'
 
 type Panel =
-  { kind: 'sheet'; node: Node | null } | { kind: 'stats'; node: Node } | { kind: 'online'; node: Node }
+  | { kind: 'sheet'; node: Node | null }
+  | { kind: 'stats'; node: Node }
+  | { kind: 'online'; node: Node }
 
 function FilterSelect({
   label,

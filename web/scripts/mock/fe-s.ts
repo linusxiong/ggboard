@@ -306,8 +306,7 @@ export async function handleFeSUser(
       const source = input.copy_from ? list.find((p) => p.slug === input.copy_from) : undefined
       if (input.copy_from && !source)
         return (
-          fail(res, 400, 'validation_failed', 'invalid input', { copy_from: ['unknown profile'] }),
-          true
+          fail(res, 400, 'validation_failed', 'invalid input', { copy_from: ['unknown profile'] }), true
         )
       const created: StoredProfile = {
         id: nextId++,

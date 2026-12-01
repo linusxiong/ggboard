@@ -23,7 +23,9 @@ function mockFetch(reply: Reply) {
         })
         return Promise.resolve(new Response(JSON.stringify(reply.body), { status: reply.status }))
       }
-      return Promise.resolve(new Response(JSON.stringify({ code: 'not_found', message: 'nope' }), { status: 404 }))
+      return Promise.resolve(
+        new Response(JSON.stringify({ code: 'not_found', message: 'nope' }), { status: 404 }),
+      )
     }),
   )
   return posts

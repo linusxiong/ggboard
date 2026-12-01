@@ -22,7 +22,7 @@ BASE=http://127.0.0.1:18090 pnpm ui:smoke --axe          # crawl every page: con
 BASE=http://127.0.0.1:18090 pnpm ui:diff snapshot a.json # box + computed style of every element, and of the overlays it
 pnpm ui:diff diff a.json b.json                          # can open; then compare two builds served from one panel
 BASE=http://127.0.0.1:18090 node scripts/screenshots.mjs # README screenshots → ../docs/screenshots (no pnpm script)
-pnpm format              # prettier (format:check = check only)
+pnpm format              # oxfmt (format:check = check only; CI runs it)
 ```
 
 `prerender.mjs`, `ui-smoke.mjs`, `ui-diff.mjs` and `screenshots.mjs` drive the system Chrome through `puppeteer-core`
@@ -463,6 +463,10 @@ MISTAKES #138 / #145); the single-select segmented control is a `radio` group.
   reason. Disable a finding with `// oxlint-disable-next-line <rule> -- reason`. The TanStack Query rules still come
   from `@tanstack/eslint-plugin-query`, loaded as an Oxlint JS plugin; JS plugins get no type information, so its
   `no-void-query-fn` rule is not available (see `docs/FRONTEND.md` §1).
+- Formatting is oxfmt (`.oxfmtrc.json`, the same options the Prettier config had; migrated with
+  `oxfmt --migrate=prettier`). A full check takes about 50 ms against about 3 s for Prettier, so CI runs
+  `pnpm format:check` as its own job and an unformatted file fails it. oxfmt is still 0.x: a minor upgrade can move
+  output, so upgrade it on its own and commit the reformat with the version bump.
 - Design-system rules come from [outtrue](https://github.com/jakubkrehel/outtrue), another Oxlint JS plugin. Its `all`
   config is on (`design-system/*`), set up for this tree: `src/components` is the design-system layer (the primitives),
   each folder under `src/features` is a surface that may not import another (shared code moves to `src/components`,
