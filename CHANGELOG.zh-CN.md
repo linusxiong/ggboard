@@ -6,6 +6,10 @@
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-02
+
+支持通过 Resend 发信（群发邮件走批量接口），新增邮件工单：用户发邮件到工单邮箱即可开启工单，直接回复工单邮件即可回复工单。数据库：新增 `ticket_messages.mail_id`，启动时自动添加。
+
 ### 新增
 
 - 支持通过 Resend 发信。**设置 → 邮件** 新增 **Resend** 发信方式及其 API Key：单封邮件走 Resend 的发信接口，队列里积压的邮件（群发消息、到期与流量提醒）走批量接口，每次最多 100 封，并带幂等键，重试不会重复发送。发件人名称留空时改为使用站点名称（与输入框提示一致）。
@@ -255,7 +259,8 @@
 - 定时任务：订单超时、佣金结算、流量重置、到期与流量提醒、每日统计；`GET /healthz` 用于存活探针。
 - `make bench`：可复现的压测（10,000 个用户、50 个节点），结果见 `docs/perf/`。
 
-[Unreleased]: https://github.com/linusxiong/ggboard/compare/v1.1.2...HEAD
+[Unreleased]: https://github.com/linusxiong/ggboard/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/linusxiong/ggboard/releases/tag/v1.2.0
 [1.1.2]: https://github.com/linusxiong/ggboard/releases/tag/v1.1.2
 [1.1.1]: https://github.com/linusxiong/ggboard/releases/tag/v1.1.1
 [1.1.0]: https://github.com/linusxiong/ggboard/releases/tag/v1.1.0

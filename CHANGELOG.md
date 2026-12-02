@@ -6,6 +6,10 @@ Notable changes to GG Bond (ggboard), per version. The format follows [Keep a Ch
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-02
+
+Resend for sending mail (with its batch API for bulk mail) and tickets by e-mail: users open and answer tickets by writing to the ticket address and replying to ticket mail. Database: `ticket_messages.mail_id`, added automatically at start.
+
 ### Added
 
 - Resend for e-mail. **Settings → Email** has a **Resend** mail driver with its API key: single messages go out through Resend's send API, and mail that piles up in the queue (bulk messages, expiry and traffic reminders) goes out through its batch API, up to 100 messages per request, with idempotency keys so a retry never sends twice. An empty from name now sends as the site name, as its hint always said.
@@ -255,7 +259,8 @@ The first stable release: a single Go binary with the React frontend, scheduled 
 - Scheduled jobs: order timeout, commission settlement, traffic reset, expiry and traffic reminders, daily statistics; `GET /healthz` for liveness probes.
 - `make bench`: a reproducible load test (10,000 users, 50 nodes); results in `docs/perf/`.
 
-[Unreleased]: https://github.com/linusxiong/ggboard/compare/v1.1.2...HEAD
+[Unreleased]: https://github.com/linusxiong/ggboard/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/linusxiong/ggboard/releases/tag/v1.2.0
 [1.1.2]: https://github.com/linusxiong/ggboard/releases/tag/v1.1.2
 [1.1.1]: https://github.com/linusxiong/ggboard/releases/tag/v1.1.1
 [1.1.0]: https://github.com/linusxiong/ggboard/releases/tag/v1.1.0
