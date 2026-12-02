@@ -60,7 +60,7 @@ describe('admin bulk message dialog', () => {
     const user = userEvent.setup()
     await user.type(screen.getByRole('textbox', { name: /主题/ }), '维护通知')
     await user.type(screen.getByRole('textbox', { name: /内容/ }), '今晚 **23:00** 维护')
-    await user.click(screen.getByRole('switch', { name: '同时发到 Telegram' }))
+    await user.click(screen.getByRole('switch', { name: '发送 Telegram 消息' }))
     await user.click(screen.getByRole('button', { name: '加入发送队列' }))
     await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false))
     expect(posts).toEqual([
@@ -91,7 +91,7 @@ describe('admin bulk message dialog', () => {
     const user = userEvent.setup()
     await user.type(screen.getByRole('textbox', { name: /主题/ }), 's')
     await user.type(screen.getByRole('textbox', { name: /内容/ }), 'c')
-    await user.click(screen.getByRole('switch', { name: '同时发到 Telegram' }))
+    await user.click(screen.getByRole('switch', { name: '发送 Telegram 消息' }))
     await user.click(screen.getByRole('button', { name: '加入发送队列' }))
     expect(await screen.findByText('未配置 Telegram 机器人（telegram_bot_token）')).toBeInTheDocument()
     expect(onOpenChange).not.toHaveBeenCalledWith(false)

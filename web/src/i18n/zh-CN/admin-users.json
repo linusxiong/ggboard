@@ -189,7 +189,7 @@
     "queued": "已加入队列：{count} 封邮件",
     "sendEmail": "发送邮件",
     "sendEmailHint": "发给当前筛选到的每个用户",
-    "sendTelegram": "同时发到 Telegram",
+    "sendTelegram": "发送 Telegram 消息",
     "sendTelegramHint": "只发给已绑定 Telegram 的用户。需要先在系统设置的 Telegram 里填写 Bot Token 并开启「用户通知」；Telegram 不支持的格式（表格、图片）会转成文字和链接",
     "queuedWithTelegram": "已加入队列：{count} 封邮件，{telegram} 位用户的 Telegram 消息"
   },

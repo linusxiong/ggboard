@@ -189,7 +189,7 @@
     "queued": "Queued {count} e-mails",
     "sendEmail": "Send by e-mail",
     "sendEmailHint": "To every user matching the current filters",
-    "sendTelegram": "Also send to Telegram",
+    "sendTelegram": "Send by Telegram",
     "sendTelegramHint": "Only to users who linked Telegram. Needs the bot token and User notifications on in Settings → Telegram; formats Telegram lacks (tables, images) become text and links",
     "queuedWithTelegram": "Queued {count} e-mails and Telegram messages to {telegram} users"
   },
