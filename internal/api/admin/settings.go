@@ -31,6 +31,7 @@ func registerSettings(g *gin.RouterGroup, a *app.App) {
 	s.POST("/mail/test", settingsMailTestHandler(a))
 	s.POST("/telegram/webhook", settingsTelegramWebhookHandler(a)) // admin/telegram.go (BE-T)
 	s.POST("/telegram/test", settingsTelegramTestHandler(a))       // admin/telegram.go (BE-T)
+	s.POST("/resend/webhook", settingsResendWebhookHandler(a))     // admin/resend.go
 }
 
 // settingsGetHandler returns {"<group>": {"<key>": value}, ..., "groups": [settings.Group]} (secrets included).

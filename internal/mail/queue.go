@@ -11,6 +11,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/google/uuid"
 	"gorm.io/gorm"
 
 	"github.com/linusxiong/ggboard/internal/model"
@@ -45,7 +46,9 @@ type QueueStats struct {
 
 // Queue delivers messages asynchronously and records every outcome in mail_logs. One worker sends them in
 // order; a temporary failure is put on the worker's retry list and attempted again after its backoff, while the
-// worker goes on with the next message. Permanent failures (IsPermanent) are recorded without a retry.
+// worker goes on with the next message. Permanent failures (IsPermanent) are recorded without a retry. With a
+// BatchMailer (Resend) the worker sends every message already waiting, up to MaxBatch, in one request, so bulk
+// mail and reminders go out in batches while a lone message still goes out at once.
 type Queue struct {
 	db       *gorm.DB
 	settings *settings.Service
@@ -195,6 +198,9 @@ func (q *Queue) Enqueue(msg Message) error {
 	if msg.To == "" {
 		return errors.New("mail: empty recipient")
 	}
+	if msg.ID == "" {
+		msg.ID = uuid.NewString()
+	}
 	q.mu.RLock()
 	defer q.mu.RUnlock()
 	if q.closed {
@@ -303,16 +309,20 @@ type job struct {
 // closed and every retry has finished, or at once when Stop's deadline passes.
 func (q *Queue) run() {
 	defer close(q.done)
-	ch := q.ch
+	var ch <-chan Message = q.ch
 	var retry []job
 	timer := time.NewTimer(time.Hour)
 	timer.Stop()
 	defer timer.Stop()
 	for ch != nil || len(retry) > 0 {
 		if len(retry) > 0 && !time.Now().Before(retry[0].due) {
-			j := retry[0]
-			retry = slices.Delete(retry, 0, 1)
-			retry = q.attempt(j, retry)
+			n, limit, now := 1, q.batchLimit(), time.Now()
+			for n < len(retry) && n < limit && !now.Before(retry[n].due) {
+				n++ // retries due together go out together
+			}
+			jobs := slices.Clone(retry[:n])
+			retry = slices.Delete(retry, 0, n)
+			retry = q.attempt(jobs, retry)
 			continue
 		}
 		var wake <-chan time.Time
@@ -326,7 +336,9 @@ func (q *Queue) run() {
 				ch = nil
 				continue
 			}
-			retry = q.attempt(job{msg: msg}, retry)
+			jobs := []job{{msg: msg}}
+			jobs, ch = q.gather(jobs, ch)
+			retry = q.attempt(jobs, retry)
 		case <-wake:
 		case <-q.stop:
 			q.abort(ch, retry)
@@ -338,10 +350,52 @@ func (q *Queue) run() {
 // errShutdown is recorded for messages still queued (or waiting for a retry) when Stop's deadline passed.
 var errShutdown = errors.New("mail: shutdown before delivery")
 
-// attempt makes one delivery attempt of j. A temporary failure with attempts left goes back on retry (returned);
-// any other outcome is final.
-func (q *Queue) attempt(j job, retry []job) []job {
-	err := q.try(j.msg)
+// batchLimit is how many messages one delivery attempt may carry with the current driver.
+func (q *Queue) batchLimit() int {
+	m, err := q.Mailer()
+	if err != nil {
+		return 1
+	}
+	if bm, ok := m.(BatchMailer); ok {
+		return max(1, bm.MaxBatch())
+	}
+	return 1
+}
+
+// gather adds the messages already waiting in ch to jobs, up to batchLimit, without waiting for more. It returns
+// a nil channel once ch is closed and drained.
+func (q *Queue) gather(jobs []job, ch <-chan Message) ([]job, <-chan Message) {
+	limit := q.batchLimit()
+	for len(jobs) < limit {
+		select {
+		case msg, ok := <-ch:
+			if !ok {
+				return jobs, nil
+			}
+			jobs = append(jobs, job{msg: msg})
+		default:
+			return jobs, ch
+		}
+	}
+	return jobs, ch
+}
+
+// attempt makes one delivery attempt of jobs (one request for a batch). A temporary failure with attempts left
+// goes back on retry (returned); any other outcome is final.
+func (q *Queue) attempt(jobs []job, retry []job) []job {
+	msgs := make([]Message, len(jobs))
+	for i, j := range jobs {
+		msgs[i] = j.msg
+	}
+	errs := q.try(msgs)
+	for i, j := range jobs {
+		retry = q.settle(j, errs[i], retry)
+	}
+	return retry
+}
+
+// settle records the outcome err of j's latest attempt or puts j back on retry.
+func (q *Queue) settle(j job, err error, retry []job) []job {
 	if errors.Is(err, errShutdown) {
 		q.finish(j, err)
 		return retry
@@ -368,17 +422,41 @@ func (q *Queue) attempt(j job, retry []job) []job {
 	return retry
 }
 
-// try is one delivery attempt with the current driver; it fails with errShutdown after Stop's deadline (one more
-// full attempt per queued message, up to opts.Timeout each, would hold shutdown for hours).
-func (q *Queue) try(msg Message) error {
+// try is one delivery attempt of msgs with the current driver (one batch request when it is a BatchMailer) and
+// returns one error per message. It fails with errShutdown after Stop's deadline (one more full attempt per queued
+// message, up to opts.Timeout each, would hold shutdown for hours).
+func (q *Queue) try(msgs []Message) []error {
+	errs := make([]error, len(msgs))
+	fill := func(err error) []error {
+		for i := range errs {
+			errs[i] = err
+		}
+		return errs
+	}
 	if q.stopping() {
-		return errShutdown
+		return fill(errShutdown)
 	}
 	m, err := q.Mailer()
 	if err != nil {
-		return Permanent(err) // configuration error: an immediate retry will not help
+		return fill(Permanent(err)) // configuration error: an immediate retry will not help
 	}
-	return q.sendOnce(m, msg)
+	if bm, ok := m.(BatchMailer); ok && len(msgs) > 1 {
+		var out []error
+		q.withAttempt(func(ctx context.Context) { out = bm.SendBatch(ctx, msgs) })
+		if len(out) != len(msgs) {
+			return fill(fmt.Errorf("mail: batch driver returned %d results for %d messages", len(out), len(msgs)))
+		}
+		return out
+	}
+	// The driver changed since the messages were gathered: send them one by one.
+	for i, msg := range msgs {
+		if q.stopping() {
+			errs[i] = errShutdown
+			continue
+		}
+		q.withAttempt(func(ctx context.Context) { errs[i] = m.Send(ctx, msg) })
+	}
+	return errs
 }
 
 // finish records the final outcome of j.
@@ -420,8 +498,9 @@ func (q *Queue) stopping() bool {
 	}
 }
 
-// sendOnce is one delivery attempt bounded by opts.Timeout and aborted when Stop's deadline passes.
-func (q *Queue) sendOnce(m Mailer, msg Message) error {
+// withAttempt runs one delivery attempt with a context bounded by opts.Timeout and cancelled when Stop's deadline
+// passes.
+func (q *Queue) withAttempt(send func(ctx context.Context)) {
 	ctx, cancel := context.WithTimeout(context.Background(), q.opts.Timeout)
 	defer cancel()
 	done := make(chan struct{})
@@ -433,7 +512,7 @@ func (q *Queue) sendOnce(m Mailer, msg Message) error {
 		case <-done:
 		}
 	}()
-	return m.Send(ctx, msg)
+	send(ctx)
 }
 
 func (q *Queue) record(msg Message, sendErr error) {

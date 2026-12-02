@@ -86,7 +86,7 @@
     },
     "email_verify": {
       "label": "邮箱验证",
-      "hint": "注册时需要填写发送到邮箱的验证码。验证码通过邮件发送，请先在「邮件」中配置 SMTP 并发送测试邮件确认可用。"
+      "hint": "注册时需要填写发送到邮箱的验证码。验证码通过邮件发送，请先在「邮件」中配置 SMTP 或 Resend 并发送测试邮件确认可用。"
     },
     "email_whitelist_enable": {
       "label": "邮箱后缀白名单",
@@ -422,6 +422,22 @@
     "geoip_version_url": {
       "label": "版本信息地址",
       "hint": "返回最新版本号的 version.json（latest 字段，形如 20261021），版本没变就不下载。留空则每次检查都下载整个文件，按校验和判断是否变化。"
+    },
+    "resend_api_key": {
+      "label": "Resend API Key",
+      "hint": "在 Resend 控制台的 API Keys 页面创建。发信方式为 Resend 时用它发送邮件；开启邮件工单时也用它读取收到的邮件，此时需要 Full access 权限（Sending access 只能发信）。"
+    },
+    "email_ticket_enable": {
+      "label": "邮件工单",
+      "hint": "用户发邮件到工单邮箱即可开启工单；工单回复邮件的“回复地址”带有该工单的专属标记，用户直接回复即可追加到工单。只接受已注册用户的邮件，且发件域名须通过 DMARC 或 DKIM 校验；自动回复与群发邮件会被忽略，每个用户每小时最多 20 封。邮件只保存为纯文本：引用的旧内容、签名、隐藏内容和不可见字符会被去掉。"
+    },
+    "email_ticket_address": {
+      "label": "工单邮箱",
+      "hint": "Resend 收信域名上的地址，例如 support@inbound.example.com（可用 Resend 提供的 xxx.resend.app 域名，或在 Resend 中为自己的域名开启收信并添加 MX 记录）。不要包含 + 号。"
+    },
+    "resend_webhook_secret": {
+      "label": "Webhook 签名密钥",
+      "hint": "点击下方「在 Resend 注册」会自动填写。也可以在 Resend 的 Webhooks 页面手动添加下方地址（事件选 email.received），再把 whsec_ 开头的 Signing secret 填到这里。填好之前邮件工单不会生效。"
     }
   },
   "enums": {
@@ -447,7 +463,8 @@
     },
     "email_driver": {
       "log": "仅记录日志（不发送）",
-      "smtp": "SMTP"
+      "smtp": "SMTP",
+      "resend": "Resend"
     },
     "email_encryption": {
       "ssl": "SSL",
@@ -506,7 +523,15 @@
     "testSend": "发送",
     "testSent": "测试邮件已发送到 {email}",
     "testInvalid": "请输入有效的邮箱",
-    "templates": "邮件模板"
+    "templates": "邮件模板",
+    "webhookTitle": "Resend Webhook 地址",
+    "webhookHint": "「在 Resend 注册」用已保存的 API Key 在 Resend 创建指向这个地址、订阅 email.received 的 webhook（已有则沿用并启用），并保存它的签名密钥。站点网址（app_url）需要能被 Resend 访问。",
+    "webhookNoUrl": "先在「站点」中填写站点网址。",
+    "webhookRegister": "在 Resend 注册",
+    "webhookCreated": "已在 Resend 创建 webhook，签名密钥已保存",
+    "webhookReused": "已沿用 Resend 中这个地址的 webhook，签名密钥已保存",
+    "webhookUnsaved": "设置有未保存的修改，保存后再注册。",
+    "webhookNoSecret": "还没有签名密钥，邮件工单尚未生效。"
   },
   "subscribe": {
     "rulesets": "管理规则集"
@@ -717,6 +742,10 @@
       },
       "reminders": {
         "title": "提醒邮件"
+      },
+      "inbound": {
+        "title": "邮件工单",
+        "help": "通过 Resend 收信：用户发邮件即可开启工单，回复工单通知邮件即可追加回复。"
       }
     },
     "other": {

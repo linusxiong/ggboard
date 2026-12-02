@@ -5,4 +5,6 @@
 {{.Message}}
 {{end}}{{if .URL}}
 {{t "button.view_ticket"}}: {{.URL}}
+{{end}}{{if .ReplyByEmail}}
+{{t "ticket_reply.by_mail"}}
 {{end}}

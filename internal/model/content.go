@@ -20,10 +20,13 @@ type Ticket struct {
 
 // TicketMessage is one message of a ticket.
 type TicketMessage struct {
-	ID        uint64    `gorm:"primaryKey" json:"id"`
-	TicketID  uint64    `gorm:"index;not null" json:"ticket_id"`
-	UserID    uint64    `gorm:"not null" json:"user_id"`
-	Message   string    `gorm:"type:text;not null" json:"message"`
+	ID       uint64 `gorm:"primaryKey" json:"id"`
+	TicketID uint64 `gorm:"index;not null" json:"ticket_id"`
+	UserID   uint64 `gorm:"not null" json:"user_id"`
+	Message  string `gorm:"type:text;not null" json:"message"`
+	// MailID is the Resend id of the received e-mail the message came from (tickets by e-mail); it makes a
+	// redelivered webhook a no-op. NULL for messages written in the panel.
+	MailID    *string   `gorm:"size:64;uniqueIndex" json:"-"`
 	CreatedAt time.Time `json:"created_at"`
 }
 

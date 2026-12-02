@@ -24,6 +24,8 @@ export const GROUP_ORDER = [
 const KNOWN_SECRETS = new Set([
   'captcha_secret',
   'email_password',
+  'resend_api_key',
+  'resend_webhook_secret',
   'server_token',
   'telegram_bot_token',
   'telegram_webhook_secret',
@@ -31,7 +33,7 @@ const KNOWN_SECRETS = new Set([
 const KNOWN_OPTIONS: Record<string, string[]> = {
   default_locale: ['zh-CN', 'en'],
   captcha_provider: ['none', 'turnstile', 'recaptcha', 'hcaptcha'],
-  email_driver: ['log', 'smtp'],
+  email_driver: ['log', 'smtp', 'resend'],
   email_encryption: ['ssl', 'tls', 'none'],
 }
 

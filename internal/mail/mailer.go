@@ -24,7 +24,11 @@ type Message struct {
 	HTML     string `json:"html,omitempty"`
 	Text     string `json:"text,omitempty"`
 	Template string `json:"template,omitempty"`
-	Class    Class  `json:"-"` // queue admission class (ClassTransactional unless set)
+	ReplyTo  string `json:"reply_to,omitempty"` // Reply-To address (ticket mail: the ticket's reply address)
+	Class    Class  `json:"-"`                  // queue admission class (ClassTransactional unless set)
+	// ID identifies the message across delivery attempts (Enqueue fills it): drivers with idempotent requests
+	// (Resend) derive their idempotency key from it, so a retry after a lost answer does not send twice.
+	ID string `json:"-"`
 }
 
 // Class decides how much of the queue a message may use. Mail that anonymous requests can trigger is admitted
@@ -91,6 +95,14 @@ func isFinalCode(code int) bool { return code >= 500 && code < 600 }
 // Mailer delivers a message synchronously.
 type Mailer interface {
 	Send(ctx context.Context, msg Message) error
+}
+
+// BatchMailer is a Mailer that also delivers several messages in one request. The queue hands it every message
+// waiting at once, up to MaxBatch. SendBatch returns one error per message, in order (nil: delivered).
+type BatchMailer interface {
+	Mailer
+	MaxBatch() int
+	SendBatch(ctx context.Context, msgs []Message) []error
 }
 
 // Data is the template data passed by callers.
@@ -218,6 +230,11 @@ func (m *SMTPMailer) Send(ctx context.Context, msg Message) error {
 	if err := gm.To(msg.To); err != nil {
 		return Permanent(fmt.Errorf("mail: to: %w", err))
 	}
+	if msg.ReplyTo != "" {
+		if err := gm.ReplyTo(msg.ReplyTo); err != nil {
+			return Permanent(fmt.Errorf("mail: reply-to: %w", err))
+		}
+	}
 	gm.Subject(msg.Subject)
 	gm.SetMessageID()
 	gm.SetDate()
@@ -236,8 +253,12 @@ func (m *SMTPMailer) Send(ctx context.Context, msg Message) error {
 	return nil
 }
 
-// FromSettings builds the mailer selected by settings.email_driver.
+// FromSettings builds the mailer selected by settings.email_driver. An empty email_from_name sends as app_name.
 func FromSettings(st *settings.Service, log *slog.Logger) (Mailer, error) {
+	fromName := st.String("email_from_name")
+	if fromName == "" {
+		fromName = st.String("app_name")
+	}
 	switch st.String("email_driver") {
 	case "smtp":
 		return NewSMTP(SMTPConfig{
@@ -247,7 +268,13 @@ func FromSettings(st *settings.Service, log *slog.Logger) (Mailer, error) {
 			Username:    st.String("email_username"),
 			Password:    st.String("email_password"),
 			FromAddress: st.String("email_from_address"),
-			FromName:    st.String("email_from_name"),
+			FromName:    fromName,
+		})
+	case "resend":
+		return NewResend(ResendConfig{
+			APIKey:      st.String("resend_api_key"),
+			FromAddress: st.String("email_from_address"),
+			FromName:    fromName,
 		})
 	default:
 		return LogMailer{Log: log}, nil

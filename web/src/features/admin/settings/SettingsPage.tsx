@@ -17,6 +17,7 @@ import { toast } from '@/lib/toast'
 import { RULESETS_FULL_KEY } from '@/features/admin/rulesets/catalog'
 import { GeoIPDatabase } from './GeoIPDatabase'
 import { DEPENDS_ON, FALLBACK_ICON, GROUP_HELP, GROUP_ICON, type RowModel, sectionsOf } from './layout'
+import { ResendWebhook } from './ResendWebhook'
 import { ServerSnippets } from './ServerSnippets'
 import { SettingField, type SettingFieldContext } from './SettingField'
 import { buildGroups, dirtyPatch, type Edits, flattenValues, isGroupDirty } from './settingsMeta'
@@ -201,7 +202,7 @@ export function SettingsPage({
 
   /** Extra content under a row: warnings about the current configuration, with a shortcut to fix it. */
   const rowExtra = (key: string): ReactNode => {
-    if (key === 'email_verify' && values.email_verify === true && values.email_driver !== 'smtp')
+    if (key === 'email_verify' && values.email_verify === true && (values.email_driver ?? 'log') === 'log')
       return <EmailLogOnlyNote onOpenEmail={() => onGroupChange('email')} />
     return null
   }
@@ -359,6 +360,19 @@ export function SettingsPage({
                   </div>
                   {active.name === 'subscribe' && section.id === 'geoip' ? (
                     <GeoIPDatabase dirty={dirtyGroups.has('subscribe')} />
+                  ) : null}
+                  {active.name === 'email' &&
+                  section.id === 'inbound' &&
+                  values.email_ticket_enable === true ? (
+                    <ResendWebhook
+                      appUrl={asText(values.app_url)}
+                      dirty={dirtyGroups.has('email') || dirtyGroups.has('site')}
+                      hasSecret={asText(initial.resend_webhook_secret) !== ''}
+                      onFieldErrors={(fieldErrors) => {
+                        setErrors((prev) => ({ ...prev, ...fieldErrors }))
+                        focusFirstInvalid(formRef.current)
+                      }}
+                    />
                   ) : null}
                 </section>
               )

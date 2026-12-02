@@ -6,6 +6,11 @@ Notable changes to GG Bond (ggboard), per version. The format follows [Keep a Ch
 
 ## [Unreleased]
 
+### Added
+
+- Resend for e-mail. **Settings → Email** has a **Resend** mail driver with its API key: single messages go out through Resend's send API, and mail that piles up in the queue (bulk messages, expiry and traffic reminders) goes out through its batch API, up to 100 messages per request, with idempotency keys so a retry never sends twice. An empty from name now sends as the site name, as its hint always said.
+- Tickets by e-mail, received through Resend. With **Tickets by e-mail** on, a registered user who writes to the ticket address opens a ticket (or adds to their open one), and ticket reply e-mails get a reply address marked with the ticket, so the user can answer by replying. Received mail is treated as untrusted: the sender's domain must pass DMARC or sign with DKIM, automatic replies, mailing lists, bulk mail and replies from anyone but the ticket's owner are ignored, a user can send at most 20 an hour, and only the new text is kept as plain text, without quoted history, the signature, hidden HTML content or invisible characters. Resend delivers received mail to the new webhook `POST /api/v1/guest/mail/resend/webhook` (Svix-signed); the settings page shows its URL and a **Register in Resend** button that creates the webhook in your Resend account and saves its signing secret (`POST /api/v1/admin/settings/resend/webhook`). Database: `ticket_messages.mail_id` (added automatically).
+
 ### Changed
 
 - The frontend lint also checks design-system rules ([outtrue](https://github.com/jakubkrehel/outtrue), all rules, in Oxlint): lengths, radii and colours come from theme tokens, shared components take a closed `variant` or `size` prop instead of restyling classes, and features no longer import each other. Formatting moved from Prettier to oxfmt (same options, about 60 times faster), and CI now fails on unformatted files. Visible differences are a pixel or two: ticket chat bubbles have 18 px corners on both the user and admin side (the user side had 20 px), and the dashboard plan icon tile has 8 px corners (was 9 px).

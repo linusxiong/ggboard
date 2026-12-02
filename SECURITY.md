@@ -82,8 +82,8 @@ Deployment details are in [docs/DEPLOY.md](docs/DEPLOY.md). Every item matches w
       **Settings → Telegram → Regenerate secret**, save, and click "Set webhook" again. If the BotFather token leaks,
       `/revoke` it in BotFather first.
 - [ ] **Encrypt backups**: the database holds password hashes, encrypted TOTP secrets, encrypted age private keys,
-      subscription tokens, `server_token`, the SMTP password, CAPTCHA secrets, the Telegram bot token and payment
-      gateway secrets.
+      subscription tokens, `server_token`, the SMTP password, the Resend API key and webhook secret, CAPTCHA secrets, the
+      Telegram bot token and payment gateway secrets.
 - [ ] **Do not commit secrets**: `.gitignore` already excludes `.env*` (except `.env.example`), `config.yaml`, `config.local.yaml`, `*.pem`, `*.key`, `data/` and `*.db`.
 
 ### Accounts
@@ -98,8 +98,8 @@ Deployment details are in [docs/DEPLOY.md](docs/DEPLOY.md). Every item matches w
 - [ ] **Sign-in and sign-up protection** (**Settings → Sign-up & sign-in**): `password_limit_enable` (on by default:
       5 wrong passwords for the same email within 60 minutes lock it), `register_limit_by_ip_enable`, `email_verify`,
       `email_whitelist_*`, `invite_force`, and `captcha_provider` (Turnstile / reCAPTCHA / hCaptcha).
-- [ ] **Use SMTP in production**: `email_driver=log` only writes emails to the log, and with `log.level=debug` even the
-      message bodies (verification codes, reset links) are written to the log. When you use SMTP, **turn on
+- [ ] **Use SMTP or Resend in production**: `email_driver=log` only writes emails to the log, and with `log.level=debug` even the
+      message bodies (verification codes, reset links) are written to the log. When you use SMTP or Resend, **turn on
       `captcha_provider` as well**: `send-code` is an anonymous endpoint and its built-in rate limit only counts per IP
       (there is also a process-wide budget for verification codes of 300 emails per hour with a burst of 60; past it the
       endpoint still returns `true` but sends nothing), so someone who controls many IPs can still use up the whole

@@ -11,6 +11,7 @@ import (
 	"fmt"
 	"maps"
 	"math"
+	"net/mail"
 	"net/url"
 	"slices"
 	"sort"
@@ -276,7 +277,8 @@ var commissionLevels = []string{"commission_distribution_l1", "commission_distri
 // s.mu so concurrent saves cannot combine into a violation). A rule is checked only when the save touches one of its
 // keys, so a stored violation (imported, or saved before the rule) does not block unrelated saves; the messages go
 // to the touched keys. Rules: commission_distribution_l1 + _l2 + _l3 ≤ 100, as more would pay out more than the
-// order's commission.
+// order's commission; tickets by e-mail need their address (without a +tag, which carries the ticket of a reply),
+// the Resend API key and the webhook signing secret (the messages go to the missing keys).
 func crossCheck(cur, next map[string]any) FieldErrors {
 	get := func(k string) any {
 		if v, ok := next[k]; ok {
@@ -299,7 +301,39 @@ func crossCheck(cur, next map[string]any) FieldErrors {
 			}
 		}
 	}
+	checkEmailTickets(get, next, errs)
 	return errs
+}
+
+// emailTicketKeys are the settings of tickets by e-mail.
+var emailTicketKeys = []string{"email_ticket_enable", "email_ticket_address", "resend_api_key", "resend_webhook_secret"}
+
+func checkEmailTickets(get func(string) any, next map[string]any, errs FieldErrors) {
+	touched := false
+	for _, k := range emailTicketKeys {
+		_, in := next[k]
+		touched = touched || in
+	}
+	if !touched {
+		return
+	}
+	str := func(k string) string { v, _ := get(k).(string); return strings.TrimSpace(v) }
+	if local, _, _ := strings.Cut(str("email_ticket_address"), "@"); strings.Contains(local, "+") {
+		errs["email_ticket_address"] = append(errs["email_ticket_address"], "must not contain a +tag")
+	}
+	if on, _ := get("email_ticket_enable").(bool); !on {
+		return
+	}
+	// The webhook secret may follow: POST /admin/settings/resend/webhook needs the key saved and fills it in, and
+	// tickets by e-mail stay off until it is set (ticket.EmailEnabled).
+	for _, k := range emailTicketKeys[1:3] {
+		if str(k) == "" {
+			errs[k] = append(errs[k], "is required for tickets by e-mail")
+		}
+	}
+	if sec := str("resend_webhook_secret"); sec != "" && !strings.HasPrefix(sec, "whsec_") {
+		errs["resend_webhook_secret"] = append(errs["resend_webhook_secret"], "must be the whsec_ signing secret of the Resend webhook")
+	}
 }
 
 var errType = errors.New("invalid type")
@@ -324,6 +358,12 @@ func normalize(d Def, v any) (any, error) {
 				return nil, fmt.Errorf("must be an http(s) URL")
 			}
 			str = u
+		}
+		if d.Email {
+			str = strings.TrimSpace(str)
+			if str != "" && !ValidEmail(str) {
+				return nil, fmt.Errorf("must be an e-mail address")
+			}
 		}
 		return str, nil
 	case TypeInt:
@@ -402,6 +442,12 @@ func normalize(d Def, v any) (any, error) {
 		return out, nil
 	}
 	return nil, errType
+}
+
+// ValidEmail reports whether s is a bare e-mail address (user@domain, no display name or comments).
+func ValidEmail(s string) bool {
+	a, err := mail.ParseAddress(s)
+	return err == nil && a.Name == "" && a.Address == s && len(s) <= 254 && strings.Contains(s[strings.LastIndexByte(s, '@')+1:], ".")
 }
 
 // maxURLLen bounds URL settings.

@@ -159,10 +159,17 @@ export const GROUP_SECTIONS: Record<
         'email_encryption',
         'email_username',
         'email_password',
+        'resend_api_key',
       ],
     },
     { id: 'sender', keys: ['email_from_address', 'email_from_name'] },
     { id: 'reminders', keys: ['remind_mail_enable'] },
+    // Followed by the webhook URL to enter in Resend (ResendWebhook).
+    {
+      id: 'inbound',
+      help: true,
+      keys: ['email_ticket_enable', 'email_ticket_address', 'resend_webhook_secret'],
+    },
   ],
   telegram: [
     { id: 'bot', keys: ['telegram_bot_token', 'telegram_webhook_secret'] },
@@ -215,6 +222,13 @@ export const DEPENDS_ON: Record<string, { parent: string; when: (v: Record<strin
   email_encryption: { parent: 'email_driver', when: (v) => v.email_driver === 'smtp' },
   email_username: { parent: 'email_driver', when: (v) => v.email_driver === 'smtp' },
   email_password: { parent: 'email_driver', when: (v) => v.email_driver === 'smtp' },
+  // The key also reads received mail, so tickets by e-mail need it whatever the driver.
+  resend_api_key: {
+    parent: 'email_driver',
+    when: (v) => v.email_driver === 'resend' || v.email_ticket_enable === true,
+  },
+  email_ticket_address: { parent: 'email_ticket_enable', when: (v) => v.email_ticket_enable === true },
+  resend_webhook_secret: { parent: 'email_ticket_enable', when: (v) => v.email_ticket_enable === true },
   geoip_download_url: { parent: 'geoip_enable', when: (v) => v.geoip_enable === true },
   geoip_version_url: { parent: 'geoip_enable', when: (v) => v.geoip_enable === true },
 }

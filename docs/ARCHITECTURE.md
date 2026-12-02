@@ -225,6 +225,8 @@ The mail queue is not a cron job. It is a worker goroutine with a bounded channe
 (SMTP 4yz, timeouts, broken connections); 5yz refusals and unparsable addresses (`mail.IsPermanent`) are recorded after one
 attempt. A message waiting for its retry sits on the worker's retry list (at most 1024), so the backoff never delays the
 messages behind it. Messages of `mail.ClassAnonymous` (verification codes) are refused once 75 % of the channel is occupied.
+With the Resend driver the worker sends every message already waiting (up to 100) in one batch request, so bulk mail and
+reminders go out in batches while a lone message goes out at once.
 
 ## Notifications (`internal/notify`)
 
@@ -324,7 +326,7 @@ Every plugin point is a Go interface plus a registry built on `plugin.NewRegistr
 | payment gateway | `payment.Register` | epay, epusdt, alipay_f2f, stripe, coinbase, btcpay | `cmd/ggboard/plugins_payment.go` → `internal/payment/gateways` |
 | subscription format | `subscription.RegisterFormat` (optional `AgeCapable.SupportsAge`: only clash-meta) | clash-meta, stash, clash, singbox, surge, surfboard, quantumultx, shadowrocket, loon, v2ray, ssr | `internal/api/client` → `internal/subscription/formats` |
 | captcha | `captcha.Register` | none, turnstile, recaptcha, hcaptcha | `internal/captcha` itself |
-| mail driver | `mail.FromSettings` (`email_driver`) | smtp, log (memory in tests) | `internal/mail` |
+| mail driver | `mail.FromSettings` (`email_driver`) | smtp, resend, log (memory in tests) | `internal/mail` |
 | notification channel | `notify.Register(name, factory)` | telegram (`notifytest` "record" in tests) | `cmd/ggboard/plugins_notify.go` → `internal/notify/telegram` (also imported by the API packages) |
 | jobs | `app.RegisterJob(name, spec, fn)` | see above | `cmd/ggboard/jobs_maintenance.go`; `service/order`, `subscription/guard` and `geoip` through the API packages |
 | start hooks | `app.RegisterStartHook(name, fn)` | `geoip` (load / first download) | `geoip` through `subscription/guard` and the admin API |

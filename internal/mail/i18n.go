@@ -45,6 +45,7 @@ var dictionaries = map[string]map[string]string{
 		"ticket_reply.subject": "【{{.AppName}}】您的工单有新回复",
 		"ticket_reply.title":   "工单有新回复",
 		"ticket_reply.body":    "您的工单「%v」收到了新的回复：",
+		"ticket_reply.by_mail": "直接回复这封邮件即可继续沟通。",
 
 		"subscription_reset.subject":    "【{{.AppName}}】系统已重置您的订阅信息",
 		"subscription_reset.title":      "订阅信息已重置",
@@ -88,6 +89,7 @@ var dictionaries = map[string]map[string]string{
 		"ticket_reply.subject": "New reply to your {{.AppName}} ticket",
 		"ticket_reply.title":   "Your ticket has a new reply",
 		"ticket_reply.body":    "Your ticket \"%v\" received a new reply:",
+		"ticket_reply.by_mail": "You can reply to this e-mail to answer.",
 
 		"subscription_reset.subject":    "Your {{.AppName}} subscription was reset by the administrator",
 		"subscription_reset.title":      "Your subscription was reset",

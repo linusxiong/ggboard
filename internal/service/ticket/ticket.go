@@ -70,7 +70,12 @@ func LockOwner(tx *gorm.DB, session *model.User) (*model.User, error) {
 // open ticket (Xboard rule: one open ticket per user). The new ticket awaits a staff reply; administrators are
 // notified (ticket_new).
 func (s *Service) Create(ctx context.Context, userID uint64, subject string, level model.TicketLevel, message string) (*model.Ticket, error) {
-	t, email, err := s.create(ctx, userID, nil, subject, level, message)
+	return s.createNotify(ctx, userID, subject, level, message, nil)
+}
+
+// createNotify is Create recording mailID (the received e-mail of tickets by e-mail) on the first message.
+func (s *Service) createNotify(ctx context.Context, userID uint64, subject string, level model.TicketLevel, message string, mailID *string) (*model.Ticket, error) {
+	t, email, err := s.create(ctx, userID, nil, subject, level, message, mailID)
 	if err != nil {
 		return nil, err
 	}
@@ -85,7 +90,7 @@ func (s *Service) CreateForOwner(ctx context.Context, session *model.User, subje
 	if session == nil || session.UUID == "" {
 		return nil, ErrSessionExpired
 	}
-	t, email, err := s.create(ctx, session.ID, session, subject, level, message)
+	t, email, err := s.create(ctx, session.ID, session, subject, level, message, nil)
 	if err != nil {
 		return nil, err
 	}
@@ -98,7 +103,7 @@ func (s *Service) CreateForOwner(ctx context.Context, session *model.User, subje
 // CreateSystem is Create for tickets the panel opens on the user's behalf: the caller sends its own notification,
 // so no ticket_new is emitted.
 func (s *Service) CreateSystem(ctx context.Context, userID uint64, subject string, level model.TicketLevel, message string) (*model.Ticket, error) {
-	t, _, err := s.create(ctx, userID, nil, subject, level, message)
+	t, _, err := s.create(ctx, userID, nil, subject, level, message, nil)
 	return t, err
 }
 
@@ -106,11 +111,11 @@ func (s *Service) CreateSystem(ctx context.Context, userID uint64, subject strin
 // owner's row lock (LockOwner or an equivalent): the caller's checks and the one-open-ticket rule then see the same
 // state as the insert. It returns ErrOpenExists like Create and emits nothing; the caller notifies after commit.
 func CreateWithin(tx *gorm.DB, userID uint64, kind model.TicketKind, subject string, level model.TicketLevel, message string) (*model.Ticket, error) {
-	t, err := insert(tx, userID, kind, subject, level, message)
+	t, err := insert(tx, userID, kind, subject, level, message, nil)
 	return t, wrap(err)
 }
 
-func (s *Service) create(ctx context.Context, userID uint64, session *model.User, subject string, level model.TicketLevel, message string) (*model.Ticket, string, error) {
+func (s *Service) create(ctx context.Context, userID uint64, session *model.User, subject string, level model.TicketLevel, message string, mailID *string) (*model.Ticket, string, error) {
 	var (
 		t     *model.Ticket
 		owner model.User
@@ -127,7 +132,7 @@ func (s *Service) create(ctx context.Context, userID uint64, session *model.User
 			return err
 		}
 		var err error
-		t, err = insert(tx, userID, model.TicketKindSupport, subject, level, message)
+		t, err = insert(tx, userID, model.TicketKindSupport, subject, level, message, mailID)
 		return err
 	})
 	if err != nil {
@@ -137,7 +142,7 @@ func (s *Service) create(ctx context.Context, userID uint64, session *model.User
 }
 
 // insert applies the one-open-ticket rule and stores the ticket with its first message, in tx under the owner's lock.
-func insert(tx *gorm.DB, userID uint64, kind model.TicketKind, subject string, level model.TicketLevel, message string) (*model.Ticket, error) {
+func insert(tx *gorm.DB, userID uint64, kind model.TicketKind, subject string, level model.TicketLevel, message string, mailID *string) (*model.Ticket, error) {
 	var open int64
 	if err := tx.Model(&model.Ticket{}).
 		Where(map[string]any{"user_id": userID, "status": model.TicketStatusOpen}).
@@ -159,7 +164,7 @@ func insert(tx *gorm.DB, userID uint64, kind model.TicketKind, subject string, l
 	if err := tx.Create(t).Error; err != nil {
 		return nil, err
 	}
-	m := model.TicketMessage{TicketID: t.ID, UserID: userID, Message: message}
+	m := model.TicketMessage{TicketID: t.ID, UserID: userID, Message: message, MailID: mailID}
 	if err := tx.Create(&m).Error; err != nil {
 		return nil, err
 	}
@@ -208,7 +213,7 @@ func (s *Service) get(db *gorm.DB, id, ownerID uint64) (*model.Ticket, error) {
 // alerted (ticket_user_reply, see NotifyThrottle). Closed tickets
 // cannot be replied to (ErrClosed); tickets of other users are ErrNotFound.
 func (s *Service) ReplyAsOwner(ctx context.Context, id, userID uint64, message string) (*model.Ticket, error) {
-	return s.replyAsOwner(ctx, id, userID, nil, message)
+	return s.replyAsOwner(ctx, id, userID, nil, message, nil)
 }
 
 // ReplyForOwner appends a reply only while the authenticated account snapshot remains current.
@@ -216,10 +221,10 @@ func (s *Service) ReplyForOwner(ctx context.Context, id uint64, session *model.U
 	if session == nil || session.UUID == "" {
 		return nil, ErrSessionExpired
 	}
-	return s.replyAsOwner(ctx, id, session.ID, session, message)
+	return s.replyAsOwner(ctx, id, session.ID, session, message, nil)
 }
 
-func (s *Service) replyAsOwner(ctx context.Context, id, userID uint64, session *model.User, message string) (*model.Ticket, error) {
+func (s *Service) replyAsOwner(ctx context.Context, id, userID uint64, session *model.User, message string, mailID *string) (*model.Ticket, error) {
 	var out, replied *model.Ticket
 	err := s.a.DB.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		if session != nil {
@@ -237,7 +242,7 @@ func (s *Service) replyAsOwner(ctx context.Context, id, userID uint64, session *
 		if t.Status == model.TicketStatusClosed {
 			return ErrClosed
 		}
-		if err := addMessage(tx, t, userID, message, map[string]any{
+		if err := addMessage(tx, t, userID, message, mailID, map[string]any{
 			"reply_status":       model.TicketAwaitingStaff,
 			"last_reply_user_id": userID,
 		}); err != nil {
@@ -275,7 +280,7 @@ func (s *Service) ReplyAsStaff(ctx context.Context, id, staffID uint64, message 
 		if staffID == t.UserID {
 			reply = model.TicketAwaitingStaff
 		}
-		return addMessage(tx, t, staffID, message, map[string]any{
+		return addMessage(tx, t, staffID, message, nil, map[string]any{
 			"status":             model.TicketStatusOpen,
 			"reply_status":       reply,
 			"last_reply_user_id": staffID,
@@ -310,7 +315,7 @@ func (s *Service) ReplyAsStaffIf(ctx context.Context, id, staffID uint64, messag
 		if staffID == t.UserID {
 			reply = model.TicketAwaitingStaff
 		}
-		if err := addMessage(tx, t, staffID, message, map[string]any{
+		if err := addMessage(tx, t, staffID, message, nil, map[string]any{
 			"status": model.TicketStatusOpen, "reply_status": reply, "last_reply_user_id": staffID,
 		}); err != nil {
 			return err
@@ -472,8 +477,8 @@ func (s *Service) lock(tx *gorm.DB, id uint64) (*model.Ticket, error) {
 	return &t, nil
 }
 
-func addMessage(tx *gorm.DB, t *model.Ticket, userID uint64, message string, updates map[string]any) error {
-	if err := tx.Create(&model.TicketMessage{TicketID: t.ID, UserID: userID, Message: message}).Error; err != nil {
+func addMessage(tx *gorm.DB, t *model.Ticket, userID uint64, message string, mailID *string, updates map[string]any) error {
+	if err := tx.Create(&model.TicketMessage{TicketID: t.ID, UserID: userID, Message: message, MailID: mailID}).Error; err != nil {
 		return err
 	}
 	return tx.Model(&model.Ticket{}).Where("id = ?", t.ID).Updates(updates).Error
@@ -500,11 +505,18 @@ func (s *Service) notify(ctx context.Context, t *model.Ticket, message string) {
 	if base := strings.TrimRight(s.a.Settings.String("app_url"), "/"); base != "" {
 		url = fmt.Sprintf("%s/tickets/%d", base, t.ID)
 	}
-	if err := s.a.Mailer.SendTemplate(owner.Email, mail.TplTicketReply, mail.Data{
-		"Subject": t.Subject,
-		"Message": message,
-		"URL":     url,
-	}); err != nil {
+	replyTo := ReplyAddress(s.a, t.ID, t.UserID)
+	msg, err := s.a.Mailer.Render(owner.Email, mail.TplTicketReply, mail.Data{
+		"Subject":      t.Subject,
+		"Message":      message,
+		"URL":          url,
+		"ReplyByEmail": replyTo != "",
+	})
+	if err == nil {
+		msg.ReplyTo = replyTo
+		err = s.a.Mailer.Enqueue(msg)
+	}
+	if err != nil {
 		s.a.Log.Warn("ticket: reply notification not queued", "ticket_id", t.ID, "err", err)
 	}
 }

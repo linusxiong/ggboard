@@ -47,6 +47,7 @@ const URL_KEYS = new Set([
 ])
 const TEXTAREA_KEYS = new Set(['app_description', 'frontend_footer_html'])
 const MONO_KEYS = new Set(['server_white_list', 'captcha_site_key', 'email_host', 'ruleset_mirror'])
+const EMAIL_KEYS = new Set(['email_from_address', 'email_ticket_address'])
 
 /** Domains for the email allow-list quick-add chips. */
 const DOMAIN_SUGGESTIONS = ['gmail.com', 'outlook.com', 'icloud.com', 'qq.com', '163.com', 'hotmail.com']
@@ -398,7 +399,9 @@ export function SettingField({ def, value, onChange, error, ctx }: SettingFieldP
       return (
         <TextInput
           {...common}
-          type={URL_KEYS.has(def.key) ? 'url' : def.key === 'email_from_address' ? 'email' : 'text'}
+          type={
+            URL_KEYS.has(def.key) ? 'url' : def.email === true || EMAIL_KEYS.has(def.key) ? 'email' : 'text'
+          }
           value={str(value)}
           onChange={onChange}
           monospace={MONO_KEYS.has(def.key)}

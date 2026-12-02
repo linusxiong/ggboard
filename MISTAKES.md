@@ -2567,3 +2567,21 @@ worktree 守卫拒绝复合命令 203 / 236 / 241。
 - **根因**：`errorMessage()` 对 `validation_failed` / `conflict` / `forbidden` 直接显示服务器的 `message`（理由是“更具体”），字段错误也原样显示；而服务器的错误信息全部是英文写死的，从来没有按语言处理。前端每次请求都带了 `Accept-Language`，服务器却没用它。前端的 i18n 检查只覆盖前端自己的字典，CI 和单元测试都用英文断言服务器信息，所以没人发现中文界面会露出英文。
 - **修复**：服务器统一在 `httpx.Fail` 里按 `Accept-Language` 翻译 `message` 和字段信息（`internal/httpx/i18n.go`，词条在 `messages_zh.go`，支持 `{}` / `{n}` 模式匹配带数字和名称的信息）；返回副本，不改共享的错误值。`bind.go` 里拼出来的校验信息改成整句，便于翻译。`TestEveryErrorMessageIsTranslated` 扫描 `internal/` 里所有会进入响应的信息（httpx 构造函数、`WithField`、各处的 `.add` / `addField` / `retryError` / `UserError`、settings 校验、内容校验和 `bind.go` 的返回），缺翻译就失败。前端补上 `aborted` / `bad_response` / `payload_too_large` / `unsupported_media_type` 的文案。
 - **规则**：用户看得到的文字，不论来自前端还是服务器，都要走 i18n；把“显示服务器原文”当成设计时，要同时决定这段原文用什么语言。新增服务器错误信息时，在同一个提交里加中文词条（测试会拦住）；`err.Error()` 这类依赖库原文无法翻译，不要直接拿来当用户提示。
+
+## 2026-12-02
+
+### 325. （Resend·zsh）`grep -rn ... --include=*.go` 未加引号，又报 `no matches found`（重犯 #8 / #64 / #94 / #147 / #154 / #172 / #185）
+
+- **现象**：实现 Resend 发信与邮件工单时，三次用 `grep -rn "..." --include=*.go internal` 搜索调用方，zsh 直接报 `no matches found: --include=*.go`，命令没执行，白跑一轮。
+- **根因**：工具 shell 是 zsh，未加引号的 `*.go` 在当前目录展开失败即报错（不像 bash 原样传给 grep）。这条在错题本里已经记了七次。
+- **修复**：改成 `grep -rn "..." internal`（不带 `--include`）或 `--include='*.go'`。
+- **规则**：在工具 shell 里，任何含 `*`、`?`、`[` 的参数一律加单引号，包括 `--include=`、`-name`、`git ... -- '*.ts'`；写命令前先扫一眼有没有裸的 glob。
+- **再犯（同日，Webhook 注册与收信加固）**：刚记完这条，又在 `grep -rn "ResendWebhookPath" --include=*.go .` 和 `grep ... web/src --include=*.ts` 里写了裸 glob，两次都报 `no matches found`。光“记得规则”不够：发送任何含 `--include` 的命令前，逐个确认 `=` 后面有引号。
+
+### 326. （邮件工单·测试）测试里的 `\u2028`、`\ufeff` 转义被写成了真字符，Go 报 `illegal byte order mark`
+
+- **日期**：2026-12-02
+- **现象**：给 `CleanText` 写表驱动测试时，用 heredoc（以及 Python 原始字符串 `r'''…'''`）写入 `"zero\u200bwidth\ufeff"` 这类 Go 字符串，落盘后转义序列变成了真实的 U+2028、U+200B、U+FEFF 等字符；`gofmt` / 编译报 `illegal byte order mark`，其余不可见字符则悄悄进了源码。
+- **根因**：从工具调用写进文件的文本里，单个反斜杠的 `\uXXXX` 在到达 shell 之前就被当成转义解析成了字符；用 Python 非原始字符串并写成双反斜杠 `\\u2028` 的那部分（`email.go` 的 `CleanText`）没有受影响。
+- **修复**：用 Python 非原始字符串、反斜杠写双份重新生成测试块；之后用 `grep -nP '[\x{2028}\x{200b}\x{202e}\x{feff}]'` 确认源码里没有真实的不可见字符。
+- **规则**：源码里要写 `\u`/`\U`/`\x` 转义时，经 Python 非原始字符串写入并把反斜杠写双份；写完用 `grep -nP` 查一遍不可见字符。涉及不可见字符的测试一律用转义序列，不在源码里放真实字符。

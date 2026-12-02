@@ -30,7 +30,7 @@ Passwords need at least 8 characters. Database tables are migrated automatically
      links, payment callbacks, email links and passkeys all depend on it.
    - **Profile → Security** (`/profile?tab=security`): turn on two-factor authentication or add a passkey for yourself
      (see §8).
-   - **Settings → Email**: configure SMTP and click **Send test email**.
+   - **Settings → Email**: configure SMTP or Resend and click **Send test email**.
    - **Settings → Node connection**: check `server_token` (a random 32-character value generated on first start).
 
 | Role | Access |
@@ -144,13 +144,54 @@ current `app_url` and token.
 
 | Key | Default | Description |
 | --- | --- | --- |
-| `email_driver` | `log` | `log` only writes to the log and sends nothing; `smtp` really sends |
+| `email_driver` | `log` | `log` only writes to the log and sends nothing; `smtp` sends through an SMTP server; `resend` sends through the Resend API |
 | `email_host` / `email_port` / `email_encryption` | empty / 465 / `ssl` | `ssl`, `tls` (STARTTLS) or `none` |
 | `email_username` / `email_password` | empty | SMTP account |
-| `email_from_address` / `email_from_name` | empty | Sender address and name |
+| `resend_api_key` | empty | Resend API key (shown for the Resend driver and for tickets by e-mail) |
+| `email_from_address` / `email_from_name` | empty | Sender address and name (an empty name sends as the site name) |
 | `remind_mail_enable` | `true` | Send expiry and traffic reminders |
+| `email_ticket_enable` | `false` | Tickets by e-mail (below) |
+| `email_ticket_address` / `resend_webhook_secret` | empty | The address users write to, and the webhook signing secret |
 
 After saving, click **Send test email** (`POST /api/v1/admin/settings/mail/test`, which uses the saved configuration).
+
+**Sending through Resend**: in the Resend dashboard, add and verify your sending domain, create an API key, then choose
+**Resend** as the driver, paste the key and set the from address on that domain. Mail that piles up in the queue (bulk
+messages to users, expiry and traffic reminders) goes out through Resend's batch API, up to 100 messages per request;
+single messages go out one by one. A retry after a lost answer reuses the request's idempotency key, so Resend does not
+send it twice.
+
+**Tickets by e-mail** (needs Resend for receiving, whatever the driver used for sending):
+
+1. In Resend, turn on receiving: either use the `<id>.resend.app` address Resend gives you, or turn on receiving for
+   your own domain (a subdomain such as `inbound.example.com` if the domain already has MX records) and add the MX record
+   Resend shows.
+2. The API key must have **Full access**: the panel reads each received message with it, and registers the webhook
+   (a Sending access key can only send).
+3. Make sure the site URL (**Settings → Site**) is the public address of the panel. Turn on **Tickets by e-mail**,
+   enter the ticket address (for example `support@inbound.example.com`, without a `+`) and the API key, and save.
+4. Under the section, the **Resend webhook URL** card shows `<app_url>/api/v1/guest/mail/resend/webhook`. Click
+   **Register in Resend**: the panel creates a webhook for that URL with the `email.received` event in your Resend
+   account (or reuses and switches on the one already there) and saves its signing secret. To do it by hand instead,
+   add the URL under Resend → Webhooks with the `email.received` event and paste its signing secret (`whsec_…`) into
+   **Webhook signing secret**. Tickets by e-mail start working once the secret is saved; until then the card says so.
+
+Then a registered user who writes to the ticket address opens a ticket (or adds to their open one). Ticket reply
+e-mails get a reply address marked with the ticket (`support+t<id>-<code>@…`), so the user can simply reply to answer.
+Received mail is treated as untrusted:
+
+- The sender's domain must vouch for the From address: the message must pass DMARC, or carry a DKIM signature of the
+  sender's own domain. SPF alone is not enough, since anyone can pass it with an envelope address of their own. Big
+  providers (Gmail, Outlook, QQ, 163 …) sign their mail, so this only turns away forged mail and the rare domain that
+  does not sign.
+- Mail from unknown or banned senders, replies from someone other than the ticket's owner, automatic replies, mailing
+  lists and bulk mail are ignored, and so is anything past 20 messages an hour from one user.
+- Only the new text is kept, as plain text: quoted history, the signature, content hidden in the HTML (hidden
+  elements, zero-size or transparent text, scripts, styles, embedded documents) and invisible characters
+  (direction overrides, zero-width characters, control characters) are removed, and the message is cut at 10 000
+  characters.
+
+Ignored mail is logged with the reason (`received mail ignored`).
 
 The old `email_template` setting is no longer shown: it is only kept for compatibility with Xboard imports, and the server
 never reads it. Customise email content on the **Email templates** page below instead.

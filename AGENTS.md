@@ -104,7 +104,7 @@ internal/
   cache/                进程内缓存封装 (ristretto + TTLMap)
   logx/                 slog 处理器 + 日志环形缓冲
   console/              终端样式判断（--color / log.color / NO_COLOR）+ CLI 输出打印器（lipgloss）
-  mail/                 邮件接口 + SMTP/log 驱动 + 模板
+  mail/                 邮件接口 + SMTP/Resend/log 驱动 + 模板；mail/resend/ Resend API 客户端（发信、批量、收信、webhook 验签）
   notify/               通知队列与事件；notify/telegram/ Telegram 机器人驱动
   captcha/              验证码插件 (none / turnstile / recaptcha / hcaptcha)
   scheduler/            cron 任务注册
@@ -200,7 +200,7 @@ scripts/                e2e.sh（冒烟）、e2e-full.sh（API 全流程，也�
 | 验证码 | `internal/captcha/captcha.go`（`captcha.Register`） | none, turnstile, recaptcha, hcaptcha |
 | 数据导入 | `internal/cli`（`cli.Register` 注册子命令） | `import xboard`（legacy 分表 / upstream 统一表） |
 | 定时任务 | `internal/app/app.go`（`app.RegisterJob`，见 `docs/ARCHITECTURE.md`） | online_cleanup, traffic_flush（`internal/app`）；order_timeout, commission_settle（`service/order`）；traffic_reset, expire_remind, traffic_remind, stats_daily（`service/maintenance`）；subscription_access_flush, subscription_access_prune（`subscription/guard`）；geoip_update（`geoip`，另有启动钩子 `app.RegisterStartHook`：无数据库时首次下载） |
-| 邮件驱动 | `internal/mail/mailer.go`（`mail.FromSettings` 按 `email_driver` 选择，非 registry） | smtp, log |
+| 邮件驱动 | `internal/mail/mailer.go`（`mail.FromSettings` 按 `email_driver` 选择，非 registry；实现 `mail.BatchMailer` 的驱动由队列批量发送） | smtp, resend, log |
 | 通知渠道 | `internal/notify/notify.go`（`notify.Register`；汇总导入 `cmd/ggboard/plugins_notify.go`） | telegram |
 | 订阅泄露钩子 | `internal/subscription/leak.go`（`subscription.LeakHook` 变量，在 `cmd/ggboard/wire_leak.go` 赋值，非 registry） | 日志 + 邮件通知用户（`DefaultLeakHook`）+ Telegram `subscription_leak` 告警管理员 |
 | 节点对接协议 | `internal/api/node/`（同一包内两组路由，非 registry） | xrayr(UniProxy, V2bX 超集), soga-v1 |

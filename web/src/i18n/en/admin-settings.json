@@ -86,7 +86,7 @@
     },
     "email_verify": {
       "label": "Email verification",
-      "hint": "Sign-up requires a code sent to the address. Codes go out by email: configure SMTP under “Email” and send a test message first."
+      "hint": "Sign-up requires a code sent to the address. Codes go out by email: configure SMTP or Resend under “Email” and send a test message first."
     },
     "email_whitelist_enable": {
       "label": "Email domain allow-list",
@@ -422,6 +422,22 @@
     "geoip_version_url": {
       "label": "Version file URL",
       "hint": "A version.json whose latest field holds the newest release (such as 20261021); nothing is downloaded while it is unchanged. Empty: every check downloads the whole file and compares checksums."
+    },
+    "resend_api_key": {
+      "label": "Resend API key",
+      "hint": "Create it under API Keys in the Resend dashboard. It sends mail when the driver is Resend, and reads received mail when tickets by e-mail are on, which needs Full access (Sending access can only send)."
+    },
+    "email_ticket_enable": {
+      "label": "Tickets by e-mail",
+      "hint": "Users open a ticket by writing to the ticket address; ticket reply e-mails carry a reply address marked with the ticket, so users can answer by replying. Only mail from registered users whose domain passes DMARC or DKIM is accepted; automatic replies and bulk mail are ignored, and each user can send at most 20 an hour. Mail is kept as plain text without quoted history, the signature, hidden content and invisible characters."
+    },
+    "email_ticket_address": {
+      "label": "Ticket address",
+      "hint": "An address on a Resend receiving domain, e.g. support@inbound.example.com (the xxx.resend.app domain Resend gives you, or your own domain with receiving turned on and its MX record added). Must not contain a +."
+    },
+    "resend_webhook_secret": {
+      "label": "Webhook signing secret",
+      "hint": "“Register in Resend” below fills it in. Or add the URL below under Webhooks in Resend with the email.received event and paste the signing secret it shows (starting with whsec_). Tickets by e-mail do not work until it is set."
     }
   },
   "enums": {
@@ -447,7 +463,8 @@
     },
     "email_driver": {
       "log": "Log only (no delivery)",
-      "smtp": "SMTP"
+      "smtp": "SMTP",
+      "resend": "Resend"
     },
     "email_encryption": {
       "ssl": "SSL",
@@ -506,7 +523,15 @@
     "testSend": "Send",
     "testSent": "Test email sent to {email}",
     "testInvalid": "Enter a valid email",
-    "templates": "Email templates"
+    "templates": "Email templates",
+    "webhookTitle": "Resend webhook URL",
+    "webhookHint": "“Register in Resend” uses the saved API key to create a webhook in Resend for this URL with the email.received event (or reuses and enables the one there), and saves its signing secret. The site URL (app_url) must be reachable from Resend.",
+    "webhookNoUrl": "Fill in the site URL under Site first.",
+    "webhookRegister": "Register in Resend",
+    "webhookCreated": "Webhook created in Resend; signing secret saved",
+    "webhookReused": "Reused the Resend webhook for this URL; signing secret saved",
+    "webhookUnsaved": "Settings have unsaved changes; save them before registering.",
+    "webhookNoSecret": "No signing secret yet: tickets by e-mail are not working."
   },
   "subscribe": {
     "rulesets": "Manage rule sets"
@@ -717,6 +742,10 @@
       },
       "reminders": {
         "title": "Reminder emails"
+      },
+      "inbound": {
+        "title": "Tickets by e-mail",
+        "help": "Receives mail through Resend: an e-mail opens a ticket, and a reply to a ticket notification is added to it."
       }
     },
     "other": {

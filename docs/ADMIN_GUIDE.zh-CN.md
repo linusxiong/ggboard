@@ -27,7 +27,7 @@ ggboard admin promote --email user@example.com              # 把已有用户提
    - **系统设置 → 站点**：填写 `app_url`（如 `https://panel.example.com`，不带结尾 `/`）。订阅链接、支付回调、
      邮件链接和通行密钥都依赖它。
    - **个人中心 → 安全**（`/profile?tab=security`）：为自己开启两步验证或添加通行密钥（见 §8）。
-   - **系统设置 → 邮件**：配置 SMTP 并点 **发送测试邮件**。
+   - **系统设置 → 邮件**：配置 SMTP 或 Resend 并点 **发送测试邮件**。
    - **系统设置 → 节点通讯**：确认 `server_token`（首次启动自动生成 32 位随机值）。
 
 | 角色 | 可用功能 |
@@ -133,13 +133,43 @@ ggboard admin promote --email user@example.com              # 把已有用户提
 
 | 键 | 默认 | 说明 |
 | --- | --- | --- |
-| `email_driver` | `log` | `log` 只写日志不发送；`smtp` 真实发送 |
+| `email_driver` | `log` | `log` 只写日志不发送；`smtp` 通过 SMTP 服务器发送；`resend` 通过 Resend API 发送 |
 | `email_host` / `email_port` / `email_encryption` | 空 / 465 / `ssl` | `ssl`、`tls`（STARTTLS）或 `none` |
 | `email_username` / `email_password` | 空 | SMTP 账户 |
-| `email_from_address` / `email_from_name` | 空 | 发件地址与名称 |
+| `resend_api_key` | 空 | Resend API Key（发信方式为 Resend 或开启邮件工单时显示） |
+| `email_from_address` / `email_from_name` | 空 | 发件地址与名称（名称留空时使用站点名称） |
 | `remind_mail_enable` | `true` | 发送到期与流量提醒 |
+| `email_ticket_enable` | `false` | 邮件工单（见下） |
+| `email_ticket_address` / `resend_webhook_secret` | 空 | 用户发信的工单邮箱，以及 Webhook 签名密钥 |
 
 保存后点 **发送测试邮件**（`POST /api/v1/admin/settings/mail/test`，使用已保存的配置）。
+
+**通过 Resend 发信**：在 Resend 控制台添加并验证发信域名、创建 API Key，然后把发信方式选为 **Resend**，填入 Key，
+发件地址用该域名下的地址。队列里积压的邮件（群发消息、到期与流量提醒）通过 Resend 的批量接口发送，每次最多 100 封；
+单封邮件逐封发送。没收到应答而重试时沿用同一个幂等键（Idempotency-Key），Resend 不会重复发送。
+
+**邮件工单**（收信依赖 Resend，与发信方式无关）：
+
+1. 在 Resend 开启收信：可以直接用 Resend 分配的 `<id>.resend.app` 地址，也可以为自己的域名开启收信（域名已有 MX 记录时
+   用子域名，例如 `inbound.example.com`），并添加 Resend 显示的 MX 记录。
+2. API Key 需要 **Full access** 权限：面板用它读取收到的每封邮件，也用它注册 Webhook（Sending access 的 Key 只能发信）。
+3. 确认 **设置 → 站点** 里的站点网址是面板的公网地址。打开 **邮件工单**，填写工单邮箱（例如
+   `support@inbound.example.com`，不能包含 `+`）和 API Key，保存。
+4. 分区下方的 **Resend Webhook 地址** 卡片显示 `<app_url>/api/v1/guest/mail/resend/webhook`。点击 **在 Resend 注册**：
+   面板会在你的 Resend 账号里为这个地址创建订阅 `email.received` 事件的 Webhook（已有则沿用并启用），并保存它的签名密钥。
+   也可以手动操作：在 Resend → Webhooks 添加这个地址并勾选 `email.received`，再把签名密钥（`whsec_…`）填到
+   **Webhook 签名密钥**。签名密钥保存后邮件工单才生效，在此之前卡片会有提示。
+
+之后，已注册用户发邮件到工单邮箱即可开启工单（已有未关闭的工单时追加到该工单）。工单回复邮件的回复地址带有该工单的
+标记（`support+t<id>-<校验码>@…`），用户直接回复即可。收到的邮件一律按不可信内容处理：
+
+- 发件域名必须为发件地址担保：邮件要通过 DMARC，或带有发件人自己域名的 DKIM 签名。只通过 SPF 不算数，因为任何人都能用
+  自己的信封地址通过 SPF。Gmail、Outlook、QQ、163 等大邮箱都会签名，所以这条只会挡掉伪造的邮件和极少数不签名的域名。
+- 陌生或已封禁的发件人、非工单本人的回复、自动回复、邮件列表和群发邮件都会被忽略；同一用户一小时内超过 20 封的部分也会被忽略。
+- 只保留新写的内容，并存为纯文本：引用的历史内容、签名、HTML 里隐藏的内容（隐藏元素、字号为 0 或透明的文字、脚本、样式、
+  嵌入文档）和不可见字符（文字方向覆盖、零宽字符、控制字符）都会被去掉，超过 10000 字的部分会被截断。
+
+被忽略的邮件会连同原因写进日志（`received mail ignored`）。
 
 旧设置 `email_template` 已不再显示：它只为兼容 Xboard 导入而保留，服务端从不读取。邮件内容改在下面的 **邮件模板** 页面里定制。
 

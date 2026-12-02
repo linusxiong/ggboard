@@ -285,7 +285,9 @@ row but drops the reference to a banned user (docs/IMPORT_XBOARD.md §3.5).
 | last_reply_user_id | *uint64 | |
 | created_at, updated_at | time | |
 
-ticket_messages: `id, ticket_id uint64 idx, user_id uint64, message text not null, created_at`.
+ticket_messages: `id, ticket_id uint64 idx, user_id uint64, message text not null, mail_id varchar(64) unique null, created_at`.
+`mail_id` is the Resend id of the received e-mail a message came from (tickets by e-mail); a redelivered webhook finds it
+and files nothing. NULL for messages written in the panel, and not imported.
 
 ## notices
 

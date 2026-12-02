@@ -65,8 +65,8 @@
 - [ ] **Telegram 机器人密钥**：`telegram_bot_token` 与 `telegram_webhook_secret` 只有管理员接口返回，日志和 API 错误里不会出现
       （Telegram 客户端会从传输错误里去掉含 token 的请求 URL）。webhook 密钥首次启动自动生成；怀疑泄露时在
       **设置 → Telegram → 重新生成密钥**，保存后再点一次“设置 Webhook”。BotFather token 泄露时先在 BotFather 里 `/revoke`。
-- [ ] **加密备份**：数据库里有密码哈希、加密的 TOTP 密钥、加密的 age 私钥、订阅 token、`server_token`、SMTP 口令、验证码密钥、
-      Telegram 机器人 token 和支付网关密钥。
+- [ ] **加密备份**：数据库里有密码哈希、加密的 TOTP 密钥、加密的 age 私钥、订阅 token、`server_token`、SMTP 口令、
+      Resend API Key 与 Webhook 密钥、验证码密钥、Telegram 机器人 token 和支付网关密钥。
 - [ ] **不要提交机密**：`.gitignore` 已排除 `.env*`（`.env.example` 除外）、`config.yaml`、`config.local.yaml`、`*.pem`、`*.key`、`data/`、`*.db`。
 
 ### 账户
@@ -78,8 +78,8 @@
 - [ ] **登录与注册防护**（**设置 → 注册与登录**）：`password_limit_enable`（默认开，同一邮箱 60 分钟内错 5 次锁定）、
       `register_limit_by_ip_enable`、`email_verify`、`email_whitelist_*`、`invite_force`，以及 `captcha_provider`
       （Turnstile / reCAPTCHA / hCaptcha）。
-- [ ] **生产环境使用 SMTP**：`email_driver=log` 只把邮件写进日志；`log.level=debug` 时连邮件正文（验证码、重置链接）也会写入日志。
-      用 SMTP 时**同时开启 `captcha_provider`**：`send-code` 是匿名接口，内置限流只按 IP 计（另有全进程每小时 300 封、突发 60 的
+- [ ] **生产环境使用 SMTP 或 Resend**：`email_driver=log` 只把邮件写进日志；`log.level=debug` 时连邮件正文（验证码、重置链接）也会写入日志。
+      用 SMTP 或 Resend 时**同时开启 `captcha_provider`**：`send-code` 是匿名接口，内置限流只按 IP 计（另有全进程每小时 300 封、突发 60 的
       验证码总预算，超出后接口仍返回 `true` 但不再发信），能控制大量 IP 的人仍可以把总预算用完，让正常用户暂时收不到验证码。
       验证码邮件最多占邮件队列的 75%，订单、工单、泄露提醒等事务邮件始终有余量；超过该水位时 `send-code` 返回 429。
       没有账户、且注册已关闭（`stop_register`）或邮箱后缀不在白名单内时，验证码不会发送（接口照常返回 `true`）。

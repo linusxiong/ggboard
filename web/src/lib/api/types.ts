@@ -1086,7 +1086,7 @@ export interface ServerSettings {
   device_limit_mode: 0 | 1
 }
 export interface EmailSettings {
-  email_driver: 'log' | 'smtp'
+  email_driver: 'log' | 'smtp' | 'resend'
   email_host: string
   email_port: number
   email_encryption: 'ssl' | 'tls' | 'none'
@@ -1096,6 +1096,12 @@ export interface EmailSettings {
   email_from_address: string
   email_from_name: string
   remind_mail_enable: boolean
+  /** secret: sends with email_driver "resend" and reads received mail */
+  resend_api_key: string
+  email_ticket_enable: boolean
+  email_ticket_address: string
+  /** secret: whsec_… signing secret of the Resend webhook */
+  resend_webhook_secret: string
 }
 export interface FrontendSettings {
   frontend_accent: string
@@ -1343,6 +1349,8 @@ export interface SettingDef {
   description?: string
   /** A non-empty value must be an http(s) URL (validated by the server). */
   url?: boolean
+  /** A non-empty value must be a bare e-mail address (validated by the server). */
+  email?: boolean
 }
 export interface SettingGroupMeta {
   name: string

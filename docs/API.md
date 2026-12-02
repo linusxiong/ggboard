@@ -44,6 +44,8 @@ Base path `/api/v1` (exceptions: `/healthz`, `/.well-known/*`, the short subscri
 | 429 | `rate_limited` | always with `Retry-After: <seconds>` |
 | 500 | `internal` | unexpected error (logged with the request id, never detailed to the client) |
 | 502 | `telegram_unavailable` | the Telegram Bot API could not be reached or refused `getMe` (§Telegram) |
+| 502 | `resend_unavailable` | `POST /admin/settings/resend/webhook` could not reach Resend (or Resend failed) |
+| 503 | `mail_unavailable` | the Resend webhook could not read or file a received message (Resend or the database unavailable); Resend redelivers it |
 
 Rate limits (in-memory token buckets): every `/passport/*` route 30/min per IP, plus `POST /passport/email/send-code`
 10/h per IP and 60/h per IPv6 /48; `POST /user/coupons/check`, `POST /user/orders` and `POST /user/orders/:trade_no/checkout` share 30/min per
@@ -109,6 +111,44 @@ Passkey {"id":1,"name":"Laptop","created_at":"…","last_used_at":null,"backup_e
 | ANY | `/guest/payment/notify/:gateway/:uuid` | gateway-specific | status, content type and body chosen by the gateway plugin (`docs/PAYMENTS.md`); 429 + `Retry-After` once the address used up its unverified-notification bucket (§Conventions) |
 | GET | `/guest/payment/return/:trade_no` | — | 302 → `<app_url>/orders/<trade_no>` (gateway query parameters dropped; a relative `/orders/<trade_no>` when `app_url` is empty) |
 | POST | `/guest/telegram/webhook/:secret` | Telegram `Update` | the bot webhook (§Telegram); 403 unless `:secret` equals `telegram_webhook_secret` and a bot token is set |
+| POST | `/guest/mail/resend/webhook` | Resend webhook event (raw JSON, ≤ 256 KiB) | `{outcome, ticket_id?, reason?}`: tickets by e-mail (see below). 404 while tickets by e-mail are off (`email_ticket_enable` off, or `email_ticket_address` or `resend_webhook_secret` empty); 401 unless the Svix signature (`svix-id`, `svix-timestamp` within 5 min, `svix-signature` `v1,<base64 HMAC-SHA256>` keyed with the `whsec_` secret) matches the raw body; 503 `mail_unavailable` when the message could not be read or filed. Refused deliveries draw on a per-address bucket (60/min, burst 120, like unverified payment notifications; 429 + `Retry-After` once used up) |
+
+**Tickets by e-mail** (`internal/service/ticket/email.go`). Only `email.received` events are filed; other event types
+answer `{outcome: "ignored"}`. The message is read with Resend's `GET /emails/receiving/{id}` (`resend_api_key`, which
+needs full access) and filed by its recipients (`received_for`, `to`, `cc`) on the domain of `email_ticket_address`:
+
+- `outcome: "created"`: mail to `email_ticket_address` itself opens a ticket (subject from the e-mail, level low) for
+  the user whose `email` equals the From address; while the user has an open ticket the message is added to it instead
+  (`"replied"`).
+- `outcome: "replied"`: mail to `<local>+t<ticket id>-<sig>@<domain>` is added to that ticket as an owner reply (the
+  ticket then awaits staff). `sig` is 16 hex digits of HMAC-SHA256 over the ticket and its owner, keyed with the JWT
+  secret. The ticket reply e-mail (`ticket_reply`) carries this address as `Reply-To` while tickets by e-mail are on.
+  A reply to a closed ticket opens a new ticket with the same subject.
+- `outcome: "duplicate"`: a message filed before (`ticket_messages.mail_id`), e.g. a redelivery; nothing is fetched.
+- `outcome: "ignored"` with a `reason`: an event `email_id` that is not 1–64 of `[A-Za-z0-9_-]` (not fetched), not
+  addressed to the ticket address, an invalid or foreign reply address, a sender that is not a user, is banned, or is
+  not the ticket's owner, an unauthenticated sender (below), automatic mail (`Auto-Submitted` other than `no`,
+  `Precedence` `bulk`/`junk`/`list`/`auto_reply`, `List-Id`, `List-Unsubscribe`, `X-Autoreply`, `X-Autorespond`), mail from the panel's own addresses, a sender who already
+  filed 20 messages in the last hour (`ticket.MaxInboundPerHour`), or nothing left after cleaning.
+
+A received message is untrusted input:
+
+- **Sender.** The From address must be vouched for by its domain, from Resend's `authentication`: `dmarc` `pass`, or
+  `dkim` `pass` (Resend reports `pass` only for a signature of the From domain) while `dmarc` is not `fail`. SPF alone
+  is not enough (it checks the envelope sender, which need not be the From domain), and a message without
+  `authentication` is refused.
+- **Body.** The text part (at most 256 KiB read), else the HTML part (at most 1 MiB read) as text. HTML keeps only
+  what a reader sees: `blockquote`, the Gmail/Outlook/Yahoo quote containers, `script`, `style`, `head`, `title`,
+  `template`, `noscript`, `svg`, `math`, `iframe`, `object`, `embed`, `select`, `textarea`, elements with `hidden`
+  and elements whose inline style hides them (`display:none`, `visibility:hidden|collapse`, `opacity:0`,
+  `font-size:0`, a `text-indent`/`left`/`top`/`margin-left` of −1000 or less) are dropped; links keep their text only.
+  The quoted history (client reply markers, `>` lines) and the `-- ` signature are cut. Then `ticket.CleanText`
+  replaces invalid UTF-8, turns CR, CRLF, U+2028/2029 and NEL into `\n` and removes control characters other than
+  `\n` and `\t` and all format characters (Unicode Cf: bidirectional overrides and isolates, zero-width spaces,
+  BOM, soft hyphens, U+E0000 tag characters) except the joiners U+200C/U+200D, plus the variation selectors
+  U+E0100–E01EF. At most 10 000 characters are kept. Messages are stored and shown as plain text, never as HTML.
+- **Subject.** Cleaned the same way, on one line, without reply and forward prefixes (`Re:`, `Fwd:`, `回复：`, …),
+  at most 255 characters; `(no subject)` when nothing is left.
 
 ## Passport 🔓 (`/passport`) — rate limited
 
@@ -624,6 +664,7 @@ gateway's default (`epay` → `epay`, or `alipay` / `wechat` / `usdt` from its `
 | GET | `/admin/settings` | — | `{"<group>": {"<key>": value}, …, "groups": [{name, keys:[{key, group, type, default, secret?, options?, min?, max?, min_len?, url?}]}]}`: every visible key by group (secrets included) + UI metadata in display order (`site`, `register`, `subscribe`, `order`, `invite`, `server`, `email`, `frontend`, `app`, `security`, `telegram`); `url: true` = a non-empty value must be an absolute `http`/`https` URL with a host and without credentials (≤ 2048 bytes, trimmed) |
 | PUT | `/admin/settings` | `{"<key>": value, ...}` (`null` resets a key to its default) | `true`; unknown keys, invalid values and hidden keys (`rulesets_custom`, use `/admin/rulesets`) → 400 per key, nothing saved |
 | POST | `/admin/settings/mail/test` | `{email*}` | `true`; sent synchronously (template `notify`) with the current mail settings; delivery error → 400 with the driver's message and `errors.email` |
+| POST | `/admin/settings/resend/webhook` | — | `{url, webhook_id, created}`: makes Resend deliver `email.received` to `url` = `<app_url>/api/v1/guest/mail/resend/webhook` and saves the webhook's signing secret as `resend_webhook_secret`. With the saved `resend_api_key` (full access) it lists the account's webhooks (`GET /webhooks`); one for `url` is reused (`created: false`; its secret read with `GET /webhooks/{id}`, and `PATCH`ed to `enabled` with `email.received` added when it was disabled or not subscribed), otherwise one is created (`POST /webhooks`, `created: true`). 400 with `errors` on `app_url` (unset or not http(s); or Resend refused the URL, with Resend's message) or `resend_api_key` (unset; or Resend answered 401/403, e.g. a sending-only key); 502 `resend_unavailable` when Resend cannot be reached or fails |
 | POST | `/admin/settings/telegram/webhook` | — | `{ok, description, error_code?, url}`: Telegram's answer to `setWebhook` with `url` = `<app_url>/api/v1/guest/telegram/webhook/<telegram_webhook_secret>` (§Telegram) |
 | POST | `/admin/settings/telegram/test` | — | `{sent, failed, results:[{chat_id, ok, error?}]}`: one test message per `telegram_admin_chat_ids` entry, sent synchronously (§Telegram) |
 
@@ -833,16 +874,20 @@ admins only and masked in logs; `server_token` and `telegram_webhook_secret` are
 | server | `server_push_interval` | int 10..86400 | `60` | seconds |
 | server | `server_white_list` | strings | `[]` | soga `white_list` |
 | server | `device_limit_mode` | int 0..1 | `0` | 0 strict (per IP), 1 relaxed (IPv4 /24, IPv6 /64) |
-| email | `email_driver` | string | `"log"` | `log` or `smtp` |
+| email | `email_driver` | string | `"log"` | `log`, `smtp` or `resend` (the Resend API: single messages with `POST /emails`, several queued messages in one `POST /emails/batch` of up to 100, permissive validation, `Idempotency-Key` per message or batch) |
 | email | `email_host` | string | `""` | |
 | email | `email_port` | int 1..65535 | `465` | |
 | email | `email_encryption` | string | `"ssl"` | `ssl`, `tls` or `none` |
 | email | `email_username` | string | `""` | |
 | email | `email_password` | string (secret) | `""` | |
 | email | `email_from_address` | string | `""` | |
-| email | `email_from_name` | string | `""` | |
+| email | `email_from_name` | string | `""` | empty: `app_name` |
 | email | `email_template` | string | `"default"` | legacy, never read (the Xboard importer drops it); e-mails are customised per template via `/admin/mail-templates`. Still listed by `GET /admin/settings` (not a hidden key); the admin UI does not show it |
 | email | `remind_mail_enable` | bool | `true` | expiry/traffic reminder mails |
+| email | `resend_api_key` | string (secret) | `""` | Resend API key: sends with `email_driver` `resend`, reads received mail for tickets by e-mail |
+| email | `email_ticket_enable` | bool | `false` | tickets by e-mail (§Guest); saving it on with an empty `email_ticket_address` or `resend_api_key` → 400 on the empty keys. It takes effect once `resend_webhook_secret` is set too (`POST /admin/settings/resend/webhook` sets it); until then the webhook answers 404 and mail carries no reply address |
+| email | `email_ticket_address` | string (e-mail) | `""` | address on a Resend receiving domain; a bare address without a `+tag` |
+| email | `resend_webhook_secret` | string (secret) | `""` | the `whsec_…` signing secret of the Resend webhook (`POST /admin/settings/resend/webhook` fills it in) |
 | frontend | `frontend_accent` | string | `"#007AFF"` | editable, not exposed by `/guest/config` yet |
 | frontend | `frontend_background_url` | string | `""` | editable, not exposed by `/guest/config` yet |
 | frontend | `frontend_customer_service_url` | string | `""` | editable, not exposed by `/guest/config` yet |

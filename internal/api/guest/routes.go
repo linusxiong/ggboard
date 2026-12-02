@@ -16,4 +16,5 @@ func Register(r gin.IRouter, a *app.App) {
 	registerPayment(g, a)  // guest/payment.go  (BE-C)
 	registerRulesets(g, a) // guest/rulesets.go (BE-D)
 	registerTelegram(g, a) // guest/telegram.go (BE-T)
+	registerMail(g, a)     // guest/mail.go     (Resend received mail)
 }

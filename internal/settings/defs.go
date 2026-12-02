@@ -25,6 +25,7 @@ type Def struct {
 	Max     *int     `json:"max,omitempty"`
 	MinLen  *int     `json:"min_len,omitempty"` // minimum length of a non-empty string
 	URL     bool     `json:"url,omitempty"`     // a non-empty string must be an http(s) URL
+	Email   bool     `json:"email,omitempty"`   // a non-empty string must be a bare e-mail address
 }
 
 // Group is the admin-UI metadata of a settings group.
@@ -45,6 +46,9 @@ func withMinLen(d Def, n int) Def { d.MinLen = ip(n); return d }
 
 // withURL requires a non-empty string to be an absolute http(s) URL without credentials.
 func withURL(d Def) Def { d.URL = true; return d }
+
+// withEmail requires a non-empty string to be a bare e-mail address (no display name).
+func withEmail(d Def) Def { d.Email = true; return d }
 
 // withOptions restricts every element of a strings setting to opts.
 func withOptions(d Def, opts ...string) Def { d.Options = opts; return d }
@@ -152,7 +156,7 @@ var defs = []Def{
 	ss(GroupServer, "server_white_list"),
 	i(GroupServer, "device_limit_mode", 0, 0, 1),
 
-	s(GroupEmail, "email_driver", "log", "log", "smtp"),
+	s(GroupEmail, "email_driver", "log", "log", "smtp", "resend"),
 	s(GroupEmail, "email_host", ""),
 	i(GroupEmail, "email_port", 465, 1, 65535),
 	s(GroupEmail, "email_encryption", "ssl", "ssl", "tls", "none"),
@@ -162,6 +166,14 @@ var defs = []Def{
 	s(GroupEmail, "email_from_name", ""),
 	s(GroupEmail, "email_template", "default"),
 	b(GroupEmail, "remind_mail_enable", true),
+	// Resend (internal/mail/resend): the API key sends mail with email_driver "resend" and reads received mail.
+	// Tickets by e-mail: mail to email_ticket_address (an address on a Resend receiving domain) opens a ticket, and
+	// ticket mail carries a signed reply address (local+t<id>-<sig>@domain) whose replies join the ticket. Resend
+	// delivers received mail to POST /guest/mail/resend/webhook, signed with resend_webhook_secret (whsec_...).
+	secret(GroupEmail, "resend_api_key"),
+	b(GroupEmail, "email_ticket_enable", false),
+	withEmail(s(GroupEmail, "email_ticket_address", "")),
+	secret(GroupEmail, "resend_webhook_secret"),
 
 	s(GroupFrontend, "frontend_accent", "#007AFF"),
 	s(GroupFrontend, "frontend_background_url", ""),
@@ -230,8 +242,8 @@ func Lookup(key string) (Def, bool) {
 	return d, ok
 }
 
-// IsSecret reports whether key holds a secret (captcha_secret, email_password, server_token, telegram_bot_token,
-// telegram_webhook_secret).
+// IsSecret reports whether key holds a secret (captcha_secret, email_password, resend_api_key,
+// resend_webhook_secret, server_token, telegram_bot_token, telegram_webhook_secret).
 func IsSecret(key string) bool { return defIndex[key].Secret }
 
 // Groups returns the admin-UI metadata for every visible key, grouped and ordered.

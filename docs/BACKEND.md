@@ -224,7 +224,13 @@ built-in subject.
   are recorded after one attempt. Every outcome is written to `mail_logs`.
 - `Message.Class`: mail that anonymous requests trigger is `mail.ClassAnonymous` and is refused (`ErrQueueFull`) once 75 % of
   the queue is occupied; everything else is `ClassTransactional` (the zero value).
-- The driver comes from `email_driver` (`smtp` or `log`); tests use `*mail.Memory`.
+- The driver comes from `email_driver` (`smtp`, `resend` or `log`); tests use `*mail.Memory`. A driver that also
+  implements `mail.BatchMailer` (`ResendMailer`) gets every message already waiting in the queue, up to `MaxBatch()`, in
+  one `SendBatch` call that returns one error per message; temporary failures are retried per message. Enqueue gives each
+  message an `ID`, from which the Resend driver derives its `Idempotency-Key`. `Message.ReplyTo` sets `Reply-To` (SMTP
+  and Resend).
+- `internal/mail/resend` is the Resend API client (send, batch, received mail, Svix webhook verification);
+  `resend/resendtest` fakes the receiving API and signs webhook deliveries for tests.
 
 ## 7. Scheduler and CLI
 
