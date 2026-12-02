@@ -10,8 +10,12 @@ overrides:
   # and has none of them.
   'chrome-launcher@0.13.4': 0.15.2
   # GHSA-g3hv-75wg-m249 (globparts amplification): only 11.0.1+ is patched, and eslint 10 and typescript-eslint still
-  # ask for 10.x. 11 exports the same named API.
-  'minimatch@<11.0.1': 11.0.3
+  # ask for 10.x. 11 exports the same named API. GHSA-cf2h-pxjq-68xw, GHSA-c859-jr93-m5j4 and GHSA-hqmv-qgp3-jx75
+  # (11.0.x up to 11.0.7) are patched in 11.0.8.
+  'minimatch@<11.0.10': 11.0.10
+  # GHSA-ghv9-86vm-4v8m (command injection on Windows): eslint 10.14 still asks for cross-spawn ^7.0.6; 7.1.0+ is
+  # patched with the same API.
+  'cross-spawn@<7.1.0': 7.1.2
 peerDependencyRules:
   allowedVersions:
     # Oxlint loads @tanstack/eslint-plugin-query as a JS plugin (.oxlintrc.json). The plugin imports AST helpers from
