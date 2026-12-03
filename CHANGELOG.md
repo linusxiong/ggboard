@@ -6,6 +6,10 @@ Notable changes to GG Bond (ggboard), per version. The format follows [Keep a Ch
 
 ## [Unreleased]
 
+### Fixed
+
+- Password managers that run as browser extensions (1Password, Bitwarden, Proton Pass and others) can fill passwords in dialogs again: adding or removing a passkey, turning off two-factor authentication, and setting a user's password in the admin. Their autofill menu showed but could not be clicked, because an open dialog disabled everything outside it.
+
 ## [1.2.0] - 2026-12-02
 
 Resend for sending mail (with its batch API for bulk mail) and tickets by e-mail: users open and answer tickets by writing to the ticket address and replying to ticket mail. Database: `ticket_messages.mail_id`, added automatically at start.

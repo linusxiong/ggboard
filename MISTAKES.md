@@ -2577,6 +2577,7 @@ worktree 守卫拒绝复合命令 203 / 236 / 241。
 - **修复**：改成 `grep -rn "..." internal`（不带 `--include`）或 `--include='*.go'`。
 - **规则**：在工具 shell 里，任何含 `*`、`?`、`[` 的参数一律加单引号，包括 `--include=`、`-name`、`git ... -- '*.ts'`；写命令前先扫一眼有没有裸的 glob。
 - **再犯（同日，Webhook 注册与收信加固）**：刚记完这条，又在 `grep -rn "ResendWebhookPath" --include=*.go .` 和 `grep ... web/src --include=*.ts` 里写了裸 glob，两次都报 `no matches found`。光“记得规则”不够：发送任何含 `--include` 的命令前，逐个确认 `=` 后面有引号。
+- **第三次再犯（2026-12-02，通行密钥弹窗自动填充）**：排查时又写了 `grep -rn "UsernameHint" ../ --include=*.tsx` 和 `grep -rn ... --include=*.mjs`，两次都报 `no matches found`。改用不带 `--include` 的写法，例如 `grep -rln ... dir | grep -v map`。
 
 ### 326. （邮件工单·测试）测试里的 `\u2028`、`\ufeff` 转义被写成了真字符，Go 报 `illegal byte order mark`
 
@@ -2585,3 +2586,11 @@ worktree 守卫拒绝复合命令 203 / 236 / 241。
 - **根因**：从工具调用写进文件的文本里，单个反斜杠的 `\uXXXX` 在到达 shell 之前就被当成转义解析成了字符；用 Python 非原始字符串并写成双反斜杠 `\\u2028` 的那部分（`email.go` 的 `CleanText`）没有受影响。
 - **修复**：用 Python 非原始字符串、反斜杠写双份重新生成测试块；之后用 `grep -nP '[\x{2028}\x{200b}\x{202e}\x{feff}]'` 确认源码里没有真实的不可见字符。
 - **规则**：源码里要写 `\u`/`\U`/`\x` 转义时，经 Python 非原始字符串写入并把反斜杠写双份；写完用 `grep -nP` 查一遍不可见字符。涉及不可见字符的测试一律用转义序列，不在源码里放真实字符。
+
+### 327. （安全设置·密码管理器）弹窗里的密码框无法用扩展自动填充：HeroUI 弹窗把弹窗外后插入的元素都设成了 `inert`
+
+- **日期**：2026-12-02
+- **现象**：`/profile?tab=security` 里，添加和删除通行密钥的弹窗要求输入当前密码，但 1Password、Bitwarden 这类扩展形式的密码管理器无法填入：自动填充菜单能弹出来，却点不了，点了还可能直接关掉弹窗。关闭两步验证、后台设置用户密码等弹窗也有同样的问题。同一页上不在弹窗里的「修改密码」表单正常。
+- **根因**：HeroUI Modal 底层是 React Aria 的 `useModalOverlay`，它调用 `ariaHideOutside(..., { shouldUseInert: true })`，并用 MutationObserver 把弹窗打开后才插入 `<body>` 的元素也设成 `inert`。扩展恰好是在输入框获得焦点时才插入按钮和菜单的。另外，`useInteractOutside` 会把点击扩展元素当成"点到弹窗外"，焦点锁定（FocusScope）也会把焦点拉回弹窗。之前的自动填充测试只检查了 `<form>`、`autocomplete` 这些属性，没有考虑扩展的 UI 会被弹窗挡住。
+- **修复**：新增 `web/src/lib/passwordManagers.ts`，在 `main.tsx` 渲染前安装。它给 `<html>`、`<body>` 下所有不是 React 创建的直接子元素加上 `data-react-aria-top-layer`。React Aria 在上面三处都会放行带这个属性的元素（toast 就是靠它保持可用的）。MutationObserver 按创建顺序通知，所以启动时创建的观察者总能先打上标记，弹窗的观察者后处理。React 自己的 portal 和 `#root` 不加标记，弹窗照常遮挡背景，点击遮罩也照常关闭。测试 `passwordManagers.test.tsx` 用真实的 HeroUI 弹窗模拟扩展插入元素；去掉修复后，"元素被设成 inert"和"点击后弹窗关闭"两种现象都能复现。
+- **规则**：凡是在弹窗、抽屉等模态层里放需要密码管理器填写的字段，都要考虑扩展 UI 是插在模态层外面的。不要移除 `keepPasswordManagersUsable()`，也不要给应用自己的 portal 加 top-layer 标记，否则弹窗会挡不住背景、点遮罩也关不掉。

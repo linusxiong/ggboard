@@ -791,3 +791,8 @@ Checklist of scored audit IDs:
 22. **Vendor groups match paths** (`vite.config.ts`): a new file in a grouped folder (e.g. `components/icons/`) joins that
     chunk and may land on every public page (#143). HeroUI's vertical `RadioGroup` adds `mt-4` per radio — reset it for
     grid layouts (#146). Translucent / soft fills behind text: measure contrast on every canvas (#104, #141).
+23. **Password managers over modals**: an open HeroUI modal makes everything outside it `inert` (React Aria
+    `useModalOverlay`), including the autofill button and menu that 1Password, Bitwarden and other extensions append
+    to `<body>` on focus, so passwords asked for in a dialog could not be filled (#327). `lib/passwordManagers.ts`,
+    installed in `main.tsx` before the first render, marks every non-React element added at the top of the document
+    `data-react-aria-top-layer`, which React Aria leaves usable. Keep it first; do not mark the app's own portals.

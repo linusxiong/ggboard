@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { RouterProvider } from '@tanstack/react-router'
 import { ErrorBoundary } from '@/components/ErrorBoundary'
 import { FirstCommit } from '@/components/FirstCommit'
+import { keepPasswordManagersUsable } from '@/lib/passwordManagers'
 import { carryInputs, isPrerendering } from '@/lib/snapshot'
 import { loadNamespaces, syncDocumentLanguage } from '@/i18n'
 import { syncTheme } from '@/lib/theme'
@@ -14,6 +15,8 @@ import './styles/index.css'
 // always-needed `core` dictionary in parallel with the route chunks.
 syncTheme()
 syncDocumentLanguage()
+// Before any modal: password-manager menus stay usable over a modal's `inert` backdrop.
+keepPasswordManagersUsable()
 const core = loadNamespaces(['core'])
 // Signed-in users will land in the app shell: fetch React Query in parallel with the routes.
 if (useAuthStore.getState().token) void import('@/lib/queryClient')
