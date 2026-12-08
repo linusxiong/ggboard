@@ -319,4 +319,8 @@ var messagesZH = map[string]string{
 	"must be DIRECT, REJECT or a group of the template":        "必须为 DIRECT、REJECT 或模板中的分组",
 	"target must be DIRECT, REJECT or one of the groups":       "目标必须为 DIRECT、REJECT 或其中一个分组",
 	"target must be DIRECT, REJECT or a group of the template": "目标必须为 DIRECT、REJECT 或模板中的分组",
+
+	// Rule profile mirror (rulesets.validMirror)
+	"must be an https URL ending with \"/\"":                                   "必须为以“/”结尾的 https 网址",
+	"must be \"\", \"default\", a mirror id or an https URL ending with \"/\"": "必须留空，或为 default、镜像 ID、以“/”结尾的 https 网址",
 }

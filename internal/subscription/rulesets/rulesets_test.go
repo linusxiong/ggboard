@@ -222,6 +222,20 @@ func TestValidateProfile(t *testing.T) {
 			t.Errorf("mirror %q: %v", m, err)
 		}
 	}
+	// Refused mirrors: the messages name https only (an http prefix is refused; the unknown-id message used to offer
+	// "an http(s) prefix").
+	for m, want := range map[string]string{
+		"no-such-mirror":              `must be "", "default", a mirror id or an https URL ending with "/"`,
+		"http://mirror.example.com/":  `must be an https URL ending with "/"`,
+		"https://mirror.example.com":  `must be an https URL ending with "/"`,
+		"ftp://mirror.example.com/x/": `must be an https URL ending with "/"`,
+	} {
+		p := DefaultProfile(c, def)
+		p.Mirror = m
+		if fe, _ := AsFieldErrors(ValidateProfile(c, p)); !slices.Equal(fe["mirror"], []string{want}) {
+			t.Errorf("mirror %q: errors %v, want %q", m, fe["mirror"], want)
+		}
+	}
 }
 
 func TestResolveProfile(t *testing.T) {

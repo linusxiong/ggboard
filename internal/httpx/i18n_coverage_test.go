@@ -21,7 +21,7 @@ import (
 //     retryError and payment gateways' UserError{Msg: ...};
 //   - the validators whose errors become field messages: settings (fmt.Errorf / errors.New / errs[k] = append(
 //     errs[k], literal)), the content errors of internal/api/admin (var errX = errors.New), mail's const errX, and the
-//     returns of httpx's message/typeMessage and admin's mailTemplateLocaleError.
+//     returns of httpx's message/typeMessage, admin's mailTemplateLocaleError and rulesets' validMirror.
 //
 // A message built with fmt.Sprintf or "+" is checked with 7 in place of each dynamic part, so the catalog needs
 // a pattern for it. Other dynamic messages (err.Error() of a dependency) are not checked here.
@@ -47,7 +47,7 @@ var (
 		"BadRequest": 0, "FieldError": 1, "Forbidden": 0, "NotFound": 0, "Conflict": 0, "Unauthorized": 0,
 		"PaymentFailed": 0, "PayloadTooLarge": 0, "UnsupportedMediaType": 0, "RateLimited": 0, "NewError": 2,
 	}
-	returnFuncs = map[string]bool{"message": true, "typeMessage": true, "mailTemplateLocaleError": true}
+	returnFuncs = map[string]bool{"message": true, "typeMessage": true, "mailTemplateLocaleError": true, "validMirror": true}
 	verbRe      = regexp.MustCompile(`%[-+# 0]*[0-9]*(\.[0-9]+)?[a-zA-Z]`)
 )
 

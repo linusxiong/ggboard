@@ -203,7 +203,7 @@ func validMirror(c *subscription.Catalog, m string) string {
 		return ""
 	}
 	if _, ok := c.Mirror(m); !ok {
-		return `must be "", "default", a mirror id or an http(s) prefix`
+		return `must be "", "default", a mirror id or an https URL ending with "/"`
 	}
 	return ""
 }
