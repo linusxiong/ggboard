@@ -80,6 +80,17 @@ func (s *Service) paidWithActor(ctx context.Context, tradeNo, callbackNo string,
 		if res.Error != nil {
 			return res.Error
 		}
+		// Recheck the caller before any answer, the idempotent "already paid" and "cancelled" included.
+		if actor != nil {
+			if _, err := LockActor(tx, userID, actor); err != nil {
+				return err
+			}
+		}
+		if admin != nil {
+			if err := lockAdminActor(tx, admin); err != nil {
+				return err
+			}
+		}
 		if err := tx.Where("trade_no = ?", tradeNo).First(&o).Error; err != nil {
 			if errors.Is(err, gorm.ErrRecordNotFound) {
 				return httpx.NotFound("order not found")
@@ -94,16 +105,6 @@ func (s *Service) paidWithActor(ctx context.Context, tradeNo, callbackNo string,
 				return ErrOrderCancelled
 			}
 			return nil
-		}
-		if actor != nil {
-			if _, err := LockActor(tx, userID, actor); err != nil {
-				return err
-			}
-		}
-		if admin != nil {
-			if err := lockAdminActor(tx, admin); err != nil {
-				return err
-			}
 		}
 		fresh = true
 		return s.fulfil(ctx, tx, &o, &plan, &user, now)

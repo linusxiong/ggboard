@@ -11,9 +11,19 @@ import (
 	"github.com/linusxiong/ggboard/internal/model"
 )
 
-func (s *Service) loadOrder(ctx context.Context, id uint64) (*model.Order, error) {
+// loadOrder reads order id, after the live check of admin when given (MISTAKES #260): a demoted or replaced
+// administrator gets 403/401 before any answer about the order, "not found" included. The transaction locks only
+// the administrator's row (the order read takes no lock), so it does not invert the order → user lock order.
+func (s *Service) loadOrder(ctx context.Context, id uint64, admin *auth.Claims) (*model.Order, error) {
 	var o model.Order
-	if err := s.a.DB.WithContext(ctx).First(&o, id).Error; err != nil {
+	if err := s.a.DB.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		if admin != nil {
+			if err := lockAdminActor(tx, admin); err != nil {
+				return err
+			}
+		}
+		return tx.First(&o, id).Error
+	}); err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			return nil, httpx.NotFound("order not found")
 		}
@@ -35,7 +45,7 @@ func (s *Service) MarkPaidAs(ctx context.Context, orderID uint64, admin *auth.Cl
 }
 
 func (s *Service) markPaid(ctx context.Context, orderID uint64, admin *auth.Claims) (*model.Order, error) {
-	o, err := s.loadOrder(ctx, orderID)
+	o, err := s.loadOrder(ctx, orderID, admin)
 	if err != nil {
 		return nil, err
 	}

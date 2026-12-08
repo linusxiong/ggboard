@@ -49,17 +49,30 @@ func (s *Service) cancelBy(ctx context.Context, orderID uint64, by string, actor
 		// A user's cancel matches only their own order, so another user's order is never touched, not even inside a
 		// transaction that the account check below would roll back (same shape and lock order as paid).
 		owned := func(q *gorm.DB) *gorm.DB { return q }
+		var uid uint64
 		if actor != nil && by == CancelByUser {
-			uid, err := actor.UserID()
+			id, err := actor.UserID()
 			if err != nil {
 				return httpx.Unauthorized("session expired, please sign in again")
 			}
+			uid = id
 			owned = func(q *gorm.DB) *gorm.DB { return q.Where("user_id = ?", uid) }
 		}
 		res := owned(tx.Model(&model.Order{}).Where("id = ? AND status = ?", orderID, model.OrderStatusPending)).
 			Update("status", model.OrderStatusCancelled)
 		if res.Error != nil {
 			return res.Error
+		}
+		// Recheck the caller before any answer about the order, "not found" and "not pending" included (MISTAKES
+		// #243, #260). A user's uid is the order's user_id whenever the order is found (owned above).
+		if actor != nil {
+			if by == CancelByAdmin {
+				if err := lockAdminActor(tx, actor); err != nil {
+					return err
+				}
+			} else if _, err := LockActor(tx, uid, actor); err != nil {
+				return err
+			}
 		}
 		if err := owned(tx.Where("id = ?", orderID)).First(&o).Error; err != nil {
 			if errors.Is(err, gorm.ErrRecordNotFound) {
@@ -69,15 +82,6 @@ func (s *Service) cancelBy(ctx context.Context, orderID uint64, by string, actor
 		}
 		if res.RowsAffected == 0 {
 			return httpx.Conflict("only pending orders can be cancelled")
-		}
-		if actor != nil {
-			if by == CancelByAdmin {
-				if err := lockAdminActor(tx, actor); err != nil {
-					return err
-				}
-			} else if _, err := LockActor(tx, o.UserID, actor); err != nil {
-				return err
-			}
 		}
 		if o.BalanceAmount > 0 {
 			if err := creditUser(tx, o.UserID, "balance", o.BalanceAmount); err != nil {

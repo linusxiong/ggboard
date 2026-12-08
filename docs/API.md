@@ -296,9 +296,9 @@ Both plan reads bind the response to the authenticated account UUID, email and p
 | GET | `/user/orders` | `page`, `page_size`, `status?` (0..4), `sort` (`id created_at`) | paginated `[Order]` (default newest first); 401 if the authenticated account snapshot changed before the read |
 | POST | `/user/orders` | `{plan_id*, period*, coupon_code?}` | 201 `{trade_no, status}` (status 3 when nothing was left to pay: free or covered by balance). 401 if the authenticated account snapshot changed before the transaction; 409 when an unpaid order exists (`errors.trade_no` = its trade_no), the plan is sold out (`errors.plan_id`) or the balance changed meanwhile; 404 unknown or hidden plan; 403 upgrade while `plan_change_enable=false`; 400 on `period`, `plan_id` (invalid traffic GB, not for sale, renew disabled, expired legacy plan, reset without an active subscription) or `coupon_code` |
 | GET | `/user/orders/:trade_no` | — | `Order` (404 for other users' orders; 401 if the authenticated account snapshot changed before the read) |
-| POST | `/user/orders/:trade_no/checkout` | `{payment_id?}` (omit when nothing is left to pay) | `{type, data}`: `type` is `url` (redirect to `data`), `qrcode` (render `data`), `html` (render the auto-submitting form) or `paid` (`data` = trade_no; already paid, or fulfilled now because the total is 0). 401 if the authenticated account snapshot changed before checkout; 400 on `payment_id` (missing, unknown or disabled); 402 `payment_failed` when the gateway fails; 409 cancelled or no longer pending; 409 when the order is past `created_at + order_timeout_minutes` |
+| POST | `/user/orders/:trade_no/checkout` | `{payment_id?}` (omit when nothing is left to pay) | `{type, data}`: `type` is `url` (redirect to `data`), `qrcode` (render `data`), `html` (render the auto-submitting form) or `paid` (`data` = trade_no; already paid, or fulfilled now because the total is 0). 401 if the authenticated account snapshot changed, checked before any other answer (`paid`, 404 and 409 included); 400 on `payment_id` (missing, unknown or disabled); 402 `payment_failed` when the gateway fails; 409 cancelled or no longer pending; 409 when the order is past `created_at + order_timeout_minutes` |
 | GET | `/user/orders/:trade_no/status` | — | `{status}` (poll while paying; 401 if the authenticated account snapshot changed before the read) |
-| POST | `/user/orders/:trade_no/cancel` | — | `true` (401 if the authenticated account snapshot changed before cancellation; 409 unless pending; balance and coupon use restored) |
+| POST | `/user/orders/:trade_no/cancel` | — | `true` (401 if the authenticated account snapshot changed, checked before any other answer (404 and 409 included); 409 unless pending; balance and coupon use restored) |
 
 ### Invite & commission
 
@@ -605,7 +605,8 @@ Coupon reads and writes use the same live administrator check; a demoted or repl
 
 Admin order assignment, manual payment, cancellation and commission edits recheck the request's account binding and live
 admin role inside the order write transaction. Demotion or ban before commit rolls the change back (403); a changed
-UUID, email or password version returns 401. The list, the detail and the bodies those actions return are read in a
+UUID, email or password version returns 401. The recheck comes before any other answer, so such a request gets 403/401
+rather than 404 for an unknown order or 409 for one that is not pending. The list, the detail and the bodies those actions return are read in a
 transaction holding the admin row lock with the same recheck, so a demoted in-flight request gets 403 and no order data.
 
 | method | path | req | res |

@@ -58,8 +58,15 @@ type userMessager interface{ UserMessage() string }
 // fulfilled here) return {type:"paid"}; otherwise the payment's gateway is called and its result returned.
 func (s *Service) Checkout(ctx context.Context, userID uint64, tradeNo string, in CheckoutInput) (*payment.PayResult, error) {
 	db := s.a.DB.WithContext(ctx)
+	// Read the order under the verified account snapshot, like GET /user/orders/:trade_no (MISTAKES #243): a
+	// stale session gets 401 before any answer about the order, including "paid", "cancelled" and "not found".
 	var o model.Order
-	if err := db.Where("trade_no = ? AND user_id = ?", tradeNo, userID).First(&o).Error; err != nil {
+	if err := db.Transaction(func(tx *gorm.DB) error {
+		if _, err := LockActor(tx, userID, in.Actor); err != nil {
+			return err
+		}
+		return tx.Where("trade_no = ? AND user_id = ?", tradeNo, userID).First(&o).Error
+	}); err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			return nil, httpx.NotFound("order not found")
 		}
@@ -120,12 +127,13 @@ func (s *Service) Checkout(ctx context.Context, userID uint64, tradeNo string, i
 		if res.Error != nil {
 			return res.Error
 		}
-		if res.RowsAffected == 0 {
-			return httpx.Conflict("the order is no longer pending")
-		}
+		// The snapshot may have changed since the read above: recheck it before saying the order moved on.
 		u, err := LockActor(tx, userID, in.Actor)
 		if err != nil {
 			return err
+		}
+		if res.RowsAffected == 0 {
+			return httpx.Conflict("the order is no longer pending")
 		}
 		user = *u
 		return nil
