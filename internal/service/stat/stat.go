@@ -132,7 +132,7 @@ type PeriodStats struct {
 type Totals struct {
 	Users             int64 `json:"users"`
 	ActiveUsers       int64 `json:"active_users"` // not banned, not expired, traffic left
-	OnlineUsers       int   `json:"online_users"` // users with an alive IP on any node
+	OnlineUsers       int   `json:"online_users"` // in a node's latest traffic report or alive list (NODE_PROTOCOLS.md §5.1)
 	PendingTickets    int64 `json:"pending_tickets"`
 	PendingOrders     int64 `json:"pending_orders"`
 	PendingCommission int64 `json:"pending_commission"` // paid orders whose commission awaits review

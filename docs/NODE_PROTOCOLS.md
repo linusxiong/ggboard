@@ -924,14 +924,13 @@ With the wrong key, the response is 403 `{"code":403,"message":"invalid API-KEY"
   - hysteria `ignore_client_bandwidth` (bool)
   - shadowsocksr `password` (node password)
   - optional `server_key` already exists for shadowsocks
-- Node config ETag is `sha1(body)`, not "per node `updated_at`" as ARCHITECTURE currently says.
 - Optional per-node tokens bound to their node (§1.1); traffic, alive and audit reports only count for users the node
   serves (§2.3). Xboard has one shared token and charges any existing uid.
 - Alive entries must be IP addresses (or old V2bX's `<ip>_<node id>`) and are stored in canonical form (§2.4); Xboard
   stores any string.
-- Alive-IP TTL is `max(300, 2×push_interval)`. This reconciles DATA_MODEL (2× push) with ARCHITECTURE (600 s).
+- Alive-IP TTL is `max(300, 2×push_interval)`.
 - Online status follows the three-state model in §5.1. `device_limit_mode` follows §5.2.
-- Admin validation (`nodesvc.ValidateRoute`, `nodesvc.CheckNode`): route `match` must compile as a Go regexp when joined
-  with `|`, and has 1–999 entries. A child's type equals its parent's, and the parent is not itself a child. The admin UI
+- Admin validation (`nodesvc.ValidateRoute`, `nodesvc.CheckNode`): a `block` route's `match` must compile as a Go regexp
+  when joined with `|`, and every route has 1–999 entries. A child's type equals its parent's, and the parent is not itself a child. The admin UI
   warns on SS `2022-blake3-chacha20-poly1305`; `httpupgrade` on a soga node is only logged (`slog.Warn`) when soga fetches
   `/node`.

@@ -8,17 +8,17 @@ Versions below are the ones resolved in `web/pnpm-lock.yaml`.
 
 | package | version | package | version |
 | --- | --- | --- | --- |
-| `@heroui/react` / `@heroui/styles` | 3.2.7 / 3.2.7 | `@tanstack/react-table` | 9.3.1 |
-| `tailwindcss` / `@tailwindcss/vite` | 4.3.5 | `@tanstack/react-form` | 1.33.5 |
-| `vite` / `@vitejs/plugin-react` | 8.3.8 / 6.3.0 | `@tanstack/react-virtual` | 3.14.26 |
+| `@heroui/react` / `@heroui/styles` | 3.2.8 / 3.2.8 | `@tanstack/react-table` | 9.3.1 |
+| `tailwindcss` / `@tailwindcss/vite` | 4.3.5 | `@tanstack/react-form` | 1.33.6 |
+| `vite` / `@vitejs/plugin-react` | 8.4.0 / 6.3.0 | `@tanstack/react-virtual` | 3.14.29 |
 | `react` / `react-dom` | 19.3.1 | `zustand` | 5.1.0 |
-| `@tanstack/react-router` / `router-plugin` | 1.170.46 / 1.169.0 | `motion` | 14.13.0 |
-| `@tanstack/react-query` | 5.107.1 | `lucide-react` | 1.72.0 |
+| `@tanstack/react-router` / `router-plugin` | 1.170.46 / 1.170.0 | `motion` | 14.14.0 |
+| `@tanstack/react-query` | 5.108.4 | `lucide-react` | 1.87.0 |
 | `typescript` | 7.0.2 | `@simplewebauthn/browser` | 14.0.0 |
 | `vite-plugin-compression2` / `@lhci/cli` | 2.5.4 / 0.16.1 | `react-aria-components` / `react-aria` | 1.22.1 / 3.53.1 |
-| `marked` / `dompurify` | 18.2.0 / 3.4.18 | `qrcode` | 1.5.4 |
-| `vitest` / `jsdom` | 5.1.0 / 30.1.3 | `oxlint` / `oxlint-tsgolint` / `outtrue` / `oxfmt` | 1.95.0 / 7.0.2008 / 0.3.0 / 0.80.0 |
-| `puppeteer-core` (scripts only: prerender, screenshots, ui-smoke) | 25.17.0 | `tw-animate-css` | 1.4.0 |
+| `marked` / `dompurify` | 18.4.0 / 3.5.1 | `qrcode` | 1.5.4 |
+| `vitest` / `jsdom` | 5.1.2 / 30.1.3 | `oxlint` / `oxlint-tsgolint` / `outtrue` / `oxfmt` | 1.95.0 / 7.0.2009 / 0.3.0 / 0.80.0 |
+| `puppeteer-core` (scripts only: prerender, screenshots, ui-smoke) | 25.19.0 | `tw-animate-css` | 1.4.0 |
 
 There is **no schema library** (no Zod): search params and form fields are validated with plain functions
 (`validateSearch` functions, `@/lib/validators`).
@@ -180,7 +180,7 @@ Do **not** set `--color-*: initial`, because it wipes HeroUI's bridge. **No hex 
 
 ---
 
-## 3. HeroUI v3 (`@heroui/react` 3.2.7)
+## 3. HeroUI v3 (`@heroui/react` 3.2.8)
 
 Sources: `https://heroui.com/en/docs/react/components/{button,text-field,input,number-field,text-area,select,checkbox,switch,radio-group,card,modal,
 drawer,alert-dialog,tabs,chip,badge,avatar,dropdown,table,tooltip,progress-bar,skeleton,toast,alert,form,link,breadcrumbs,pagination,accordion,popover,
@@ -286,7 +286,7 @@ custom-link,type-safety}, api/router/{useRouterStateHook,RouteApiType,RouterType
 
 | file | meaning |
 | --- | --- |
-| `__root.tsx` | root route (`createRootRouteWithContext`). It is **never code-split**, so keep it tiny |
+| `__root.tsx` | root route (`createRootRoute`). It is **never code-split**, so keep it tiny |
 | `index.tsx` · `posts.$id.tsx` = `posts/$id.tsx` | index of its parent · dynamic segment (`params.id`) |
 | `_user.tsx` = `_user/route.tsx` | **pathless layout** (id `/_user`). The child `_user/dashboard.tsx` serves URL `/dashboard` |
 | `x/route.tsx` = `x.route.tsx` | layout route for `/x` (`routeToken` = `route`) |
@@ -297,7 +297,7 @@ custom-link,type-safety}, api/router/{useRouterStateHook,RouteApiType,RouterType
 | `posts.lazy.tsx` | legacy manual split (`createLazyFileRoute`). **Don't use it**: we have `autoCodeSplitting` |
 
 The plugin must come **before** `react()` in `vite.config.ts`. Auto-splitting puts `component`, `errorComponent` and `notFoundComponent` in their own chunks,
-and `loader` stays in the route chunk. **Never `export`** anything except `Route` from a route file, or that code lands in the main bundle. Generated route ids include
+and `loader` stays in the entry chunk. **Never `export`** anything except `Route` from a route file, or that code lands in the main bundle. Generated route ids include
 pathless segments: `createFileRoute('/_admin/admin/users')`.
 
 ### 4.2 Guards, search params, loaders, navigation
@@ -315,7 +315,6 @@ export const Route = createFileRoute('/_user')({
 
 // an admin list page: the URL is the source of truth for list state
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
-import { requireAdmin } from '@/lib/guards'
 type UsersSearch = { page: number; page_size: number; sort?: string; email?: string }
 export const Route = createFileRoute('/_admin/admin/users')({
   validateSearch: (s: Record<string, unknown>): UsersSearch => ({   // plain function: defaults let <Link to="/admin/users"> omit search
@@ -324,7 +323,6 @@ export const Route = createFileRoute('/_admin/admin/users')({
     ...(typeof s.sort === 'string' ? { sort: s.sort } : {}),
     ...(typeof s.email === 'string' ? { email: s.email } : {}),
   }),
-  beforeLoad: requireAdmin,
   component: UsersPage,
 })
 function UsersPage() {
@@ -367,7 +365,7 @@ component: () => { const { data } = useSuspenseQuery(ordersQuery(Route.useLoader
 
 ---
 
-## 5. TanStack Query 5.107
+## 5. TanStack Query 5.108
 
 Sources: `https://tanstack.com/query/latest/docs/framework/react/guides/{query-options,paginated-queries,query-invalidation,invalidations-from-mutations,
 mutations,important-defaults}` · reference/classes/QueryClient · deprecations confirmed in `@tanstack/query-core@5.104.5` `.d.ts`
@@ -549,8 +547,6 @@ Array field (e.g. admin route `match[]`) and async validation:
 
 Sources: <https://tanstack.com/virtual/latest/docs/introduction> · /framework/react/react-virtual · /api/virtualizer
 
-Installed but not used by `src/` yet (lists are paginated server-side); use this recipe when a list really needs it.
-
 ```tsx
 import { type ReactNode, useRef } from 'react'
 import { useVirtualizer } from '@tanstack/react-virtual'
@@ -719,7 +715,7 @@ Checklist of scored audit IDs:
   (`scripts/prerender.mjs`, web/README.md "Performance rules").
 * **Accessibility**:
   * `html-has-lang`: `syncDocumentLanguage()` keeps it in sync.
-  * `document-title`: React 19 hoists `<title>` from anywhere, but its children must be **one string**, e.g. `<title>{`${t} · GG Bond`}</title>`.
+  * `document-title`: React 19 hoists `<title>` from anywhere, but its children must be **one string**, e.g. `<title>{`${t} · ${appName}`}</title>`.
   * Structure: `landmark-one-main` (exactly one `<main>`), `heading-order`, `skip-link`, `tabindex`, `target-size`.
   * Names: `button-name` (icon-only Buttons), `label`/`select-name` (always render `<Label>`), `aria-progressbar-name`, `aria-dialog-name` (render `Modal.Heading`), `link-name`.
   * `color-contrast` (§2).
@@ -792,7 +788,7 @@ Checklist of scored audit IDs:
     ListBox): events from the portal bubble through the React tree into the collection's handlers (#126).
 21. **Phone overflow**: `theme.css` sets `:where(.grid) > * { min-width: 0 }`; long or scrolling children still need
     `min-w-0` / `grid-cols-[minmax(0,1fr)]` elsewhere. Measure overflow against the device width, not `innerWidth` (#135, #142).
-22. **Vendor groups match paths** (`vite.config.ts`): a new file in a grouped folder (e.g. `components/icons/`) joins that
+22. **Vendor groups match paths** (`vite.config.ts`): a new file in a grouped folder joins that
     chunk and may land on every public page (#143). HeroUI's vertical `RadioGroup` adds `mt-4` per radio — reset it for
     grid layouts (#146). Translucent / soft fills behind text: measure contrast on every canvas (#104, #141).
 23. **Password managers over modals**: an open HeroUI modal makes everything outside it `inert` (React Aria

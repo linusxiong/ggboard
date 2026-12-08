@@ -23,7 +23,7 @@ internal/
   httpx/       engine, middleware, responses, errors, binding, pagination, rate limits, gzip
   importer/xboard/                              `ggboard import xboard`
   logx/        slog handler + ring buffer for /admin/system/logs
-  mail/ (+ templates/)                          queue, smtp/log drivers, zh-CN/en templates, custom (Markdown) templates
+  mail/ (+ templates/)                          queue, smtp/resend/log drivers, zh-CN/en templates, custom (Markdown) templates
   model/       every GORM model, enums, typed protocol settings, credentials
   notify/ (+ telegram/, notifytest/, telegram/telegramtest/)   notification queue, events, Telegram bot driver
   payment/ (+ gateways/{epay,epusdt,alipay_f2f,stripe,coinbase,btcpay,gwutil})
@@ -92,7 +92,7 @@ import cycle. A new API package needs one line in `router.Packages`.
 Global middleware: request id → access log → security headers → CORS (only when configured) → gzip → recovery → body limit.
 
 - The access log records the route pattern (`httpx.LogPath(c)`, i.e. `c.FullPath()`), never the query string; so do the
-  `rate limited`, `request failed` and `panic recovered` lines. Unmatched requests log their literal path.
+  `rate limited`, `request failed` and `panic recovered` lines. Unmatched requests log the placeholder `/[unmatched]`.
 - gzip only touches compressible bodies of at least 1 KiB and skips handlers that set `Content-Encoding`. A cached body
   can keep its encoding (`httpx.GzipBytes`) and be sent with `httpx.DataPrecompressed(c, status, contentType, body, gzipped)`:
   same headers as the middleware plus `Content-Length`, no per-response compression; identity clients get `c.Data` unchanged.
@@ -106,8 +106,8 @@ Global middleware: request id → access log → security headers → CORS (only
 - `auth.CurrentUser(c) *model.User` is a request-local copy of a row cached for 30 s (`auth.LoadUser`).
   **Reload the user inside your transaction before changing balance, traffic or plan.** After changing password, ban,
   roles or uuid, call `auth.InvalidateUser(a, id)`. Also available: `auth.CurrentClaims(c)` and `auth.BearerToken(c)`.
-- Tokens: `auth.Issue(a, u) (string, error)` and `auth.Parse(a, tok) (*auth.Claims, error)`. `IssueWith` / `ParseWith`
-  take an explicit secret. The HS256 claims are `{sub, uuid, email, ver, iat, exp, iss: "ggboard"}`; pre-upgrade tokens without
+- Tokens: `auth.Issue(a, u, method) (string, error)` and `auth.Parse(a, tok) (*auth.Claims, error)`. `IssueWith` / `ParseWith`
+  take an explicit secret. The HS256 claims are `{sub, uuid, email, ver, amr, iat, exp, iss: "ggboard"}`; pre-upgrade tokens without
   `uuid` are rejected (users must sign in again). `claims.BoundTo(u)` checks id, UUID, normalized email and version.
   Reloading an authenticated user must verify this binding; credential writes keep the check and write in one transaction.
   User cache invalidation advances a per-user namespace,
@@ -138,13 +138,13 @@ after the scheduler, newest first; nil after `Close` — the notification queue 
   `Set(k, v, ttl)`, `Get`, `Take`, `Update(k, ttl, keepTTL, fn)`, `TTL`, `Delete`, `Purge`. Prefix keys with your
   package name (`account:code:…`, `mfa:token:…`).
 - **Online** (`internal/app/online`):
-  - Writers: `Touch(node)`, `TouchPush(node)`, `SetOnline(node, n)`, `SetLoad(node, online.Load{CPU,Mem,Swap,Disk,Uptime})`,
+  - Writers: `Touch(node)`, `TouchPush(node)`, `SetTrafficUsers(node, users)`, `SetLoad(node, online.Load{CPU,Mem,Swap,Disk,Uptime})`,
     `SetVersion`, `SetAliveIPs(node, user, ips)`, `SetNodeAlive(node, map[user][]ip)`.
   - Readers: `AliveIPs(user)`, `AliveCount(user)`, `AliveCountMode(user, mode)`, `AliveCounts()`, `AliveCountsMode(mode)`,
-    `NodeAlive(node)`, `OnlineUserCount()`, `NodeStatus(id) (online.Status, bool)`, `Snapshot()`.
+    `NodeOnline(node, w)`, `NodeOnlineCount(node, w)`, `OnlineUserCount(w)`, `NodeStatus(id) (online.Status, bool)`, `Snapshot()`.
   - Maintenance: `Forget(id)`, `Purge()`.
   - State: `Status.State(now, online.Window(push, pull))` returns `StateOnline` (2), `StateIdle` (1, online, no push) or
-    `StateOffline` (0). `Status.Online(now, w)` gives the online user count. Alive TTL = `max(300 s, 2 × server_push_interval)`.
+    `StateOffline` (0). Alive TTL = `max(300 s, 2 × server_push_interval)`.
 - **Traffic**: `a.Traffic.Add(nodeID, userID, rate, up, down)`, flushed every 10 s and on shutdown in one transaction:
   `users.u/d += bytes × rate`, plus daily upserts of `stat_users` (× rate) and `stat_nodes` (raw). Upsert helpers for
   other code: `traffic.Excluded(db, col)` and `traffic.AddExcluded(db, table, col)` (portable `excluded.x` / `VALUES(x)`).
@@ -158,8 +158,8 @@ after the scheduler, newest first; nil after `Close` — the notification queue 
   random value.
 - Admin metadata: `AllGrouped()` (secrets included, hidden keys excluded) and `settings.Groups()` (UI metadata, group order
   site, register, subscribe, order, invite, server, email, frontend, app, security, telegram).
-- Helpers: `settings.IsSecret(key)` (`server_token`, `email_password`, `captcha_secret`, `telegram_bot_token`,
-  `telegram_webhook_secret`), `settings.Lookup(key)`, `settings.Defaults`, `settings.SortedKeys()`,
+- Helpers: `settings.IsSecret(key)` (`server_token`, `email_password`, `resend_api_key`, `resend_webhook_secret`,
+  `captcha_secret`, `telegram_bot_token`, `telegram_webhook_secret`), `settings.Lookup(key)`, `settings.Defaults`, `settings.SortedKeys()`,
   `settings.RandomToken(n)` (alphanumeric).
 - The hidden JSON key `rulesets_custom` stores admin rule-set overrides.
 - Reads never hit the database: the snapshot is swapped after each successful `Set`; `Reload(ctx)` re-reads it.
@@ -213,7 +213,7 @@ built-in subject.
   characters), `MaxCustomBody` (65535 bytes).
 - `Queue.ReloadTemplates(ctx)` re-reads the table into the renderer (`Renderer.SetOverrides`, an atomic map swap; reloads are
   serialized). `NewQueue` calls it once (a load error is logged, the built-ins are used); the admin API calls it after every
-  write (the table has at most 12 rows). `Queue.RenderCustom(to, name, locale, mail.Custom{Subject, Body}, data)` renders a
+  write (the table has at most 14 rows). `Queue.RenderCustom(to, name, locale, mail.Custom{Subject, Body}, data)` renders a
   draft in a given locale, ignoring the stored override (admin preview and test mail).
 
 - `a.Mailer.Enqueue(mail.Message{...})` sends custom mail.
@@ -333,8 +333,9 @@ Every service is cheap to build: call `New(a)` per request. Import aliases used 
   - `maintenance.Enqueue(ctx, a.Mailer, msg)` waits while the mail queue is full: use it for any bulk mail
 - **`internal/notify`** (notifications, docs/ARCHITECTURE.md §Notifications):
   - `notify.Emit(a, ev)` never blocks (dropped + WARN when its lane is full: 1024 slots, or 256 in the priority lane with its
-    own worker for `notify.IsPriority` types admin_login/subscription_leak/withdraw); `notify.EmitWait(ctx, a, ev)` for bulk
-    producers; `notify.Enabled(a)` before doing extra queries for an event; `notify.Reachable(a, u)` for user channels
+    own worker for `notify.IsPriority` types admin_login/subscription_leak/withdraw, which first fall back to the normal lane);
+    `notify.EmitWait(ctx, a, ev)` for bulk producers; `notify.Enabled(a)` before doing extra queries for an event;
+    `notify.Reachable(a, u)` for user channels
   - builders: `OrderNew/OrderPaid/OrderCancel(a, notify.Order{…})`, `AdminLogin(a, notify.Login{…})`,
     `TicketNew/TicketReply(a, notify.Ticket{…})`, `Withdraw(a, notify.Withdrawal{…})`, `RemindExpire`, `RemindTraffic`, `Test`;
     `SubscriptionLeak(a, u, distinct)` (+ `EmitSubscriptionLeak`, assignable to `subscription.LeakHook`);

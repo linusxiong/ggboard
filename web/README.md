@@ -1,7 +1,7 @@
 # GG Bond — web
 
-React 19 + TypeScript 7 + Vite 8 (Rolldown) + Tailwind CSS v4 + **HeroUI v3** + TanStack (Router, Query, Table, Form;
-`@tanstack/react-virtual` is installed but no page uses it yet) + zustand. Apple HIG design tokens. Everything below is a
+React 19 + TypeScript 7 + Vite 8 (Rolldown) + Tailwind CSS v4 + **HeroUI v3** + TanStack (Router, Query, Table, Form,
+Virtual) + zustand. Apple HIG design tokens. Everything below is a
 **convention for feature agents** — read it together
 with `AGENTS.md`, `MISTAKES.md` and `docs/FRONTEND.md` (verified library cheat sheet).
 
@@ -60,8 +60,8 @@ src/
   features/<area>/         page bodies, dialogs and helpers per area (route files stay thin):
     dashboard/ shop/ orders/ invite/ tickets/ content/
     subscription/          SubscriptionPage + ProfileTabs (profiles), SubscribeCard, RuleBuilder, NodeOpsEditor
-                           (+ nodeOps.ts live preview), PreviewPanel, AgeCard, AccessCard / AccessLogList,
-                           queries.ts (feature-local factories: profiles, age key, access log, Telegram)
+                           (+ nodeOps.ts live preview), PreviewPanel, AgeCard, AccessCard,
+                           queries.ts (feature-local factories: profiles, age key, access log)
     security/              AccountPanel, ChangePasswordCard, TwoFactorCard, PasskeysCard, TelegramCard, api.ts,
                            webauthn.ts (`@simplewebauthn/browser`)
     admin/<page>/          one folder per admin page + shared/ (FormDrawer, permissions, queries, …);
@@ -110,11 +110,14 @@ export const Route = createFileRoute('/_user/orders/')({
   validateSearch: (s: Record<string, unknown>) => ({ page: Number(s.page ?? 1) || 1 }),
   loaderDeps: ({ search: { page } }) => ({ page }),
   // `context.queryClient` exists in every _user/_admin child (the layouts put it there).
-  loader: ({ context, deps }) =>
-    Promise.all([
-      context.queryClient.query({ ...ordersQuery(deps), staleTime: 'static' }),
+  // Loaders stay in the entry chunk: import the query factories lazily (see "Performance rules").
+  loader: async ({ context, deps }) => {
+    const q = await import('@/lib/api/queries')
+    return Promise.all([
+      context.queryClient.query({ ...q.ordersQuery(deps), staleTime: 'static' }),
       loadNamespaces(['orders']),
-    ]),
+    ])
+  },
   component: OrdersPage,
 })
 
@@ -213,13 +216,13 @@ out by `layout.ts` — a sidebar with an icon per group (a chip strip on phones;
 sections in display order, dependent keys nested under their switch/select and hidden while it is off, units per key.
 Unknown keys and groups still render (trailing section / generic group), so backend additions never disappear. One
 `<SaveBar>` for all groups (drafts survive switching groups; leaving with unsaved changes asks first). Inputs:
-`SettingField.tsx` picks `SecretInput` (reveal / copy), `ComboInput` (free text + suggestions), `TagInput`,
+`SettingField.tsx` picks `SecretInput` (reveal / copy), `ComboInput` (free text + suggestions), `TagListInput`,
 `ChipSelect` (`telegram_events`) or `UrlListEditor` (`subscribe_url`); group extras: test mail (`TestMailDialog.tsx`),
 node backend snippets filled with `app_url` + `server_token` (`ServerSnippets.tsx`), Telegram test / webhook
 (`TelegramActions.tsx`); the email group links to the e-mail templates page.
 
 E-mail templates (`features/admin/mail-templates`, `/admin/mail-templates?name=&locale=`): template list (state per
-locale) + `SegmentedControl` for the locale (`optimistic={false}`: a pick may be refused by the unsaved-changes confirm),
+locale) + `SegmentedControl` for the locale (`optimistic={!dirty}`: a pick may be refused by the unsaved-changes confirm),
 subject + `MarkdownEditor` whose `snippets` are the template's `{{variables}}` (`required` → red `*`, `ariaLabel` says
 so), a debounced (400 ms) server preview (`POST …/preview`) in a `sandbox=""` `srcdoc` iframe with unknown / missing
 placeholder chips, `SaveBar`, reset (`confirm()` + DELETE) and a lazy test-mail dialog. One draft at a time: switching
@@ -253,7 +256,7 @@ React Aria JS) — see "Performance".
 ## Shared components (`src/components`)
 
 `PageShell` (Large Title 34/700 + 15 px subtitle, 1120 px max width, 32 px between sections), `Section` (titled group +
-caption + card), `EmptyState` (ContentUnavailableView style — also for empty tables: `emptyState={<EmptyState compact icon={…} title={…} />}`), `SegmentedControl` / `SegmentedTabs` (below), `LoadingPage`/`Spinner`, `ErrorBoundary`, `RouteError`
+caption + card), `EmptyState` (ContentUnavailableView style — also for empty tables: `emptyState={<EmptyState size="sm" icon={…} title={…} />}`), `SegmentedControl` / `SegmentedTabs` (below), `LoadingPage`/`Spinner`, `ErrorBoundary`, `RouteError`
 (+ lazy `RouteErrorPage`), `NotFound` (+ lazy `NotFoundPage`), `FormError`, `FirstCommit` (prerender handover, used by
 `main.tsx`), `StatCard` (symbol badge + label, large tabular value; numbers count up after idle), `TrafficBar` and
 `TrafficRing` (ARIA meters), `Money`/`Traffic`/`DateTime` (`Formatters.tsx`, Intl based; raw functions in `lib/format.ts`),
@@ -323,7 +326,7 @@ import { SegmentedControl, SegmentedTabs } from '@/components/SegmentedControl'
   (emoji, sort), the shop's billing periods and the Markdown editor's write / preview; `SegmentedTabs` holds the profile
   page (`?tab=`), subscription profiles and each profile's editors (rules / nodes / preview), the admin node / plan
   sheets, the user drawer, rule sets and the server snippets. HeroUI `Tabs` is no longer used anywhere; multi-select chip
-  groups (rule builder) stay HeroUI `ToggleButtonGroup` (`selectionMode="multiple"`, role `button`) or `ChipSelect`.
+  groups (node operations) stay HeroUI `ToggleButtonGroup` (`selectionMode="multiple"`, role `button`) or `ChipSelect`.
 - Dialogs opened from inside a segmented area render **outside** `SegmentedTabs` (React events from the portal bubble
   through the React tree into the tab list's handlers; `ProfileTabs.tsx`, MISTAKES #126).
 
@@ -423,7 +426,7 @@ No hex colors in components. Dark mode follows the OS; `useUiStore().setTheme('l
   (`router.load()` first), carries typed values over (`lib/snapshot.ts`) and replaces the snapshot in one frame.
   Rules: keep the first commit of a public route free of Suspense fallbacks and data that differs from a fresh install
   (the fixture `scripts/fixtures/guest-config.json` = backend defaults); anything visible in the first phone viewport
-  must be in the route chunk (a lazily revealed block becomes a later LCP candidate — hence `-landing/Features.tsx`).
+  must be in the route chunk (a lazily revealed block becomes a later LCP candidate — hence `-landing/FeatureGrid.tsx`).
   The snapshot is taken signed out, so anything in that first commit that depends on the session goes through
   `BySession` (`routes/index.tsx`), which prerenders both variants; `theme.css` shows the one matching `data-session`.
 - Route loaders and route-option code stay in the entry chunk: import query factories / API modules lazily there and
@@ -483,9 +486,10 @@ MISTAKES #138 / #145); the single-select segmented control is a `radio` group.
   held back. `minimumReleaseAgeExclude` is for an urgent fix only and is removed again afterwards (no entries now).
   Dependabot proposes updates weekly with its own cooldown (`.github/dependabot.yml`, CONTRIBUTING.md → Dependencies).
   Node ≥ 22 (`engines`).
-- Three overrides are left in that file, each with its reason next to it: `basic-ftp` 6.2.6 for the proxy agents of
-  LHCI and Puppeteer (5.x has open advisories), `minimatch` 11.x (the only patched line) for eslint, and
-  `chrome-launcher` 0.15.2 in place of the 0.13 LHCI asks for, because glob 7 (via rimraf 3) breaks on minimatch 11.
+- Four overrides are left in that file, each with its reason next to it: `basic-ftp` 6.2.6 for the proxy agents of
+  LHCI and Puppeteer (5.x has open advisories), `minimatch` 11.x (the only patched line) and `cross-spawn` 7.1.2 for
+  eslint, and `chrome-launcher` 0.15.2 in place of the 0.13 LHCI asks for, because glob 7 (via rimraf 3) breaks on
+  minimatch 11.
   LHCI 0.16 made the others unnecessary (uuid, tmp, body-parser, puppeteer-core, the proxy agent of
   `@puppeteer/browsers`). Remove an override when upstream provides a safe version: delete it, run `pnpm install`,
   and validate with `pnpm audit` (including dev dependencies), `pnpm exec lhci healthcheck`, build and Lighthouse.

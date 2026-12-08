@@ -359,7 +359,7 @@ database:
 ```
 
 **MySQL / MariaDB**：必须是 go-sql-driver 格式（不是 `mysql://` URL，那是 `import xboard --dsn` 的格式）。
-面板强制 `parseTime=true`，未指定时补 `loc=UTC`、`charset=utf8mb4`；建表使用 `ENGINE=InnoDB utf8mb4_unicode_ci`：
+面板强制 `parseTime=true`、`loc=UTC`，未指定时补 `charset=utf8mb4`；建表使用 `ENGINE=InnoDB utf8mb4_unicode_ci`：
 
 ```yaml
 database:

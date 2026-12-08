@@ -45,9 +45,8 @@ The original contract had gaps; these decisions are implemented and kept here as
 7. **`PayRequest`** carries `TotalAmount = total_amount + handling_amount` (what is charged), `Subject` (EPay `name`,
    Alipay `subject`, Stripe product name, BTCPay `itemDesc`, Coinbase `description`) and `ExpiresAt` (Stripe
    `expires_at`, Alipay `timeout_express`, BTCPay `expirationMinutes`, Coinbase `expiresAt`).
-8. **Caller checks** (`ordersvc.HandleNotify`): the order's `payment_id` must equal the payment resolved from
-   `:uuid`; every `NotifyResult.Amount` must be positive and match the expected charge (including currency and
-   forward conversion for Stripe/Coinbase); an already-paid order with a different
+8. **Caller checks** (`ordersvc.HandleNotify`): every `NotifyResult.Amount` must be positive and match the expected
+   charge (including currency and forward conversion for Stripe/Coinbase); an already-paid order with a different
    `CallbackNo` is a possible double payment (WARN); a verified payment for a cancelled order is stored and alerted,
    never dropped (Xboard drops it).
 9. `Field` has `Default` and the `textarea` type. Alipay F2F is CNY-only (config rejected otherwise); EPay settles in
@@ -116,7 +115,7 @@ headers or JWTs, EPay/Epusdt sign strings (they end with the key), or raw Alipay
 
 | gateway | `PayResult.Type` | `CallbackNo` | success response (also used to ack non-payment events) |
 | --- | --- | --- | --- |
-| epay | `url` | `trade_no` param | `200 text/plain success` |
+| epay | `url` (`mode=api`: also `qrcode` or `html`, §2.4) | `trade_no` param | `200 text/plain success` |
 | epusdt | `url` | `trade_id` | `200 text/plain ok` |
 | alipay_f2f | `qrcode` | `trade_no` param | `200 text/plain success` |
 | stripe | `url` | PaymentIntent id (fallback: session id) | `200 application/json {"received":true}` |

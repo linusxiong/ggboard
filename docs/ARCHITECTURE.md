@@ -26,7 +26,7 @@ batched DB writes.
                                             ▼
               ┌───────────┐  ┌──────────────┐  ┌───────────────┐  ┌──────────────┐  ┌──────────────┐
               │ GORM DB   │  │ ristretto    │  │ app.KV        │  │ scheduler    │  │ mail queue   │
-              │ sqlite/pg/│  │ cache + ETag │  │ app.Online    │  │ (robfig/cron)│  │ (smtp / log) │
+              │ sqlite/pg/│  │ cache + ETag │  │ app.Online    │  │ (robfig/cron)│  │              │
               │ mysql     │  │              │  │ app.Traffic   │  │              │  │ notify queue │
               │           │  │              │  │               │  │              │  │ (Telegram)   │
               └───────────┘  └──────────────┘  └───────────────┘  └──────────────┘  └──────────────┘
@@ -262,7 +262,7 @@ maintenance / subscription leak hook ──Emit──▶ 2 lanes (256+1024) ─�
   it for up to 10 s; after that pending retries are abandoned and counted as failed.
 - **Telegram** (`internal/notify/telegram`): active with `telegram_bot_token`. Administrator chats (`telegram_admin_chat_ids`)
   receive the types listed in `telegram_events`; users who bound their account (`users.telegram_id`) receive their own
-  `order_paid`, `ticket_reply`, reminders and `subscription_reset` (an administrator reset their subscription; user only, sent by
+  `order_paid`, `ticket_reply`, `subscription_leak`, reminders and `subscription_reset` (an administrator reset their subscription; user only, sent by
   `adminuser.ResetSecret` with the `subscription_reset` mail) while `telegram_user_notify` is on. Binding uses one-time codes in `app.KV`
   (10 min) and the `t.me/<bot>?start=<code>` deep link; the webhook answers bot commands in its HTTP response. `getMe` is
   cached 1 h in `a.Cache`, keyed by a hash of the token. See docs/API.md §Telegram.
@@ -297,7 +297,7 @@ maintenance / subscription leak hook ──Emit──▶ 2 lanes (256+1024) ─�
     refuses (406) formats that cannot be encrypted instead of serving them in plaintext.
   - Every served fetch lands in `subscription_access` (IP, /64 bucket, token tag, client, format). More than
     `subscribe_leak_max_ips` distinct buckets per token within 24 h fires `subscription.LeakHook` (mail to the user,
-    Telegram `subscription_leak` to administrators) and, with `subscribe_leak_action=rotate`, rotates the token.
+    Telegram `subscription_leak` to administrators and the bound user) and, with `subscribe_leak_action=rotate`, rotates the token.
 - **Admin login alerts**: every sign-in of an administrator or staff member (password, password + TOTP or backup code,
   passkey) emits the `admin_login` notification with email, role, method, IP, User-Agent and time (`telegram_events`).
 - **Payment notify**: every gateway verifies its signature; fulfilment is idempotent and compares the amount with the order.
@@ -335,7 +335,7 @@ Every plugin point is a Go interface plus a registry built on `plugin.NewRegistr
 One hook is wired by assignment instead of a registry: `subscription.LeakHook` (called once per token and 24 h when the leak
 threshold is crossed) is set in `cmd/ggboard/wire_leak.go` to `subscription.DefaultLeakHook` (WARN log and a mail to the user;
 with `subscribe_leak_action=rotate` the guard has already rotated the token and the mail carries the new link) followed by
-`notify.EmitSubscriptionLeak` (administrator event `subscription_leak`).
+`notify.EmitSubscriptionLeak` (event `subscription_leak` for administrators and the bound user).
 
 See `AGENTS.md` §7.
 

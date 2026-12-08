@@ -47,7 +47,7 @@ Orders, Invites & commission, Node connection, Email, Appearance, Client apps, S
 divided into sections. Fields that depend on a switch or a drop-down (allowed email domains, sign-ups per IP, CAPTCHA
 keys, SMTP host, distribution rates and so on) only appear once the switch is on. Each group is saved on its own with
 **Save** (⌘/Ctrl+S); unsaved edits are kept when you switch groups.
-Key names and defaults are defined in `internal/settings/defs.go`. The tables below list every visible key in UI order,
+Key names and defaults are defined in `internal/settings/defs.go`. The tables below list every visible key,
 with the UI label in parentheses.
 
 ### Site `site`
@@ -195,8 +195,8 @@ Received mail is treated as untrusted:
 
 Ignored mail is logged with the reason (`received mail ignored`).
 
-The old `email_template` setting is no longer shown: it is only kept for compatibility with Xboard imports, and the server
-never reads it. Customise email content on the **Email templates** page below instead.
+The old `email_template` setting is no longer shown: the server never reads it. Customise email content on the
+**Email templates** page below instead.
 
 ### Email templates `/admin/mail-templates`
 

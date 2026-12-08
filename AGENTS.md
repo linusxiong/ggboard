@@ -55,7 +55,7 @@ GG Bond（猪猪侠谐音）是一个 **简洁、美观、高性能** 的代理�
 | 领域 | 选型 |
 |---|---|
 | HTTP | `github.com/gin-gonic/gin` |
-| ORM / DB | `gorm.io/gorm` + 驱动 `gorm.io/driver/sqlite`(默认, pure-go `github.com/glebarez/sqlite`)、`postgres`、`mysql` |
+| ORM / DB | `gorm.io/gorm` + 驱动 `github.com/glebarez/sqlite`(默认, pure-go)、`gorm.io/driver/postgres`、`gorm.io/driver/mysql` |
 | 配置 | `github.com/spf13/viper`（YAML + 环境变量 `GGBOARD_*`） |
 | CLI | `github.com/spf13/cobra` |
 | 日志 | 标准库 `log/slog`（JSON / text） |
@@ -94,7 +94,7 @@ cmd/ggboard/            main.go + 插件汇总导入（plugins_payment.go、plug
 internal/
   app/                  依赖容器 (Cfg, DB, Settings, Cache, KV, Mailer, Log, Online, Traffic, Scheduler, Component)
   config/               viper 配置
-  cli/                  cobra 根命令 (serve / migrate / admin / version) + cli.Register 子命令
+  cli/                  cobra 根命令 (serve / migrate / admin / db / version) + cli.Register 子命令
   db/                   gorm 初始化、自动迁移、幂等结构升级 (upgrade.go)
   model/                所有 GORM 模型（docs/DATA_MODEL.md 为准）
   httpx/                gin 引擎、中间件、响应封装、错误类型、分页、限流
@@ -148,7 +148,7 @@ scripts/                e2e.sh（冒烟）、e2e-full.sh（API 全流程，也�
   流量上报批量写入（事务 + 批量 upsert）；N+1 查询禁止。
 - **金额**：整数“分”，货币从设置读取。**流量**：字节（int64）。**时间**：DB 用 datetime，
   API 用 RFC3339 字符串，可空字段用 `null`。
-- **代码风格**：`gofmt`/`go vet` 必须干净；前端 `oxlint`（`pnpm -C web lint`，带类型信息）+ `oxfmt`（`pnpm -C web format:check`，CI 检查）+ `tsc --noEmit` 必须干净。
+- **代码风格**：`gofmt`/`go vet` 必须干净；前端 `oxlint`（`pnpm -C web lint`，带类型信息）+ `oxfmt`（`pnpm -C web format:check`，CI 检查）+ `tsc -b`（`pnpm -C web typecheck`）必须干净。
 - **测试命令**：`make test`（Go）、`pnpm -C web test`（前端单元）、`make e2e`（启动服务跑冒烟）。
 - **提交**：Conventional Commits（`feat: ...`、`fix: ...`、`docs: ...`）。
 - **文档中英两版**：面向用户的文档每篇两个文件，`X.md` 英文（GitHub 默认显示）、`X.zh-CN.md` 简体中文，顶部互相链接，
@@ -186,7 +186,7 @@ scripts/                e2e.sh（冒烟）、e2e-full.sh（API 全流程，也�
 - 不加载 web 字体；图标按需；图片用 SVG/WebP 并带尺寸；`<meta>` 完整（title/description/viewport/theme-color）。
 - 产物预压缩（`.br`/`.gz`），hash 文件名 `immutable` 缓存一年，`index.html` 不缓存。
 - 无 console 错误、无第三方脚本、合理的 CSP。
-- CI 用 `@lhci/cli` 对构建产物跑分，低于 100 视为失败（performance 允许 ≥ 98 的抖动，但目标 100）。
+- `pnpm -C web lh` 用 `@lhci/cli` 对构建产物跑分，低于 100 视为失败（performance 取 3 次运行的中位数）。
 
 ---
 
@@ -202,7 +202,7 @@ scripts/                e2e.sh（冒烟）、e2e-full.sh（API 全流程，也�
 | 定时任务 | `internal/app/app.go`（`app.RegisterJob`，见 `docs/ARCHITECTURE.md`） | online_cleanup, traffic_flush（`internal/app`）；order_timeout, commission_settle（`service/order`）；traffic_reset, expire_remind, traffic_remind, stats_daily（`service/maintenance`）；subscription_access_flush, subscription_access_prune（`subscription/guard`）；geoip_update（`geoip`，另有启动钩子 `app.RegisterStartHook`：无数据库时首次下载） |
 | 邮件驱动 | `internal/mail/mailer.go`（`mail.FromSettings` 按 `email_driver` 选择，非 registry；实现 `mail.BatchMailer` 的驱动由队列批量发送） | smtp, resend, log |
 | 通知渠道 | `internal/notify/notify.go`（`notify.Register`；汇总导入 `cmd/ggboard/plugins_notify.go`） | telegram |
-| 订阅泄露钩子 | `internal/subscription/leak.go`（`subscription.LeakHook` 变量，在 `cmd/ggboard/wire_leak.go` 赋值，非 registry） | 日志 + 邮件通知用户（`DefaultLeakHook`）+ Telegram `subscription_leak` 告警管理员 |
+| 订阅泄露钩子 | `internal/subscription/leak.go`（`subscription.LeakHook` 变量，在 `cmd/ggboard/wire_leak.go` 赋值，非 registry） | 日志 + 邮件通知用户（`DefaultLeakHook`）+ Telegram `subscription_leak` 告警管理员与已绑定的用户 |
 | 节点对接协议 | `internal/api/node/`（同一包内两组路由，非 registry） | xrayr(UniProxy, V2bX 超集), soga-v1 |
 
 新增 registry 类插件 = 新建一个包 + 在 `init()` 里 `Register` + 在汇总文件里加一行空白导入；不改核心代码。

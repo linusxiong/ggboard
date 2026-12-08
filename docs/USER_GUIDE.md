@@ -29,8 +29,8 @@ Telegram notifications, tickets, and invites and commission. Menu names are thos
 ## 2. Buying a plan
 
 1. **Shop**: choose a plan and a billing period (Monthly, Quarterly, Half-yearly, Yearly, 2 years, 3 years, One-time).
-   When your plan has expired or its traffic is used up you can buy a **Traffic reset**: it clears the traffic used in
-   the current cycle right away and leaves the expiry date as it is.
+   When your plan's traffic is used up and the plan has not expired, you can buy a **Traffic reset**: it clears the
+   traffic used in the current cycle right away and leaves the expiry date as it is.
 2. **Confirm order**: you can enter a coupon code. Your account balance is applied automatically. When you change plans,
    the remaining value of the current plan is credited (the amount on the order page is what counts).
    You can have only one unpaid order at a time: go to that order, or cancel it and continue.

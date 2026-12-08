@@ -232,7 +232,7 @@ type Mailer interface {
 }
 ```
 
-Mail drivers are **not a registry**: the built-in `smtp` and `log` are picked by a `switch` in `mail.FromSettings`. A new
+Mail drivers are **not a registry**: the built-in `smtp`, `resend` and `log` are picked by a `switch` in `mail.FromSettings`. A new
 driver needs:
 
 1. an implementation of `Mailer`;

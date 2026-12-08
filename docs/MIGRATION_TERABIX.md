@@ -307,8 +307,7 @@ in this order (details in the Telegram section of [ADMIN_GUIDE.md](ADMIN_GUIDE.m
 3. **Admin chat IDs** (`telegram_admin_chat_ids`): each admin sends `/id` in a private chat with the bot (or in a group
    that should receive the notifications) and enters the Chat ID from the reply here. You can also use the
    `telegram_id` imported for that admin account, shown in the user details in the admin.
-4. **Events** (`telegram_events`): by default order payments, admin sign-ins, new tickets, withdrawal requests and
-   subscription leaks are pushed; add or remove events as needed.
+4. **Events** (`telegram_events`): add or remove events as needed.
 5. **Community link** (`telegram_discuss_link`): enter Xboard's setting of the same name. **User notifications**
    (`telegram_user_notify`) is on by default.
 6. Click "Send test message"; every admin Chat ID should receive a test message.

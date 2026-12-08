@@ -169,7 +169,7 @@ RuleProfile {
   ],
   "final": "Proxy",                  // policy for unmatched traffic (DIRECT, REJECT or a group)
   "geoip_cn_direct": true,           // append GEOIP,CN,DIRECT (sing-box: metacubex geoip/cn.srs rule set)
-  "mirror": "default",               // "" = direct GitHub raw; "default" = settings.ruleset_mirror (itself a prefix or a mirror id); a catalog mirror id; or an http(s) prefix ending in "/"
+  "mirror": "default",               // "" = direct GitHub raw; "default" = settings.ruleset_mirror (itself a prefix or a mirror id); a catalog mirror id; or an https prefix ending in "/"
   "dns": "default",                  // "default" (non-fake-IP DNS block) | "fakeip" | "none" (no DNS block)
   "nodes": NodeOps                   // node operations, see "Node operations" (always present; defaults change nothing)
 }
@@ -486,7 +486,7 @@ mihomo v1.19.33 source `component/age/age.go`, `adapter/provider/provider.go` (`
   restart. Nothing happens when the token changed before the check.
 - The `ggboard` binary sets `subscription.LeakHook` in `cmd/ggboard/wire_leak.go` to `DefaultLeakHook` followed by
   `notify.EmitSubscriptionLeak`, so administrators also get the `subscription_leak` notification (Telegram, when it is in
-  `telegram_events`; the user is told by mail only). Integrators may replace the hook and call
+  `telegram_events`), and so does the user on a bound Telegram account while `telegram_user_notify` is on. Integrators may replace the hook and call
   `subscription.DefaultLeakHook` from the replacement; `nil` disables the notification (a rotation still happens).
 
 ## Catalog

@@ -2,7 +2,7 @@
 
 `model.All()` lists every table; `db.Migrate` auto-migrates them on every start (`ggboard migrate` runs only that step).
 Every index below comes from a GORM tag. Schema changes AutoMigrate cannot do (a changed primary key) run as idempotent
-steps around it in `internal/db/upgrade.go`; the only one so far is the `rule_profiles` upgrade below.
+steps around it in `internal/db/upgrade.go`.
 
 Conventions:
 

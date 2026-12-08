@@ -16,7 +16,7 @@ Base path `/api/v1` (exceptions: `/healthz`, `/.well-known/*`, the short subscri
   the field names never change, so clients branch on those (`internal/httpx/i18n.go`).
 - Request bodies are JSON (`Content-Type: application/json`, or none); other types get 415 (table below).
 - Responses carry `Cache-Control: no-store` unless an endpoint documents its own caching (`GET /guest/rulesets/catalog`:
-  `public, max-age=300`; `/.well-known/passkey-endpoints`: `public, max-age=3600`). ETag revalidation (node endpoints,
+  `public, max-age=300`; `/.well-known/passkey-endpoints`: `public, max-age=3600` while `app_url` is set). ETag revalidation (node endpoints,
   subscriptions) is unaffected.
 - Authentication: `Authorization: Bearer <JWT>` (from `/passport/*`, lifetime `jwt.ttl`). A JWT stops working when
   `password_version` changes (password change or reset, subscription reset, admin password change or `reset-secret`) or the
@@ -142,7 +142,7 @@ A received message is untrusted input:
   `template`, `noscript`, `svg`, `math`, `iframe`, `object`, `embed`, `select`, `textarea`, elements with `hidden`
   and elements whose inline style hides them (`display:none`, `visibility:hidden|collapse`, `opacity:0`,
   `font-size:0`, a `text-indent`/`left`/`top`/`margin-left` of −1000 or less) are dropped; links keep their text only.
-  The quoted history (client reply markers, `>` lines) and the `-- ` signature are cut. Then `ticket.CleanText`
+  The quoted history (client reply markers, `>` lines) and the `-- ` signature are cut. Before that, `ticket.CleanText`
   replaces invalid UTF-8, turns CR, CRLF, U+2028/2029 and NEL into `\n` and removes control characters other than
   `\n` and `\t` and all format characters (Unicode Cf: bidirectional overrides and isolates, zero-width spaces,
   BOM, soft hyphens, U+E0000 tag characters) except the joiners U+200C/U+200D, plus the variation selectors
@@ -166,7 +166,7 @@ A received message is untrusted input:
 Rules: `stop_register` → 403; `email_whitelist_enable` (exact domain match, else 400 on `email`); `invite_force` requires a valid invite code (400 on `invite_code`);
 a valid code sets `invite_user_id` and is consumed (`status=true`) when `invite_never_expire=false` (unknown codes are ignored unless forced);
 `try_out_plan_id` grants trial on register (plan/group/limits: `speed_limit`, `device_limit`, `conn_limit`; `transfer_enable` = GB×1024³, `expired_at` = now + `try_out_hour` h, `next_reset_at`);
-password limit lockout (`password_limit_*`, per email, also counts wrong `old_password` on `/user/password` and wrong passwords on `/user/security/*`) → 429; register-by-ip limit → 429; duplicate email → 409. With `email_verify` on, the invite code and then the
+password limit lockout (`password_limit_*`, per email) → 429; register-by-ip limit → 429; duplicate email → 409. With `email_verify` on, the invite code and then the
 email code are checked **before** the duplicate check, so without a valid code a registered and a new address get the same 400 on
 `email_code` (only the mailbox owner can see the 409); such registrations stamp `users.email_verified_at`.
 Login: wrong credentials 401, banned 403. Every 429 carries `Retry-After` (seconds). All passport routes: 30 requests/min per IP
@@ -200,7 +200,7 @@ Second factor (TOTP) — `internal/service/mfa`:
 Passkeys (WebAuthn, go-webauthn) — never need a second step:
 
 - RP id = `passkey_rp_id` or the host of `app_url` (no port); allowed origins = the `app_url` origin + `passkey_origins`
-  (`https://<rp id>` when neither gives one); RP name = `app_name`. Without an RP id every passkey endpoint returns 400.
+  (`https://<rp id>` when neither gives one); RP name = `app_name`. Without an RP id the `begin` endpoints return 400.
 - `begin` without `email` → discoverable (usernameless) login: `options` has no `allowCredentials`. With `email` the user's passkeys are
   listed in `allowCredentials`; an unknown email (or an account without passkeys) gets the discoverable options with a fresh random
   challenge, so the response never reveals whether the account exists.
@@ -221,7 +221,7 @@ Password-manager well-known URLs 🔓 (root paths, not under `/api/v1`; explicit
 - `GET /.well-known/change-password` → 302 to `<app_url>/profile?tab=security` (the request's scheme and host when `app_url`
   is empty), `Cache-Control: no-store`.
 - `GET /.well-known/passkey-endpoints` → `{"enroll":"<base>/profile?tab=security","manage":"<base>/profile?tab=security"}` (no
-  envelope), `Content-Type: application/json`, `Cache-Control: public, max-age=3600`.
+  envelope), `Content-Type: application/json`, `Cache-Control: public, max-age=3600` (`no-store` while `app_url` is empty).
 
 ## User 🔑 (`/user`)
 
@@ -238,7 +238,7 @@ Every route requires a valid JWT (401) of a user who is not banned (403).
 | GET | `/user/subscription` | — | `{subscribe_url, token, plan, transfer_enable, u, d, expired_at, next_reset_at, reset_day, device_limit, conn_limit, speed_limit, profiles}` (`plan` is `{id,name}` or null; `subscribe_url` = a random entry of `subscribe_url`, else `app_url`, + `/api/v1/client/subscribe?token=`; `profiles` = `[{slug, name, is_default, subscribe_url}]`, the default profile's link is `subscribe_url`, the others append `&profile=<slug>`; a user without stored profiles gets the virtual `default` / `默认`; 401 if the account snapshot changes before profile read) |
 | POST | `/user/subscription/reset` | — | `{subscribe_url, token, auth_token}` (new uuid + token; the reset bumps `password_version`, so `auth_token` is the caller's new session JWT) |
 | POST | `/user/subscription/rotate-token` | — | `{subscribe_url, token}` (new subscription token only: uuid, node credentials and sessions are kept; the old link stops working at once) |
-| GET | `/user/subscription/preview` | `client?` (format or client name, default `clash-meta`) + every query parameter of client subscribe | `text/plain` body of the generated config (base64 formats v2ray/shadowrocket/ssr shown decoded), headers `X-Subscription-Format`, `Cache-Control: no-store`; unknown client → 400 on `client` |
+| GET | `/user/subscription/preview` | `client?` (format or client name, default `clash-meta`) + every query parameter of client subscribe | `text/plain` body of the generated config (base64 formats v2ray/shadowrocket/ssr shown decoded), headers `X-Subscription-Format`, `Cache-Control: no-store` |
 | GET | `/user/traffic-logs` | `page`, `page_size` | paginated `[{record_at:"YYYY-MM-DD", node_id, node_name, rate, u, d}]` newest first (u/d already × rate); `node_name` is null for unknown/deleted nodes; 401 if the authenticated account snapshot changed before the read |
 | GET | `/user/nodes` | — | array `[{id, name, type, tags, rate, host?, port?, is_online, sort}]`: `show=true` nodes of the user's group by `sort`, `id`; `host`/`port` (string) only when `show_info_to_user`; `is_online` = state online or idle; `[]` when the user is expired, out of traffic or has no group, like Xboard |
 | POST | `/user/logout` | — | `true` (client discards the JWT; server no-op) |
@@ -286,7 +286,11 @@ Owner reads and updates return the key belonging to the authenticated account sn
 | --- | --- | --- | --- |
 | GET | `/user/plans` | — | `[PublicPlan]` unpaginated: `show=true` plans plus the user's current plan even when hidden, by `sort`, `id`, with `sold_out`/`is_current` |
 | GET | `/user/plans/:id` | — | `PublicPlan` (404 for hidden plans the user does not hold) |
+
 Both plan reads bind the response to the authenticated account UUID, email and password version in one transaction. A changed, banned or replaced account cannot reveal a hidden plan it no longer holds or receive stale `is_current`/`sold_out` flags.
+
+| method | path | req | res |
+| --- | --- | --- | --- |
 | GET | `/user/payment-methods` | — | unpaginated `[{id, name, icon, gateway, handling_fee_fixed, handling_fee_percent}]` (enabled payments, by `sort`; `icon` exactly as stored, see [payment icons](#payment-icons)) |
 | POST | `/user/coupons/check` | `{code*, plan_id*, period*}` | `{id, code, name, type, value, limit_plan_ids, limit_periods, ended_at}` or 400 on `code`, `plan_id` or `period`; 401 if the authenticated account snapshot changed before checking per-user coupon eligibility. A hidden plan (`show=false`) that is not the user's current plan answers exactly like an unknown id (400 `plan_id: plan not found`, checked before `period`), so the endpoint cannot enumerate hidden plans; `POST /user/orders` does the same with its 404 |
 | GET | `/user/orders` | `page`, `page_size`, `status?` (0..4), `sort` (`id created_at`) | paginated `[Order]` (default newest first); 401 if the authenticated account snapshot changed before the read |
@@ -333,6 +337,9 @@ a transfer, whatever their subject.
 | POST | `/user/tickets/:id/close` | — | `true` (idempotent) |
 
 Every `/user/tickets*` read and write is bound to the JWT's account UUID, email and `password_version` while its ticket rows are accessed; a replaced, banned or changed account returns 401 rather than disclosing or changing another account's tickets.
+
+| method | path | req | res |
+| --- | --- | --- | --- |
 | GET | `/user/notices` | `page`, `page_size` | paginated `[{id, title, content, img_url, tags, created_at}]` (show=true, `sort` ASC then newest first) |
 | GET | `/user/knowledge` | `language?` (default `default_locale`), `keyword?` | `{"<category>":[{id, title, updated_at}]}` (show=true, `sort` ASC, `id` ASC) |
 | GET | `/user/knowledge/:id` | — | `{id, title, body, category, language, updated_at}` (404 when hidden); `body` with `{{siteName}}`, `{{subscribeUrl}}`, `{{urlEncodeSubscribeUrl}}`, `{{safeBase64SubscribeUrl}}` replaced |
@@ -503,7 +510,7 @@ nodes/users keep their ranking rows with an empty `name`/`email`.
 | GET | `/admin/users/:id/subscription/access-log` | — | array `[{ip, ip_bucket, token_tag, client, format, at, location}]`, newest 100 first, unmasked; `location` as in [GeoIP](#geoip) |
 | POST | `/admin/users/generate` | `{email_prefix?, email_suffix*, count* (1..500), plan_id?, expired_at?, password? (8..128)}` | `{count, csv}` |
 | POST | `/admin/users/export` | same filters as the list, in the JSON body | `text/csv` attachment |
-| POST | `/admin/users/mail` | `{<filters>, subject* (≤255), content* (≤65535 bytes), markdown? (false), send_email? (true), send_telegram? (false)}` | `{queued, telegram}`: e-mails queued and users messaged on Telegram. `markdown` renders `content` as Markdown (the e-mail like a custom template body, Telegram with its HTML subset; otherwise plain text, blank lines separate paragraphs). `send_telegram` messages the matching users with a bound chat (`telegram_id`), event `broadcast`, split into several messages when long; 400 `send_telegram` without a bot token or with `telegram_user_notify` off, 400 `send_email` when neither channel is chosen |
+| POST | `/admin/users/mail` | `{<filters>, subject* (≤255), content* (≤65535 characters), markdown? (false), send_email? (true), send_telegram? (false)}` | `{queued, telegram}`: e-mails queued and users messaged on Telegram. `markdown` renders `content` as Markdown (the e-mail like a custom template body, Telegram with its HTML subset; otherwise plain text, blank lines separate paragraphs). `send_telegram` messages the matching users with a bound chat (`telegram_id`), event `broadcast`, split into several messages when long; 400 `send_telegram` without a bot token or with `telegram_user_notify` off, 400 `send_email` when neither channel is chosen |
 
 Users rules (`internal/service/adminuser`): only `GET /admin/users` and `GET /admin/users/:id` are open to staff, and staff get `uuid`
 and `token` blanked; the `uuid` and `token` list filters are ignored for staff (they would confirm a guessed or leaked
@@ -514,7 +521,7 @@ staff filters, and an account no longer staff/admin gets 403. `AdminUser` = self
 `invite_user_id` = `0` select null; `expired` partitions users into `active` (expires in the future), `expired` (expired) and `never`
 (no expiry). `sort` accepts `id email expired_at created_at u d transfer_enable balance last_login_at` (default `-id`).
 Every admin-only user creation, edit, deletion, credential/traffic reset and login-token issuance rechecks the actor's account binding and live admin role under a user-row lock in the transaction that performs the action. A request already past middleware loses authority when the actor is demoted, banned, deleted or changes security version; it cannot finish a mutation or issue a login token. Bulk generation obeys the same rule before inserting any users.
-Bulk mail selects recipients and starts queueing while holding that authorization transaction, so a demotion before dispatch prevents the mail action.
+Bulk mail selects recipients while holding that authorization transaction; nothing is queued unless it commits.
 
 - `POST /admin/users` → 201. `plan_id` fills `group_id`, `transfer_enable`, `speed_limit`, `device_limit`, `conn_limit` when omitted;
   `next_reset_at` follows the plan; duplicate email → 409; unknown plan/group/inviter → 400 field error.
@@ -544,8 +551,8 @@ Bulk mail selects recipients and starts queueing while holding that authorizatio
   `csv` = `email,password` rows. Taken single email → 409.
 - `export`: `text/csv` attachment `users-<timestamp>.csv` with `email,plan,expired_at,transfer_enable,u,d,balance,created_at`
   (RFC3339 UTC, bytes, cents; cells starting with `= + - @` are prefixed with `'`).
-- `mail`: plain-text `content` (blank lines = paragraphs) through the `notify` template to every matched user, ignoring `remind_*`;
-  recipients that do not fit the mail queue are queued in the background. `{queued}` = number of recipients.
+- `mail`: `content` through the `notify` template to every matched user, ignoring `remind_*`;
+  recipients that do not fit the mail queue are queued in the background.
 
 ### Plans / groups / nodes / routes
 
@@ -600,6 +607,9 @@ Admin order assignment, manual payment, cancellation and commission edits rechec
 admin role inside the order write transaction. Demotion or ban before commit rolls the change back (403); a changed
 UUID, email or password version returns 401. The list, the detail and the bodies those actions return are read in a
 transaction holding the admin row lock with the same recheck, so a demoted in-flight request gets 403 and no order data.
+
+| method | path | req | res |
+| --- | --- | --- | --- |
 | GET | `/admin/coupons` | `code?` (exact), `name?` (substring); `sort` (`id created_at started_at ended_at value`) | paginated `[Coupon + used_count]` (`used_count` = non-cancelled orders) |
 | POST | `/admin/coupons` | `{name*, code?, type* (1 amount in cents, 2 percent ≤ 100), value* (> 0), count? (1..500; > 1 = batch of generated 8-char codes), limit_use? (remaining uses), limit_use_with_user?, limit_plan_ids?, limit_periods?, started_at*, ended_at* (after started_at), show? (default true)}` | 201 `[Coupon + used_count]` (409 duplicate code) |
 | GET | `/admin/coupons/:id` | — | `Coupon + used_count` |
@@ -612,8 +622,6 @@ transaction holding the admin row lock with the same recheck, so a demoted in-fl
 | PATCH | `/admin/payments/:id` | any create field (`config` replaced as a whole) | `Payment + gateway_label + notify_url` (`icon` is validated only when the request sets it, so imported legacy values never block other edits) |
 | DELETE | `/admin/payments/:id` | — | `true` |
 | POST | `/admin/payments/sort` | `{ids}` | `true` (0-based position) |
-
-The four administrator order write endpoints return 401 if the authenticated account snapshot or administrator role changed before the write transaction commits.
 
 `notify_url` = `<notify_domain or app_url or the request origin>/api/v1/guest/payment/notify/<gateway>/<uuid>` — register it with
 the provider.
@@ -675,6 +683,9 @@ banned account gets 403, and a changed account UUID, email or password version g
 Test email, mail-template test email, bulk mail and Telegram test/webhook actions recheck live admin status immediately
 before dispatching to their external service or queue.
 Ruleset catalog GET/PUT also recheck the current administrator account; PUT does so inside the settings write transaction.
+
+| method | path | req | res |
+| --- | --- | --- | --- |
 | GET | `/admin/rulesets` | — | `{builtin: catalog, custom: {...}, effective: merged catalog}` |
 | PUT | `/admin/rulesets` | `{custom: {sources?, categories?, templates?, mirrors?}}` or `{custom: null}` (reset) | `true` (merged over builtin by id and validated; 400 on `custom` or per field) |
 | GET | `/admin/system/status` | — | `{version, go_version, uptime (s), db_driver, started_at, scheduler:[{name, spec, running, last_run, last_duration?, last_error, next_run, runs, failures}], mail:{pending, sent, failed, driver}, mail_queue (= mail.pending), notify:{pending, sent, failed, drivers}, cache:{items, max_items, hits, misses, hit_ratio}, online:{nodes, users}, goroutines, memory:{alloc, sys}}` |
@@ -778,7 +789,7 @@ Variables (`variables` lists the template's own first, then the common ones). Co
 | template | variables | notes |
 | --- | --- | --- |
 | `verify_code` | `code` ★, `minutes` | `minutes` defaults to 10 like the built-in mail |
-| `remind_expire` | `expiredAt` ★, `url` | `url` = renew page (falls back to `siteUrl`) |
+| `remind_expire` | `expiredAt` ★, `url` | |
 | `remind_traffic` | `percent` ★, `used`, `total`, `url` | `percent` is a bare number (`86`) |
 | `order_paid` | `tradeNo` ★, `amount` ★, `planName`, `period`, `url` | `amount` includes the currency symbol; `url` = the order page |
 | `ticket_reply` | `ticketSubject` ★, `message`, `url` | `message` is the staff reply (multi-line) |
@@ -902,7 +913,7 @@ admins only and masked in logs; `server_token` and `telegram_webhook_secret` are
 | security | `mfa_issuer` | string | `""` | TOTP issuer; empty → `app_name` |
 | telegram | `telegram_bot_token` | string (secret) | `""` | BotFather token; empty = Telegram off |
 | telegram | `telegram_admin_chat_ids` | strings | `[]` | chats receiving administrator events (numeric ids, `-100…` groups/channels or `@channel`) |
-| telegram | `telegram_events` | strings | `["order_paid","admin_login","ticket_new","ticket_user_reply","withdraw","subscription_leak"]` | administrator events; each element one of `order_new`, `order_paid`, `order_cancel`, `admin_login`, `ticket_new`, `ticket_reply`, `withdraw`, `subscription_leak` (anything else → 400) |
+| telegram | `telegram_events` | strings | `["order_paid","admin_login","ticket_new","ticket_user_reply","withdraw","subscription_leak"]` | administrator events; each element one of `order_new`, `order_paid`, `order_cancel`, `admin_login`, `ticket_new`, `ticket_user_reply`, `ticket_reply`, `withdraw`, `subscription_leak` (anything else → 400) |
 | telegram | `telegram_user_notify` | bool | `true` | bound users get their own `order_paid`, `ticket_reply`, expiry and traffic reminders and `subscription_reset` |
 | telegram | `telegram_discuss_link` | string (URL) | `""` | community link shown to users (`/user/telegram`, bot help) |
 | telegram | `telegram_webhook_secret` | string (secret, ≥ 16) | generated | last path segment of the webhook URL and Telegram `secret_token`; generated (32 chars) on first boot; `null` regenerates it |
@@ -951,7 +962,7 @@ retried.
 | `ticket_user_reply` | admins | subject, level, user; body = the reply (≤ 200 chars); at most one per ticket in 30 minutes, and a staff reply starts over |
 | `ticket_reply` | ticket owner, admins when subscribed | subject; body = the staff reply (≤ 200 chars); sent for every staff reply |
 | `withdraw` | admins | user, amount, method, account (masked `abc***xyz`) |
-| `subscription_leak` | admins | user, distinct (number of client IPs); `notify.EmitSubscriptionLeak` has the shape of `subscription.LeakHook` |
+| `subscription_leak` | admins + affected user | user, distinct (number of client IPs); `notify.EmitSubscriptionLeak` has the shape of `subscription.LeakHook` |
 | `remind_expire`, `remind_traffic` | bound user | sent by `expire_remind` / `traffic_remind` alongside the mail |
 | `subscription_reset` | bound user | an administrator reset the user's subscription (`POST /admin/users/:id/reset-secret`, alongside the mail): body = what was reset (link, UUID), that the old link no longer works, signed out, sign in again and import the new link; site = `app_url` + `/subscription` (omitted without `app_url`). Never the new link or token. User only: not a `telegram_events` option |
 

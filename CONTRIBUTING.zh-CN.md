@@ -202,7 +202,7 @@ type Mailer interface {
 }
 ```
 
-邮件驱动**不是注册表**：内置 `smtp`、`log` 由 `mail.FromSettings` 的 `switch` 选择。新增驱动需要：
+邮件驱动**不是注册表**：内置 `smtp`、`resend`、`log` 由 `mail.FromSettings` 的 `switch` 选择。新增驱动需要：
 
 1. 实现 `Mailer`；
 2. 在 `FromSettings` 增加分支；

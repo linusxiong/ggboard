@@ -41,8 +41,8 @@ With `--driver mysql|postgres|sqlite`, `--dsn` may be a raw driver DSN without a
 
 ### 1.2 Reading rules
 
-- **Snapshot**: mysql `START TRANSACTION WITH CONSISTENT SNAPSHOT, READ ONLY`; pg `BEGIN ISOLATION LEVEL REPEATABLE READ
-  READ ONLY`; sqlite one read transaction. Stream rows and insert them into the target in batches of 500.
+- **Snapshot**: mysql `SET TRANSACTION ISOLATION LEVEL REPEATABLE READ` + `START TRANSACTION READ ONLY`; pg `BEGIN
+  ISOLATION LEVEL REPEATABLE READ READ ONLY`; sqlite one read transaction. Stream rows and insert them into the target in batches of 500.
 - **Flex scanners are mandatory**, because one Laravel column has different types per driver. `boolean()` is `tinyint(1)` on
   MySQL and SQLite but a real `boolean` on PG. Legacy `v2_plan.reset_traffic_method` and `v2_server_vless.tls` are
   `boolean()` columns that hold 0–4 and 0–2. `decimal` and JSON columns arrive as strings.
@@ -98,7 +98,7 @@ Run each column probe independently of the flavor. Forks cherry-pick migrations.
 
 ### 3.1 Write order (one transaction)
 
-settings → server_groups → plans → node_routes → nodes (two passes: insert with `parent_id` NULL, then `UPDATE parent_id`)
+server_groups → plans → settings → node_routes → nodes (two passes: insert with `parent_id` NULL, then `UPDATE parent_id`)
 → users (two passes for `invite_user_id`) → invite_codes → commission_logs → coupons → payments → tickets → ticket_messages
 → notices → knowledge → stats, stat_nodes, stat_users (only with `--with-stats`) → sequence reset (§3.3).
 Reference checks run against in-memory sets of imported ids. The target has no DB-level FKs
@@ -492,7 +492,7 @@ user's live install has 3 EPay rows, all of which import as enabled with no acti
 `id`, `language` (char(5), trimmed), `category`, `title`, `body` directly; `sort` NULL → 0; `show` = `flexBool`;
 timestamps `ts()`. Bodies may contain Xboard's `<!--access start-->…<!--access end-->` blocks, which Xboard shows only to users with a valid
 plan. ggboard honours them the same way (`content.RenderBody` replaces each block with a `knowledge-no-access` notice for users
-without a valid plan). The importer still counts those articles and emits W, with a stale message (see §8).
+without a valid plan). The importer still counts those articles and emits W.
 
 ### 4.13 settings ← `v2_settings` (`name`, `value`)
 
@@ -612,14 +612,14 @@ ggboard import xboard --dsn "mysql://xboard:secret@tcp(127.0.0.1:3306)/xboard?pa
 Summary format:
 
 ```text
-Xboard import — source mysql 127.0.0.1/xboard · flavor legacy · migrations 33 (last 2024_03_19_103149_modify_icon_column_to_v2_payment_table)
-mode: DRY-RUN (rolled back) · source-tz Asia/Shanghai · stats: off
+Xboard import — source mysql 127.0.0.1:3306/xboard · flavor legacy · migrations 33 (last 2024_03_19_103149_modify_icon_column_to_v2_payment_table)
+mode: DRY-RUN (rolled back) · target sqlite · source-tz Asia/Shanghai · stats: off
 table             source  imported  skipped
 server_groups          3         3        0
 plans                  6         6        0
 node_routes            2         2        0
 nodes                 14        14        0   shadowsocks 14 · renumbered 0
-users               1532      1532        0   md5/sha256 legacy hashes 41 · unusable 0
+users               1532      1532        0   bcrypt 1491 · md5/sha256 legacy hashes 41 · unusable 0
 invite_codes         210       210        0
 commission_logs      388       388        0
 coupons               12        11        1
@@ -630,9 +630,8 @@ settings              71        48       23   ignored: frontend_theme, telegram_
 warnings (4):
   [coupons#7] duplicate code "WELCOME" (kept #3) — skipped
   [users#88] invite_user_id 77 not found → NULL
-  [settings] subscribe_url entry "https://*.example.com" uses a wildcard — dropped
-  [nodes#5] excludes not supported — dropped
-next: docs/IMPORT_XBOARD.md §7 post-import checklist
+  [settings] subscribe_url entry "https://*.example.com" uses an Xboard pattern (wildcard, range or uuid) — dropped
+  [nodes#5] excludes (hide from visitors in some regions) is not supported — dropped
 ```
 
 With `--skip-banned` the mode line names the flag, and the lines that lost rows to it carry a `skipped banned` note
@@ -719,7 +718,7 @@ Status as of 2026-11-28: 1, 2, 4 and 5 are implemented; 3, 6 (scheduler zone) an
    credited at the old plan's cheapest monthly list price (one-time plans: the one-time price × unused traffic share),
    lowering the price at most to 0 (docs/PAYMENTS.md).
 5. **knowledge** (done, `internal/service/content`): replace `<!--access start-->…<!--access end-->` for users without a
-   valid plan. The importer's W text ("ggboard shows to every user") and the checklist line still predate this.
+   valid plan.
 6. **DATA_MODEL wording**: reset methods 1 and 4 anchor on the **expiry** day (§4.5.2). `stat_users.u/d` = charged bytes and
    `node_id = 0` = "unknown node (imported)". The traffic-log API must left-join nodes. The scheduler should run
    reset jobs in the same zone as `--source-tz`; there is no timezone setting yet.

@@ -423,7 +423,7 @@ database:
 
 **MySQL / MariaDB**: must be in go-sql-driver format (not a `mysql://` URL; that is the format of
 `import xboard --dsn`).
-The panel forces `parseTime=true` and adds `loc=UTC` and `charset=utf8mb4` when they are not given. Tables are created
+The panel forces `parseTime=true` and `loc=UTC`, and adds `charset=utf8mb4` when it is not given. Tables are created
 with `ENGINE=InnoDB utf8mb4_unicode_ci`:
 
 ```yaml
