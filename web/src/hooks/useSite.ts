@@ -7,6 +7,7 @@ import { useCallback } from 'react'
 import { useLocale } from '@/i18n'
 import { guestConfigQuery } from '@/lib/api/queries'
 import { formatMoney } from '@/lib/format'
+import { useAppName } from '@/stores/site'
 
 export interface SiteInfo {
   currency: string
@@ -18,12 +19,13 @@ export interface SiteInfo {
 
 export function useSite(): SiteInfo {
   const { data } = useQuery(guestConfigQuery())
+  const appName = useAppName()
   const appUrl = (data?.app_url || window.location.origin).replace(/\/+$/, '')
   return {
     currency: data?.currency || 'CNY',
     symbol: data?.currency_symbol || undefined,
     appUrl,
-    appName: data?.app_name || 'GG Bond',
+    appName,
   }
 }
 

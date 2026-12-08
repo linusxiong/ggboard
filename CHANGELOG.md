@@ -8,6 +8,8 @@ Notable changes to GG Bond (ggboard), per version. The format follows [Keep a Ch
 
 ### Fixed
 
+- The site name (**Settings → Site → Site name**) now shows everywhere: the sidebar, the phone header, the sign-in, sign-up and password-reset pages and the browser-tab title of every page used to say "GG Bond" whatever the setting. The HTML the server sends carries it too, so link previews, search results, "Add to Home Screen" and the installed app use the site name, and the landing and sign-in pages no longer show "GG Bond" for a moment while they load. After saving settings, the admin's own pages pick up the new name at once.
+- The **Logo** setting replaces the built-in mark in the header, the sidebar and the sign-in pages (it was only used in e-mails); a logo that fails to load falls back to the built-in mark. **Site description** becomes the description in search results and link previews; it was not used anywhere before. Their hints in the settings now say where each one is shown.
 - Password managers that run as browser extensions (1Password, Bitwarden, Proton Pass and others) can fill passwords in dialogs again: adding or removing a passkey, turning off two-factor authentication, and setting a user's password in the admin. Their autofill menu showed but could not be clicked, because an open dialog disabled everything outside it.
 
 ## [1.2.0] - 2026-12-02

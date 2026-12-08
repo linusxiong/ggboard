@@ -354,6 +354,13 @@ See `AGENTS.md` §7.
   the snapshot with an identical tree in one commit (no hydration, see `web/src/main.tsx`). The boot script is a same-origin
   file, not inline, so the CSP stays `script-src 'self'`. Snapshots are taken signed out and carry both variants of
   session-dependent parts. Snapshot forms are inert until the swap and typed values are carried over.
+- Site brand (`brand.go`): the build carries the name `GG Bond` (`static.BuildBrand`) in every HTML brand slot (title,
+  `application-name`, `apple-mobile-web-app-title`, og tags, `<noscript>`, the snapshots' word marks and footer) and in
+  `manifest.webmanifest`. While `app_name`, `app_description` and `logo` differ from the build, HTML documents and the
+  manifest are served rewritten (cached per brand, gzip): the name in every slot, `app_description` as the meta and
+  og:description, and `logo` as `<meta name="gg-logo">` plus an `<img>` in place of each `data-brand-mark` svg of a
+  snapshot. The app reads its starting brand from those metas (`web/src/stores/site.ts`), so the first paint is already
+  the site's brand; `/guest/config` responses keep it current. With the build's brand the precompressed files are served.
 - Fallbacks:
   - `<path>/index.html` (prerendered) is served when present; other unknown GET/HEAD paths fall back to `spa.html`
     (the plain shell), else `index.html`.

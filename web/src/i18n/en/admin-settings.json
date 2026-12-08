@@ -46,11 +46,11 @@
   "keys": {
     "app_name": {
       "label": "Site name",
-      "hint": "Used in page titles, emails and subscription file names."
+      "hint": "Shown in page titles, the header and sidebar, link previews, emails and subscription file names."
     },
     "app_description": {
       "label": "Site description",
-      "hint": "Shown on the landing page and used as the meta description."
+      "hint": "Description for search engines and link previews (the meta description of every page). Empty: the built-in one."
     },
     "app_url": {
       "label": "Site URL",
@@ -58,7 +58,7 @@
     },
     "logo": {
       "label": "Logo URL",
-      "hint": "Optional; SVG recommended."
+      "hint": "Optional. A square SVG or PNG at an https URL; replaces the built-in mark in the header, the sidebar, the sign-in pages and the email header."
     },
     "tos_url": {
       "label": "Terms of service URL",

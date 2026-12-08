@@ -810,10 +810,10 @@ admins only and masked in logs; `server_token` and `telegram_webhook_secret` are
 
 | group | key | type | default | notes |
 | --- | --- | --- | --- | --- |
-| site | `app_name` | string | `"GG Bond"` | |
-| site | `app_description` | string | `""` | |
+| site | `app_name` | string | `"GG Bond"` | site name: page titles, header/sidebar, the served HTML and web app manifest (`internal/static`), e-mails, subscription file names |
+| site | `app_description` | string | `""` | meta and og:description of the served HTML, manifest description (`""` = built-in) |
 | site | `app_url` | string (URL) | `""` | public base URL: links, passkey RP id, payment return/notify fallback |
-| site | `logo` | string (URL) | `""` | image in the e-mail layout header |
+| site | `logo` | string (URL) | `""` | replaces the built-in mark in the web UI (header, sidebar, sign-in pages; `<meta name="gg-logo">` in the served HTML) and is the image in the e-mail layout header |
 | site | `tos_url` | string (URL) | `""` | terms-of-service link on the landing and sign-up pages |
 | site | `currency` | string | `"CNY"` | |
 | site | `currency_symbol` | string | `"¥"` | |

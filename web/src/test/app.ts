@@ -10,6 +10,7 @@ import type { Plan, User } from '@/lib/api/types'
 import { queryClient } from '@/lib/queryClient'
 import { routeTree } from '@/routeTree.gen'
 import { useAuthStore } from '@/stores/auth'
+import { brandFromDocument, useSiteStore } from '@/stores/site'
 import { useUiStore } from '@/stores/ui'
 import config from '../../scripts/fixtures/guest-config.json'
 import userFixture from '../../scripts/fixtures/user.json'
@@ -131,4 +132,5 @@ export function resetApp() {
   queryClient.clear()
   vi.unstubAllGlobals()
   useAuthStore.setState({ token: null, user: null })
+  useSiteStore.setState(brandFromDocument())
 }

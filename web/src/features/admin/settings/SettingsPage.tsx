@@ -164,7 +164,11 @@ export function SettingsPage({
       )
       discard(g)
       toast.success(t('save.saved', { group: groupTitle(g.name) }))
-      await qc.invalidateQueries({ queryKey: qk.admin.settings() })
+      // Public settings (site name, logo, currency…) reach the shells through /guest/config.
+      await Promise.all([
+        qc.invalidateQueries({ queryKey: qk.admin.settings() }),
+        qc.invalidateQueries({ queryKey: qk.guest.config() }),
+      ])
     } catch (e) {
       if (isApiError(e) && Object.keys(e.errors).length) {
         const fieldErrors: Record<string, string> = {}

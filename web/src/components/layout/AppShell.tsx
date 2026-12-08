@@ -22,6 +22,7 @@ import * as userApi from '@/lib/api/user'
 import { cx } from '@/lib/cn'
 import { toast } from '@/lib/toast'
 import { isAdmin, isStaff, useAuthStore } from '@/stores/auth'
+import { useAppName } from '@/stores/site'
 import { useUiStore } from '@/stores/ui'
 import { NAV_SECTIONS, type NavItem, type NavSection } from './nav'
 
@@ -49,6 +50,7 @@ function Shell({ area, items }: Omit<AppShellProps, 'queryClient'>) {
   const setUser = useAuthStore((s) => s.setUser)
   const collapsed = useUiStore((s) => s.sidebarCollapsed)
   const toggleSidebar = useUiStore((s) => s.toggleSidebar)
+  const appName = useAppName()
 
   // Keep the persisted user fresh (plan, balance, flags).
   const me = useQuery({ ...meQuery(), enabled: Boolean(token) })
@@ -88,8 +90,8 @@ function Shell({ area, items }: Omit<AppShellProps, 'queryClient'>) {
             collapsed ? 'flex-col justify-center px-2' : 'justify-between ps-5 pe-3',
           )}
         >
-          <Link to={home} className="rounded-input" title={collapsed ? t('core:appName') : undefined}>
-            <Logo withText={!collapsed} text={t('core:appName')} />
+          <Link to={home} className="rounded-input" title={collapsed ? appName : undefined}>
+            <Logo withText={!collapsed} />
           </Link>
           {collapsed ? null : (
             <Button
@@ -175,7 +177,7 @@ function Shell({ area, items }: Omit<AppShellProps, 'queryClient'>) {
         <header className="glass glass-border-b sticky top-0 z-30 flex h-14 items-center justify-between gap-3 px-4 sm:px-6">
           <div className="flex min-w-0 items-center gap-2.5">
             <Link to={home} className="rounded-input md:hidden">
-              <Logo text={t('core:appName')} />
+              <Logo />
             </Link>
             <span className="truncate text-headline text-label md:text-subhead md:font-semibold md:text-label-secondary">
               {area === 'admin' ? t('adminPanel') : t('userPanel')}

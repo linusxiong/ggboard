@@ -54,8 +54,10 @@ with the UI label in parentheses.
 
 | Key | Default | Description |
 | --- | --- | --- |
-| `app_name` | `GG Bond` | Page titles, emails, subscription file names |
-| `app_description` / `logo` / `tos_url` | empty | Landing-page description, logo, terms-of-service link on the sign-up page |
+| `app_name` | `GG Bond` | Page titles, the header and sidebar, link previews and the installed-app name, emails, subscription file names |
+| `app_description` | empty | Description for search engines and link previews (every page's meta description); empty keeps the built-in one |
+| `logo` | empty | Square image (SVG or PNG, https) in place of the built-in mark in the header, the sidebar, the sign-in pages and the e-mail header; the browser-tab icon stays the built-in one |
+| `tos_url` | empty | Terms-of-service link on the landing and sign-up pages |
 | `app_url` | empty | **Required**. The site URL, without a trailing `/` |
 | `currency` / `currency_symbol` | `CNY` / `¥` | ISO 4217 code and symbol; all amounts are stored in cents |
 | `default_locale` | `zh-CN` | `zh-CN` or `en` |

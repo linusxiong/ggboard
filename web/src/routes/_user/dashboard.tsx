@@ -22,6 +22,7 @@ import {
 } from '@/lib/api/queries'
 import { formatBytes } from '@/lib/format'
 import { useAuthStore } from '@/stores/auth'
+import { useAppName } from '@/stores/site'
 
 const NOTICES = { page: 1, page_size: 3 }
 /** Newest first; 200 rows cover 7 days for up to ~28 nodes. */
@@ -54,6 +55,7 @@ function DashboardPage() {
   const t = useT(['dashboard', 'common'])
   const locale = useLocale()
   const user = useAuthStore((s) => s.user)
+  const appName = useAppName()
   const sub = useQuery(subscriptionQuery())
   const stats = useQuery(userStatsQuery())
   const notices = useQuery(noticesQuery(NOTICES))
@@ -70,7 +72,7 @@ function DashboardPage() {
 
   return (
     <PageShell title={t(greetingKey(hour), { name })} setDocumentTitle={false}>
-      <title>{`${t('title')} · GG Bond`}</title>
+      <title>{`${t('title')} · ${appName}`}</title>
 
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="lg:col-span-2">

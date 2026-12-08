@@ -603,6 +603,10 @@ useAuthStore.getState().token                                                   
 * The two always-loaded stores (`useAuthStore` → `gg-auth`, `useUiStore` → `gg-ui`) do **not** use `persist`: `persistStore`
   (`src/stores/storage.ts`) writes the same `{"state", "version"}` shape ~1 KB lighter and re-reads on cross-tab `storage`
   events. Feature stores in lazy chunks may use `zustand/middleware` `persist` (the recipe above).
+* `useSiteStore` (`src/stores/site.ts`, not persisted) holds the site brand (`app_name`, `logo`). Read the name with
+  `useAppName()` and render `<Logo />`; never write `GG Bond` or fall back to it in a component. The store starts from
+  the metas the Go server writes into the HTML (docs/ARCHITECTURE.md §Frontend delivery) and every `/guest/config`
+  response updates it (`lib/api/guest.ts`).
 
 ---
 

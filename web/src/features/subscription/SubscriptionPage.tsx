@@ -19,6 +19,7 @@ import { useT } from '@/i18n'
 import { guestConfigQuery, qk, subscriptionQuery, userCatalogQuery, userNodesQuery } from '@/lib/api/queries'
 import type { NodeOperations, RuleProfile, RuleProfileSummary } from '@/lib/api/types'
 import { saveRuleProfile, saveRuleProfileBySlug } from '@/lib/api/user'
+import { useAppName } from '@/stores/site'
 import { AccessCard } from './AccessCard'
 import { AgeCard } from './AgeCard'
 import { withSubscribeQuery } from './importLinks'
@@ -51,7 +52,7 @@ export function SubscriptionPage() {
   const supportsProfiles = list.isSuccess
   const profiles = orderProfiles(list.data)
   const active = pickActive(profiles, requested)
-  const appName = config.data?.app_name ?? 'GG Bond'
+  const appName = useAppName()
   const profileName = active.name || t('profiles.default')
 
   const onDirty = useCallback((part: 'rules' | 'nodes', value: boolean) => {

@@ -13,6 +13,7 @@ import { SubscriptionInfoCard } from '@/features/subscription/SubscriptionInfoCa
 import { loadNamespaces, useT } from '@/i18n'
 import { guestConfigQuery, meQuery, subscriptionQuery } from '@/lib/api/queries'
 import { useAuthStore } from '@/stores/auth'
+import { useAppName } from '@/stores/site'
 
 type ProfileTab = 'account' | 'security' | 'subscription'
 const TABS: readonly ProfileTab[] = ['account', 'security', 'subscription']
@@ -86,7 +87,7 @@ function ProfilePage() {
 function SecurityPanel({ email }: { email: string }) {
   const overview = useQuery(securityQuery())
   const config = useQuery(guestConfigQuery())
-  const appName = config.data?.app_name || 'GG Bond'
+  const appName = useAppName()
   return (
     <div className="flex flex-col gap-6">
       <ChangePasswordCard email={email} />

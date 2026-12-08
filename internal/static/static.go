@@ -2,6 +2,7 @@
 // `make web`): precompressed .br/.gz siblings, immutable caching for hashed assets, no-cache HTML with a CSP,
 // prerendered public routes (`/login` → login/index.html, written by web/scripts/prerender.mjs) and SPA
 // fallback (spa.html — the plain shell — when present, else index.html) for every other non-API path.
+// HTML documents and the web app manifest carry the site's brand (app_name, app_description, logo; brand.go).
 package static
 
 import (
@@ -17,6 +18,7 @@ import (
 	"os"
 	"path"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/gin-gonic/gin"
@@ -92,14 +94,20 @@ type file struct {
 
 // Handler serves files from an fs.FS.
 type Handler struct {
-	fsys  fs.FS
-	files map[string]*file
-	csp   func() string // policy for HTML documents (CSP when nil)
+	fsys       fs.FS
+	files      map[string]*file
+	csp        func() string // policy for HTML documents (CSP when nil)
+	brand      func() Brand  // brand of HTML documents and the manifest (as built when nil)
+	brandCache sync.Map      // file name → *brandedFile
 }
 
 // SetCSP makes HTML documents carry the policy returned by fn (evaluated per request, so settings changes
 // apply at once).
 func (h *Handler) SetCSP(fn func() string) { h.csp = fn }
+
+// SetBrand makes HTML documents and the web app manifest carry the brand returned by fn (evaluated per request,
+// so settings changes apply at once). Files are served as built while it is the build's brand.
+func (h *Handler) SetBrand(fn func() Brand) { h.brand = fn }
 
 func (h *Handler) policy() string {
 	if h.csp == nil {
@@ -135,6 +143,13 @@ func Mount(e *gin.Engine, a *app.App) error {
 		}
 		return CSPFor(a.Settings.String("captcha_provider"))
 	})
+	h.SetBrand(func() Brand {
+		return Brand{
+			Name:        a.Settings.String("app_name"),
+			Description: a.Settings.String("app_description"),
+			Logo:        a.Settings.String("logo"),
+		}
+	})
 	e.NoRoute(h.Serve)
 	return nil
 }
@@ -162,8 +177,7 @@ func NewHandler(fsys fs.FS) (*Handler, error) {
 		if err != nil {
 			return err
 		}
-		sum := sha256.Sum256(b)
-		etags[p] = `"` + hex.EncodeToString(sum[:12]) + `"`
+		etags[p] = etagOf(b)
 		return nil
 	})
 	if err != nil {
@@ -193,6 +207,11 @@ func NewHandler(fsys fs.FS) (*Handler, error) {
 		h.files[p] = f
 	}
 	return h, nil
+}
+
+func etagOf(b []byte) string {
+	sum := sha256.Sum256(b)
+	return `"` + hex.EncodeToString(sum[:12]) + `"`
 }
 
 var types = map[string]string{
@@ -268,6 +287,22 @@ func (h *Handler) Serve(c *gin.Context) {
 
 func (h *Handler) serveFile(c *gin.Context, f *file) {
 	w, r := c.Writer, c.Request
+	if h.brand != nil && (f.html || f.name == ManifestFile) {
+		if b := h.brand().normalized(); !b.isBuild() {
+			bf, err := h.branded(f, b)
+			if err != nil {
+				httpx.Fail(c, httpx.Internal(err))
+				return
+			}
+			body, etag, enc := bf.raw, bf.etag, ""
+			if httpx.AcceptsEncoding(r, "gzip") {
+				body, etag, enc = bf.gz, bf.gzETag, "gzip"
+			}
+			h.setHeaders(w.Header(), f, etag, enc, true)
+			http.ServeContent(w, r, "", time.Time{}, bytes.NewReader(body))
+			return
+		}
+	}
 	name, etag, enc := f.name, f.etag, ""
 	switch {
 	case f.br != "" && httpx.AcceptsEncoding(r, "br"):
@@ -275,8 +310,18 @@ func (h *Handler) serveFile(c *gin.Context, f *file) {
 	case f.gz != "" && httpx.AcceptsEncoding(r, "gzip"):
 		name, etag, enc = f.name+".gz", f.gz, "gzip"
 	}
-	hd := w.Header()
-	if f.br != "" || f.gz != "" {
+	h.setHeaders(w.Header(), f, etag, enc, f.br != "" || f.gz != "")
+	rs, err := h.open(name)
+	if err != nil {
+		httpx.Fail(c, httpx.Internal(err))
+		return
+	}
+	defer rs.Close()
+	http.ServeContent(w, r, "", time.Time{}, rs)
+}
+
+func (h *Handler) setHeaders(hd http.Header, f *file, etag, enc string, vary bool) {
+	if vary {
 		hd.Add("Vary", "Accept-Encoding")
 	}
 	hd.Set("Content-Type", f.contentType)
@@ -289,13 +334,6 @@ func (h *Handler) serveFile(c *gin.Context, f *file) {
 		hd.Set("Content-Security-Policy", h.policy())
 		hd.Set("X-Frame-Options", "DENY")
 	}
-	rs, err := h.open(name)
-	if err != nil {
-		httpx.Fail(c, httpx.Internal(err))
-		return
-	}
-	defer rs.Close()
-	http.ServeContent(w, r, "", time.Time{}, rs)
 }
 
 type readSeekCloser interface {

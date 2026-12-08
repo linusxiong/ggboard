@@ -187,10 +187,14 @@ describe('SettingsPage', () => {
     await user.keyboard('{Escape}')
     // Field: the hint is the input's accessible description, not visible text.
     const name = within(panel).getByRole('textbox', { name: 'Site name' })
-    expect(name).toHaveAccessibleDescription('Used in page titles, emails and subscription file names.')
-    expect(within(panel).getByText('Used in page titles, emails and subscription file names.')).toHaveClass(
-      'sr-only',
+    expect(name).toHaveAccessibleDescription(
+      'Shown in page titles, the header and sidebar, link previews, emails and subscription file names.',
     )
+    expect(
+      within(panel).getByText(
+        'Shown in page titles, the header and sidebar, link previews, emails and subscription file names.',
+      ),
+    ).toHaveClass('sr-only')
     // Secret inputs (own component) follow the same pattern.
     await user.click(within(panel).getByRole('button', { name: 'About “Secret key”' }))
     expect(await screen.findByRole('dialog')).toHaveTextContent('Server-side key, never leaves the server.')

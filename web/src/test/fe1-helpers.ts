@@ -9,6 +9,7 @@ import { vi } from 'vitest'
 import type { User } from '@/lib/api/types'
 import { routeTree } from '@/routeTree.gen'
 import { useAuthStore } from '@/stores/auth'
+import { brandFromDocument, useSiteStore } from '@/stores/site'
 import { useUiStore } from '@/stores/ui'
 import config from '../../scripts/fixtures/guest-config.json'
 import fixtureUser from '../../scripts/fixtures/user.json'
@@ -73,6 +74,7 @@ export function signIn(user: User = TEST_USER) {
 export function resetStores() {
   useUiStore.setState({ locale: 'zh-CN', theme: 'system' })
   useAuthStore.setState({ token: null, user: null })
+  useSiteStore.setState(brandFromDocument())
 }
 
 export function renderAt(url: string) {

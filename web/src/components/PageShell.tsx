@@ -1,6 +1,7 @@
 import { type ReactNode, useEffect } from 'react'
 import { TitleWithHelp } from '@/components/HelpTip'
 import { cx } from '@/lib/cn'
+import { useAppName } from '@/stores/site'
 
 interface PageShellProps {
   title: string
@@ -12,9 +13,8 @@ interface PageShellProps {
   actions?: ReactNode
   children?: ReactNode
   className?: string
-  /** Set `document.title` to "<title> · <suffix>". Default true. */
+  /** Set `document.title` to "<title> · <site name>". Default true. */
   setDocumentTitle?: boolean
-  titleSuffix?: string
 }
 
 /**
@@ -30,11 +30,11 @@ export function PageShell({
   children,
   className,
   setDocumentTitle = true,
-  titleSuffix = 'GG Bond',
 }: PageShellProps) {
+  const appName = useAppName()
   useEffect(() => {
-    if (setDocumentTitle) document.title = `${title} · ${titleSuffix}`
-  }, [title, titleSuffix, setDocumentTitle])
+    if (setDocumentTitle) document.title = `${title} · ${appName}`
+  }, [title, appName, setDocumentTitle])
 
   return (
     <div className={cx('mx-auto flex w-full max-w-page flex-col gap-8', className)}>

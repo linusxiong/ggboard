@@ -11,6 +11,7 @@ import { buttonClass } from '@/lib/button'
 import { isPrerendering } from '@/lib/snapshot'
 import { FeatureGrid } from './-landing/FeatureGrid'
 import { useAuthStore } from '@/stores/auth'
+import { useAppName } from '@/stores/site'
 
 export const Route = createFileRoute('/')({
   // Config + dictionary are awaited (parallel to the chunk download); plans warm in the background.
@@ -30,7 +31,7 @@ function LandingPage() {
   const t = useT(['landing', 'core'])
   const { config } = Route.useLoaderData()
   const signedIn = useAuthStore((s) => Boolean(s.token))
-  const appName = config?.app_name || t('core:appName')
+  const appName = useAppName()
   // oxlint-disable-next-line react/purity -- the footer year: read on every render on purpose
   const year = new Date().getFullYear()
 
@@ -49,7 +50,7 @@ function LandingPage() {
       <header className="glass glass-border-b sticky top-0 z-30">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
           <Link to="/" className="rounded-input">
-            <Logo withText text={appName} />
+            <Logo withText />
           </Link>
           <nav aria-label={t('nav.label')} className="flex items-center gap-1">
             <a

@@ -48,8 +48,10 @@ ggboard admin promote --email user@example.com              # 把已有用户提
 
 | 键 | 默认 | 说明 |
 | --- | --- | --- |
-| `app_name` | `GG Bond` | 页面标题、邮件、订阅文件名 |
-| `app_description` / `logo` / `tos_url` | 空 | 首页描述、Logo、注册页服务条款链接 |
+| `app_name` | `GG Bond` | 页面标题、顶栏与侧边栏、链接预览与安装后的应用名、邮件、订阅文件名 |
+| `app_description` | 空 | 搜索引擎与链接预览中的站点描述（每个页面的 meta description）；留空使用内置描述 |
+| `logo` | 空 | 正方形图片（SVG 或 PNG，https 地址），替换顶栏、侧边栏、登录页与邮件页眉中的内置图标；浏览器标签页图标仍是内置图标 |
+| `tos_url` | 空 | 首页与注册页的服务条款链接 |
 | `app_url` | 空 | **必填**。站点地址，不含结尾 `/` |
 | `currency` / `currency_symbol` | `CNY` / `¥` | ISO 4217 代码与符号；金额全部按“分”存储 |
 | `default_locale` | `zh-CN` | `zh-CN` 或 `en` |
