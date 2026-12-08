@@ -3,7 +3,7 @@
  * lifecycle: price → user discount → coupon → surplus → balance); these only power previews.
  * Money is integer cents.
  */
-import { type CouponCheck, PLAN_PERIODS, type Plan, type PlanPeriod } from '@/lib/api/types'
+import { type CouponCheck, PLAN_PERIODS, type Plan, type PlanPeriod, type User } from '@/lib/api/types'
 
 /** Months covered by each recurring period (`onetime` / `reset_traffic` have none). */
 export const PERIOD_MONTHS: Readonly<Partial<Record<PlanPeriod, number>>> = {
@@ -56,6 +56,21 @@ export function savingPercent(plan: Pick<Plan, 'prices'>, offer: PriceOffer): nu
  */
 export function isSoldOut(plan: Pick<Plan, 'capacity_limit'>): boolean {
   return typeof plan.capacity_limit === 'number' && plan.capacity_limit <= 0
+}
+
+/**
+ * Whether the server sells `plan`'s traffic reset to `user` (`validatePurchase` in
+ * `internal/service/order/pricing.go`, else `POST /user/orders` answers 400): the user holds this plan
+ * and the subscription is active, i.e. not banned, `transfer_enable > 0` and not expired (`expired_at`
+ * `null` = never expires; expired once `expired_at <= now`). Used-up traffic doesn't matter.
+ */
+export function canResetTraffic(
+  user: Pick<User, 'plan_id' | 'banned' | 'transfer_enable' | 'expired_at'> | null | undefined,
+  plan: Pick<Plan, 'id'>,
+  now: number,
+): boolean {
+  if (!user || user.plan_id !== plan.id || user.banned || !(user.transfer_enable > 0)) return false
+  return user.expired_at === null || Date.parse(user.expired_at) > now
 }
 
 /** Discount a checked coupon gives on `price` (type 1 fixed cents, type 2 percent), capped at the price. */

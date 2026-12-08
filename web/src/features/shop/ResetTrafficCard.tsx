@@ -4,7 +4,7 @@ import { useT } from '@/i18n'
 import type { Plan } from '@/lib/api/types'
 import { SiteMoney } from '@/components/SiteMoney'
 
-/** "Reset traffic" add-on for the current plan (only when `prices.reset_traffic` exists). */
+/** "Reset traffic" add-on for the current plan (when `prices.reset_traffic` exists and `canResetTraffic`). */
 export function ResetTrafficCard({ plan, cents, onBuy }: { plan: Plan; cents: number; onBuy: () => void }) {
   const t = useT('shop')
   return (

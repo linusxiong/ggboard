@@ -6,7 +6,9 @@ import { EmptyState } from '@/components/EmptyState'
 import { PageShell } from '@/components/PageShell'
 import type { CheckoutSelection } from '@/features/shop/CheckoutSheet'
 import { PlanCard } from '@/features/shop/PlanCard'
+import { canResetTraffic } from '@/features/shop/pricing'
 import { ResetTrafficCard } from '@/features/shop/ResetTrafficCard'
+import { useNow } from '@/hooks/useNow'
 import { loadNamespaces, useT } from '@/i18n'
 import { userPlansQuery } from '@/lib/api/queries'
 import { useAuthStore } from '@/stores/auth'
@@ -29,7 +31,9 @@ export const Route = createFileRoute('/_user/shop')({
 function ShopPage() {
   const t = useT(['shop', 'common'])
   const { data: plans } = useSuspenseQuery(userPlansQuery())
-  const planId = useAuthStore((s) => s.user?.plan_id ?? null)
+  const user = useAuthStore((s) => s.user)
+  const planId = user?.plan_id ?? null
+  const now = useNow()
   const [selection, setSelection] = useState<CheckoutSelection | null>(null)
 
   const current = plans.find((p) => p.id === planId)
@@ -37,7 +41,7 @@ function ShopPage() {
 
   return (
     <PageShell title={t('title')} help={t('subtitle')}>
-      {current && typeof resetPrice === 'number' ? (
+      {current && typeof resetPrice === 'number' && canResetTraffic(user, current, now) ? (
         <ResetTrafficCard
           plan={current}
           cents={resetPrice}

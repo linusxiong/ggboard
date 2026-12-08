@@ -8,7 +8,15 @@ const plans = [
   makePlan({ id: 2, name: 'Pro', prices: { monthly: 3000, reset_traffic: 500 } }),
   makePlan({ id: 3, name: 'Holiday', capacity_limit: 0, prices: { onetime: 9900 } }),
 ]
-const user = { ...testUser, plan_id: 2, plan: { id: 2, name: 'Pro' }, balance: 1000 }
+const DAY = 86_400_000
+const inDays = (days: number) => new Date(Date.now() + days * DAY).toISOString()
+const user = {
+  ...testUser,
+  plan_id: 2,
+  plan: { id: 2, name: 'Pro' },
+  balance: 1000,
+  expired_at: inDays(30),
+}
 
 describe('shop', () => {
   afterEach(resetApp)
@@ -147,5 +155,24 @@ describe('shop', () => {
     // null and 0 both mean unlimited: no connection line at all.
     expect((await card('Lite')).queryByText(/个连接/)).not.toBeInTheDocument()
     expect((await card('Zero')).queryByText(/个连接/)).not.toBeInTheDocument()
+  })
+
+  // Mirrors the server rule (order/pricing.go validatePurchase): a reset needs an active subscription
+  // to the plan; used-up traffic doesn't matter, an expired one does, `expired_at: null` never expires.
+  it.each([
+    ['active plan with the traffic used up', { expired_at: inDays(30), u: 0, d: 100 }, true],
+    ['expired plan', { expired_at: inDays(-1) }, false],
+    ['plan without an expiry', { expired_at: null }, true],
+  ] as const)('traffic reset card: %s', async (_, patch, shown) => {
+    const holder = { ...user, transfer_enable: 100, u: 0, d: 0, ...patch }
+    mockApi({ 'GET /user/plans': () => plans }, holder)
+    renderApp('/shop', holder)
+
+    expect(
+      await screen.findByRole('button', { name: '立即购买 Lite' }, { timeout: 4000 }),
+    ).toBeInTheDocument()
+    const reset = screen.queryByRole('heading', { name: '流量重置包' })
+    if (shown) expect(reset).toBeInTheDocument()
+    else expect(reset).not.toBeInTheDocument()
   })
 })

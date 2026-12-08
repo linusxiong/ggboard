@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  canResetTraffic,
   couponDiscount,
   estimateCheckout,
   isSoldOut,
@@ -47,5 +48,21 @@ describe('shop pricing', () => {
       payable: 1550,
     })
     expect(estimateCheckout(3000, { balance: 5000 }).payable).toBe(0)
+  })
+
+  it('sells a traffic reset only to the holder of an active subscription', () => {
+    const now = Date.parse('2026-06-01T00:00:00Z')
+    const plan = { id: 2 }
+    const holder = { plan_id: 2, banned: false, transfer_enable: 100, expired_at: '2026-07-01T00:00:00Z' }
+    expect(canResetTraffic(holder, plan, now)).toBe(true)
+    expect(canResetTraffic({ ...holder, expired_at: null }, plan, now)).toBe(true)
+    // Expired once expired_at <= now.
+    expect(canResetTraffic({ ...holder, expired_at: '2026-06-01T00:00:00Z' }, plan, now)).toBe(false)
+    expect(canResetTraffic({ ...holder, expired_at: '2026-05-01T00:00:00Z' }, plan, now)).toBe(false)
+    expect(canResetTraffic({ ...holder, plan_id: 1 }, plan, now)).toBe(false)
+    expect(canResetTraffic({ ...holder, plan_id: null }, plan, now)).toBe(false)
+    expect(canResetTraffic({ ...holder, banned: true }, plan, now)).toBe(false)
+    expect(canResetTraffic({ ...holder, transfer_enable: 0 }, plan, now)).toBe(false)
+    expect(canResetTraffic(null, plan, now)).toBe(false)
   })
 })
