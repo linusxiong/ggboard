@@ -453,7 +453,7 @@ Vitest 5 + jsdom + Testing Library (`vite.config.ts` `test`: `src/**/*.test.{ts,
 `matchMedia` / `IntersectionObserver` / `ResizeObserver` stubs and storage cleanup). Unit tests sit next to the code
 (`lib/`, `components/`, `features/**`); `src/test/` holds cross-feature page tests. The i18n test checks that both
 locales have the same keys. Query by role + accessible name (several landmarks / labelled elements usually match,
-MISTAKES #138 / #145); the single-select segmented control is a `radio` group.
+MISTAKES #71); the single-select segmented control is a `radio` group.
 
 ## Tooling notes
 

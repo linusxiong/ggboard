@@ -1,7 +1,7 @@
 /**
  * Inline-validation helper: after a failed submit, scroll the first invalid control into view and
  * focus it. Scoped to the top-most open dialog when there is one. Never steals focus the user has
- * already moved somewhere else (MISTAKES #68/#86): it only acts if focus is where it was at submit.
+ * already moved somewhere else (MISTAKES #68): it only acts if focus is where it was at submit.
  */
 // `button`: controls that are one (a select trigger). Not the ⓘ beside a label or a chip's remove button, which
 // come before the control in the same invalid field and would take the focus instead of it.

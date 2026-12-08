@@ -83,7 +83,7 @@ func adminListOrders(a *app.App) gin.HandlerFunc {
 			views []ordersvc.AdminView
 			total int64
 		)
-		// Buyer emails and payment references: read under the live admin check (MISTAKES #270/#274).
+		// Buyer emails and payment references: read under the live admin check (MISTAKES #260).
 		err = withLiveAdmin(c, a, func(tx *gorm.DB) error {
 			db := tx.Model(&model.Order{})
 			if q.TradeNo != "" {

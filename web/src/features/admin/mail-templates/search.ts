@@ -1,6 +1,6 @@
 /**
  * URL state of `/admin/mail-templates` (`?name=verify_code&locale=zh-CN`, both optional). Keep this module
- * dependency-free: the route's `validateSearch` imports it eagerly (it stays in the entry chunk, MISTAKES #84).
+ * dependency-free: the route's `validateSearch` imports it eagerly (it stays in the entry chunk, MISTAKES #66).
  */
 import { optEnum, optString } from '@/features/admin/orders/search'
 import type { Locale } from '@/lib/api/types'

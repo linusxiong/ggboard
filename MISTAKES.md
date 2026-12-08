@@ -7,18 +7,19 @@
 
 | 主题 | 条目 |
 | --- | --- |
-| Shell / zsh / 命令行工具 | 2, 7, 8, 9, 11, 17, 22, 23, 52, 64, 65, 91, 93, 94, 95, 108, 110, 114, 120, 133, 147, 154, 179, 185, 191, 192, 193, 195, 197, 199, 200, 203, 208, 213, 220, 222, 223, 224, 225, 226, 227, 228, 230, 232, 233, 234, 236, 238, 241, 288, 309, 311, 322 |
-| Go | 21, 30, 31, 33, 34, 35, 37, 38, 39, 40, 41, 44, 45, 46, 47, 48, 49, 50, 53, 57, 61, 62, 63, 97, 98, 99, 102, 112, 115, 117, 121, 122, 123, 124, 125, 175, 176, 177, 178, 181, 182, 183, 184, 196, 198, 204, 205, 206, 207, 211, 229, 231, 236, 239, 240, 253, 255 |
-| GORM / SQLite / 数据库 | 18, 19, 20, 42, 54, 55, 96, 116, 118, 227, 252, 254 |
-| 前端（React / HeroUI / Vite / Vitest / pnpm） | 3, 15, 16, 24, 25, 26, 27, 28, 29, 58, 66, 67, 68, 69, 70, 71, 72, 74, 75, 76, 77, 80, 81, 82, 83, 84, 85, 86, 100, 101, 103, 104, 105, 106, 126, 127, 128, 129, 130, 131, 132, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 148, 149, 150, 151, 152, 153, 174, 186, 188, 189, 190, 214, 215, 216, 217, 218, 219, 235, 237, 289, 303, 304, 305, 306, 308, 313, 314 |
-| 文档 / 契约 / 协作流程 | 1, 4, 5, 6, 10, 12, 13, 14, 32, 36, 43, 51, 56, 59, 60, 73, 78, 79, 87, 88, 89, 90, 92, 107, 109, 111, 113, 119, 155, 156, 157, 158, 159, 160, 180, 187, 194, 201, 202, 209, 210, 212, 219, 221, 224, 235, 237, 277, 307, 310, 312, 323, 324 |
-| 安全（审计发现的设计缺陷） | 315, 316, 317, 318, 319, 320, 321 |
+| Shell / zsh / 命令行工具 | 2, 7, 8, 9, 11, 17, 22, 23, 52, 65, 95, 114, 120, 163, 164, 179, 193, 199, 203, 208, 222, 223, 225, 226, 228, 232, 233, 236, 241, 311, 322 |
+| Go | 21, 30, 31, 33, 34, 35, 37, 38, 39, 40, 44, 45, 46, 47, 48, 49, 50, 53, 57, 61, 62, 63, 97, 98, 99, 102, 112, 115, 117, 121, 122, 123, 124, 125, 165, 175, 176, 177, 178, 181, 182, 183, 196, 204, 205, 206, 207, 211, 231, 236, 239, 253 |
+| GORM / SQLite / 数据库 | 18, 19, 20, 42, 54, 55, 96, 116, 118, 227, 254 |
+| 前端（React / HeroUI / Vite / Vitest / pnpm） | 3, 15, 16, 24, 25, 26, 27, 28, 29, 58, 66, 67, 68, 69, 70, 71, 74, 75, 76, 80, 81, 82, 83, 101, 103, 104, 105, 106, 126, 127, 128, 129, 130, 131, 132, 135, 136, 137, 139, 140, 142, 143, 144, 146, 149, 150, 152, 153, 174, 186, 189, 190, 214, 215, 216, 217, 218, 219, 235, 288, 289, 296, 304, 305, 306, 307, 308, 313, 314 |
+| 文档 / 契约 / 协作流程 | 1, 4, 5, 6, 10, 12, 13, 14, 32, 43, 56, 59, 60, 73, 79, 87, 88, 89, 90, 92, 107, 109, 111, 113, 119, 155, 156, 158, 159, 160, 180, 194, 201, 202, 209, 210, 212, 219, 221, 224, 235, 310, 312, 323, 324 |
+| 安全（审计发现的设计缺陷） | 243, 315, 316, 317, 318, 319, 320, 321 |
 
-同一问题被多个 agent 分别记录过（均保留原文，便于对照）：
-zsh glob 未加引号 8 / 64 / 94 / 147 / 154 / 185 / 195 / 227 / 234 / 236 / 238；手算测试向量 23 / 41；路由选项把依赖拉进首屏入口 66 / 84 / 100；
-Vitest 缓存 `import.meta.glob` 结果 67 / 72 / 77 / 85；`useLiteForm` 抢焦点 68 / 86；浏览器面板共用标签页 73 / 78；隐藏面板下截图不可信 79 / 151 / 188；rtk 截断长输出 9 / 91 / 191；
-替换脚本的锚点或切分位置出错 88 / 134 / 148 / 157；对比度只在白底上验证 104 / 141；gofmt 重排对齐块 47 / 184 / 240；
-worktree 守卫拒绝复合命令 203 / 236 / 241。
+重复记录已合并到最早的一条（复合条目里重复的那一部分也已删去，并入对应条目），被合并掉的旧编号按下面找：
+64、94、147、154、172、185、195、234、238、325 → 8；91、93、191、197 → 9；36、51 → 10；230 → 17、203；200 → 22；41、108 → 23；
+184、240 → 47；110、133、192 → 65；84、100 → 66；72、77、85 → 67；86 → 68；138、145 → 71；78 → 73；151、188 → 79；
+134、148、157、168 → 88；141 → 104；187 → 131；326 → 132；162、170、255、263 → 156；277 → 158；309 → 163；220 → 164；
+229 → 164、165；292 → 166；198 → 183；213 → 8、199；237 → 235；244、245、257、258、259、261、264、265、272、276 → 243；
+252、256 → 243、254；275 → 253；273 → 254；268、270、274 → 260；269、271 → 262；303 → 296。
 
 ---
 
@@ -73,33 +74,33 @@ worktree 守卫拒绝复合命令 203 / 236 / 241。
 - **修复**：每次探测前删除输出文件；验证脚本按单次请求读取响应体，同时校验状态码和内容。临时文件统一放 scratchpad。
 - **规则**：探测类脚本必须同时检查退出码/状态码与本次请求的内容，不复用输出文件。`mirror.ghproxy.com` 已失效（NXDOMAIN，服务迁到 ghfast.top），镜像列表每次刷新都要重新验证。
 
-### 8. zsh 下 `grep --include=*.php` 未加引号，命令根本没执行
+### 8. zsh 下 glob 未加引号（`--include=*.php` 等），命令根本没执行
 
-- **现象**：`grep -rn "expired_at" app --include=*.php` 直接报 `no matches found: --include=*.php`，没有任何搜索结果，容易误判为“代码里没有这个字段”。
-- **根因**：zsh 默认开启 `nomatch`，glob 无匹配时报错而不是像 bash 那样原样传参。
-- **修复**：给模式加引号：`--include='*.php'`。
-- **规则**：在 zsh 中凡是含 `*`、`?`、`[` 的参数一律加引号；“搜不到”先确认命令真的执行了。
+- **现象**：`grep -rn "expired_at" app --include=*.php` 直接报 `no matches found: --include=*.php`，没有任何搜索结果，容易误判为“代码里没有这个字段”。读过本条之后又重犯了十几次：`--include=*.go`、`*.tsx`、`*.ts`、`*.mjs`，`ls`/`cat .markdownlint*`、`ls zz_* | wc -l`、`ls src/routes/*.test.tsx`、`ls src/setupTests*`、`grep … internal/model/mail*.go`、`Dockerfile*`、`routes/admin/users*`、`grep … web/vitest.config.* 2>/dev/null`。批量命令里只有这一条报错时，其余命令的输出让人以为整批都成功了（补跑后结果多出两处缓存用法）；有一次差点据此以为“没有这个路由文件”。
+- **根因**：zsh 默认开启 `nomatch`，glob 在命令执行前展开，无匹配时直接报错，而不是像 bash 那样原样传参；`2>/dev/null` 也挡不住。写命令时凭手感，没有检查裸 glob。
+- **修复**：给模式加引号：`--include='*.php'`；或改用不带 `--include` 的 `grep -rln … dir`、`find . -maxdepth 2 -name '.markdownlint*'`、`ls | grep -i vitest`。
+- **规则**：在 zsh 中凡是含 `*`、`?`、`[` 的参数一律加单引号（包括 `--include=`、`-name`、`git … -- '*.ts'`），发送前逐个确认；探测“某类文件是否存在”用 `find -name '…'` 或 `ls | grep`。看到 `no matches found` 就是“命令没执行”，不是“没有结果”：这条命令的结果全部作废、单独重跑，不要按同批其余输出下结论。
 
-### 9. 长输出被 shell 包装层截断/过滤，差点漏读 PHP 源码
+### 9. 长输出被 shell 包装层截断、过滤或改写，差点漏读 PHP 源码
 
-- **现象**：读取 Xboard 模型与迁移时，输出末尾出现 `[rtk] output capped at 200 results` 或 `... (N filtered) [+N hidden: rtk recall …]`，部分 `$casts`/方法被隐藏。
-- **根因**：本机 shell 对命令输出做了截断与过滤，一次性 `cat` 多个文件拿到的不是全文。
-- **修复**：用 `sed -n 'a,bp'` / `awk '/start/,/end/'` 分段读取，或用 Read 工具读单个文件。
-- **规则**：看到 `[rtk]` 提示必须分段重读；不能把被截断的输出当成完整事实写进契约文档。
+- **现象**：读取 Xboard 模型与迁移时，输出末尾出现 `[rtk] output capped at 200 results` 或 `... (N filtered) [+N hidden: rtk recall …]`，部分 `$casts`/方法被隐藏。之后又多次中招：文档 fork 读 `grep`/`cat` 时部分路由和字段没显示，差点按残缺内容写文档；`grep -n "^### " MISTAKES.md` 只显示前 23 条，其余变成 `+159 more`；一次读取整份错题本和多份契约，工具输出被截断；`golangci-lint run ./... > lint.txt 2>&1` 之后 `tail lint.txt` 显示一条无关的 "The unix formatter is no longer part of core ESLint"，看起来像 lint 根本没跑，其实有 1 个 goimports 问题；`rtk recall` 把带完整 `source` 字段的整份 ESLint JSON 打了出来；导入器测试把整份 dump 打进失败信息，被截断后看不出哪张表不同。
+- **根因**：本机 shell 包装层（rtk）会对命令输出做截断、过滤甚至改写，一次输出太多时拿到的不是全文。
+- **修复**：用 `sed -n 'a,bp'` / `awk '/start/,/end/'` 或 `/usr/bin/grep` 分段读取，长文件用 Read 工具加 offset 按段读到结尾；lint 输出直接重定向到文件，再用 `od -c`/`sed -n` 读原文，以退出码为准；导入器测试写了只打印不同行的 `dumpDiff`。
+- **规则**：看到 `[rtk]`、`filtered`、`hidden`、`more` 之类的提示必须分段重读；被截断或执行失败的输出等于没检查，必须补跑，不能把它当成完整事实写进契约文档或汇报。读长文档先 `grep … | cut -c1-60` 拿行号再按段读；质量门禁一律看退出码 + 重定向到文件的原始输出，输出内容和命令对不上时先怀疑包装层；看 lint 细节用 `npx eslint -f unix <file> | head`。比较大段文本的断言只输出差异部分。
 
-### 10. 差点相信 Xboard 的列注释/docblock，而不是读写该字段的代码
+### 10. 差点相信 Xboard 的列注释/docblock 和任务简报的转述，而不是读写该字段的代码
 
-- **现象**：`v2_ticket.reply_status` 迁移注释写“0:待回复 1:已回复”，但 legacy `TicketService` 在管理员回复后写 0（与注释相反，upstream 2026-04-21 迁移才翻转）；`Plan` docblock 写 `transfer_enable 流量(KB)`、upstream 迁移注释写 “bytes”，代码实际按 GB × 1073741824；upstream `v2_plan.prices` 存的是“元”（小数），不是“分”。
-- **根因**：注释与实现长期漂移。
-- **修复**：`docs/IMPORT_XBOARD.md` 一律以 Service/Controller/Job 的实际读写为准（工单 `reply_status` 由最后一条消息推导，legacy 无消息时取反；价格 `cents(v)`）。
-- **规则**：做导入/兼容时，字段语义以“写入它的代码 + 读取它的代码”为准，注释与 docblock 只作线索；每个单位（分/元、GB/字节、秒/毫秒、时区）都要找到对应代码行。
+- **现象**：`v2_ticket.reply_status` 迁移注释写“0:待回复 1:已回复”，但 legacy `TicketService` 在管理员回复后写 0（与注释相反，upstream 2026-04-21 迁移才翻转）；`Plan` docblock 写 `transfer_enable 流量(KB)`、upstream 迁移注释写 “bytes”，代码实际按 GB × 1073741824；upstream `v2_plan.prices` 存的是“元”（小数），不是“分”。任务简报的转述也两次与源码不一致：简报说“有工单在等待客服回复时不能新开工单”（按 `reply_status` 判断），两版的 `createTicket` 实际查的是 `status = 0`（只要有未关闭的工单就不能新开，upstream 的提现申请也走这条路径，有未关闭工单时同样无法申请提现）；简报说取消订单会归还优惠券次数，两版的 `CouponService::use` 与 `OrderService::cancel` 实际是创建订单时 `limit_use - 1`，取消只退余额、不退券。
+- **根因**：注释与实现长期漂移；简报凭印象描述 Xboard 行为，没有对照代码。
+- **修复**：`docs/IMPORT_XBOARD.md` 一律以 Service/Controller/Job 的实际读写为准（工单 `reply_status` 由最后一条消息推导，legacy 无消息时取反；价格 `cents(v)`）。工单按源码实现 `status = 0` 规则（返回 409）并写进 `docs/API.md`；优惠券按简报实现“创建扣减、取消归还”（避免超时取消白白耗掉券），在 `docs/PAYMENTS.md`、`docs/DATA_MODEL.md` 写明这是相对 Xboard 的有意差异。
+- **规则**：做导入/兼容或“照 Xboard 做”时，字段语义与业务规则以“写入它的代码 + 读取它的代码”为准，注释、docblock 和简报转述只作线索；每个单位（分/元、GB/字节、秒/毫秒、时区）都要找到对应代码行。与 Xboard 不同的地方必须写进契约文档，并在汇报里说明偏差。
 
 ### 11. zsh 中 `echo =====` 直接报错并中断整条命令
 
-- **现象**：`cat a; echo =====; cat b` 输出 `(eval):1: ===== not found`，后续命令全部没执行。
+- **现象**：`cat a; echo =====; cat b` 输出 `(eval):1: ===== not found`，后续命令全部没执行。之后又犯过多次（`echo ======`、用 `echo =====RULESET` 分隔两个 `cat`、shell 测试脚本里的分隔线），每次后半条命令都没执行。
 - **根因**：zsh 的 `=word` 会做 equals 展开（`=cmd` 会被展开成 `cmd` 的路径），`=====` 被当成要查找的命令名。
-- **修复**：分隔符加引号：`echo "-----"`。
-- **规则**：在 zsh 里，以 `=` 开头的参数一律加引号，分隔符统一用 `"-----"`。
+- **修复**：分隔符加引号且不以 `=` 开头：`echo '-----'`、`echo "-- ROUTE --"`。
+- **规则**：在 zsh 里，以 `=` 开头的参数一律加引号；分隔符统一用 `'-----'`，不以 `=` 开头。
 
 ### 12. 支付契约沿用了过时的第三方 API 认知
 
@@ -149,12 +150,12 @@ worktree 守卫拒绝复合命令 203 / 236 / 241。
   - 升级或新增依赖后跑 `npm view <pkg> peerDependencies`，并在 `npm pack` 解出的 `.d.ts` 里 `grep -n "@deprecated"` 检查自己要用的 API。
   - 改任何文字色或按钮底色 token，都先计算对比度（≥ 4.5:1），再提交。
 
-### 17. （Go 基础）macOS 的 BSD `sed` 不支持 `\|`，替换悄悄失败
+### 17. （Go 基础）macOS 的 BSD `sed` 不支持 `\|`、多行插入的换行变成空格，替换悄悄出错
 
-- **现象**：`sed -i '' 's/a\|b/c/'` 退出码为 0，但一处都没替换（`grep -c` 结果为 0）。
-- **根因**：BSD sed 的基本正则不支持 `\|` 交替，模式被当成字面量。
-- **修复**：改用 `perl -pi -e 's/(a|b)/c/'` 或 Python 读写文件。
-- **规则**：批量替换后必须用 `grep -c` 核对替换次数；交替、非贪婪等写法一律用 perl/python。
+- **现象**：`sed -i '' 's/a\|b/c/'` 退出码为 0，但一处都没替换（`grep -c` 结果为 0）。后来用 BSD `sed` 的“反斜杠 + 换行”给 import 块插一行 `"strings"`，结果文件里是一行 `"regexp" "strings"`，编译前 Read 才发现。
+- **根因**：BSD sed 的基本正则不支持 `\|` 交替，模式被当成字面量；替换串里的“反斜杠 + 换行”经过 shell 包装层后不再是 BSD sed 认的续行写法。
+- **修复**：改用 `perl -pi -e 's/(a|b)/c/'` 或 Python 读写文件；多行插入用 Edit 工具改回两行。
+- **规则**：sed 只做单行内的简单替换；交替、非贪婪等写法一律用 perl/python，插入或追加多行用 Edit/Write 工具。批量替换后必须用 `grep -c` 核对替换次数，或立即看结果。
 
 ### 18. （Go 基础）以为 `glebarez/sqlite` 和 `gorm.io/driver/sqlite` 一样有 `sqlite.New(sqlite.Config{...})`
 
@@ -184,19 +185,19 @@ worktree 守卫拒绝复合命令 203 / 236 / 241。
 - **修复**：写成 `%3B`。
 - **规则**：测试 URL 里的特殊字符一律先 URL 编码。
 
-### 22. （Go 基础）`pkill -f "<绝对路径> serve"` 没有匹配到用相对路径启动的进程
+### 22. （Go 基础）`pkill -f` / `pgrep -f` 按整条命令行匹配：漏掉相对路径启动的进程、误中别的进程、匹配到自己
 
-- **现象**：以为烟测服务器已经停了，实际还在运行，日志里也看不到 graceful shutdown。
-- **根因**：进程的命令行是 `./ggboard serve`，用绝对路径的模式匹配不上。
-- **修复**：先 `pgrep -fl` 确认进程，再 `pkill -TERM -f "ggboard serve"`；e2e 脚本改为直接记录 `$!`，用 PID 来 kill。
-- **规则**：后台进程一律记录 PID，用 PID 停止，不要靠模式匹配。
+- **现象**：(1) `pkill -f "<绝对路径> serve"` 没匹配到用 `./ggboard serve` 启动的烟测服务器，以为已经停了，实际还在运行，日志里也看不到 graceful shutdown。(2) `pgrep -fl ggboard` 匹配到 Claude 自己的进程（参数里带项目路径）和用户终端里的 `go run … serve`。(3) Monitor 脚本用 `until … ! pgrep -f 'make bench'` 等压测结束，`make bench` 早已退出它还在跑。(4) 同一条命令里先 `pkill -f 'vite preview ...'` 再跑 Lighthouse，任务立刻以 144 退出，Lighthouse 没跑。
+- **根因**：`-f` 匹配完整命令行：启动方式不同就匹配不上；命令行里含该串的任何进程都会被匹配，包括监控脚本自己和执行 `pkill` 的那个 shell。
+- **修复**：先 `pgrep -fl` 列出，再用 `ps -o pid,etime,ppid,command` 确认归属；e2e 脚本改为直接记录 `$!`，用 PID 来 kill；查找改用精确模式 `bin/ggboard|ggboard-bench`；停 vite 改用 `pkill -x <进程名>`。
+- **规则**：后台进程一律记录 PID，用 PID、任务 ID 或 `pkill -x <进程名>` 停止，不要靠模式匹配；不得不用 `-f` 时，模式不能出现在执行它的命令行里（写成 `'[m]ake bench'`），也不要和其他步骤写在同一条命令里。不是自己启动的进程不动，并在汇报里说明。后台任务退出后先看退出码，再用它的结果。
 
-### 23. （协调）测试向量在 zsh 里用双引号计算，`$12` 被展开成了空串
+### 23. （协调）期望值只用一种方式算出来：zsh 把 `$12` 展开成空串、手算写错、`cut | base64` 把换行也编码进去
 
-- **现象**：简报给的 md5salt 向量（salt `abc$12`）是 `3d6431cb…`，但这其实是 `md5("password123abc")`。按契约规则（hash 取最后一个 `$` 之后的部分），正确值应为 `md5("password123abc$12")` = `1b84a6e599feeab25ace9f402aaa4858`。
-- **根因**：zsh 把 `"$12"` 当作第 12 个位置参数展开成了空串（bash 则展开为 `${1}2`）。
-- **修复**：`internal/auth/password_test.go` 改用正确向量，`3d6431cb…` 只作为 salt=`abc` 的用例保留。
-- **规则**：含 `$` 的字符串一律用单引号（`printf '%s' 'pa$$'`）；测试向量至少用两种工具交叉验证。
+- **现象**：(1) 简报给的 md5salt 向量（salt `abc$12`）是 `3d6431cb…`，但这其实是 `md5("password123abc")`。按契约规则（hash 取最后一个 `$` 之后的部分），正确值应为 `md5("password123abc$12")` = `1b84a6e599feeab25ace9f402aaa4858`。(2) `TestSogaUserShapes` 里 `base64(uuid[:32])` 的期望值，以及加入 `tlsSettings` 后 §7.1 的 ETag，都是凭手算写进测试的，两处都不对，实现本身没有问题。(3) `printf 1643815375 | md5 | cut -c1-16 | base64` 得到 `…Ngo=`，与导入器写入的 SS2022 `server_key` 不符，差点记成导入器 bug。
+- **根因**：zsh 把 `"$12"` 当作第 12 个位置参数展开成了空串（bash 则展开为 `${1}2`）；`cut` 输出末尾带换行，base64 把换行一起编码。三次都是期望值只用一种方式得出、没有交叉验证，错的是期望值。
+- **修复**：`internal/auth/password_test.go` 改用正确向量，`3d6431cb…` 只作为 salt=`abc` 的用例保留；用 `python3 -I` 独立计算 `base64.b64encode(u[:32])`、`sha1(compact body)` 与 `base64.b64encode(md5(ts).hexdigest()[:16].encode())`，后者先用规范里的向量（`1700000000 → MjQ5MjBkZWNmODNmNjk2MA==`）自检，结果与导入器一致；改文档示例时用脚本从文档中抽出 JSON、压缩后重算 ETag，确认文档、测试、实现三方一致。
+- **规则**：哈希、base64、ETag 这类向量至少用两种工具交叉验证，并先用文档里的已知向量校验计算方法，再写进测试或文档；文档示例里的 ETag 按“示例原文压缩后的字节”重新计算。shell 里含 `$` 的字符串一律用单引号（`printf '%s' 'pa$$'`），在管道里算哈希/base64 用 `printf '%s'` 并去掉换行。
 
 ### 24. （前端基础）TypeScript 7 没有编译器 API，typescript-eslint 无法工作
 
@@ -285,13 +286,6 @@ worktree 守卫拒绝复合命令 203 / 236 / 241。
 - **修复**：`invitesvc.Stat` 只接收 `userID`，自己从库里读取 `commission_rate`。
 - **规则**：凡是展示“管理员可能刚刚修改过”的用户字段（比例、余额、套餐），或基于这些字段做计算，都要从数据库重新读取；`CurrentUser` 只用来取身份（ID、邮箱、角色）。
 
-### 36. （BE-E2 内容）任务简报转述的 Xboard 规则与源码不一致
-
-- **现象**：简报写的是“有工单在等待客服回复时不能新开工单”（按 `reply_status` 判断）。Xboard（legacy 和 upstream 都一样）的 `createTicket` 实际查的是 `status = 0`：只要有未关闭的工单就不能新开。upstream 的提现申请也走同一条路径，所以有未关闭工单时也无法申请提现。
-- **根因**：（原记录未单列）
-- **修复**：按源码实现 `status = 0` 规则（返回 409），并写进 `docs/API.md`。
-- **规则**：同错题 2026-10-21 #10，转述只能当线索，要以 Service/Controller 的实际代码为准，并在汇报里说明偏差。
-
 ### 37. （BE-E2 内容）共享包里的未导出标识符可能与其他 agent 冲突
 
 - **现象**：（险些发生）`internal/api/user`、`internal/api/admin` 由 4–5 个 agent 同时往里加文件。`toView`、`listTickets`、`userView`、测试 helper `newEnv` 这类通用名字合并后会重复声明，编译直接失败。
@@ -319,13 +313,6 @@ worktree 守卫拒绝复合命令 203 / 236 / 241。
 - **根因**：基础层邮件队列容量固定（默认 1024），满了不会等待，而是立即返回错误。
 - **修复**：新增 `maintenance.Enqueue(ctx, q, msg)`，遇到 `ErrQueueFull` 时退避重试，直到 ctx 结束。批量邮件超出容量的部分交给后台 goroutine 发送。分别有 1100 封和 1300 封的测试覆盖。
 - **规则**：凡是“对一批用户发信”的代码都不要直接循环 `Enqueue`/`SendTemplate`，要用 `maintenance.Enqueue`，并写一个超过 1024 封的测试。
-
-### 41. （BE-B 节点）手算测试向量，两个期望值都写错了
-
-- **现象**：`TestSogaUserShapes` 里 `base64(uuid[:32])` 的期望值，以及加入 `tlsSettings` 后 §7.1 的 ETag，都是凭手算写进测试的，结果两处都不对。实现本身没有问题。
-- **根因**：重复了错题 #23 的老路：测试向量只用一种方式得出，没有交叉验证。
-- **修复**：用 `python3 -I` 独立计算 `base64.b64encode(u[:32])` 和 `sha1(compact body)` 后再写入测试。改文档示例时，也用脚本从文档中抽出 JSON、压缩后重算 ETag，确认文档、测试、实现三方一致。
-- **规则**：凡是哈希、base64、ETag 这类向量，都先用第二种工具算出来再写进测试或文档。文档示例里的 ETag 必须按“示例原文压缩后的字节”重新计算。
 
 ### 42. （BE-B 节点）测试夹具里的节点 `rate` 默认是 0，流量被记成免费
 
@@ -370,12 +357,12 @@ worktree 守卫拒绝复合命令 203 / 236 / 241。
 - **修复**：邮箱登录先查用户和凭据，没有时退回可发现登录；`CloneWarning` 为真时返回 401；主动请求 `credProps`，并设置 `ExtensionsUnsolicitedOutputPolicy: Ignore`；契约中写明 `allowCredentials` 会被省略。sign_count 用条件更新防止并发重放。
 - **规则**：接入安全库时逐个读 `Validate*`/`Finish*` 的源码，确认哪些检查返回 error、哪些只设置标志；用软件认证器（`internal/service/mfa/mfatest`）把每条失败路径都走一遍。
 
-### 47. （BE-A2 MFA）简报给的“单行追加”没有按 gofmt 对齐
+### 47. （BE-A2 MFA）往 gofmt 对齐块里追加一行：没对齐会被 `gofmt -l` 报出，比旧行长时整块重排
 
-- **现象**：按简报原样追加 `registerSecurity(g, a) // user/security.go (BE-A2)` 后，`gofmt -l` 报出 `internal/api/user/routes.go`。
-- **根因**：同一块中的行尾注释由 gofmt 统一对齐，原样粘贴的行与相邻行的列宽不一致。
-- **修复**：按相邻行的列宽对齐为 `registerSecurity(g, a)    // user/security.go     (BE-A2)`。
-- **规则**：修改共享文件后立即运行 `gofmt -l .`。“只追加一行”也算格式改动。
+- **现象**：按简报原样追加 `registerSecurity(g, a) // user/security.go (BE-A2)` 后，`gofmt -l` 报出 `internal/api/user/routes.go`。后来两次往对齐块里追加更长的名字：在 `routes.go` 末尾加 `registerMailTemplates(g, a) // …`，`gofmt -d` 显示上面 15 行全部重新对齐；给 `notify.go` 的事件类型常量块、`mail/template.go` 的模板名常量块、`notify/i18n.go` 的标题表各加一行后跑 `gofmt -w`，三个块的旧行全部重排（notify.go 一处就改了 11 行），diff 不再是只追加。同一次新写的测试里，一行 `srv.Respond("sendMessage", func(…) (int, string) { return … })` 也被 `gofmt -l` 报出。
+- **根因**：gofmt 按同一块中最长的键统一对齐 `=`、值和行尾注释，原样粘贴的行与相邻行列宽不一致，新名字更长时旧行全部重排；单行函数字面量超出 gofmt 保持单行的条件，被展开成多行。明知规则，动手前没先跑 `gofmt -d`。
+- **修复**：按相邻行的列宽对齐为 `registerSecurity(g, a)    // user/security.go     (BE-A2)`；要保持只追加时，新行前空一行自成一个对齐块（那三个文件 `git checkout` 后重新追加，diff 只有新增行）；测试文件 `gofmt -w` 后再暂存。
+- **规则**：修改共享文件后立即运行 `gofmt -l .`，“只追加一行”也算格式改动；往对齐块（常量、map 字面量、带行尾注释的列表）追加前先 `gofmt -d` 看影响，要保持只追加就用空行隔开；新写的测试文件在 `git add` 之前跑一遍 `gofmt -l .`。
 
 ### 48. （BE-C 商城）测试按 UTC 计算“加一个月”，服务按服务器时区计算，跨夏令时差 1 小时
 
@@ -397,13 +384,6 @@ worktree 守卫拒绝复合命令 203 / 236 / 241。
 - **根因**：`(*httpx.Error).WithField` 返回 `*Error`（实现了 `error`），丢弃返回值会被 errcheck 当成未处理的错误。
 - **修复**：改用 `map[string][]string` 收集字段错误，最后一次性构造 `httpx.BadRequest` 并赋值 `Errors`。
 - **规则**：累积多个字段错误时用收集器，不要以语句形式调用返回 `error` 类型的链式方法。
-
-### 51. （BE-C 商城）任务简报说 Xboard 取消订单会归还优惠券次数，实际两个版本都不归还
-
-- **现象**：对照 `CouponService::use` 与两版 `OrderService::cancel`：创建订单时 `limit_use - 1`，取消只退余额，不退券。
-- **根因**：简报凭印象描述 Xboard 行为，没有对照代码。
-- **修复**：按简报实现“创建扣减、取消归还”（避免超时取消白白耗掉券），在 `docs/PAYMENTS.md`、`docs/DATA_MODEL.md` 写明这是相对 Xboard 的有意差异。
-- **规则**：“照 Xboard 做”之前先读对应的 Service 代码确认；与 Xboard 不同的地方必须写进契约文档。
 
 ### 52. （BE-C 商城）批量文本替换误伤类型名
 
@@ -496,40 +476,33 @@ worktree 守卫拒绝复合命令 203 / 236 / 241。
 - **修复**：缓存条目同时持有设置值本身（保持可达，地址不会被复用），再比较指针。
 - **规则**：用指针身份做缓存键时，必须让缓存持有该对象的引用；否则改用内容哈希或版本号。
 
-### 64. zsh 下 `grep --include=*.go` 又一次没加引号（重犯第 8 条）
+### 65. （集成）端口被旧进程或别的会话占着，新服务根本没起来，404 被误判为“路由没合并”
 
-- **现象**：`grep -rn "_health" --include=*.go internal` 报 `no matches found`，命令没有执行。
-- **根因**：（原记录未单列）
-- **修复**：（原记录未单列）
-- **规则**：重申：zsh 中所有含 `*` 的参数一律加引号（`--include='*.go'`）；看到 “no matches found” 先怀疑 shell 而不是代码。
+- **现象**：合并订阅分支后重新 `go build` 并 `./ggboard serve`，`/api/v1/client/subscribe` 仍 404，而 `/s/<token>` 返回 200（其实是 SPA 兜底页）。之后端口冲突又出现三次：`serve --addr 127.0.0.1:18080` 报 `address already in use`，占用者是同机另一会话的 ggboard；为公开页另起 `vite --port 5181` 时，`lsof -t` 返回两个 PID（我的，和另一个 worktree 监听另一地址族的 mock dev server），`kill $PID` 因为变量里有两行而报 `illegal pid`，侥幸什么都没杀；集成时 8080 被子代理用 `go run ./cmd/ggboard serve` 起了 55 分钟没关的服务占着（还打开着同一个 `data/ggboard.db`），`preview_start` 起不来。
+- **根因**：上一轮的 `ggboard serve` 没被 `pkill` 干净（#22），新进程 `bind: address already in use` 退出，旧进程继续应答，而我没先看 `server.log`；多会话并行时都挑“顺手”的端口，启动前不查，`--strictPort` 只对同一地址族生效；按端口反查 PID 再 kill；简报没要求子代理结束自己启动的进程，集成前也没查遗留进程。
+- **修复**：`lsof -iTCP:<port> -sTCP:LISTEN` 确认监听进程；自己的旧进程 kill 后再启动，别人的进程不动、换端口（18931、5186）；子代理遗留的服务 `kill` 后等它优雅退出（排空 10 s），拖着不退的再 `kill -9`（只限本地开发实例）。
+- **规则**：本地验证用随机高位端口，启动前 `lsof -nP -iTCP:<port> -sTCP:LISTEN` 看 IPv4 和 IPv6；启动后先 `head server.log` 看到 "listening" 再发请求，非 `/api` 路径的 200 可能只是 SPA 兜底，不能当作接口存在的证据。kill 前逐个 `ps -o pid,command -p <pid>` 确认是自己启动的，永远不要 `kill $(lsof -t …)`。给子代理的简报写明“启动的服务、浏览器标签页、临时容器都要在汇报前关掉”；集成前先查有没有遗留进程（`lsof -iTCP:8080`，`pgrep -fl ggboard` 后逐个确认）。
 
-### 65. （集成）冒烟测试时旧进程还占着端口，新二进制根本没起来，404 被误判为“路由没合并”
+### 66. （FE-1）路由文件里 `component` 以外的代码（`loader`、`validateSearch`、桶文件导入）把 React Query 拉进了所有页面的入口
 
-- **现象**：合并订阅分支后重新 `go build` 并 `./ggboard serve`，`/api/v1/client/subscribe` 仍 404，而 `/s/<token>` 返回 200（其实是 SPA 兜底页）。
-- **根因**：上一轮的 `ggboard serve` 没被 `pkill` 干净，新进程 `bind: address already in use` 退出，旧进程继续应答；没先看 `server.log`。
-- **修复**：`lsof -iTCP:<port> -sTCP:LISTEN` 确认监听进程并 kill，再启动；之后一切正常。
-- **规则**：启动服务后先 `head server.log` 看到 "listening" 再发请求；非 `/api` 路径的 200 可能只是 SPA 兜底，不能当作接口存在的证据。
-
-### 66. （FE-1）路由 `loader` 里静态导入 query 工厂，React Query 被打进了所有页面的入口
-
-- **现象**：给 `/dashboard` `/subscription` `/profile` 写了 `loader: () => queryClient.query(subscriptionQuery())` 之后，入口 chunk 从 101.5 KB 涨到 115.2 KB（gzip），登录页首屏超过 120 KB 预算。
-- **根因**：TanStack Router 的 `autoCodeSplitting` 默认只拆 `component`/`errorComponent`/`notFoundComponent`/`pendingComponent`，`loader` 和 `validateSearch` 留在 routeTree 里，而 routeTree 属于入口。loader 静态导入的 `@/lib/api/queries` 又带上了 `@tanstack/react-query` 和全部 API 模块。
-- **修复**：loader 内 `const q = await import('@/lib/api/queries')` 动态导入；入口回到 103.4 KB，登录页 111.3 KB。
-- **规则**：路由文件顶层只放 `component` 会用到的导入；loader 需要的模块一律在 loader 内动态 `import()`。每次加 loader 后按页面统计首屏 chunk（入口 + 路由 chunk 的静态依赖闭包），和改动前对比。
+- **现象**：给 `/dashboard` `/subscription` `/profile` 写了 `loader: () => queryClient.query(subscriptionQuery())` 之后，入口 chunk 从 101.5 KB 涨到 115.2 KB（gzip），登录页首屏超过 120 KB 预算。之后又被重犯两次：`/admin/rulesets` 的路由文件为 `validateSearch` 从 `features/admin/rulesets/catalog.ts` 导入 `RULESET_TABS`，该模块顶部 `import { qk } from '@/lib/api/queries'`，登录页冒烟测试也随之变慢、变得不稳定；合并全部前端分支后，落地页入口静态 JS 从约 109 KB 涨到 124 KB gzip，`dist/index.html` 多了 `tanstack-query` 与 `queries` 两个 modulepreload，构建日志里一直有 `INEFFECTIVE_DYNAMIC_IMPORT`。
+- **根因**：TanStack Router 的 `autoCodeSplitting` 默认只拆 `component`/`errorComponent`/`notFoundComponent`/`pendingComponent`，`loader`、`validateSearch`、`beforeLoad` 及其 import 都留在 routeTree 里，而 routeTree 属于入口；它们静态导入的 `@/lib/api/queries` 又带上了 `@tanstack/react-query` 和全部 API 模块。另外，路由文件从 `@/lib/api` 桶文件导入 `userApi` 时，代码分割器把只给组件用的绑定挪走后，**入口里留下一条裸 `import "@/lib/api"`**，桶文件连带 `admin.ts`、`queries.ts` 与 React Query 一起被求值。
+- **修复**：loader 内 `const q = await import('@/lib/api/queries')` 动态导入；路由选项依赖的常量和解析函数拆成零依赖小模块（`rulesets/tabs.ts`、`orders/search.ts`），URL → API 的映射（`orders/query.ts`、`tickets/query.ts`）只由组件导入；路由文件直接导入 `@/lib/api/user`；vite.config 新增低优先级 `queries` 分组，防止被提升进入口。入口先后回到 103.4 KB、111.8 KB。
+- **规则**：路由文件里除 `component` 外的代码只能 import 零依赖或已在入口中的模块，loader 需要的模块一律在 loader 内动态 `import()`，**永远不要在路由文件导入桶文件**。每次加路由选项或合并分支后，按页面统计首屏 JS（`grep -o 'assets/[^"]*\.js' dist/index.html` 加 gzip，入口 + 路由 chunk 的静态依赖闭包），用 `grep -o 'import"./[^"]*"' dist/assets/index-*.js` 查裸导入，并和改动前对比。
 
 ### 67. （FE-1）Vitest 5 的文件系统模块缓存让新增的 i18n JSON 在测试里“不存在”
 
-- **现象**：新增 `src/i18n/zh-CN/dashboard.json` 后，dev server 正常，测试里却一直报 `[i18n] missing namespace zh-CN/dashboard`，`availableNamespaces()` 只返回旧的 5 个命名空间。
-- **根因**：`node_modules/.vitest-cache` 按模块内容缓存转换结果，`src/i18n/index.ts` 本身没变，所以 `import.meta.glob('./*/*.json')` 的展开结果一直是旧的。删除 `node_modules/.vite/vitest` 没有用。
-- **修复**：`rm -rf node_modules/.vitest-cache` 后重跑。
-- **规则**：新增/删除被 `import.meta.glob` 匹配的文件后，测试表现与 dev 不一致时，先清 `node_modules/.vitest-cache`。CI 从干净目录安装，不受影响。
+- **现象**：新增 `src/i18n/zh-CN/dashboard.json` 后，dev server 正常，测试里却一直报 `[i18n] missing namespace zh-CN/dashboard`，`availableNamespaces()` 只返回旧的 5 个命名空间，页面只渲染出 key（`t()` 直接返回 key）。另外三个前端 agent 新增 `shop.json`、`admin-nodes.json` 等字典时各自又遇到一次；其中一次是为了对比基线执行 `git stash push -u` → 跑测试 → `git stash pop`，之后所有用新命名空间的测试都只渲染出 key，单独跑也失败。
+- **根因**：Vitest 5 默认开启持久化模块缓存（`node_modules/.vitest-cache`，即 `fsModuleCache`），按导入方的源文件内容做 key。`src/i18n/index.ts` 本身没变，缓存里还是旧的 `import.meta.glob('./*/*.json')` 展开结果；stash 期间新 JSON 不存在，pop 回来后 `index.ts` 内容没变，缓存仍然命中。删除 `node_modules/.vite/vitest` 没有用。
+- **修复**：`rm -rf node_modules/.vitest-cache` 或 `pnpm exec vitest --clearCache` 后重跑。
+- **规则**：新增/删除被 `import.meta.glob` 匹配的文件（字典、路由片段等）后，测试表现得像文件不存在时，先清 Vitest 缓存再排查代码。CI 从干净目录安装，不受影响；集成者可考虑在 `vite.config.ts` 的 `test` 里设 `fsModuleCache: false`。对比基线优先用 `git worktree` 或单独 clone，不要用 `stash -u`。
 
 ### 68. （FE-1）`useLiteForm` 提交失败后用 rAF 聚焦首个错误字段，抢走了用户正在输入的焦点
 
-- **现象**：登录冒烟测试偶发失败：邮箱框只有 `a`，其余字符 `@example.com…` 被打进了密码框。
-- **根因**：首次空提交后 `requestAnimationFrame` 才去 focus 第一个 `[aria-invalid]`；用户（或 user-event）此时已经点进邮箱框开始输入，邮箱的错误被清掉，rAF 回调执行时第一个错误字段变成了密码框。真实用户快速输入时也会遇到。
-- **修复**：记录提交时的 `document.activeElement`，rAF 时焦点已经被用户移动就不再抢焦点。
-- **规则**：延迟执行的焦点管理必须先确认焦点仍在原处；偶发失败的测试先看 DOM 快照里的值落在哪个字段。
+- **现象**：登录冒烟测试偶发失败（并行跑测试时大约 60%）：邮箱框只有 `a`，其余字符 `@example.com…` 被打进了密码框。
+- **根因**：首次空提交后 `requestAnimationFrame` 才去 focus 第一个 `[aria-invalid="true"]`；用户（或 user-event）此时已经点进邮箱框开始输入，邮箱的错误被清掉，rAF 回调执行时第一个错误字段变成了密码框。CPU 越忙，这个竞态越容易出现，真实用户快速输入时也会遇到。
+- **修复**：记录提交时的 `document.activeElement`，rAF 回调中焦点已经被用户移动就不再抢焦点（`src/hooks/useLiteForm.ts`）。
+- **规则**：异步（rAF、setTimeout、await 之后）移动焦点前，先确认焦点仍在原位置。偶发失败、只在并行时失败的测试，先打印实际 DOM 状态（值落在哪个字段）再下结论，不要直接加大超时。
 
 ### 69. （FE-1）业务接口的 401 会被 API client 当成会话过期而登出
 
@@ -545,26 +518,19 @@ worktree 守卫拒绝复合命令 203 / 236 / 241。
 - **修复**：按文本查找后断言 `role="alert"`：`expect(screen.getByText('…')).toHaveAttribute('role', 'alert')`。
 - **规则**：断言表单错误时不要用全局唯一的 `getByRole('alert')`。
 
-### 71. （FE-1）`findByLabelText(/邮箱/)` 同时匹配“邮箱”和“邮箱验证码”，一直重试到测试超时
+### 71. （FE-1）查询同时匹配到多个元素（label 有包含关系、一个 label 命名多个元素、页面里不止一个 landmark），`findBy*` 一直重试到测试超时
 
-- **现象**：注册/找回页的测试 5 秒超时，看不到明确报错。
-- **根因**：`findBy*` 遇到多个匹配会抛错并持续重试，直到超时，表现成“页面没渲染出来”。
-- **修复**：用精确字符串 `findByLabelText('邮箱')`。
-- **规则**：label 有包含关系时用精确字符串；`findBy*` 超时先检查是不是匹配到了多个元素。
-
-### 72. （FE-2 商城/工单）Vitest 5 的 `fsModuleCache` 缓存了 `import.meta.glob` 的展开结果，新增的 i18n 词典在测试里“不存在”
-
-- **现象**：新建 `src/i18n/*/shop.json` 等文件后，dev server 正常，但 Vitest 里报 `[i18n] missing namespace zh-CN/shop`，页面只显示 key（`title`、`subtitle`）。`availableNamespaces('zh-CN')` 在测试里只有旧的 5 个。
-- **根因**：Vitest 5 默认开启持久化模块缓存（`node_modules/.vitest-cache`），按源文件内容做 key。`src/i18n/index.ts` 本身没变，缓存里还是旧的 glob 展开结果。
-- **修复**：`pnpm exec vitest --clearCache` 后重跑。
-- **规则**：新增/删除被 `import.meta.glob` 匹配的文件（词典、路由片段等）后，先清 Vitest 缓存；测试里出现“文件明明在却找不到”时第一时间怀疑缓存。集成者可考虑在 `vite.config.ts` 的 `test` 里设 `fsModuleCache: false`。
+- **现象**：注册/找回页的测试 5 秒超时，看不到明确报错，原因是 `findByLabelText(/邮箱/)` 同时匹配“邮箱”和“邮箱验证码”。之后又遇到三次：TagInput 测试 `getByLabelText('Domains')` 报 multiple elements；`findByLabelText('分类')` 同时命中输入框和下拉按钮；路由级测试 `findByRole('complementary')` 同时命中侧边栏和订单页信息栏，4 s 超时后打印出整棵 DOM。
+- **根因**：`findBy*` 遇到多个匹配会抛错并持续重试，直到超时，表现成“页面没渲染出来”。几次多匹配的来源：label 文字有包含关系；`<label for>` 命名 input，同一个 label id 又被 `role="group"` 和 `<ul>` 的 `aria-labelledby` 引用；AppShell 的侧边栏也是 `<aside>`（complementary）。
+- **修复**：用精确字符串 `findByLabelText('邮箱')`；按 role + name 查询：`getByRole('textbox', { name: 'Domains' })`、`getByRole('combobox', { name })`、`findByRole('complementary', { name: '订单信息' })`。
+- **规则**：label 有包含关系时用精确字符串；一个标签命名多个元素时按 role + name 查询；整页渲染时 landmark 角色（complementary、navigation、region）通常不止一个，查询一律带 `name`。`findBy*` 超时先检查是不是匹配到了多个元素。
 
 ### 73. （FE-2）共享的浏览器面板里没带 `tabId`，操作落到了另一个 agent 的标签页
 
-- **现象**：点击-输入-提交的一组 `browser_batch` 操作中途，另一个并行 agent 打开了自己的标签页（`localhost:5291/login`）并成为活动标签；我没写 `tabId` 的后续操作把测试文字输入到了对方的登录表单里。
-- **根因**：内置浏览器面板被多个 agent 共享，省略 `tabId` 时操作的是“当前活动标签”，而活动标签会被别人切换。
-- **修复**：此后每个浏览器调用都显式传 `tabId`，并用 `form_input` + `ref` 代替依赖焦点的键盘输入。
-- **规则**：并行开发时，所有 `mcp__Claude_Browser__*` 调用（含 batch 里的每一项）都必须带自己的 `tabId`；开始前先 `tabs_context` 记下自己的 tab；dev server 用独占端口（本次 5287 / mock 8787），不要用默认 5173。
+- **现象**：点击-输入-提交的一组 `browser_batch` 操作中途，另一个并行 agent 打开了自己的标签页（`localhost:5291/login`）并成为活动标签；我没写 `tabId` 的后续操作把测试文字输入到了对方的登录表单里。另一个 agent 调试 `/admin/nodes` 时，`tab-3` 也突然跳到了另一个 worktree 的 `localhost:5291/subscription`。
+- **根因**：内置浏览器面板在所有会话间共享，省略 `tabId` 时操作的是“当前活动标签”，而活动标签会被别人切换。
+- **修复**：此后每个浏览器调用都显式传 `tabId`（或先用 `preview_start({url})` 新开自己的标签页），并用 `form_input` + `ref` 代替依赖焦点的键盘输入；dev server 与 mock 改用不常见端口（5287 / 8787、5183 / 8093）。
+- **规则**：并行开发时，浏览器验证一律在自己新开的标签页里进行，所有 `mcp__Claude_Browser__*` 调用（含 batch 里的每一项）都必须带自己的 `tabId`；开始前先 `tabs_context` 记下自己的 tab；dev server 用独占端口，不要用默认的 5173 / 8080。
 
 ### 74. （FE-2）把 `<form>` 包在 `Modal.Body`/`Modal.Footer` 外面后，HeroUI 的间距消失
 
@@ -587,26 +553,12 @@ worktree 守卫拒绝复合命令 203 / 236 / 241。
 - **修复**：（原记录未单列）
 - **规则**：新写的页面级测试统一给 `findBy*` 传 `{ timeout: 4000 }`；该 smoke 测试的属主应同样放宽超时（本次未修改他人测试）。
 
-### 77. （FE-3）新增的 i18n JSON 在 Vitest 里不可见，`t()` 直接返回 key
+### 79. （FE-3）截图不可信：滞后于 DOM、手机整页截图画成空白块、面板隐藏时全是假象；坐标点击小图标不触发 React Aria `onPress`
 
-- **现象**：新加的 `admin-nodes.json` 在浏览器里正常，但 `ProtocolForm.test.tsx` 渲染出 `nodes.ps.tcpHeader` 之类的原始 key；`availableNamespaces('zh-CN')` 只列出旧的 5 个命名空间。
-- **根因**：`src/i18n/index.ts` 用 `import.meta.glob` 枚举字典，Vitest 把转换结果缓存在 `node_modules/.vitest-cache`，新文件加入后缓存里的 glob 结果没有失效。
-- **修复**：`rm -rf node_modules/.vitest-cache` 后重跑，测试即拿到新字典。
-- **规则**：新增会被 `import.meta.glob` 匹配的文件（字典、路由片段等）后，若测试表现得像文件不存在，先清 Vitest 缓存再排查代码。
-
-### 78. （FE-3）浏览器面板的标签页被其他 agent 共用
-
-- **现象**：调试 `/admin/nodes` 时，`tab-3` 突然跳到了另一个 worktree 的 `localhost:5291/subscription`。
-- **根因**：内置浏览器面板在所有会话间共享，不带 `tabId` 的操作作用于“当前活动标签页”，其他 agent 也在用。
-- **修复**：用 `preview_start({url})` 新开自己的标签页，之后所有调用都显式传 `tabId`；dev server 与 mock 使用不常见端口（5183 / 8093）。
-- **规则**：并行开发时，浏览器验证一律在自己新开的标签页里进行并显式传 `tabId`；端口不要用默认的 5173 / 8080。
-
-### 79. （FE-3）截图滞后于 DOM，坐标点击小图标不触发 React Aria `onPress`
-
-- **现象**：点击后立即截图仍显示点击前的画面（抽屉、确认框“没有出现”）；按截图坐标点击表格里的删除图标没有反应，而 JS `element.click()` 能正常打开确认框。
-- **根因**：截图异步且可能取到上一帧；缩放后的视口坐标落在 16px 图标边缘时，指针事件未命中按钮。
-- **修复**：用 `javascript_tool` / `read_page` 核对 DOM 状态，用 `find` 返回的 `ref` 或 JS 触发点击；需要看画面时再截一次。
-- **规则**：判断“有没有渲染出来”以 DOM 查询为准，截图只用于看布局。
+- **现象**：点击后立即截图仍显示点击前的画面（抽屉、确认框“没有出现”）；按截图坐标点击表格里的删除图标没有反应，而 JS `element.click()` 能正常打开确认框。之后又两次被截图误导：puppeteer `fullPage: true` + `isMobile` 的截图里，订单卡片的“查看”、订单详情的“返回仪表盘”、安全页的“修改密码”都是空白灰块或干脆不见，`getComputedStyle` 显示颜色、透明度、尺寸都正常，差点当成暗色模式文字不可见；浏览器面板处于隐藏状态时，整页截图上半部分空白、内容错位，axe 把侧边栏标成黑字配深色底，SaveBar 按钮 opacity 一直停在 0.4（集成时主会话也遇到同样的错位截图）。
+- **根因**：截图异步且可能取到上一帧；整页截图在手机仿真下临时拉高视口重新布局，带过渡的合成层没有重新栅格化（推测；同一页面只截视口、或在面板里看都正常）；`tabs_context` 显示面板是 hidden 时，后台页没有动画帧，CSS 过渡停在 `currentTime 0`。缩放后的视口坐标落在 16px 图标边缘时，指针事件未命中按钮。
+- **修复**：用 `javascript_tool` / `read_page` / `find` / `getComputedStyle` 核对 DOM 状态，用 `find` 返回的 `ref` 或 JS 触发点击，需要看画面时再截一次；手机截图改为只截视口（`fullPage: false`）并在面板里复核；跑 axe 前 `document.getAnimations().forEach(a => a.finish())`。
+- **规则**：判断“有没有渲染出来”以 DOM 查询和 computed style 为准，截图只用于看布局；截图里出现“元素消失 / 空白块”，先用 `getBoundingClientRect` + computed style 和真实浏览器复核，再决定要不要改代码。用浏览器验证前先 `tabs_context` 看面板是否显示，隐藏面板下的截图、对比度和动画状态都不可信。
 
 ### 80. （FE-3）`react-hooks/purity` 禁止在渲染期调用 `Date.now()`
 
@@ -636,27 +588,6 @@ worktree 守卫拒绝复合命令 203 / 236 / 241。
 - **修复**：空值选项使用哨兵 key（`'0'`、`'__empty__'`）；图表新增 `tickUnit` + `byteUnit()`，按显示单位取整（0 / 50 / 100 / 150 / 200 GB）。
 - **规则**：Select/ListBox 的 key 永远非空；带单位的轴先换算到显示单位再取整。
 
-### 84. （FE-4 管理后台 B）路由文件的 `validateSearch` 依赖把 React Query 拉进了首屏入口
-
-- **现象**：`/admin/rulesets` 的路由文件从 `features/admin/rulesets/catalog.ts` 导入 `RULESET_TABS`，而该模块顶部 `import { qk } from '@/lib/api/queries'`。`queries.ts` 又导入 `@tanstack/react-query` 和全部 API 模块，结果它们全部进入了 `routeTree` 所在的入口 chunk。登录页冒烟测试也随之变慢、变得不稳定。
-- **根因**：自动代码分割只拆 `component`，`validateSearch`、`loader`、`beforeLoad` 及其 import 都留在入口 chunk。
-- **修复**：把路由选项依赖的常量和解析函数拆成零依赖小模块（`rulesets/tabs.ts`、`orders/search.ts`）；URL → API 的映射（`orders/query.ts`、`tickets/query.ts`）只由组件导入。
-- **规则**：路由文件中除 `component` 以外的代码只能 import 零依赖或已在入口中的模块。每次 `pnpm build` 后用 `grep -o 'assets/[^"]*\.js' dist/index.html` 加 gzip 统计首屏体积，并和改动前对比。
-
-### 85. （FE-4）`git stash -u` 之后 vitest 缓存的 `import.meta.glob` 结果过期，新增 i18n 字典“消失”
-
-- **现象**：为了对比基线执行了 `git stash push -u` → 跑测试 → `git stash pop`。之后所有用新命名空间的测试都只渲染出 key（`title`、`description`），单独跑也失败。
-- **根因**：vitest 5 的模块缓存 `node_modules/.vitest-cache` 以导入方（`src/i18n/index.ts`）的内容为键，缓存了 glob 展开结果。stash 期间新 JSON 文件不存在，pop 回来后 `index.ts` 内容没变，缓存仍然命中。
-- **修复**：`rm -rf web/node_modules/.vitest-cache`。
-- **规则**：新增或删除 `import.meta.glob` 匹配的文件后，如果测试“看不到”它们，先清 `.vitest-cache`。对比基线时优先用 `git worktree` 或单独 clone，不要用 `stash -u`。
-
-### 86. （FE-4 发现，属基础层）`useLiteForm` 提交失败后用 rAF 聚焦第一个无效字段，抢走用户正在输入的焦点
-
-- **现象**：并行跑测试时登录冒烟测试大约 60% 失败。调试输出显示 email=`a`、password=`@example.comwrong-password`：输入第一个字符后焦点跳到了密码框。
-- **根因**：空表单提交后，`requestAnimationFrame` 才去找 `[aria-invalid="true"]` 并聚焦。如果在这一帧内用户已经开始在邮箱框输入，邮箱框的错误先被清掉，于是“第一个无效字段”变成了密码框。CPU 越忙，这个竞态越容易出现，真实用户快速输入时也可能遇到。
-- **修复**：记录提交时的 `document.activeElement`，rAF 回调中如果焦点已经变化就不再抢焦点（`src/hooks/useLiteForm.ts`，最小改动）。
-- **规则**：异步（rAF、setTimeout、await 之后）移动焦点前，先确认焦点仍在原位置。测试只在并行时失败，要先打印实际 DOM 状态再下结论，不要直接加大超时。
-
 ### 87. （W3 文档）文档冲突按“两边都保留”合并，留下重复表格和过期说法
 
 - **现象**：合并后的 `docs/API.md` 里 Guest / Account / Settings / System 的表格行各出现两次；`ARCHITECTURE.md` 的定时任务表重复了 `commission_settle`、`stats_daily`；`SUBSCRIPTION.md` 还留着一整段“Original sketch, kept for history”；多处写着已被代码推翻的行为，比如“封禁用户的订阅返回 403”。
@@ -664,12 +595,16 @@ worktree 守卫拒绝复合命令 203 / 236 / 241。
 - **修复**：W3 文档专项：逐条路由、逐个模型、逐个设置键对照代码重写；用脚本检查表格列数和重复行。
 - **规则**：文档冲突不能按“两边都保留”自动解决，必须对照代码人工合并。合并后跑一遍重复行检测和表格列数检查；写进契约的行为要同时核对 handler 和 service 两层。
 
-### 88. （W3 文档）用 `s.index('---', start)` 找章节结尾，命中了表格分隔行
+### 88. （W3 文档）替换脚本的锚点不唯一、凭记忆抄写或位置不对，改动落错地方或只完成一半
 
-- **现象**：替换 `AGENTS.md` §7 的插件表时，新表写进去了，旧表的数据行和旧结尾句却留在新表下面。
-- **根因**：章节之间的分隔线是 `---`，但表格分隔行 `|---|---|---|` 里也有 `---`。`index` 找到的是表头下面那一行，替换范围只盖住了表头。
-- **修复**：删掉残留的旧表，并用 `git diff AGENTS.md` 确认只剩新表。
-- **规则**：脚本替换 Markdown 章节时，按下一个二级标题（`##` 开头的行）或整行 `\n---\n` 定位结尾，不要搜裸子串 `---`。任何区间替换之后都要立刻看 `git diff`。
+- **现象**：替换 `AGENTS.md` §7 的插件表时用 `s.index('---', start)` 找章节结尾，新表写进去了，旧表的数据行和旧结尾句却留在新表下面。此后同类错误又出现四次：
+  - 按 `s.index('}\n')` 截取代码块搬到新文件，命中了 JSX 里的 `{children}\n`，`fields.tsx` 和新文件都残缺，`tsc` 报一串 TS1128/TS17008；
+  - 给 `theme.css` 浅色 / 深色三处加 token，2 空格缩进的锚点是 4 空格缩进那一行的子串，`count` 为 2，断言失败时同一脚本对 `utilities.css` 的写入已经落盘、后面的 `sed` 也照常执行，改动只完成一半；同一轮把 token 和工具类挪到 `app.css` 时，又因 prettier 已把阴影值合成一行而锚点失配，先写盘的 `utilities.css` 删掉了工具类，工具类就这样“消失”了；
+  - 改 `docs/USER_GUIDE.md` 时锚点句子凭记忆写，与原文差一个字（“换上” / “换成”），整批替换中止；
+  - 往 `docs/IMPORT_XBOARD.md` §4.8 的表格后追加说明段，凭印象认为 `limit_periods` 是表格最后一行，段落插在了表格中间。
+- **根因**：锚点按裸子串搜索（表格分隔行 `|---|---|---|` 里也有 `---`，`}\n` 在 JSX 表达式里也会出现，缩进不同的同名行互为子串），或凭记忆抄写、凭印象定位；多文件脚本“改一个写一个”。
+- **修复**：删掉残留、按完整上下文手工修复，再用 `git diff` 确认；锚点带上前导换行（`"\n  --x…"`）后重跑；从文件里用 `grep -n` / `sed -n` 复制原句作锚点；所有锚点用正则先校验，片段放进独立文件，全部校验通过后才一次写盘。
+- **规则**：替换锚点一律从文件当前内容复制，并且是唯一的整行锚点（下一个 `##` 标题、整行 `\n---\n`、下一个 `export ` 声明、完整的函数体文本、表格最后一行 + 空行），缩进不同的同名行用 `\n` + 缩进做锚点；脚本先断言每个锚点恰好出现一次，多文件替换先在内存里完成并校验全部锚点，最后统一写盘。任何区间替换之后都要立刻看 `git diff`（表格后追加内容要 `sed -n` 看整节确认表格连续），搬完代码立刻 `tsc -b`，失败就先看 diff 再动手。
 
 ### 89. （W3 文档）批量改 Markdown 的脚本和 `markdownlint --fix` 改坏了内容
 
@@ -686,33 +621,16 @@ worktree 守卫拒绝复合命令 203 / 236 / 241。
 - **现象**：重写后的 `API.md` 首版有 128 条 MD022/MD031/MD032/MD058。新版 markdownlint（0.42）还新增了 MD060，紧凑写法 `|---|` 被报为表格列样式问题。
 - **根因**：沿用了旧文档的紧凑风格：标题、列表、表格、代码块前后不留空行。
 - **修复**：用脚本补空行，新文件的分隔行改为 `| --- |`。
-- **规则**：标题、列表、表格、代码块前后各留一个空行。表格单元格里的 `|` 一律写成 `\|` 或改写措辞，包括反引号代码里的，因为 GFM 在代码 span 里同样会按 `|` 拆列。lint 结果按规则 ID 计数汇总，不要用 `sort | uniq` 去重原始输出。
-
-### 91. （W3 文档）重犯 #9：长输出被 rtk 截断，差点按残缺内容写文档
-
-- **现象**：多个文档 fork 读 `grep`/`cat` 时输出末尾出现 `(N filtered)`、`[+N hidden: rtk recall …]`，部分路由和字段没显示出来。
-- **根因**：没先读错题本 #9，又一次把截断后的输出当成了全文。
-- **修复**：改用 `/usr/bin/grep`、`sed -n 'a,bp'` 分段读取，长文件用 Read 工具整篇读。
-- **规则**：同 #9。核对契约前先确认输出里没有 rtk 的截断提示；有就分段重读。
+- **规则**：标题、列表、表格、代码块前后各留一个空行。表格单元格里的 `|` 按 #32 处理。lint 结果按规则 ID 计数汇总，不要用 `sort | uniq` 去重原始输出。
 
 ### 92. （W3 文档）凭印象写交叉引用
 
-- **现象**：`DATA_MODEL.md` 引用了 `MISTAKES.md` 里不存在的条目；旧条目 41 写“见错题 #20”，实际应为 #23。
+- **现象**：`DATA_MODEL.md` 引用了 `MISTAKES.md` 里不存在的条目；旧条目 41（现已并入 #23）写“见错题 #20”，实际应为 #23。
 - **根因**：交叉引用凭记忆写，没有 grep 目标文件；编号重排后也没有复查引用。
 - **修复**：改为指向真实位置（`BACKEND.md` §9、错题 #23）。
 - **规则**：写交叉引用前先 grep 目标文件确认标题或编号存在；重新编号后全文搜索 `#\d+` 和 `§` 复查引用。
 
 <!-- 在本行上方按同样格式追加新条目（### N. 标题 + 现象/根因/修复/规则 四个字段），编号顺延，并把编号补进上方目录。 -->
-
-### 93. （后端评审）shell 包装层把 golangci-lint 的输出换成了一条无关的 ESLint 提示
-- **现象**：`golangci-lint run ./... > lint.txt 2>&1` 之后 `tail lint.txt` 显示 "The unix formatter is no longer part of core ESLint"，看起来像 lint 根本没跑，其实有 1 个 goimports 问题。
-- **根因**：本机 shell 包装层（rtk）对命令输出做过滤/改写（同错题 #9）。
-- **修复**：直接 `golangci-lint run ./... > file`，再用 `od -c`/`sed -n` 读文件原文；以退出码为准。
-- **规则**：质量门禁一律看退出码 + 重定向到文件的原始输出；输出内容和命令对不上时，先怀疑包装层。
-
-### 94. （后端评审）zsh 未加引号的 glob 第三次让 grep 整条没执行（重犯 #8、2026-10-22 #6）
-- **现象**：`grep -n ... internal/model/mail*.go` 和 `grep ... Dockerfile*` 报 `no matches found`，同一条命令里的其他 grep 也没跑。
-- **规则**：zsh 里任何含 `*` 的路径都先 `ls` 确认存在，或加引号交给工具展开；“no matches found” 说明命令没执行，不是“没有结果”。
 
 ### 95. （后端评审）用 Python 普通字符串写替换脚本，`\pL` 变成 `\\pL` 后断言失败
 - **现象**：替换 `validate.go` 注释里的 `[\pL\pN]{1000}` 时，脚本里写成 `'\\\\pL'`，与文件内容对不上，`assert old in s` 失败（好在断言拦住了，没有写坏文件）。
@@ -737,18 +655,6 @@ worktree 守卫拒绝复合命令 203 / 236 / 241。
 ### 99. （后端评审）“修复前必失败”验证时只 stash 了实现文件，测试引用了新常量导致整个包编译失败
 - **现象**：`git stash push <impl files>` 后 `go test` 报 build failed，不能证明测试在旧代码上失败。
 - **规则**：回归测试尽量只通过旧 API 观察行为（HTTP 请求、已有导出函数）；需要新常量时，用字面量写一份只依赖旧 API 的断言来做 stash 验证。
-
-### 100. （E2E 集成）FE-1 #1 的坑被后来的功能路由原样重犯，React Query 又进了公开页首屏
-- **现象**：合并全部前端分支后，落地页入口静态 JS 从约 109 KB 涨到 124 KB gzip（超 120 KB 预算），
-  `dist/index.html` 多了 `tanstack-query` 与 `queries` 两个 modulepreload；构建日志里一直有 `INEFFECTIVE_DYNAMIC_IMPORT`。
-- **根因**：两处叠加。① shop / invite / orders / orders/$tradeNo / tickets/$id 的 `loader` 直接调用顶层静态导入的
-  query 工厂（`userPlansQuery()` 等），loader 留在入口 chunk；② invite、tickets/$id 从 `@/lib/api` 桶文件导入
-  `userApi`——TanStack 代码分割器把只给组件用的绑定挪走后，**入口里留下一条裸 `import "@/lib/api"`**，桶文件连带
-  `admin.ts`、`queries.ts` 与 React Query 一起被求值。
-- **修复**：loader 内 `const q = await import('@/lib/api/queries')`；路由文件直接导入 `@/lib/api/user`；
-  vite.config 新增低优先级 `queries` 分组，防止被提升进入口。入口回到 111.8 KB。
-- **规则**：路由文件里除 `component` 外的代码只能用入口已有或零依赖模块，**永远不要在路由文件导入桶文件**。
-  每次合并后执行 `grep -o 'import"./[^"]*"' dist/assets/index-*.js`（裸导入）并按页面统计首屏 JS。
 
 ### 101. （E2E 集成）预渲染后移动端 LCP 没有变化：React 替换节点、Lantern 统计首绘前的请求
 - **现象**：公开页加了预渲染快照，移动端 Lighthouse 仍是 91–95；本地观测 FCP 36 ms，但 LCP 56 ms，
@@ -779,14 +685,15 @@ worktree 守卫拒绝复合命令 203 / 236 / 241。
 - **规则**：前端单测的夹具必须来自**接口返回**（或按契约构造），不能直接读后端的内部数据文件；
   同名类型出现两套形状时拆成两个类型名，不要靠声明合并。
 
-### 104. （E2E 集成）对比度只在纯色背景上验证过，soft 色块上的文字不达标
+### 104. （E2E 集成）对比度只在纯色背景上验证过，soft / 着色背景上的文字不达标
 - **现象**：axe/Lighthouse 报 color-contrast：`bg-accent-soft` 上的 `text-label-blue` 4.25:1，`danger-soft`
-  按钮 4.09:1（hover 3.69:1），暗色模式同样 3.9:1。
-- **根因**：`--label-*` 是按白底与 #F2F2F7 校验的；HeroUI 的 soft 背景是 15%（hover 20%）的着色叠加，没人按叠加后的颜色算。
+  按钮 4.09:1（hover 3.69:1），暗色模式同样 3.9:1。后来新加的“选中态浅色底”又只在白底上算过：设置页左侧分组列表的选中项
+  `#0062cc` on `#d5e2f7` = 4.43（同一个 `bg-selection` 在白底侧边栏上是 4.92，所以只在设置页出现）。
+- **根因**：`--label-*` 是按白底与 #F2F2F7 校验的；HeroUI 的 soft 背景是 15%（hover 20%）的着色叠加，`--selection-tint`（12%）叠加在 `#F2F2F7` 画布上又比叠加在白卡片上更暗，没人按叠加后的颜色算。
 - **修复**：新增 `--label-{blue,green,orange,red}-soft`（浅色 / 深色各一套，覆盖 20% hover 仍 ≥ 4.6:1），
-  HeroUI `*-soft-foreground` 指向它们。
-- **规则**：改任何前景色或 soft/tint 背景时，按“背景色 × 透明度叠加到卡片与画布”计算最差对比度；
-  `pnpm ui:smoke --axe` 两种主题都要跑。
+  HeroUI `*-soft-foreground` 指向它们；选中态文字也改用 `--label-blue-soft`（画布 5.2、白底 5.76、深色 5.6+），并用脚本把新颜色组合在白底 / 画布 / 深色卡片上都算了一遍。
+- **规则**：改任何前景色或 soft/tint 背景时，按“背景色 × 透明度”分别叠加到它可能出现的每一种底色（白卡片、`#F2F2F7` 画布、`#1C1C1E`/`#000`）上计算最差对比度；
+  浅着色底上的文字一律用 `*-soft` 标签色；`pnpm ui:smoke --axe` 两种主题都要跑。
 
 ### 105. （E2E 集成）先 `queryClient.clear()` 再离开页面，退出登录多出一个 401
 - **现象**：在个人中心退出登录，控制台出现 `GET /user/me 401`。
@@ -806,23 +713,11 @@ worktree 守卫拒绝复合命令 203 / 236 / 241。
 - **修复**：用原创实现替换（`web/src/components/effects/`：CSS keyframes + IntersectionObserver + rAF），保持相同的 props，删除复制的源码。
 - **规则**：把任何第三方源码复制进仓库前，先看它的 LICENSE 与本项目许可证是否兼容；不兼容时只借鉴视觉效果，自己实现。
 
-### 108. （Shell）用 `cut | base64` 算期望的 SS2022 server_key，把换行也编码进去了
-- **现象**：`printf 1643815375 | md5 | cut -c1-16 | base64` 得到 `…Ngo=`，与导入器写入的 `server_key` 不符，差点记成导入器 bug。
-- **根因**：`cut` 输出末尾带换行，base64 把换行一起编码；错的是期望值。
-- **修复**：改用 Python（`base64.b64encode(md5(ts).hexdigest()[:16].encode())`），并先用规范里的向量（`1700000000 → MjQ5MjBkZWNmODNmNjk2MA==`）自检，结果与导入器一致。
-- **规则**：对比期望值前先用文档里的已知向量校验计算方法；shell 管道里算哈希/base64 要 `printf '%s'` 并去掉换行。
-
 ### 109. （协作流程）归一化脚本里 `sorted()` 改变了顺序，再比较顺序得到假阴性
 - **现象**：订阅节点集合一致，却报 "order identical: False"，疑似 ggboard 的排序与 Xboard 不同。
 - **根因**：自己写的归一化脚本对输出行 `sorted()` 了，而期望列表按 `sort` 排，比较的不是同一顺序。
 - **修复**：归一化只做字段转换不排序；集合比较与顺序比较分开输出。真实结果：顺序完全一致（`sort, id` 升序）。
 - **规则**：归一化/脱敏脚本不得改变元素顺序；先排除自己脚本的变换，再下“对方有 bug”的结论。
-
-### 110. （Shell）本地验证服务固定用 18080 端口，与同机另一会话的 ggboard 冲突
-- **现象**：`serve --addr 127.0.0.1:18080` 报 `address already in use`，`lsof` 显示另一个不是本会话启动的 ggboard 进程。
-- **根因**：多会话并行时都挑了“顺手”的端口。
-- **修复**：换 18931 端口；没有动那个进程。
-- **规则**：本地验证用随机高位端口并先 `lsof -nP -iTCP:<port> -sTCP:LISTEN`；不是自己启动的进程一律不 kill。
 
 ### 111. （协作流程）想直接 curl 生产面板做对比，被自动模式的权限分类器拦截（Production Reads）
 - **现象**：为了对比“旧面板显示的节点/用户列表”，对生产域名的 GET（UniProxy config/user、订阅）被拒绝。
@@ -978,31 +873,17 @@ worktree 守卫拒绝复合命令 203 / 236 / 241。
 
 ### 131. （FE-S）按“冻结契约”先写了实现，后端完成后形状不同，三处返工
 
-- **现象**：按契约实现了“无密钥 → GET age 404”“改名 = PUT 整个档案 + name”“`subscribe_age_optional=false` = 功能不可用”，后端最终是：无密钥返回 200 + null 字段；改名走 `PATCH /user/rule-profiles/:slug {name}`（PUT 拒绝未知字段）；optional 只决定 `?age=0` 是否给明文。节点处理的顺序（去重在重命名之前、按协议+地址+端口去重）与地区识别（行优先级而非出现位置、47 个地区）也与我的猜测不同。
-- **根因**：契约对这些细节没有写死，我按直觉补全，没有在开工中途去看后端分支的文档草稿。
-- **修复**：读后端 worktree 的 docs（只读）与协调者消息后，统一按后端实现：age 视图兼容 404 与 null 两种形状；改名用 PATCH；节点预览完全移植后端的流水线、Go `regexp.Expand` 替换规则与地区表；mock 与测试同步。
-- **规则**：契约留白处（错误码、可选字段、改名/删除这类辅助操作、算法顺序）不要自行补全后埋头实现；先在汇报里列为假设，并在中途主动对照后端分支的文档或测试。
+- **现象**：按契约实现了“无密钥 → GET age 404”“改名 = PUT 整个档案 + name”“`subscribe_age_optional=false` = 功能不可用”，后端最终是：无密钥返回 200 + null 字段；改名走 `PATCH /user/rule-profiles/:slug {name}`（PUT 拒绝未知字段）；optional 只决定 `?age=0` 是否给明文。节点处理的顺序（去重在重命名之前、按协议+地址+端口去重）与地区识别（行优先级而非出现位置、47 个地区）也与我的猜测不同。之后邮件模板任务又犯一次：早期契约只说 `unknown` / `missing` 占位符会“列出”，前端把 `{{ code }}` 去括号显示成 `{{code}}`；后端随后把契约改成“按原样列出，近似写法也算未知”，用户就看不出自己多写了空格。
+- **根因**：契约对这些细节没有写死，我按直觉补全，没有在开工中途去看后端分支的文档草稿或另一方正在修改的契约。
+- **修复**：读后端 worktree 的 docs（只读）与协调者消息后，统一按后端实现：age 视图兼容 404 与 null 两种形状；改名用 PATCH；节点预览完全移植后端的流水线、Go `regexp.Expand` 替换规则与地区表；mock 与测试同步。占位符改为原样显示，只给不带括号的名字补括号。
+- **规则**：契约留白处（错误码、可选字段、改名/删除这类辅助操作、算法顺序）不要自行补全后埋头实现；先在汇报里列为假设，并在中途主动对照后端分支的文档或测试；交付前重读契约里自己负责的那一节（`git diff docs/API.md`）。展示服务端返回的“问题列表”一律原样显示。
 
-### 132. （FE-S）用 Write 工具写入的 `\u2028\u2029` 转义变成了真实的行分隔符，Prettier 报正则未闭合
+### 132. （FE-S）写进文件的 `\u2028`、`\ufeff` 等转义变成了真实字符：Prettier 报正则未闭合，Go 报 `illegal byte order mark`
 
-- **现象**：`nodeOps.ts` 中 `/[\u0000-\u001f\u007f-\u009f\u2028\u2029]/g` 落盘后被拆成两行，Prettier/TS 报 “Unterminated regular expression literal”。
-- **根因**：写文件时 `\u2028` / `\u2029` 被当成真实字符写入，而它们在 JS 源码里是行终止符；同一行里的 `\u0000` 等转义保持不变，所以肉眼不易察觉。
-- **修复**：用 Python 把文件里的 U+2028/U+2029 替换回 `\u2028`/`\u2029` 转义；用脚本检查 src 下没有残留。
-- **规则**：源码里需要 U+2028/2029 时写成 `\u{2028}` 或在写入后 `grep` 校验；Prettier 报奇怪的语法错误时先看是否有不可见字符。
-
-### 133. （FE-P 设计打磨）第二个 dev server 选了别人正在用的端口，`kill $(lsof -t …)` 差点误杀其他 agent 的进程
-
-- **现象**：为公开页另起 `vite --port 5181`，`lsof -t` 返回两个 PID：一个是我的，另一个是 `fe-subscription` worktree 的 mock dev server（监听另一地址族）。`kill $PID` 因为变量里有两行而报 `illegal pid`，什么都没杀掉——纯属侥幸。
-- **根因**：启动前没 `lsof` 检查端口；`--strictPort` 只对同一地址族生效；用模式/端口反查 PID 再 kill。
-- **修复**：只 kill 自己那个 PID（命令行里带 `fe-polish` 的），改用 5186；对方进程未受影响。
-- **规则**：开端口前 `lsof -nP -iTCP:<port> -sTCP:LISTEN` 看 IPv4 和 IPv6；kill 前逐个 `ps -o pid,command -p <pid>` 确认是自己启动的；永远不要 `kill $(lsof -t …)`（同 #22、#110）。
-
-### 134. （FE-P）用 Python 按 `s.index('}\n')` 截取代码块，命中了 JSX 里的 `{children}\n`，把 fields.tsx 切坏
-
-- **现象**：把 `FieldAffix`/`SelectItemContent` 挪到新文件后，`tsc` 报一串 TS1128/TS17008，两个文件都残缺。
-- **根因**：结尾锚点 `}\n` 在 JSX 表达式里也会出现（同 #88 的 `---`）。
-- **修复**：按完整的上下文片段（`steppers?: boolean\n}\n\n    </span>…`）手工修复，再整体写出新文件。
-- **规则**：脚本搬代码时用唯一的整行锚点（下一个 `export ` 声明、完整的函数体文本），搬完立刻 `tsc -b`，失败就先看 diff 再动手。
+- **现象**：`nodeOps.ts` 中 `/[\u0000-\u001f\u007f-\u009f\u2028\u2029]/g` 落盘后被拆成两行，Prettier/TS 报 “Unterminated regular expression literal”。后来给 Go 的 `CleanText` 写表驱动测试，用 heredoc（以及 Python 原始字符串 `r'''…'''`）写入 `"zero\u200bwidth\ufeff"` 这类字符串，落盘后转义序列变成了真实的 U+2028、U+200B、U+FEFF 等字符，`gofmt` / 编译报 `illegal byte order mark`，其余不可见字符则悄悄进了源码。
+- **根因**：从工具调用写进文件的文本里，单个反斜杠的 `\uXXXX` 在到达文件或 shell 之前就被当成转义解析成了字符；同一行里的 `\u0000` 等转义保持不变，所以肉眼不易察觉。用 Python 非原始字符串并把反斜杠写成双份的部分（`email.go` 的 `CleanText`）没有受影响。
+- **修复**：用 Python 把文件里的 U+2028/U+2029 替换回转义，并用脚本检查 src 下没有残留；Go 测试块用 Python 非原始字符串、反斜杠写双份重新生成，之后用 `grep -nP '[\x{2028}\x{200b}\x{202e}\x{feff}]'` 确认源码里没有真实的不可见字符。
+- **规则**：源码里要写 `\u`/`\U`/`\x` 转义时，经 Python 非原始字符串写入并把反斜杠写双份（JS 也可写成 `\u{2028}`），写完用 `grep -nP` 查一遍不可见字符；涉及不可见字符的测试一律用转义序列，不在源码里放真实字符。Prettier 或编译器报奇怪的语法错误时，先看是否有不可见字符。
 
 ### 135. （FE-P）手机上单列 grid 被横向滚动的子元素撑宽，整页出现横向溢出
 
@@ -1025,19 +906,12 @@ worktree 守卫拒绝复合命令 203 / 236 / 241。
 - **修复**：快捷按钮移到字段外常驻，并 `onMouseDown={(e) => e.preventDefault()}` 保持焦点。
 - **规则**：可交互的辅助控件不要放进“出错就隐藏”的描述区；点按辅助按钮不应让输入框失焦。
 
-### 138. （FE-P）label 同时命名 input、group 和 list，`getByLabelText` 匹配到三个元素
-
-- **现象**：TagInput 测试 `getByLabelText('Domains')` 报 multiple elements。
-- **根因**：`<label for>` 命名 input，同一个 label id 又被 `role="group"` 和 `<ul>` 的 `aria-labelledby` 引用。
-- **修复**：测试改用 `getByRole('textbox', { name: 'Domains' })`。
-- **规则**：一个标签命名多个元素时，按 role + name 查询（同 #71 的思路）。
-
 ### 139. （FE-P）差点让 settings 页为两个展示组件背上整个 TanStack Form
 
 - **现象**：设置页的受控输入从 `@/components/form`（桶文件）导入 `FieldAffix`，而桶文件顶层执行 `createFormHook`，会把 `@tanstack/react-form` 拉进 settings chunk。
 - **根因**：展示组件和表单运行时放在同一模块。
 - **修复**：抽出无依赖的 `components/form/parts.tsx`、`unit.tsx`，受控输入直接从这两个文件导入。
-- **规则**：被多个区域复用的纯展示片段放进零依赖模块；导入共享组件时看一眼它的模块顶层副作用（同 #100 的桶文件问题）。
+- **规则**：被多个区域复用的纯展示片段放进零依赖模块；导入共享组件时看一眼它的模块顶层副作用（同 #66 的桶文件问题）。
 
 ### 140. （FE-P）store 用方法简写，传给 `useSyncExternalStore` 被 `unbound-method` 拦下
 
@@ -1046,16 +920,9 @@ worktree 守卫拒绝复合命令 203 / 236 / 241。
 - **修复**：store 的成员一律写成箭头函数属性。
 - **规则**：要被当作回调传递的对象成员写成箭头属性（`subscribe: (cb) => …`）。
 
-### 141. （FE-P）新加的“选中态浅色底”只在白底上算过对比度，放到灰色画布上 4.43:1 不达标（重犯 #104）
-
-- **现象**：`ui:smoke --axe` 报设置页左侧分组列表的选中项 `color-contrast`：`#0062cc` on `#d5e2f7` = 4.43。同一个 `bg-selection` 在侧边栏（白底）上是 4.92，所以只在设置页出现。
-- **根因**：`--selection-tint`（tint 12%）叠加在 `#F2F2F7` 画布上比叠加在白卡片上更暗；文字用了按纯色背景校验的 `--label-blue`。
-- **修复**：选中态文字改用为浅色底准备的 `--label-blue-soft`（画布 5.2、白底 5.76、深色 5.6+），并用脚本把新颜色组合在白底 / 画布 / 深色卡片上都算了一遍。
-- **规则**：同 #104：任何半透明底 + 文字的组合，要分别叠加到它可能出现的每一种底色（白卡片、`#F2F2F7` 画布、`#1C1C1E`/`#000`）上算最差值；浅着色底上的文字一律用 `*-soft` 标签色。
-
 ### 142. （FE-P）手机仿真下横向溢出不会体现在 `scrollWidth - innerWidth`，ui-smoke 一直没发现仪表盘溢出
 
-- **现象**：截图时发现 375 px 下底部 tab bar 不见了。探测得 `innerWidth` = 624（仪表盘）/ 417（订阅页），`visualViewport` 才是 375；`ui:smoke` 的 overflow 检查（`scrollWidth - innerWidth`）结果为 0。根源是 7 天流量图在 `grid lg:grid-cols-5` 里：手机端没有列模板，隐式列按图表的回退宽度（560 px）撑开（同 #117），这个问题在打磨前就存在。
+- **现象**：截图时发现 375 px 下底部 tab bar 不见了。探测得 `innerWidth` = 624（仪表盘）/ 417（订阅页），`visualViewport` 才是 375；`ui:smoke` 的 overflow 检查（`scrollWidth - innerWidth`）结果为 0。根源是 7 天流量图在 `grid lg:grid-cols-5` 里：手机端没有列模板，隐式列按图表的回退宽度（560 px）撑开（同 #135），这个问题在打磨前就存在。
 - **根因**：开启 `isMobile` 仿真后，内容溢出会把布局视口加宽（为了缩放适配），`innerWidth` 跟着变大，“溢出量”恒为 0；grid item 默认 `min-width: auto`。
 - **修复**：全局 base 规则 `:where(.grid) > * { min-width: 0 }`（零优先级，工具类可覆盖），订阅页等同类问题一并消失；`scripts/ui-smoke.mjs` 改为用 `max(scrollWidth, innerWidth) - 仿真宽度` 判断；临时探测脚本逐页确认 `innerWidth` = 375。
 - **规则**：手机端溢出要和设备宽度比，不要和 `innerWidth` 比；“固定的 tab bar 不在屏幕底部”就是布局视口被撑宽的信号。
@@ -1074,34 +941,12 @@ worktree 守卫拒绝复合命令 203 / 236 / 241。
 - **修复**：改为 `adminValidatePayment(a, p, checkIcon)`，只有请求里带 `icon` 时才校验。测试覆盖两种情况：旧值 + `PATCH {enabled}` 仍然 200；PATCH 同一个旧值返回 400。
 - **规则**：给已有字段加更严格的校验时，只校验本次请求写入的字段，并为导入 / 历史数据补一条回归测试。
 
-### 145. （FE-I）`findByRole('complementary')` 同时命中侧边栏和订单页信息栏，测试等到超时
-
-- **现象**：路由级测试 4 s 超时，报错里打印出整棵 DOM。
-- **根因**：AppShell 的侧边栏也是 `<aside>`（complementary）。`findBy*` 遇到多个匹配会一直重试（同 #71）。
-- **修复**：按名称查询：`findByRole('complementary', { name: '订单信息' })`。
-- **规则**：整页渲染时 landmark 角色（complementary、navigation、region）通常不止一个，查询时一律带 `name`。
-
 ### 146. （FE-I 观察）HeroUI 纵向 `RadioGroup` 给每个 radio 加 `mt-4`，网格布局的行距变成列距的三倍
 
 - **现象**：订单页支付方式网格（`grid gap-2`）的行距约 24 px，列距 8 px。
 - **根因**：HeroUI 的 `.radio-group[data-orientation=vertical] [data-slot=radio] { margin-top: 1rem }`（components 层）。把 RadioGroup 改成网格时没有看计算样式。
 - **修复**：`PaymentPicker` 的每个 `Radio` 加 `mt-0`（utilities 层优先）；新的图标网格用 `orientation="horizontal"`，再用工具类覆盖成纵向布局。
 - **规则**：把 HeroUI 集合组件（RadioGroup、CheckboxGroup 等）改成自定义布局时，先查它按 `data-orientation` 等属性附加的间距（同 #74、#129）。
-
-### 147. （FE-P2 设计打磨二）开工第一条 grep 又因为 zsh 未加引号的 `--include=*.tsx` 整条没执行（重犯 #8 / #64 / #94）
-
-- **现象**：`grep -rn "Tabs\.\|ToggleButtonGroup" src --include=*.tsx --include=*.ts` 直接报 `no matches found: --include=*.tsx`，什么都没搜。
-- **根因**：zsh 先把 `*.tsx` 当文件名 glob 展开，匹配不到就中止整条命令；读过错题本仍凭手感敲了命令。
-- **修复**：改成不带 `--include` 的 `grep -rln … src`，或给模式加引号 `--include='*.tsx'`。
-- **规则**：在 zsh 里任何含 `*` 的参数一律加引号；第四次犯，写命令前先扫一眼有没有裸 `*`。
-
-### 148. （FE-P2）Python 替换脚本的锚点是另一个锚点的子串，断言在写到一半时失败
-
-- **现象**：给 `theme.css` 浅色 / 深色三处加 token，第三个锚点 `"  --segment-track: var(--fill-secondary);\n"` 的 `count` 为 2，断言失败；同一脚本里前面对 `utilities.css` 的写入已经落盘，后面的 `sed` 也照常执行，改动只完成了一半。
-- **根因**：2 空格缩进的锚点是 4 空格缩进那一行的子串（同 #88 / #134 的“锚点不唯一”）；脚本按文件顺序“改一个写一个”。
-- **修复**：锚点带上前导换行（`"\n  --x…"`）后重跑主题部分，`git diff` 核对三处各一次。
-  同一轮里又犯了一次：把 token 和工具类从 `theme.css`/`utilities.css` 挪到 `app.css` 时，脚本先写了 `utilities.css`（删掉工具类），再因 `theme.css` 的锚点（prettier 已把阴影值合成一行）断言失败——工具类就这样“消失”了。改成：所有锚点用正则先校验，片段放进独立文件，全部校验通过后才一次写盘。
-- **规则**：多文件替换脚本先在内存里完成并校验全部锚点，最后统一写盘；缩进不同的同名行要用 `\n` + 缩进做锚点。
 
 ### 149. （FE-P2）React Aria `Tab` 永远带 `aria-controls`，没有面板的“筛选标签”会指向不存在的 id
 
@@ -1117,13 +962,6 @@ worktree 守卫拒绝复合命令 203 / 236 / 241。
 - **修复**：`useOptimisticValue`：选中后立即显示新值，直到 `value` 变化（或 2 s 超时回滚）；渲染期用“记住上一次 props”的写法清掉过期状态。订阅配置切换（可能先弹“未保存更改”确认、且只渲染当前配置的面板）用 `optimistic={false}` 关掉。
 - **规则**：由路由 search 驱动的选择控件要做乐观显示；但父组件可能拒绝 / 需要确认，或面板只按已提交的值渲染时，乐观显示会造成“选中 A、显示空面板”，必须能关掉。
 
-### 151. （FE-P2）puppeteer 手机仿真下的整页截图会把 HeroUI 按钮画成空白块，差点当成暗色模式文字不可见
-
-- **现象**：`fullPage: true` + `isMobile` 的截图里，订单卡片的“查看”、订单详情的“返回仪表盘”、安全页的“修改密码”都是空白灰块或干脆不见；`getComputedStyle` 显示颜色、透明度、尺寸都正常，浏览器面板里也显示正常。
-- **根因**：截图工具的问题，不是页面问题：同一页面只截视口、或在面板里看都正常。（推测：整页截图在手机仿真下临时拉高视口重新布局，带过渡的合成层没有重新栅格化。）
-- **修复**：手机截图改为只截视口（`fullPage: false`）并在面板里复核；判断“有没有渲染”一律以 DOM / computed style 为准（同 #79）。
-- **规则**：截图里出现“元素消失 / 空白块”，先用 `getBoundingClientRect` + computed style 和真实浏览器复核，再决定要不要改代码。
-
 ### 152. （FE-P2）jsdom 里禁用的 `<button>` 的 `tabIndex` 是 0，“只有一个 tab stop”的断言把禁用项也算了进去
 
 - **现象**：分段控件测试断言 `tabIndex === 0` 的 radio 只有一个，实际得到 `['Apple', 'Plum']`（Plum 是禁用项）。
@@ -1138,15 +976,6 @@ worktree 守卫拒绝复合命令 203 / 236 / 241。
 - **修复**：用现成的 `urlOfCall(call)?.searchParams.get('status')`（`features/shop/testing.ts`）。
 - **规则**：断言请求参数时解析成 `URL` 再比较具体参数，不要拼字符串 `includes`。
 
-### 154. （W6 文档）`grep -rn … --include=*.go` 又没加引号，zsh 报 `no matches found`（重犯 #8 / #64 / #94 / #147）
-
-- **现象**：核对缓存用法时，一条管道里最后一个 `grep -rn 'Cache\.\(Set\|…\)' internal --include=*.go` 整条没执行，只输出
-  `(eval):1: no matches found: --include=*.go`。
-- **根因**：zsh 先展开未加引号的 `*.go`，当前目录没有匹配文件就直接报错，grep 根本没跑；前面几条命令的输出让人以为整批都成功了。
-- **修复**：改成 `--include='*.go'` 重跑，结果与前一次不同（多出 `notify/telegram` 与 `subscription/guard` 两处缓存）。
-  同一轮里又写了一次 `ls .markdownlint*`（同样报错，好在紧接着用 `find` 查了一遍）。
-- **规则**：命令里凡是 `*`、`?`、`[` 一律加引号；批量命令里任何一行出现 `no matches found` 都要单独重跑那一条，不要按其余输出下结论。
-
 ### 155. （W6 文档）跑 README 截图脚本时，它下的“待支付订单”被当场完成，演示账号的套餐和余额被改掉
 
 - **现象**：对共享的本地演示实例跑 `web/scripts/screenshots.mjs`，脚本为订单页下的“待支付订单”实际是一笔 0 元的换套餐订单
@@ -1157,30 +986,28 @@ worktree 守卫拒绝复合命令 203 / 236 / 241。
 - **规则**：对共享实例跑有写操作的脚本前，先确认它会写什么、能否回滚；下单类脚本要选一个一定保持待支付的套餐 / 周期
   （或 `reset_traffic`），断言 `status === 0`，失败的清理步骤要打印出来而不是吞掉。
 
-### 156. （W6 文档）凭印象把 4 个 puppeteer 脚本都写成“用 `USER_EMAIL` 登录”
+### 156. （W6 文档）名字凭印象写：环境变量、文件路径、包名、路由、函数和测试 helper 按相似文件或约定类推
 
-- **现象**：`web/README.md` 初稿说 prerender / screenshots / ui-smoke / lh-login 都读 `USER_EMAIL` / `USER_PASSWORD`。
-- **根因**：按“同一类脚本”归类，没有逐个读头注释：prerender 不登录，`lh-login.cjs` 读的是 `LH_USER` / `LH_PASSWORD`。
-- **修复**：逐个读脚本头注释与 `process.env` 用法后改正。
-- **规则**：写脚本、命令或环境变量说明前，逐个 `grep -n 'process.env' <file>` / 读头注释，不按相似文件类推。
+- **现象**：`web/README.md` 初稿说 prerender / screenshots / ui-smoke / lh-login 都读 `USER_EMAIL` / `USER_PASSWORD`，实际 prerender 不登录，`lh-login.cjs` 读的是 `LH_USER` / `LH_PASSWORD`。之后同类错误反复出现：
+  - 给子代理的简报写 `docs/SECURITY.md`（实际在仓库根目录 `SECURITY.md`）、“订阅配置校验在 `engine/profiles.go`”（实际在 `rulesets/validate.go`），三个子代理各自花时间核对后才改对地方；
+  - 在 `internal/importer/xboard/` 下新建测试文件写了 `package xboard`，`go test` 报 "found packages xboardimport and xboard"；
+  - 样本脚本把登录路由写成 `/api/v1/passport/auth/login`，实际是 `/api/v1/passport/login`（#166 的回归测试也写错过同一个路由）；
+  - 审计时去读不存在的 `service/user/auth.go`、`internal/app/traffic/expr.go`、`internal/model/user_test.go`，`&&` 后面的搜索也没运行；patch 因误以为 import 是分组形式、带了多余的空行上下文而被拒；新测试引用了不存在的 helper `accTime` 和方法 `User.Available`（实际是 `IsAvailable`），编译失败；
+  - 把传递依赖 `@lhci/utils` 当成根 `node_modules` 下的直接依赖去找，搜索失败。
+- **根因**：按“同一类文件”、目录名、命名约定或记忆推断名字，没有逐个 `ls` / `grep` / 读头注释确认。
+- **修复**：逐个读脚本头注释与 `process.env` 用法后改正；子代理以 `ls` 与代码为准；包名改成 `package xboardimport`；路由从 `routes.go` 复制；重新读取真实文件，修正 patch 和测试标识符；用 `createRequire` 从 LHCI 解析依赖路径。
+- **规则**：写进文档、简报、代码、测试或 patch 的每个名字（文件路径、包名、路由、函数/方法/helper、环境变量、依赖路径）都先到源头查一次：`ls`、`rg --files`、`rg -n`、`head -1` 同目录的任一文件、`grep -n 'process.env' <file>`、`routes.go`，不按相似文件或约定类推。patch 前重新读取要改的原文，失败就重取原片段，不假定部分成功；测试草稿先自检所有新标识符再编译；pnpm 的传递依赖从调用方解析。
 
-### 157. （W6 文档）替换脚本的锚点凭记忆抄写，一个字不同（“换上” / “换成”）导致替换失败
-
-- **现象**：改 `docs/USER_GUIDE.md` 时一条 Python 替换报“锚点未找到”，整批替换中止。
-- **根因**：锚点句子是凭记忆写的，与文件里的原文差一个字。
-- **修复**：用 `grep -n` / `sed -n` 从文件里复制原句作为锚点后重跑。
-- **规则**：替换锚点一律从文件当前内容复制（同 #88 / #134 / #148）；替换脚本先断言每个锚点恰好出现一次再写文件。
-
-### 158. （W6 文档）代码里已修好的“已知缺陷”在三份文档里继续存在，另有两处文档自相矛盾
+### 158. （W6 文档）修了缺陷或改了用户可见行为，没搜全部文档：已修好的“已知缺陷”、通知收件人、导入规则和界面名称在其他文档里继续过时
 
 - **现象**：后端评审（`66bbf76`）已让限流、5xx、panic 日志都改用路由模板（`httpx.LogPath`），并把 `passkeys`、`user_mfa`
   加进导入器的清空表；但 `docs/ARCHITECTURE.md`、`SECURITY.md` 仍写“已知限制：限流时 token 会进日志”，`docs/IMPORT_XBOARD.md`
   §3.4 一边把 `passkeys`、`user_mfa` 列进表，一边写“不在表里（tracked as a code bug）”；`SECURITY.md` 还说 CSP 不放行验证码，
   而 `static.CSPFor` 早已按启用的服务放行。`docs/API.md` 的设置表说 `server_token: null` 立即重新生成，下面的注释又说 `null`
-  会清空 token。
-- **根因**：修缺陷的提交只改了代码和少数文档，没有全文搜索记录过该缺陷的其他文档；各功能分支各自更新自己的章节，跨分支的说法没人对齐。
-- **修复**：按代码逐条改正（`settings.SetContext` 对生成型密钥的 `null` 会重新生成，`""` 才是清空），删掉过期的“已知限制”。
-- **规则**：修复任何写进文档的“已知缺陷 / Known gap / 已知限制 / code bug”时，`grep -rn` 全部 `*.md` 找出每一处一并更新；
+  会清空 token。拆分中英文档时，翻译 agent 逐句对照代码与 i18n 又发现 5 处：README、SECURITY、管理员指南 §7、CHANGELOG 1.0.0 都写“从 Xboard 导入保留 `server_token`”，但不足 16 个字符的 token 不导入，沿用 ggboard 生成的；管理员指南 §10 仍称泄露处理选项为“仅通知管理员”（界面标签在 #160 已改）；用户指南 §9 说泄露提醒“只发邮件”，管理员指南 §9.4 与 SECURITY 也漏了 #160 起经 Telegram 发给已绑定用户的通知；群发邮件的内容提示写“支持 Markdown”，后端其实按纯文本转义后插入 `notify` 模板；节点页与导入报告里的设置入口写成“节点通信 / Node communication”“Admin → Settings → Server”，实际分组叫“节点通讯 / Node connection”。旧文档的英文摘要也各自过时（如邮件模板写“六个”，实为七个）。
+- **根因**：修缺陷、改用户可见行为（泄露通知的收件人与标签、短 token 拒绝导入）的提交只改了代码、界面和就近的契约文档，没有全文搜索描述同一行为的其他文档与文案；各功能分支各自更新自己的章节，跨分支的说法没人对齐。
+- **修复**：按代码逐条改正（`settings.SetContext` 对生成型密钥的 `null` 会重新生成，`""` 才是清空），删掉过期的“已知限制”；两种语言的 README、SECURITY、管理员指南、用户指南、CHANGELOG 1.0.0 改为与代码一致，并改正 `admin-users:mail.contentHint`、`admin-nodes:nodes.integration.settingsLink`、`importer/xboard/report.go` 与 `IMPORT_XBOARD.md` §7 的设置路径。
+- **规则**：修复任何写进文档的“已知缺陷 / Known gap / 已知限制 / code bug”，或改变用户可见行为（谁收到通知、什么会被导入、界面标签）时，用关键词、设置键、事件名和标签原文 `grep -rn` 全部 `*.md` 与 `web/src/i18n/*/*.json`，找出每一处一并更新，中英两版在同一个提交里改；文档里写界面名称前，先到 i18n 词典核对原文。
   文档负责人每轮先搜这些关键词逐条复核。
 
 ### 159. （W6 文档）把“装了依赖”当成“用了依赖”：README 差点写成用了 TanStack Virtual
@@ -1204,40 +1031,33 @@ worktree 守卫拒绝复合命令 203 / 236 / 241。
 - **修复**：简报只给文件路径、指纹和"修法方向"，让子代理自己读原件。
 - **规则**：转交审计/漏洞材料时传路径与指纹，不复述利用细节；需要自己判断时只看标题、位置和修复方向。
 
-### 162. （安全审计修复·集成）简报里的文件路径凭记忆写，两处与仓库不符
+### 163. （安全审计修复·集成）管道吞掉了退出码：zsh 里 `${PIPESTATUS[0]}` 是空串，`go test … | tail` 的 exit 0 其实是 `tail` 的
 
-- **现象**：简报写的 `docs/SECURITY.md` 实际在仓库根目录 `SECURITY.md`；"订阅配置校验在 `engine/profiles.go`" 实际在 `rulesets/validate.go`。三个子代理各自花时间核对后才改对地方。
-- **根因**：按目录结构的印象写路径，没有 `ls` / `grep -rn` 确认。
-- **修复**：子代理以 `ls` 与代码为准；集成者记录。
-- **规则**：写给子代理的每条路径都先 `ls` 或 `grep -n` 一次（同 #156 / #157 的"锚点从文件里复制"）。
+- **现象**：后台脚本 `make test 2>&1 | grep -v '^ok '; echo "exit: ${PIPESTATUS[0]}"` 打印 `exit:` 为空，无法从日志判断测试是否通过。后来发版前在后台跑 `go test ./... -race -count=1 2>&1 | tail -60`，完成通知是 exit code 0，就在进度里写了“Go 全量测试（含 race）已通过”；下一步读输出才看到几十个 `[build failed]`，以及 `no space left on device`、`database or disk is full`。
+- **根因**：`PIPESTATUS` 是 bash 的变量，zsh 里叫 `pipestatus`（小写）；管道的退出码是最后一个命令（`tail`）的，不是 `go test` 的。没读输出，就把通知里的退出码当成了结论。那次的失败本身是 `/tmp`（内存盘）被其他项目的会话占到 95%，Go 的编译临时目录和 `t.TempDir()` 都落在那里。
+- **修复**：先 `make test > log; echo "exit: $?"` 再过滤；当即更正汇报，把 `TMPDIR` 指到真实磁盘上的目录重跑，输出重定向到文件，`$?` 紧跟在命令后面写进同一个文件，再核对 `ok` 的包数和有没有 `FAIL`（其他会话在 `/tmp` 下的文件没有动）。
+- **规则**：要汇报“通过”的命令不接管道：输出重定向到文件，退出码紧跟着用 `$?` 取（zsh 里确实需要管道时用 `pipestatus`），先读结果再汇报；后台任务通知里的退出码只代表整条命令行最后一个进程。这台机器的 `/tmp` 是多个会话共用的内存盘，跑全量构建或测试前先看 `df -h /tmp`，不够就把 `TMPDIR` 指到磁盘。
 
-### 163. （安全审计修复·集成）zsh 里用 `${PIPESTATUS[0]}` 取管道里 `make test` 的退出码，得到空串
+### 164. （安全审计修复·B）变异检查直接改写已跟踪文件：共享 worktree 里会影响别人，恢复走错路径或排在挂住的命令后面，被测文件停在变异状态
 
-- **现象**：后台脚本 `make test 2>&1 | grep -v '^ok '; echo "exit: ${PIPESTATUS[0]}"` 打印 `exit:` 为空，无法从日志判断测试是否通过。
-- **根因**：`PIPESTATUS` 是 bash 的变量，zsh 里叫 `pipestatus`（小写）。
-- **修复**：改为先 `make test > log; echo "exit: $?"` 再过滤，或用 `pipestatus`。
-- **规则**：退出码要在命令后直接 `$?` 取，不要经过管道；需要管道时在 zsh 用 `pipestatus`。
+- **现象**：为验证新测试能抓到旧行为，在 7 个子代理共用的 worktree 里把 `internal/mail/queue.go` 覆盖成 `git show HEAD:` 的版本跑测试；一个测试在 cleanup 里挂住，旧文件在共享 worktree 里停留了约 2 分钟，脚本末尾的 `cp` 还原也会覆盖这期间别人对该文件的改动。子代理 A 也用 `cp 备份 → sed → cp 还原` 碰过共享文件 `user.go` / `handlers.go`（事后 `git diff` 确认无破坏）。后来又两次让被测文件留在变异状态：备份命令写成 `cp A $TMPDIR/x || cp A <scratch>/x`，第一个 `cp` 成功，恢复时却从 scratch 路径拷回，报 “No such file or directory”，`git diff` 显示 `plan.go` 仍少一行；把 `busy.CompareAndSwap` 改成恒真后测试挂住（见 #165），命令 300 s 超时被移到后台，排在同一条命令后面的恢复 `cp` 一直没执行。
+- **根因**：把多人共用的检出当成私有检出；备份和恢复各写了一遍路径，备份还用 `||` 给了两个候选位置；恢复命令排在可能挂住的命令后面，也没有确认成功就继续。
+- **修复**：立刻手动还原、停掉后台任务（`TaskStop`），从真正的备份拷回后用 `git diff --quiet` / `cmp` 核对；之后的变异测试改用 `go test -overlay <json>`（只在构建时替换文件）并加 `-timeout`。
+- **规则**：变异检查优先用 `go test -overlay`，共享 worktree 里绝不为了验证而改写已跟踪文件。不得不改文件时：备份路径只写一次（放进变量，指向 scratch 目录）；`go test` 加 `-timeout 90s`；恢复文件单独一条命令执行，不排在可能挂住的命令后面；恢复后必须用 `git diff`（或与备份 `cmp`）确认已还原，再做下一步。
 
-### 164. （安全审计修复·B）在 7 个子代理共用的 worktree 里，为做变异测试把 `queue.go` 整文件换回 HEAD 版本
+### 165. （安全审计修复·B）阻塞到测试放行的假服务：断言失败后没人放行，cleanup 卡在 `Stop` / `Server.Close` 上
 
-- **现象**：为验证新测试能抓到旧行为，把 `internal/mail/queue.go` 覆盖成 `git show HEAD:` 的版本跑测试；一个测试在 cleanup 里挂住，旧文件在共享 worktree 里停留了约 2 分钟，脚本末尾的 `cp` 还原也会覆盖这期间别人对该文件的改动。子代理 A 也用 `cp 备份 → sed → cp 还原` 碰过共享文件 `user.go` / `handlers.go`（事后 `git diff` 确认无破坏）。
-- **根因**：把多人共用的检出当成私有检出。
-- **修复**：立刻手动还原、停掉后台任务；之后的变异测试全部改用 `go test -overlay <json>`（只在构建时替换文件）并加 `-timeout`。
-- **规则**：共享 worktree 里绝不为了验证而改写已跟踪文件；变异测试用 `-overlay`，还原后立刻 `git diff` 核对。
+- **现象**：用阻塞的假 mailer 的 `TestAuditAnonymousHighWater` 在旧代码上没有失败，而是挂住。后来 `TestUpdateGuards` 的变异检查（去掉并发守卫）同样挂了 5 分钟。
+- **根因**：假 mailer 一直阻塞，`t.Cleanup` 里的 `Stop` 等不到 worker。假镜像的下载处理函数阻塞在测试自己的 `gate` 上，正常路径里由测试中途 `close(gate)`；变异后第二个 `Begin` 成功、`t.Fatalf` 提前返回，`close(gate)` 没执行，cleanup 里的 `httptest.Server.Close` 等处理函数返回，永远等不到。另外“忙时调用 `Update`”是同步下载，守卫缺失时也会一直阻塞。
+- **修复**：给假 mailer 一个幂等的 `open()`，cleanup 先放行再 `Stop`；`mirror.hold(t)` 用 `sync.Once` 包装释放函数并注册 `t.Cleanup`（注册顺序保证它先于 `Server.Close` 执行），admin 的同类测试用同样的写法；忙时的 `Update` 带 2 s 超时的 context。再次变异检查在 1 s 内失败（`second Begin = <nil>`）。
+- **规则**：测试里任何“阻塞到测试放行”的假服务（假 mailer、假服务端），放行都要同时挂在 `t.Cleanup` 上，并保证它在停队列 / `Server.Close` 之前执行（`t.Cleanup` 后注册的先执行）；可能阻塞的被测调用一律带超时。
 
-### 165. （安全审计修复·B）用阻塞的假 mailer 的测试，断言失败时 cleanup 卡在 `Stop` 上
+### 166. （安全审计修复·C）回归测试在有漏洞的代码上也不失败：请求头改变了代码路径、夹具打不中漏洞、输入走进碰巧正确的回退分支
 
-- **现象**：`TestAuditAnonymousHighWater` 在旧代码上没有失败而是挂住。
-- **根因**：假 mailer 一直阻塞，`t.Cleanup` 里的 `Stop` 等不到 worker。
-- **修复**：给假 mailer 一个幂等的 `open()`，cleanup 先放行再 `Stop`。
-- **规则**：用阻塞 fake 的测试，必须在 cleanup 里先释放 fake 再停队列。
-
-### 166. （安全审计修复·C）漏洞回归测试带了会改变代码路径的请求头，复现不出报告里的原始输出
-
-- **现象**：开放重定向测试每个请求都带 `X-Forwarded-Prefix`，改回旧逻辑后 `Location` 是 `/evilexample/healthz`，看不到报告里的 `//evil.example/../healthz`。另有一个 POST 用例写成不存在的 `/passport/auth/login`，在旧代码上也不失败。
-- **根因**：gin 在有该头时会清洗前缀，走另一条路径；路由凭记忆写。
-- **修复**：带头与不带头各测一遍；路由从 `routes.go` 复制。
-- **规则**：漏洞回归测试先在旧代码上复现出报告里的原始输出；每个用例都要在改回旧逻辑时失败，失败不了就是没测到点上。
+- **现象**：开放重定向测试每个请求都带 `X-Forwarded-Prefix`，改回旧逻辑后 `Location` 是 `/evilexample/healthz`，看不到报告里的 `//evil.example/../healthz`；另有一个 POST 用例写成不存在的 `/passport/auth/login`，在旧代码上也不失败。后来又两次：核查 Xboard 数字 token 漏洞（JSON body 里的数字与 CHAR 列比较，MySQL 把列值转成数字）时，`token_type_test.go` 和手工探针都用 `44155` + `0123…` 作夹具，MySQL 8.4 上裸 SQL `token = 44155` 返回 0 行，这份夹具换到有漏洞的代码上同样不会命中，当时看到的 403 不能证明安全，测试本身又跑在不做这种转换的 SQLite 上，差点据此下结论；变异测试里去掉 `-` → `+` 替换后 13 个用例全过，`url-safe` 用例没起作用。
+- **根因**：gin 在有该头时会清洗前缀，走另一条路径；路由凭记忆写。MySQL 转换时读完整的数字前缀，`441550123…a` 转成 `441550123…`，不等于 44155（“以 44155 开头”不准确，要求数字到此为止，后面也不能是 `e`，否则按指数解析）。令牌未过期时，解码失败走“读不到过期时间就保留令牌”的分支，结果碰巧正确，用例只验证了 live token。三次都是只看到了“通过”，没有先证明同样的输入能打穿有漏洞的实现。
+- **修复**：带头与不带头各测一遍；路由从 `routes.go` 复制。token 夹具改成 `44155abc…`，用一次性 MySQL 8.4 容器对比：scratch 副本里按旧 Xboard 写的有漏洞版本（读 body、`any` 直传 `Where`）对 `{"token":44155}`、`{"token":0}` 返回 200，当前代码全部 403，完整 token 对照两边都是 200；结论是 ggboard 不受影响（只从 query/path 取 string、`validToken`、`FindByToken` 精确比较），生产代码没有改；SQLite 上真正能抓回归的是“body 里的完整 token 被忽略”这一条，已写进用例注释。`url-safe` 夹具改成已过期的令牌，并断言它确实含 `-`、`_` 且无填充，6 个变异全部被抓到。
+- **规则**：安全回归用例要有反事实：先在旧代码 / 有漏洞的实现上复现出报告里的原始输出，每个用例都要在改回旧逻辑时失败，失败不了就是没测到点上，不能用通过的结果下结论；正向对照（裸 SQL 能命中）没成立时，后面的探针结果全部作废。被测逻辑失败时会回退到“看起来正确”的结果的，用例要选回退结果和正确结果不同的输入。依赖数据库行为的漏洞要在对应数据库上验证，SQLite 通过不代表 MySQL 安全。
 
 ### 167. （安全审计修复·C）为"改回旧逻辑"用近似实现代替已删除的函数，得到误导性的结果
 
@@ -1246,26 +1066,12 @@ worktree 守卫拒绝复合命令 203 / 236 / 241。
 - **修复**：从 `git show HEAD:<file>` 取原函数。
 - **规则**：还原旧行为一律用 `git show HEAD:<file>`，不要手写近似版本。
 
-### 168. （安全审计修复·D）往 markdown 表格后追加段落时锚点不是表格最后一行，把表格拆成两半
-
-- **现象**：`docs/IMPORT_XBOARD.md` §4.8 的说明段插在表格中间。
-- **根因**：凭印象认为 `limit_periods` 是表格最后一行。
-- **修复**：`git diff docs` 时发现，移到真正的最后一行之后。
-- **规则**：表格后追加内容以"表格最后一行 + 空行"为锚点，写完 `sed -n` 看整节确认表格连续。
-
 ### 169. （安全审计修复·F）golangci-lint `nilerr`：在包含 `err != nil` 的条件里返回 nil error
 
 - **现象**：btcpay 的"确认收到但不计为支付"分支写成 `if err != nil || … { return nil, ack, nil }`，被 `nilerr` 拦下。
 - **根因**：故意把非 nil 的错误转成非错误结果，却放在测试 `err` 的条件里。
 - **修复**：先单独处理错误（`if err != nil { cents = 0 }`），再判断取值。
 - **规则**：错误有意变成非错误结果时单独一个块处理；提交前对改过的包跑 `golangci-lint`。
-
-### 170. （安全审计修复·A）在已有目录新建测试文件时按目录名猜包名
-
-- **现象**：`internal/importer/xboard/` 下新文件写了 `package xboard`，`go test` 报 "found packages xboardimport and xboard"。
-- **根因**：目录名与包名不同（`xboardimport`）。
-- **修复**：改成 `package xboardimport`。
-- **规则**：新建 `.go` 文件前先 `head -1` 同目录任一文件确认包名。
 
 ### 171. （安全审计修复·E）测试里丢掉 `syntax.Parse` 的错误，nil 指针 panic；并凭记忆描述标准库内部行为
 
@@ -1274,17 +1080,12 @@ worktree 守卫拒绝复合命令 203 / 236 / 241。
 - **修复**：换成乘积 ≤ 1000 的表达式并检查 err；下界改为 1，并加一个与完整编译对比判定的测试。
 - **规则**：测试不丢弃解析/编译错误；把标准库内部行为写进算法前提前先读 GOROOT 源码，并配对比测试。
 
-### 172. （安全审计修复·各子代理）zsh 未加引号的 glob 再次报 `no matches found`（重犯 #8 / #64 / #94 / #147 / #154）
+### 173. （安全审计修复·G 前端）BSD grep 重复次数上限、TanStack 错误类型断言、combobox 弹层把其余输入框对查询隐藏
 
-- **现象**：`cat .markdownlint*` 报错；这次无害，因为前一条 `find` 已经回答了问题。
-- **规则**：命令里凡是 `*`、`?`、`[` 一律加引号；第六次犯，写命令前先扫一眼。
-
-### 173. （安全审计修复·G 前端）zsh 把 `echo ======` 当命令（重犯 #11）、BSD grep 重复次数上限、TanStack 错误类型断言
-
-- **现象**：`echo =====` 整条命令报 `===== not found`；`grep -o ".\{0,1500\}key"` 报 `maximum repetition exceeds 255` 什么都没输出；`toMatchObject({ name: 'CancelledError' })` 失败；`findByLabelText('分类')` 同时命中输入框和下拉按钮（重犯 #138），在 combobox 里输入后其他输入框按 role 查不到。
-- **根因**：zsh 对以 `=` 开头的词做路径展开；macOS grep 限制 `\{m,n\}` ≤ 255；`CancelledError.name` 不是可匹配的自有属性；React Aria 打开建议弹层后把对话框其余部分对查询隐藏。
-- **修复**：分隔线加引号；大段上下文用 `python3 -I` 切片或 `grep -n` 定位后 `sed -n`；用库导出的 `isCancelledError`；按 `getByRole('combobox', { name })` 查询，combobox 最后填并 `user.tab()` 离开。
-- **规则**：分隔线写 `echo '-----'`；判断 TanStack 错误类型一律用库的类型守卫；表单测试先填普通字段，combobox 最后填并 Tab 离开。
+- **现象**：`grep -o ".\{0,1500\}key"` 报 `maximum repetition exceeds 255` 什么都没输出；`toMatchObject({ name: 'CancelledError' })` 失败；在 combobox 里输入后其他输入框按 role 查不到。
+- **根因**：macOS grep 限制 `\{m,n\}` ≤ 255；`CancelledError.name` 不是可匹配的自有属性；React Aria 打开建议弹层后把对话框其余部分对查询隐藏。
+- **修复**：大段上下文用 `python3 -I` 切片或 `grep -n` 定位后 `sed -n`；用库导出的 `isCancelledError`；combobox 最后填并 `user.tab()` 离开。
+- **规则**：判断 TanStack 错误类型一律用库的类型守卫；表单测试先填普通字段，combobox 最后填并 Tab 离开。
 
 ### 174. （FE-A 页面对齐）页面之间切换时大标题左右跳 7.5 px：居中的 `max-w-page` 列遇到“只有长页面才有”的经典滚动条
 
@@ -1320,15 +1121,14 @@ worktree 守卫拒绝复合命令 203 / 236 / 241。
 - **修复**：前台调用一律加 `</dev/null`。
 - **规则**：在代理环境里用 `script` 伪造 TTY 时写 `script -q out cmd </dev/null`；抓完先 `grep -c $'\x1b' 样本` 确认确实带颜色。
 
-### 177. （终端美化）测试与样本脚本里的三个想当然：直接调 `Handle` 绕过级别、路由凭记忆（重犯 #166）、plain 模式带样式
+### 177. （终端美化）测试与样本脚本里的两个想当然：直接调 `Handle` 绕过级别、plain 模式带样式
 
 - **现象**：(1) 日志测试用 `l.Handler().Handle(ctx, rec)` 写固定时间的记录，info 级别下 DEBUG 记录也被输出，断言失败；
-  (2) 样本脚本把登录路由写成 `/api/v1/passport/auth/login`，实际是 `/api/v1/passport/login`；
-  (3) `console.Printer.Table` 初版在 plain 模式也套 faint 样式，管道输出里出现 ANSI 码（单测拦下）。
-- **根因**：(1) 级别过滤发生在 `Logger` 调 `Enabled` 时，直接调 `Handle` 绕过了它；(2) 路由没有 grep；
-  (3) plain 模式直接写原始 writer，任何样式都会原样落盘。
-- **修复**：测试助手先查 `Enabled`；路由从 `routes.go` 复制；Table 在非 pretty 时用无样式与 ASCII 规则线。
-- **规则**：手工构造 `slog.Record` 调 `Handle` 前先查 `Enabled`；路由一律 grep；新的输出函数对 plain / pretty / color
+  (2) `console.Printer.Table` 初版在 plain 模式也套 faint 样式，管道输出里出现 ANSI 码（单测拦下）。
+- **根因**：(1) 级别过滤发生在 `Logger` 调 `Enabled` 时，直接调 `Handle` 绕过了它；
+  (2) plain 模式直接写原始 writer，任何样式都会原样落盘。
+- **修复**：测试助手先查 `Enabled`；Table 在非 pretty 时用无样式与 ASCII 规则线。
+- **规则**：手工构造 `slog.Record` 调 `Handle` 前先查 `Enabled`；新的输出函数对 plain / pretty / color
   三种样式各断言一次“有无 ESC”。
 
 ### 178. （终端美化·选库）终端库的三个坑：tint 彩色模式把 `\x1b` 文本还原成 ESC、colorprofile 的 NO_COLOR 不合规范、lipgloss v2 包初始化即探测终端
@@ -1354,28 +1154,25 @@ worktree 守卫拒绝复合命令 203 / 236 / 241。
   pnpm 构建）和 Go 编译阶段没有 `--platform=$BUILDPLATFORM`，`--platform linux/arm64` 会让它们在 QEMU 里跑（Chromium 很慢且易崩），
   前端还要按平台各构建一遍；(2) `metadata-action` 的 `latest=auto` 由“第一个启用的 tag 条目”决定，调换 `tags:` 的行序就会丢掉 `latest`；
   (3) `labels:` 与 `annotations:` 是两个独立输入，只覆盖 labels 时 index 上的 `version`、`licenses` 仍是默认值，而 GHCR 页面读的是 index 注解；
-  (4) 默认的 `licenses` 来自 GitHub API，是已弃用的 SPDX 标识 `GPL-3.0`；(5) 测试脚本里 `for c in "tag v1"; do set -- $c` 在 zsh 里不分词，
-  所有用例读到的都是整串；`echo "====="` 开头的 `=` 被 zsh 当成命令展开。
-- **根因**：Dockerfile 只在单架构下验证过；(2)(3)(4) 的行为只写在 action 源码里；(5) 是 zsh 与 bash 的差异。
+  (4) 默认的 `licenses` 来自 GitHub API，是已弃用的 SPDX 标识 `GPL-3.0`。
+- **根因**：Dockerfile 只在单架构下验证过；(2)(3)(4) 的行为只写在 action 源码里。
 - **修复**：两个编译阶段加 `--platform=$BUILDPLATFORM`，Go 用 `TARGETOS/TARGETARCH` 交叉编译，工作流因此不装 QEMU；`latest` 改成显式的
   `type=raw,value=latest,enable=…` + `flavor: latest=false`；同一份 OCI 元数据同时传给 `labels:` 与 `annotations:`，许可证显式写 `GPL-3.0-only`；
   构建后回读 registry，校验平台、注解、标签、每个 tag 的 digest 和二进制报告的版本。用本地 registry + `docker buildx build` 跑通了冷构建、
   只改 `VERSION` 后的缓存命中（前端和 `go mod download` 全部 CACHED）以及 dry run。
 - **规则**：出多架构镜像前，逐个检查 Dockerfile 里的 `RUN` 会不会跑在目标架构上，能固定在 `$BUILDPLATFORM` 的都固定；改 `tags:`、`labels:`
-  这类 action 输入前先读 action 源码；shell 测试脚本写成 `#!/usr/bin/env bash` 文件再跑（见 8 / 64 / 94 / 147 / 154）。
+  这类 action 输入前先读 action 源码。
 
 ### 180. （部署）`.env.example` 的相对 SQLite 路径在容器里打不开；文档写的 compose 内容早已不是文件里的样子
 
 - **现象**：给预构建镜像写 Compose 引导时，按 README 的“`cp .env.example .env` 再 `up`”走一遍，实测在容器里会失败：`.env.example` 里
   `GGBOARD_DATABASE_DSN=./data/ggboard.db`，容器工作目录是 `/data`，路径变成 `/data/data/ggboard.db`，目录不存在，报
   `unable to open database file`。同时 `docs/DEPLOY.md` 还写着 compose 的 `environment:` 固定了 `GGBOARD_DATABASE_DRIVER` / `DSN`，
-  而 5a15bfc 已经把这两行删掉。另外在 zsh 里把命令存进字符串变量（`C="docker compose -f x.yml"; $C up`）会报 command not found。
+  而 5a15bfc 已经把这两行删掉。
 - **根因**：5a15bfc 只在 `.env.example` 加了一行注释“Docker 里要用 /data/ggboard.db”，值没改；改 compose 时没回头改文档；没有人按文档从头跑过一遍。
-  zsh 不会对未加引号的变量分词。
 - **修复**：`.env.example` 把 DSN 注释掉（留空时默认 `<data_dir>/ggboard.db`，容器里就是 `/data/ggboard.db`，源码运行是 `./data/ggboard.db`），
   并解释相对路径的坑；DEPLOY.md 对齐实际的 compose 文件；用本地构建的镜像实际 `up -d`，确认启动摘要里 `Database sqlite · /data/ggboard.db`。
-- **规则**：改部署文件后，把文档里的命令从头在干净目录里跑一遍；示例配置里的路径要在“它被使用的环境”里试过；命令存进变量用数组
-  （`C=(docker compose -f x.yml); "${C[@]}" up`）并写成 bash 脚本文件跑。
+- **规则**：改部署文件后，把文档里的命令从头在干净目录里跑一遍；示例配置里的路径要在“它被使用的环境”里试过。
 
 ### 181. （邮件模板·goldmark）以为 `util.Prioritized` 数字越大优先级越高，自定义代码块渲染器被默默覆盖
 
@@ -1391,23 +1188,11 @@ worktree 守卫拒绝复合命令 203 / 236 / 241。
 - **修复**：th / td 的样式常量不带结尾分号。
 - **规则**：给会被库改写的属性赋值前，先读该节点的渲染器源码。
 
-### 183. （邮件模板·测试）用子串 `"total"` 断言“列表没有 total 字段”，被名叫 `total` 的变量误伤
+### 183. （邮件模板·测试）用子串断言“不包含 X”，被无关内容误伤：名叫 `total` 的变量、把 X 当子串包含的其他夹具值
 
-- **现象**：`TestMailTemplatesListAndDefaults` 失败，响应里其实没有 total 字段，只是 remind_traffic 有个变量叫 `total`。
+- **现象**：`TestMailTemplatesListAndDefaults` 断言“列表没有 total 字段”失败，响应里其实没有 total 字段，只是 remind_traffic 有个变量叫 `total`。导入器测试里，夹具邮箱 `invitedbybanned@example.com` 子串命中 `banned@example.com`，让“日志不含封禁用户邮箱”的断言误报。
 - **修复**：断言响应以 `{"data":[` 开头且不含 `"total":`。
-- **规则**：断言 JSON 形状按结构或带冒号的键名判断，不用裸键名子串。
-
-### 184. （邮件模板·gofmt）往共享的行尾注释对齐块里追加一行，gofmt 会重排整个块（险些重犯 #47）
-
-- **现象**：在 `routes.go` 末尾加 `registerMailTemplates(g, a) // …` 后 `gofmt -d` 显示上面 15 行全部重新对齐，diff 不再是只追加。
-- **根因**：新行比旧行长，gofmt 按最长行重新对齐同一块的行尾注释。
-- **修复**：新行前空一行，自成一个对齐块，diff 只有 +2 行。
-- **规则**：往对齐块追加前先跑 `gofmt -d`；要保持只追加，用空行隔开。
-
-### 185. （邮件模板·zsh）未加引号的 glob 又报 `no matches found`（重犯 #8 / #64 / #94 / #147 / #154 / #172）
-
-- **现象**：`ls node_modules/.bin/markdownlint* .markdownlint*` 报错，同一条命令里前面的命令照常执行。
-- **规则**：命令里出现 `*` 就加引号，或改用 `find -name '…'`。
+- **规则**：断言 JSON 形状按结构或带冒号的键名判断，不用裸键名子串；给“不得出现 X”的断言准备夹具时，其他夹具值不能把 X 当子串包含进去。
 
 ### 186. （邮件模板·前端 i18n）用 `t()` 的返回值是否等于 key 来探测可选文案，DEV 下刷屏警告
 
@@ -1415,20 +1200,6 @@ worktree 守卫拒绝复合命令 203 / 236 / 241。
 - **根因**：照搬 SettingsPage 的 `optional()` 写法，但 `t()` 在 DEV 下对缺失 key 会 `console.warn`，而大多数“模板 × 变量”组合本来就没有专门文案。
 - **修复**：用显式集合列出有文案的变量和模板，集合外直接显示原名；加测试确认集合里每个 key 两种语言都能取到。
 - **规则**：不要用 `t()` 试探可能不存在的 key；可选文案要么在代码里列清单并配测试，要么让每个 key 都存在。新页面写完先看测试的 stderr。
-
-### 187. （邮件模板·契约）前端按旧契约给 `unknown` / `missing` 去掉了花括号，后端更新契约后发现会误导（重犯 #131）
-
-- **现象**：早期契约只说这些占位符会“列出”，前端把 `{{ code }}` 去括号显示成 `{{code}}`；后端随后把契约改成“按原样列出，近似写法也算未知”，用户就看不出自己多写了空格。
-- **根因**：契约留白处按直觉补全，开工后没再核对另一方正在修改的契约。
-- **修复**：原样显示，只给不带括号的名字补括号；测试和 mock 用契约给的形状。
-- **规则**：前后端并行时，交付前重读契约里自己负责的那一节（`git diff docs/API.md`）；展示服务端返回的“问题列表”一律原样显示。
-
-### 188. （邮件模板·浏览器）面板处于隐藏状态时，截图、对比度和动画状态都是假象（同 #79 / #151）
-
-- **现象**：整页截图上半部分空白、内容错位；axe 把侧边栏标成黑字配深色底；SaveBar 按钮 opacity 一直停在 0.4。集成时主会话也遇到同样的错位截图。
-- **根因**：`tabs_context` 显示面板是 hidden，后台页没有动画帧，CSS 过渡停在 `currentTime 0`。
-- **修复**：改用 `read_page` / `find` / `getComputedStyle` 和 DOM 查询判断；跑 axe 前 `document.getAnimations().forEach(a => a.finish())`。
-- **规则**：用浏览器验证前先 `tabs_context` 看面板是否显示；隐藏面板下不要相信截图，用 DOM 断言。
 
 ### 189. （邮件模板·lint）`scripts/` 下按 `src` 的习惯写了非空断言，被 `no-unnecessary-type-assertion` 拦下
 
@@ -1440,18 +1211,6 @@ worktree 守卫拒绝复合命令 203 / 236 / 241。
 - **根因**：Spinner 渲染的是没有 role 的 `<span>`。
 - **修复**：改成 `aria-hidden`，忙碌状态由容器的 `aria-busy` 表达。
 - **规则**：给 HeroUI 展示组件加 ARIA 属性前，先看它的 `.d.ts` 和实际渲染出的元素与 role。
-
-### 191. （工具·rtk）`rtk recall` 把整份 ESLint JSON 连源码一起打出来；长 `grep` 输出被截断（重犯 #9 / #91）
-
-- **现象**：想看 lint 细节时 recall 出带完整 `source` 字段的大段 JSON；`grep -n "^### " MISTAKES.md` 只显示前 23 条，其余变成 `+159 more`。
-- **规则**：看 lint 细节用 `npx eslint -f unix <file> | head`；读长文档用 Read 加 offset，或先 `grep … | cut -c1-60` 拿行号再读。
-
-### 192. （集成·进程）子代理用 `go run ./cmd/ggboard serve` 起的服务没有关，集成时占着 8080，新二进制起不来
-
-- **现象**：`preview_start` 报 8080 被占，`lsof` 发现一个跑了 55 分钟的 `go run … serve`，cwd 是本仓库，还打开着同一个 `data/ggboard.db`。
-- **根因**：简报没有要求子代理结束自己启动的进程；集成前也没有先查有没有遗留进程。
-- **修复**：`kill` 后等它优雅退出（排空 10 s）；拖着不退的再 `kill -9`（只限本地开发实例）。
-- **规则**：给子代理的简报写明“启动的服务、浏览器标签页、临时容器都要在汇报前关掉”；集成前先 `pgrep -fl ggboard` 和 `lsof -iTCP:8080`。
 
 ### 193. （集成·预览工具）`preview_start` 启动 Go 二进制后进程挂着不输出，也不监听端口
 
@@ -1465,11 +1224,6 @@ worktree 守卫拒绝复合命令 203 / 236 / 241。
 - **修复**：集成时在 `layout.ts` 加 `LEGACY_KEYS` 过滤，并给 `settings.test.tsx` 补“服务端仍返回的遗留键不出现在任何小节”的用例。
 - **规则**：契约里涉及“隐藏 / 过滤 / 兼容”的条目要写清楚由哪一端负责；并行开发的两份汇报都要逐条核对“需要对方知道的事”，有分歧就由集成者补代码和测试，而不是只改文档。
 
-### 195. （导入器 / 压测·zsh）两个代理同一天各自又犯一次未加引号的 glob（重犯 #8 / #64 / #94 / #147 / #154 / #185）
-
-- **现象**：`ls zz_* | wc -l` 和 `grep -rn … --include=*.go` 都报 `no matches found`，命令根本没执行。
-- **规则**：命令里出现 `*` 一律加引号；“检查是否已删除”用 `find -name '…'`。
-
 ### 196. （导入器·测试）跨 app 比较数据库 dump，被启动时随机生成的设置值误伤
 
 - **现象**：两个 app 的导入结果相同，但 dump 只有 `settings` 行不同。
@@ -1477,27 +1231,12 @@ worktree 守卫拒绝复合命令 203 / 236 / 241。
 - **修复**：把这个键加进 mask。
 - **规则**：跨 app 比较 dump 前先 `grep -rn RandomToken internal/settings` 列出启动时生成的键，全部遮蔽。
 
-### 197. （导入器·测试）dump 不一致时把整份 dump 打进失败信息，被截断后看不出哪张表不同（同 #9 / #191）
+### 199. （压测·zsh）zsh 不对未加引号的变量分词：参数、命令或文件列表塞进一个字符串变量后被当成一个参数
 
-- **修复**：写了 `dumpDiff`，只打印不同的行。
-- **规则**：比较大段文本的断言只输出差异部分。
-
-### 198. （导入器·测试）夹具值作为子串命中了“不得出现某字符串”的断言（同 #183）
-
-- **现象**：夹具邮箱 `invitedbybanned@example.com` 子串命中 `banned@example.com`，让“日志不含封禁用户邮箱”的断言误报。
-- **规则**：给“不得出现 X”的断言准备夹具时，其他夹具值不能把 X 当子串包含进去。
-
-### 199. （压测·zsh）把多个 Chrome 参数放进一个变量再 `$extra` 展开，深色截图实际是浅色
-
-- **根因**：zsh 不对未加引号的变量分词，整串当成一个参数传了进去（同 #180 的命令变量）。
-- **修复**：参数直接写出或用数组。
-- **规则**：传多个参数用数组；两种模式的截图要对比，确认确实不同。
-
-### 200. （压测·进程）`pgrep -fl ggboard` 误匹配别的进程
-
-- **现象**：匹配到 Claude 自己的进程（参数里带项目路径）和用户终端里的 `go run … serve`。
-- **修复**：改用 `bin/ggboard|ggboard-bench`，并用 `ps -o etime,ppid` 确认归属。
-- **规则**：查或杀进程用精确模式；不是自己启动的不动，并在汇报里说明。
+- **现象**：把多个 Chrome 参数放进一个变量再 `$extra` 展开，深色截图实际是浅色。同类错误还有三次：测试脚本里 `for c in "tag v1"; do set -- $c`，所有用例读到的都是整串；`C="docker compose -f x.yml"; $C up` 报 command not found；`FILES="a.tsx b.tsx …"; pnpm exec prettier --write $FILES` 报 `ENAMETOOLONG`，prettier 收到的是一整串路径。
+- **根因**：zsh 不对未加引号的 `$VAR` 做分词（bash 会），整串被当成一个参数传了进去。
+- **修复**：参数直接写出或用数组；文件列表写进一行一个路径的文件，用 `xargs pnpm exec prettier --write < list` 传参。
+- **规则**：传多个参数用数组（`C=(docker compose -f x.yml); "${C[@]}" up`、`files=(a b)` → `$files`）、`${=VAR}` 或 `xargs`，依赖 bash 行为的 shell 测试写成 `#!/usr/bin/env bash` 脚本文件再跑。跑完确认结果确实是预期的（两种模式的截图要对比确实不同，格式化要看到“格式化了哪些文件”），而不是一条报错。
 
 ### 201. （压测·设计）按“固定 30 s”设计订阅场景，没先看限流
 
@@ -1523,15 +1262,15 @@ worktree 守卫拒绝复合命令 203 / 236 / 241。
 - **规则**：验证“域名是否通”时以反向代理的实际配置为准，设置里的 URL 只是被验证对象；两处不一致先向操作员确认，不替他猜。
   打码函数全仓只留一个，并且打码后要保留足够区分度（至少首标签完整）。
 
-### 203. （性能·工具）worktree 隔离的子代理里 `git branch` / `git log` 全被拒绝，带 `github.com` 路径的复合命令也被拒
+### 203. （性能·工具）worktree 隔离守卫拒绝复合命令：`git branch` / `git log`、带 `github.com` 的路径、heredoc、重定向和 `;` 串联都被拒
 
 - **现象**：`git branch --show-current`、`cd <worktree> && git log` 都报 “this command runs rtk with a git command among its
   operands … Refusing to run it”；只有 `git -C <worktree> rev-parse` 能过。之后一条用变量拼 `sed -n "${a},${b}p"` 的循环、
-  以及 `d=$(go list …) && cat "$d/…"`（路径里有 `github.com`）也被同一个守卫拒绝。
+  以及 `d=$(go list …) && cat "$d/…"`（路径里有 `github.com`）也被同一个守卫拒绝。其他代理后来又遇到：带 heredoc 的复合命令（`cat >> file <<'EOF' … EOF` 后接别的命令、`cd … && python3 <<heredoc … && gofmt`）、带变量的 `cp … && git diff`、`go test … > <scratch>/x.log 2>&1; echo exit=$?`、`BASE=… bash …/scripts/e2e-full.sh > … ; echo exit=$?` 都被拒绝（“construct too complex to verify … cannot be shown not to be git”）。
 - **根因**：shell 包装层把 `git` 改写成 `rtk git …`，隔离守卫看不出它在哪个目录执行；守卫按子串识别 git，`github.com`
-  和运行时拼出来的参数都会触发。
-- **修复**：一律用 `/usr/bin/git -C <worktree 绝对路径> …`；看模块源码先 `go list -m -f '{{.Dir}}' all | grep …` 拿到路径，再用 Read。
-- **规则**：worktree 隔离的代理用绝对路径的 `/usr/bin/git -C <worktree>`；命令里不要用变量拼参数，复合命令拆成简单命令。
+  和运行时拼出来的参数都会触发；带重定向、`;` 串联、heredoc 或把脚本交给 `bash` 执行的命令，守卫无法静态判断会不会跑 git。
+- **修复**：一律用 `/usr/bin/git -C <worktree 绝对路径> …`；看模块源码先 `go list -m -f '{{.Dir}}' all | grep …` 拿到路径，再用 Read；命令拆成单条简单命令（`go test … -count=1` 不重定向，直接运行 `scripts/e2e-full.sh`），多行内容用 Edit/Write 写，需要多步的检查写成 scratchpad 里的脚本再 `bash <脚本>`。
+- **规则**：worktree 隔离的代理用绝对路径的 `/usr/bin/git -C <worktree>`；命令保持“一个程序 + 参数”，不用变量拼参数，不加重定向、`;` 和 heredoc，git 命令不和 `cd`、变量串在一起；输出太长就交给 `rtk` 摘要或写脚本。
 
 ### 204. （性能·gin）以为 `c.Data` 不设 `Content-Length`，“与中间件完全相同的响应头”断言当场失败
 
@@ -1567,15 +1306,12 @@ worktree 守卫拒绝复合命令 203 / 236 / 241。
 - **修复**：用 `atomic.Bool` 保证只有第一次调用进入，`close(started)` 通知；删掉 nil 函数的路由，失败回退改测“返回 nil”的函数。
 - **规则**：“某事已发生”的一次性信号用 `close(ch)`（配 `sync.Once` / `atomic.Bool`），不用带 default 的发送；写并发测试先按最坏调度顺序推一遍。
 
-### 208. （性能·等待后台任务）两个“等压测结束”的循环都等不到：一个 `pgrep -f` 匹配到自己，一个在错的文件里找结束标记（同 #200）
+### 208. （性能·等待后台任务）“等压测结束”的循环在错的文件里找结束标记，一直等不到
 
-- **现象**：(1) Monitor 脚本用 `until … ! pgrep -f 'make bench'` 判断压测结束，`make bench` 早已退出它还在跑；(2) 前台
-  `until grep -q 'make bench exit' bench.log` 跑满 600 s 超时被转到后台，只好 `TaskStop` 掉两个任务。
-- **根因**：(1) 监控脚本自己的命令行里就有 `make bench`，`pgrep -f` 永远能匹配到它自己；(2) `echo "make bench exit $?"` 写在
-  后台任务的输出文件里，不在被 `>` 重定向的 bench.log 里。
+- **现象**：前台 `until grep -q 'make bench exit' bench.log` 跑满 600 s 超时被转到后台，只好和另一个用 `pgrep -f` 等待的循环（见 #22）一起 `TaskStop` 掉。
+- **根因**：`echo "make bench exit $?"` 写在后台任务的输出文件里，不在被 `>` 重定向的 bench.log 里。
 - **修复**：停掉两个等待任务，确认 `pgrep -fl 'bin/ggboard|ggboard-bench'` 为空；后面的等待都改成 grep 后台任务自己的输出文件。
-- **规则**：等后台命令结束就等它的完成通知或 grep 它自己的输出文件；`pgrep -f` 的模式不能出现在执行它的命令行里
-  （写成 `'[m]ake bench'`）；写等待循环前先确认结束标记写到了哪个文件。
+- **规则**：等后台命令结束就等它的完成通知或 grep 它自己的输出文件；写等待循环前先确认结束标记写到了哪个文件。
 
 ### 209. （性能·文档）先按 Go 文档写了“GOMEMLIMIT 会让空闲内存更快归还”，实测在这台机器上看不出来
 
@@ -1601,23 +1337,14 @@ worktree 守卫拒绝复合命令 203 / 236 / 241。
   设计时把各后端（XrayR / V2bX / soga）是否上报每种数据列成表，再决定哪个数据源能当“唯一来源”。
 
 
-### 212. （前端·并行协作）`prettier --write src/features/admin/settings` 顺手改写了别人负责的 `inputs/Controlled.tsx`
+### 212. （前端·并行协作）`prettier --write` 按目录跑，顺手改写了别人负责或不属于本次改动的文件（`inputs/Controlled.tsx`、两个测试文件）
 
 - **现象**：UI 清理任务里，`settings/inputs/Controlled.tsx` 明确归主会话所有，我对整个 `settings/` 目录跑了
-  `prettier --write`，它把该文件里一行超长的 `<SwitchHelp …>` 折成了多行；输出里那一行不是 “unchanged” 才发现。
-- **根因**：所有权按文件划分（“settings/** 除 Controlled.tsx 外”），格式化命令却按目录给参数，把例外文件也包了进去。
-- **修复**：按改动前的内容把那一处折行还原，用 `prettier --stdin-filepath … | diff` 确认与主会话的版本只差这一处（格式问题留给文件所有者）。
-- **规则**：所有权有例外时，`prettier --write` / `eslint --fix` 只传自己的文件列表（例如 `git diff --name-only` 过滤后），不要传目录；
-  跑完看输出里每一个非 “unchanged” 的文件是否都归自己。
-
-### 213. （前端·zsh）`grep --include=*.tsx` 又没加引号（同 #8）；把文件列表放进 `$FILES` 再传给 prettier，zsh 不按空格拆分
-
-- **现象**：UI 清理任务里，`grep -rn … --include=*.tsx` 和 `ls src/routes/*.test.tsx` 都直接报 `no matches found`（命令没执行）；随后
-  `FILES="a.tsx b.tsx …"; pnpm exec prettier --write $FILES` 报 `ENAMETOOLONG`：prettier 收到的是一整串路径。
-- **根因**：zsh 默认 `nomatch`（#8）；zsh 也不对未加引号的 `$VAR` 做分词（bash 会），整串被当成一个参数。
-- **修复**：glob 加引号 `--include='*.tsx'`；文件列表写进一行一个路径的文件，用 `xargs pnpm exec prettier --write < list` 传参。
-- **规则**：zsh 里含 `*` 的参数一律加引号；多个文件不要塞进一个字符串变量，用数组（`files=(a b)` → `$files`）、`${=FILES}`
-  或 `xargs`；跑完先确认输出里是“格式化了哪些文件”，而不是一条报错。
+  `prettier --write`，它把该文件里一行超长的 `<SwitchHelp …>` 折成了多行；输出里那一行不是 “unchanged” 才发现。后来又犯一次：为了格式化自己的改动跑了 `pnpm exec prettier --write src scripts`，`features/admin/routes/` 下两个原本就没格式化的测试文件也被改了，`git status` 里多出两个文件。
+- **根因**：所有权按文件划分（“settings/** 除 Controlled.tsx 外”），格式化命令却按目录给参数，把例外文件也包了进去；图省事对整个目录写盘，没有先用 `--check` 看会动哪些文件。
+- **修复**：按改动前的内容把那一处折行还原，用 `prettier --stdin-filepath … | diff` 确认与主会话的版本只差这一处（格式问题留给文件所有者）；那两个测试文件 `git checkout --` 还原（它们之前没有别的改动）。
+- **规则**：`prettier --write`、`eslint --fix`、codemod 这类批量写盘只传自己改过的文件列表（例如 `git diff --name-only` 过滤后），不要传目录；
+  跑完看输出里每一个非 “unchanged” 的文件是否都归自己。别人的文件即使不符合格式也不动，在汇报里说明。
 
 ### 214. （前端·i18n）脚本把页面 `description` 改名为 `help` 时没查目标键是否已存在：admin-payments 原有的 `help.*` 网关指南对象把页面说明顶掉了
 
@@ -1696,15 +1423,6 @@ worktree 守卫拒绝复合命令 203 / 236 / 241。
 - **规则**：服务端静默发生的回退/兜底，界面上必须能看到“实际用的是什么”；目录里描述“缺少某格式”的文字，要同时说明系统会怎么处理。
   回答“某客户端是否有问题”先用官方客户端二进制 `check` + `run` 实测生成的配置，再下结论。
 
-### 220. （工具·变异检查）备份命令写成 `cp A $TMPDIR/x || cp A <scratch>/x`，恢复时却从 scratch 路径拷回，被测文件差点留在变异状态
-
-- **现象**：为证明新测试会失败，临时删掉 `plan.go` 的一行回退逻辑；第一个 `cp` 成功（`||` 后面的没执行），恢复时用的是 scratch 路径，
-  报 “No such file or directory”，`git diff` 显示 `plan.go` 仍少一行。
-- **根因**：备份和恢复各写了一遍路径，而且备份用了 `||` 两个候选位置；恢复命令没有确认成功就继续。
-- **修复**：从真正的备份（`$TMPDIR/plan.go.bak`）拷回并删除，`git diff --quiet` 确认还原；之后的变异检查都把备份路径放进一个变量（scratch 目录），
-  恢复后立即 `git diff` 核对。
-- **规则**：变异检查的备份路径只写一次（变量），放在 scratch 目录；恢复后必须用 `git diff`（或与备份 `cmp`）确认文件已还原再做下一步。
-
 ### 221. （订阅·SS2022）照抄 Xboard 给 `2022-blake3-chacha20-poly1305` 下发 `<server_key>:<user_key>`，一个节点让 sing-box / mihomo 整份配置加载失败
 
 - **现象**：sing-box 1.14.4 `check` 订阅：`FATAL initialize outbound[17]: Shadowsocks 2022 EIH support only available in AES ciphers`；
@@ -1738,15 +1456,14 @@ worktree 守卫拒绝复合命令 203 / 236 / 241。
 - **修复**：用 `ps -axo pid,command` 按 scratchpad 里的完整路径找到 PID 后 `kill`（SIGTERM），日志已写入文件。
 - **规则**：给 Go 程序限时用 `run_in_background` + 按完整路径找 PID 再 `kill`（SIGTERM），或用程序自带的检查/退出参数；不要用 SIGALRM。
 
-### 224. （订阅·sing-box 1.14）zsh 里 `echo =====RULESET` 又被当成命令（重犯 #11 / #173）；契约差点写进未核实的客户端 User-Agent
+### 224. （订阅·sing-box 1.14）契约差点写进未核实的客户端 User-Agent
 
-- **现象**：读 sing-box 1.14.4 文档时用 `echo =====RULESET` 分隔两个 `cat`，zsh 报 `=====RULESET not found`，后半条命令没执行。
-  改 docs/SUBSCRIPTION.md 时凭印象写了“Hiddify 和 NekoBox 的 UA 都不带内核版本”。
-- **根因**：zsh 把以 `=` 开头的词当作 `=cmd` 路径展开；契约里的客户端行为来自记忆，不是源码。
-- **修复**：分隔符改成 `echo "-- ROUTE --"`；Hiddify 的 UA 从 hiddify-app `lib/core/model/app_info_entity.dart` 核实后保留
+- **现象**：改 docs/SUBSCRIPTION.md 时凭印象写了“Hiddify 和 NekoBox 的 UA 都不带内核版本”。
+- **根因**：契约里的客户端行为来自记忆，不是源码。
+- **修复**：Hiddify 的 UA 从 hiddify-app `lib/core/model/app_info_entity.dart` 核实后保留
   （`HiddifyNext/<v> (<os>) like ClashMeta v2ray sing-box`），NekoBox 没核实，删掉。SFA/SFI/SFM 的 UA 也按官方仓库
   `HTTPClient.kt` / `HTTPClient.swift` 写（`SFA (sing-box 1.14.4; language zh_CN)`，旧版 `SFA/<app> (<build>; sing-box <core>; …)`）。
-- **规则**：shell 分隔符一律加引号且不以 `=` 开头。契约或测试里写“某客户端发什么 UA / 支持什么字段”，先读该客户端源码或官方二进制实测，
+- **规则**：契约或测试里写“某客户端发什么 UA / 支持什么字段”，先读该客户端源码或官方二进制实测，
   查不到就不写。
 
 ## 2026-10-25
@@ -1771,25 +1488,25 @@ worktree 守卫拒绝复合命令 203 / 236 / 241。
 - **修复**：一次性容器，丢弃即可；busybox 以 `awk` 的名字被符号链接调用时本来就是 awk applet，结果仍有效（三种 awk 输出的 sha256 一致）。
 - **规则**：写文件前目标路径不能是符号链接（先 `rm -f` 再写，或只用一种方式创建）；包装脚本放在新建的空目录里，不要和 `ln -s` 共用路径。
 
-### 227. （数据库·PostgreSQL）pgx 把 `timestamptz` 读成进程本地时区，SQLite / MySQL 读回 UTC：API 时间带 `+08:00`、续费按本地时区加月；`grep --include=*.go` 又没加引号（重犯 #8）
+### 227. （数据库·PostgreSQL）pgx 把 `timestamptz` 读成进程本地时区，SQLite / MySQL 读回 UTC：API 时间带 `+08:00`、续费按本地时区加月
 
 - **现象**：做 `ggboard db copy` 的端到端验证：e2e-full 播种的 SQLite 跑一遍、复制到 PostgreSQL 17 再跑一遍，逐项比对管理端列表、订阅和
   UniProxy 返回，脚本报 73 处差异，例如 `created_at` 一边是 `2026-10-25T06:12:22.70424Z`，另一边是 `2026-10-25T02:12:22.70424-04:00`；
-  Surge 订阅正文和 ETag 也不同。同一天开工时 `grep -rn --include=*.go …` 在 zsh 里报 `no matches found`。
+  Surge 订阅正文和 ETag 也不同。
 - **根因**：pgx 把 `timestamptz` 读成进程本地时区（`time.Local`）的 `time.Time`，SQLite 驱动（与 `loc=UTC` 的 MySQL）读回 UTC，
   API 的 RFC3339 输出随之带不同的偏移；时刻相同，但按时间自身时区做的日历运算会变：续费时 `expired_at.AddDate(0, months, 0)`，
   `TZ=Asia/Shanghai` 下 2027-01-31 20:00 UTC 续一个月得到 02-28 20:00 UTC，SQLite 上是 03-03 20:00 UTC。从支持 PostgreSQL 起就是这样，
   只是从没在非 UTC 的进程时区下跑过 PostgreSQL 的测试。另外 Surge 的 `#!MANAGED-CONFIG` 里带着服务端自己的地址（每次端口不同），ETag 跟着变，
-  比对脚本起初把这些都当成了数据差异。glob 问题同 #8：zsh 先展开 `*.go`。
+  比对脚本起初把这些都当成了数据差异。
 - **修复**：`db.Open` 自己建 PostgreSQL 连接池（`internal/db/postgres_utc.go`：`pgx.ParseConfig` + `stdlib.OpenDB`，AfterConnect 给每个连接注册
   `pgtype.TimestamptzCodec{ScanLocation: time.UTC}`，再交给 `postgres.New(postgres.Config{Conn: …})`；不用驱动自建连接池，因为 DSN 带 `TimeZone=` 时驱动会装自己的
   AfterConnect、覆盖别的钩子）。测试：`TestScanTimestamptzInUTC`（单元，先断言默认 pgx 返回本地时区）、`TestSQLiteTimesStayUTCInAnotherZone` 与
   `TestIntegrationTimesStayUTCInAnotherZone`（进程时区设为 +08:00，PostgreSQL、带 `TimeZone=Asia/Shanghai` 的 DSN、MySQL：读回 UTC、JSON 是 `…Z`、
   经订单服务续费得到 03-03 20:00 UTC）；去掉修复后两个都失败（续费得到 02-28）。比对脚本另外把 RFC3339 解析成时刻、把订阅正文里的服务端地址替换成占位符，
-  SQLite 与 PostgreSQL 两次运行 42 项读接口 0 处差异。grep 的模式加引号：`--include='*.go'`。
+  SQLite 与 PostgreSQL 两次运行 42 项读接口 0 处差异。
 - **规则**：每个驱动读回的时间都必须是 UTC（`db.Open` 保证，新增驱动或换连接方式时同样要做到），涉及时间的数据库测试要在非 UTC 的进程时区下
   对 SQLite、PostgreSQL、MySQL 各跑一遍。跨驱动比较时间一律比时刻（`time.Equal` / 解析后比较），不要比字符串；比对两次运行的输出前先列出
-  天然会变的部分（自身 URL、运行时状态）。shell 里 `--include=`、`-name` 的模式永远加引号。
+  天然会变的部分（自身 URL、运行时状态）。
 
 ### 228. （运维脚本·Shell）部署脚本顶部的 `umask 077` 也作用于脚本里的 `git checkout`：切到 v1.0.0 后变化过的仓库文件成了 600
 
@@ -1798,31 +1515,11 @@ worktree 守卫拒绝复合命令 203 / 236 / 241。
 - **根因**：为了让备份、`.env`、DSN 文件默认就是 600，脚本开头写了 `umask 077`；`git checkout` 按当前 umask 创建它改写的文件，
   于是所有在 9aa2bcd 与 v1.0.0 之间变过的文件都变成仅 root 可读。以 root 跑的 compose 照样能读，但其他用户、以后的工具和人工检查都会被它坑。
 - **修复**：checkout（以及失败时切回原分支的 checkout）放进子 shell：`(umask 022 && git checkout -q v1.0.0)`；重跑后文件为 644。
-  同次演练还确认了：`set -o pipefail` 下 `cmd | grep -q` 可能因 SIGPIPE 误判失败，脚本里一律改成 `grep -q … <<<"$(cmd)"`；
-  `ssh host bash -s < script` 时脚本体放进 `main() { … }` 并以 `main "$@" </dev/null` 调用，`docker compose run` 之类会读 stdin 的命令才不会吃掉脚本剩余部分。
+  同次演练还发现了 `pipefail` 下 `grep -q` 误判失败、`ssh … bash -s` 的脚本被读标准输入的命令吃掉两个问题，分别见 #322、#311。
 - **规则**：脚本级 `umask 077` 只适合"脚本创建的都是机密"的情况；凡是会写仓库、配置目录或共享文件的命令（git、解包、安装）都要在局部恢复 `umask 022`，
   演练后用 `find <repo> -perm 600 -type f -not -path '*/.git/*'` 检查。
 
 ## 2026-10-26
-
-### 229. （IP 归属地·测试）变异检查让测试挂了 5 分钟：被测守卫去掉后 `t.Fatalf`，httptest 的处理函数还卡在闸门上，`Server.Close` 永远等它
-
-- **现象**：为确认 `TestUpdateGuards` 能抓住“没有并发保护”，把 `busy.CompareAndSwap` 改成恒真后跑测试，命令 300 s 超时被移到后台；
-  恢复文件的 `cp` 排在同一条命令的后面，被测文件一直停在变异状态，只好 `TaskStop` 再手动恢复、`cmp` 核对。
-- **根因**：假镜像的下载处理函数阻塞在测试自己的 `gate` 上，正常路径里由测试中途 `close(gate)`；变异后第二个 `Begin` 成功、`t.Fatalf` 提前返回，
-  `close(gate)` 没执行，cleanup 里的 `httptest.Server.Close` 等处理函数返回，永远等不到。另外“忙时调用 `Update`”是同步下载，守卫缺失时也会一直阻塞。
-- **修复**：`mirror.hold(t)` 用 `sync.Once` 包装释放函数并注册 `t.Cleanup`（注册顺序保证它先于 `Server.Close` 执行）；忙时的 `Update` 带 2 s 超时的 context；
-  再次变异检查在 1 s 内失败（`second Begin = <nil>`），恢复后 `cmp` 一致。admin 的同类测试用同样的写法。
-- **规则**：测试里任何“阻塞到测试放行”的假服务端，放行都要同时挂在 `t.Cleanup`（在 `Server.Close` 之后注册）；可能阻塞的被测调用一律带超时。
-  变异检查的 `go test` 加 `-timeout 90s`，恢复文件单独一条命令执行，不要排在可能挂住的命令后面。
-
-### 230. （IP 归属地·Shell）用 BSD `sed` 给 import 块插一行，换行变成了空格：`"regexp" "strings"`
-
-- **现象**：`sed -i '' 's|^	"regexp"$|	"regexp"\<换行>	"strings"|'` 之后文件里是一行 `"regexp" "strings"`，编译前 Read 才发现。同一轮里两条带 heredoc
-  的复合命令（`cat >> file <<'EOF' … EOF` 后接别的命令）也被 worktree 隔离守卫拒绝（同 #203）。
-- **根因**：替换串里的“反斜杠 + 换行”经过 shell 包装层后不再是 BSD sed 认的续行写法；多行插入本来就不该用 sed 做（同 #17）。
-- **修复**：用 Edit 工具改回两行；追加多行内容一律用 Edit/Write。
-- **规则**：sed 只做单行内替换；插入或追加多行用 Edit/Write 工具，改完立即看结果。worktree 里的命令拆成单条，不用 heredoc 复合命令。
 
 ### 231. （IP 归属地·Go）状态接口不触发加载：数据库文件明明在，`GET /admin/geoip` 却报 `loaded: false`、版本为空
 
@@ -1846,61 +1543,32 @@ worktree 守卫拒绝复合命令 203 / 236 / 241。
 - **修复**：改成 `**/geoip/qqwry.json`，再用 `check-ignore` 对临时目录里的样本文件确认三个模式都生效、源码文件不受影响。
 - **规则**：新增忽略规则后用 `git check-ignore -v <样本路径>` 验证（含嵌套目录），并确认 `git check-ignore` 对要提交的源码返回“不忽略”。
 
-### 234. （IP 归属地·zsh）`ls .markdownlint*`、`grep … routes/admin/users*` 又没加引号，报 `no matches found`（重犯 #8 / #64 / #94 / #147 / #154 / #185 / #195 / #227）
-
-- **现象**：两条查找命令的 glob 没有匹配，zsh 直接报错，那一段什么都没查；第一次差点据此以为“没有这个路由文件”。
-- **修复**：改用 `find . -maxdepth 2 -name '.markdownlint*'` 和按组件名 `grep -rln`。
-- **规则**：同 #8：命令里出现 `*` 就加引号或改用 `find -name '…'`；看到 `no matches found` 先当作“命令没执行”，不是“没有结果”。
-
-### 235. （统计·时区）流量排行的日期取浏览器的“今天”，统计却按服务器时区的日历日分桶：纽约的管理员在趋势里看得到 27 号的流量，排行却选不到 27 号
+### 235. （统计·时区）流量排行的日期取浏览器的“今天”，统计却按服务器时区的日历日分桶：纽约的管理员在趋势里看得到 27 号的流量，排行却选不到 27 号；订单日期筛选的纯日期也按服务器日解释
 
 - **现象**：管理员浏览器在 America/New_York（10-26 18:55 EDT），生产容器 `TZ=Asia/Shanghai`（已是 10-27 06:55）。趋势图（服务器日期）的最后一点是 27 号；
   流量排行的日期默认 26 号，`<input type="date">` 的 `max` 也是 26 号，选不到 27 号；默认显示的其实是服务器的“昨天”。
+  订单列表的日期筛选同样出错：筛选“10-26”实际查的是上海的 26 号（纽约 25 日 12:00 – 26 日 12:00），纽约 26 日 22:30 下的单（UTC 27 日 02:30）显示为 26 号却筛不出来，列表里显示为 25 号下午的单反而在结果里。
 - **根因**：`stat_nodes` / `stat_users.record_at` 按服务器进程时区的日历日写入（`model.Day`），统计接口按 `time.Local` 解析 `?date=`；`RankingCards` 却用浏览器的
   `localDate()` 当默认值和上限。契约只写了“days are calendar days in the server time zone”，没有接口告诉前端“服务器今天是哪天”，前端只能拿自己的时钟猜。
-  #227 统一了驱动读回的时区，没有涉及“谁决定日历日”这一层。
+  #227 统一了驱动读回的时区，没有涉及“谁决定日历日”这一层。订单筛选的 `OrderFilters` 把 `<input type="date">` 的值原样放进 API 查询，`parseCommerceDate` 用 `time.Local` 解析纯日期；后端其实早就支持 RFC 3339（`date_to` 不含），前端没有用，契约也没写纯日期按哪个时区算。
 - **修复**：`GET /admin/stats/overview` 增加 `today.date`（服务器统计日）和 `timezone {name, offset}`（IANA 名；没设 `TZ` 时 Go 把 `/etc/localtime` 叫 `Local`，
   改报 `UTC±hh:mm`）。排行日期默认并封顶为 `today.date`：没手动选时跟随服务器跨日，手动选的日期在刷新后保留；overview 返回前不发排行请求，overview 失败时不带 `date`，
   由服务器用自己的今天。“流量排行”标题旁的 ⓘ 显示服务器时区。测试：Go 把进程时区换成 UTC+14、UTC−11 和无名 +08:00，断言 `today.date`、`timezone` 与排行默认日；
   Vitest 把浏览器时钟固定在 26 号、overview 给 27 号，断言输入框默认值与 `max`、请求里的 `date`、跨日与手选、ⓘ 文案。换回旧组件后 4 个用例全部失败。
-  同类问题的审计结果（用户仪表盘 `lastDays`、订单日期筛选）列在汇报里。
+  订单筛选：URL 里仍是 `YYYY-MM-DD`（链接可读），`orderSearchToQuery` 用 `localDayStartIso`（`features/admin/shared/datetime.ts`）把它换成浏览器本地日界：`date_from` = 第一天 00:00，`date_to` = 最后一天的下一天 00:00（不含），夏令时的 23/25 小时日由 `new Date(y, m, d)` 处理，契约写明两种形式的语义。Vitest 运行时设置 `process.env.TZ`（纽约、上海；先断言时区已生效），断言发出的时刻（含 11-01 夏令时结束的 25 小时日）；Go 在上海进程时区下断言时刻边界（`date_to` 不含、`date_from` 含、带偏移量的写法）和纯日期按服务器日计算；去掉“下一天”后 4 个前端用例失败。其他后台列表没有日期筛选（按 Go 的 `form:` 标签和前端的 `type="date"` 搜索确认）；用户仪表盘 `lastDays` 的审计结果列在汇报里。
 - **规则**：按服务器日历日分桶的数据（统计、流量日志、按日筛选），前端不得用浏览器时钟推算“今天”或日期范围：日期由服务器给（`today.date` 之类），
-  或者前端把本地日界换成 RFC3339 时刻再发给服务器。新增按日数据的接口时，契约写明“哪一天由谁定”；测试在非 UTC、且与测试机日期不同的进程时区下跑。
+  或者前端把本地日界换成 RFC3339 时刻再发给服务器。新增按日数据的接口时，契约写明“哪一天由谁定”；测试在非 UTC、且与测试机日期不同的进程时区下跑。筛选的是时刻列（`created_at`、`paid_at`），并且列表按浏览器时区显示时，前端发 RFC 3339 本地日界，不发纯日期；纯日期参数只留给“按服务器日分桶”的数据（统计）。
 
-### 236. （工具·Edit / zsh / Go 测试）Edit 的字符串以空格结尾，写回后空格没了；`ls src/setupTests*` 未加引号（重犯 #8）；父测试里的 `t.Fatalf` 让后面的子测试在变异检查时没跑
+### 236. （工具·Edit / Go 测试）Edit 的字符串以空格结尾，写回后空格没了；父测试里的 `t.Fatalf` 让后面的子测试在变异检查时没跑
 
 - **现象**：(1) 用 Edit 改 `stats_test.go` 和 `types.ts` 时，锚点截在 `… != 1500 ` 和 `export type StatsMetric = ` 的结尾空格处，写回后变成 `1500||` 和 `='income'`，
-  直到 `gofmt -l`、`prettier --check` 才发现。(2) zsh 里 `ls src/test* src/setupTests*` 报 `no matches found`。(3) Go 时区测试先跑两个时区子测试，再用 `t.Fatalf`
+  直到 `gofmt -l`、`prettier --check` 才发现。(2) Go 时区测试先跑两个时区子测试，再用 `t.Fatalf`
   比较两天是否不同，最后才是 `Local` 子测试；变异检查时比较失败，`Fatalf` 结束了父测试，`Local` 子测试没有运行，看不出它能不能抓到变异。
-  (4) 隔离 worktree 里，`cd … && python3 <<heredoc … && gofmt`、带变量的 `cp … && git diff` 被守卫拒绝执行。
-- **根因**：(1) Edit 的字符串首尾空白不可靠，锚点不该停在空白处；(2) 同 #8；(3) 汇总子测试结果的断言放在了子测试之间，还用了 Fatal；
-  (4) 守卫无法静态判断复合命令里的 git 是否只作用于本 worktree（同 #203）。
+- **根因**：(1) Edit 的字符串首尾空白不可靠，锚点不该停在空白处；(2) 汇总子测试结果的断言放在了子测试之间，还用了 Fatal。
 - **修复**：对这两个文件跑 `gofmt -w` / `prettier --write`（只传文件，不传目录，#212）；汇总断言改为 `t.Errorf`，重做变异检查：日期改用 UTC 时 Kiritimati 与 `Local`
-  子用例失败、汇总断言也失败（Pago_Pago 此刻与 UTC 同日，单看它抓不到）；只去掉 `Local` 名称回退时 `Local` 子用例失败。命令拆成单独的简单命令。
+  子用例失败、汇总断言也失败（Pago_Pago 此刻与 UTC 同日，单看它抓不到）；只去掉 `Local` 名称回退时 `Local` 子用例失败。
 - **规则**：Edit 的 old/new 字符串以完整 token 结尾，不以空白开头或结尾；改完对改过的文件跑 `gofmt -l` / `prettier --check`。汇总多个子测试结果的断言用 `Errorf`，
-  放在所有 `t.Run` 之后。zsh 里所有 glob 加引号。worktree 隔离时，git 命令单独执行，不和 `cd`、变量、heredoc 串在一起。
-
-### 237. （订单·时区）订单列表的日期筛选发 `YYYY-MM-DD`，后端按服务器时区的日历日解释，列表却按浏览器时区显示 `created_at`（#235 同类）
-
-- **现象**：服务器 `TZ=Asia/Shanghai`、管理员在纽约，筛选“10-26”实际查的是上海的 26 号（纽约 25 日 12:00 – 26 日 12:00）。纽约 26 日 22:30 下的单（UTC 27 日 02:30）
-  显示为 26 号，却筛不出来；列表里显示为 25 号下午的单反而在结果里。
-- **根因**：`OrderFilters` 把 `<input type="date">` 的值原样放进 API 查询，`parseCommerceDate` 用 `time.Local` 解析纯日期；
-  后端其实早就支持 RFC 3339（`date_to` 不含），前端没有用。契约只写了“YYYY-MM-DD 或 RFC 3339”，没写纯日期按哪个时区算。
-- **修复**：URL 里仍是 `YYYY-MM-DD`（链接可读）；`orderSearchToQuery` 用 `localDayStartIso`（`features/admin/shared/datetime.ts`）把它换成浏览器本地日界：
-  `date_from` = 第一天 00:00，`date_to` = 最后一天的下一天 00:00（不含），夏令时的 23/25 小时日由 `new Date(y, m, d)` 处理。契约写明两种形式的语义。
-  测试：Vitest 运行时设置 `process.env.TZ`（纽约、上海；先断言时区已生效），断言发出的时刻，包括 11-01 夏令时结束的 25 小时日；
-  Go 在上海进程时区下断言时刻边界（`date_to` 不含、`date_from` 含、带偏移量的写法）和纯日期按服务器日计算。去掉“下一天”后 4 个前端用例失败。
-  其他后台列表没有日期筛选（已按 Go 的 `form:` 标签和前端的 `type="date"` 搜索确认）。
-- **规则**：同 #235。筛选的是时刻列（`created_at`、`paid_at`），并且列表按浏览器时区显示时，前端发 RFC 3339 本地日界，不发纯日期；
-  纯日期参数只留给“按服务器日分桶”的数据（统计）。
-
-### 238. （工具·zsh）写完 #236 的“glob 一律加引号”后，同一会话里又用了未加引号的 `web/vitest.config.*`（重犯 #8 / #236）
-
-- **现象**：`grep -n 'pool' web/vite.config.ts web/vitest.config.* 2>/dev/null` 报 `no matches found`，`2>/dev/null` 也没挡住，这条 grep 整条没执行，差点以为 vite.config 里没有 pool 配置。
-- **根因**：zsh 的 `nomatch` 在命令执行前就报错，与 `2>/dev/null` 无关；为了“顺便看看有没有某个文件”随手写了 glob。
-- **修复**：改成不带 glob 的 `grep … vite.config.ts` 加 `ls | grep -i vitest`。
-- **规则**：探测“某类文件是否存在”用 `ls | grep` 或 `find . -maxdepth 1 -name 'x*'`（模式加引号），不要把未加引号的 glob 当参数；
-  命令输出里出现 `no matches found` 时，这条命令的结果全部作废、重跑。
+  放在所有 `t.Run` 之后。
 
 ### 239. （IP 归属地·Go 并发）`Begin` 在后台协程里 `defer s.busy.Store(false)` 后才把结果发进通道：合并后 CI 上 `TestAdminGeoIPStatusAndUpdate` 偶发失败，响应里 `updating: true`
 
@@ -1911,29 +1579,14 @@ worktree 守卫拒绝复合命令 203 / 236 / 241。
 - **规则**：用通道把“完成”交给另一个协程时，所有收尾状态（忙标志、计数、错误）都要在发送**之前**落定；不要把收尾放在与发送同一函数的 `defer` 里。
   对这类“完成后立刻读状态”的断言，测试通过不代表没有竞态，要按 happens-before 关系读一遍代码。
 
-### 240. （订阅重置通知·gofmt）往三个对齐块各追加一行，gofmt 把整块重排（重犯 #47 / #184）；测试里的单行函数字面量被 gofmt 展开
+### 241. （订阅重置通知·e2e）拿没嵌前端的二进制跑 e2e-full，SPA 一步必然失败
 
-- **现象**：给 `notify.go` 的事件类型常量块加 `TypeSubscriptionReset`、给 `mail/template.go` 的模板名常量块加 `TplSubscriptionReset`、
-  给 `notify/i18n.go` 的标题表加 `title.subscription_reset` 后跑 `gofmt -w`，`git diff` 显示三个块的旧行全部重新对齐（notify.go 一处就改了 11 行），
-  diff 不再是只追加。新写的 `users_reset_notify_test.go` 里一行 `srv.Respond("sendMessage", func(…) (int, string) { return … })` 也被 `gofmt -l` 报出。
-- **根因**：新名字比块里最长的名字还长，gofmt 按最长的键重排同一块的 `=` / 值 / 行尾注释；明知 #184 的规则，动手前没先跑 `gofmt -d`。
-  单行函数字面量超出 gofmt 保持单行的条件，被展开成多行。
-- **修复**：`git checkout` 这三个文件后重新追加：新常量前空一行自成对齐块，新标题和 `body.subscription_reset_*` 放进同一个新块；
-  测试文件 `gofmt -w` 后再暂存。最终这三个文件的 diff 只有新增行。
-- **规则**：同 #184：往对齐块（常量、map 字面量、带行尾注释的列表）加比现有键更长的名字时，先 `gofmt -d` 看影响，要保持只追加就用空行隔开；
-  新写的测试文件在 `git add` 之前跑一遍 `gofmt -l .`。
-
-### 241. （订阅重置通知·worktree / e2e）`go test … > log; echo`、`BASE=… bash scripts/e2e-full.sh > log` 被 worktree 守卫拒绝（同 #203 / #236）；拿没嵌前端的二进制跑 e2e-full，SPA 一步必然失败
-
-- **现象**：(1) 隔离 worktree 里 `go test ./internal/api/admin/ -run 'A|B' -v > <scratch>/x.log 2>&1; echo exit=$?` 与
-  `BASE=… TMPDIR=… bash …/scripts/e2e-full.sh > … ; echo exit=$?` 都被拒绝（“construct too complex to verify … cannot be shown not to be git”）。
-  (2) 对 `go build ./cmd/ggboard` 出来的二进制跑 `BASE=http://127.0.0.1:18093 scripts/e2e-full.sh`，所有 API 步骤通过，最后 `==> SPA` 报
+- **现象**：对 `go build ./cmd/ggboard` 出来的二进制跑 `BASE=http://127.0.0.1:18093 scripts/e2e-full.sh`，所有 API 步骤通过，最后 `==> SPA` 报
   `FAIL: /login cache-control: Cache-Control: no-store`。
-- **根因**：(1) 守卫无法静态判断带重定向、`;` 串联或把脚本交给 `bash` 执行的命令会不会跑 git。(2) worktree 里 `internal/static/dist` 是空的，
+- **根因**：worktree 里 `internal/static/dist` 是空的，
   二进制提供的是“Frontend not built”占位页（`no-store`），而 e2e-full 断言 `index.html` 为 `no-cache`；这与改动无关，但事先没想到。
-- **修复**：(1) 改成单条简单命令（`go test … -count=1`，不重定向；直接运行 `scripts/e2e-full.sh`），需要多步的检查写成 scratchpad 里的脚本再 `bash <脚本>`。
-  (2) 在汇报里注明 SPA 一步失败的原因；要整套通过须先 `make web`（把 `web/dist` 拷进 `internal/static/dist`）再编译。
-- **规则**：worktree 隔离时，命令保持“一个程序 + 参数”，不加重定向和 `;`；输出太长就交给 `rtk` 摘要或写脚本。拿本地编译的二进制跑 e2e-full 之前，
+- **修复**：在汇报里注明 SPA 一步失败的原因；要整套通过须先 `make web`（把 `web/dist` 拷进 `internal/static/dist`）再编译。
+- **规则**：拿本地编译的二进制跑 e2e-full 之前，
   先确认 `internal/static/dist` 里有前端产物，否则 SPA 一步的失败是预期的，不要当成回归。
 
 ## 2026-10-28
@@ -1947,32 +1600,18 @@ worktree 守卫拒绝复合命令 203 / 236 / 241。
   新增闸门测试，把失效精确插在“数据库已读、缓存未写”之间，覆盖改密、改邮箱、封禁、降权、撤销最后一个 MFA 与 age key 重生成。
 - **规则**：参与授权/密钥选择的缓存不得靠 `Delete(fixedKey)` 保证即时失效；使用代数/epoch，并测试 invalidate-during-load，而不只测试顺序执行的 set/get/delete。
 
-### 243. （认证·TOCTOU）鉴权后按用户 ID 重读“最新行”，会把已撤销旧会话重新绑定到新安全版本
+### 243. （认证·TOCTOU）鉴权后只按用户 ID 读写：在途旧会话能搭车到改密、改邮箱、封禁或同 ID 替换之后的新账户状态
 
-- **现象**：旧 JWT 先过中间件，另一请求完成改密，旧请求再按 ID `FindByID`，拿到新 `password_version` 后执行订阅安全重置并签发新 JWT；同类窗口还允许旧请求改掉当前密码。
-  删除账号后若复用同一 ID、邮箱和初始版本，旧 JWT 也会重新匹配；Passkey 登录甚至可在邮箱主人收回未验证账号、删除旧认证器之后为新账号签出有效会话。
-- **根因**：把 ID 当成账户实例，把“重读最新行”当成授权刷新；JWT 只绑定 `id+email+version`，关键写入只按 ID 更新，签发前重读又抹掉了请求最初证明的身份快照。
-- **修复**：JWT 增加随机账户 `uuid` claim，统一以 `id+uuid+规范化邮箱+password_version` 做 `Claims.BoundTo`，拒绝缺 `uuid` 的旧 JWT；`freshUser` 必须核对该快照。
-  改密、订阅安全重置、token 轮换、账号收回都用同一快照做条件更新；订阅重置只签自己成功写入的版本，之后发生的安全变更只会让它失效，绝不重读后升级令牌。
-  Passkey 在读取凭据前捕获账户快照，并在记录使用的事务内再次锁行核对。
-- **规则**：认证后拿到的主体必须是不可升级的账户实例快照；旧请求可以失败，但绝不能仅凭主键“搭车”到更新后的账户状态并获得新密码、凭据或会话。
-
-### 244. （一次性认证 / MFA·绑定）代登录、MFA token 和注册 ceremony 只绑用户 ID/部分版本，安全变化后仍可能落到新账户状态
-
-- **现象**：管理员签出的 5 分钟代登录 token 原来只保存 `userID`；消费时加载当前用户，改密、改邮箱或删除重建后仍可换 JWT。TOTP setup、MFA 登录和 Passkey 注册也存在验证完成后无条件写入的窗口；
-  撤销最后一个二因子时，旧 `Configured=true` load 还能回填，让 AdminGate 短暂放行。
-- **根因**：一次性 token/ceremony 被当成“查用户的句柄”，而不是对某个账户实例及安全版本的证明；凭据验证和数据库写入不在同一个账户锁/条件里。
-- **修复**：所有临时状态携带 `id+uuid+email+version`，消费后先核对当前行；TOTP/备份码/Passkey 关键写入在锁定用户行的事务内再次核对，失败即 401；代登录消费使用原快照，不能升级到最新版本。
-  增加改密、邮箱变更、UUID 替换、账号收回与并发消费回归，并用旧实现 overlay 证明测试会失败。
-- **规则**：任何能换会话或写认证器的短期 token 都必须绑定完整账户实例；“先验证、后另起写事务”不是原子安全边界。
-
-### 245. （Telegram / age·持久访问）用户安全重置后，在途旧会话仍可绑定通知账号或替换订阅加密密钥
-
-- **现象**：Telegram bind code 只保存 `userID`，旧会话可在账号安全版本变化后签码并把自己的 Telegram 绑到当前账号；解绑也只按 ID 写。age key 的生成、启停、删除同样只收 ID，且旧 cache load 可在重生成后恢复旧公钥。
-- **根因**：这些功能不是 JWT 本身，却能创建持久的外部绑定/解密能力，最初没有被纳入“安全凭据写入”审计。
-- **修复**：Telegram 绑定码保存完整账户快照，bot 消费时锁行核对；解绑事务也复核快照后才清绑定和待用码。用户 age key 写操作新增快照版 API，在同一事务锁用户并核对 UUID/邮箱/版本/封禁；key 缓存改为每用户 generation。
-  测试覆盖同 ID/邮箱但 UUID 已替换的绑定码、旧解绑请求、旧 age 写入和重生成期间的缓存回填。
-- **规则**：会产生长期通知、恢复、加密或第三方绑定能力的功能都按认证凭据处理，不能只依赖路由入口那一次 JWT 检查。
+- **现象**：旧 JWT 先过中间件，另一请求完成改密，旧请求再按 ID `FindByID`，拿到新 `password_version` 后执行订阅安全重置并签发新 JWT；同类窗口还允许旧请求改掉当前密码。删除账号后若复用同一 ID、邮箱和初始版本，旧 JWT 也会重新匹配；Passkey 登录甚至可在邮箱主人收回未验证账号、删除旧认证器之后为新账号签出有效会话。同一轮安全审计随后按端点逐个找出同一个问题：
+  - 一次性认证：管理员签出的 5 分钟代登录 token 只保存 `userID`，改密、改邮箱或删除重建后仍可换 JWT；TOTP setup、MFA 登录和 Passkey 注册在验证完成后无条件写入；撤销最后一个二因子时，旧 `Configured=true` load 还能回填，让 AdminGate 短暂放行；Passkey 重命名先按 ID 验证拥有关系再无条件更新，注册开始在核对快照前就创建持久 WebAuthn handle。
+  - 持久绑定：Telegram bind code 只保存 `userID`，旧会话能在账号安全版本变化后签码，把自己的 Telegram 绑到当前账号，解绑也只按 ID 写；age key 的生成、启停、删除只收 ID，旧 cache load 还能在重生成后恢复旧公钥。
+  - 资产与订单：旧请求能转移当前账号的佣金、创建邀请码或把提现工单指向攻击者账户；能占用当前余额、选择支付渠道或取消订单返还余额；结账写事务后又按 ID 重读邮箱，可能把新账号的邮箱送给支付网关。
+  - 其他写入：规则配置的创建、保存、重命名、删除、切换默认；工单的创建、回复、关闭；`PATCH /user/me` 的提醒偏好（之后才因 `freshUser` 返回 401，写入已经提交）。
+  - 读取：age 私钥、安全概览、订阅访问日志、订单列表 / 详情 / 状态、工单、邀请码、佣金、流量统计、规则配置都只按 ID 查询，PATCH age 密钥提交后又按 ID 读取响应；知识库付费内容、订阅 URL 占位符和隐藏套餐（含 `is_current`）沿用入口时的 `User` 与套餐快照，账号或套餐撤销后仍可读到。
+  - 订阅响应：生成期间管理员撤销套餐权限、封禁账号或用户轮换 token，已在生成中的请求仍返回旧节点配置，304 与 HEAD 也沿用旧授权。
+- **根因**：把 ID 当成账户实例，把“重读最新行”当成授权刷新；JWT 只绑定 `id+email+version`，中间件之后的读写只以数字 ID 限定所有权，最终的数据操作没有绑定入站会话的 UUID、邮箱、`password_version` 和封禁状态；签发前或写入后又释放边界按 ID 重查，抹掉了请求最初证明的身份快照。一次性 token / ceremony 被当成“查用户的句柄”，而不是对某个账户实例及安全版本的证明，凭据验证和写入不在同一个账户锁 / 条件里。会产生长期通知、恢复、加密或第三方绑定能力的功能，最初没有被纳入“安全凭据写入”审计。
+- **修复**：JWT 增加随机账户 `uuid` claim，统一以 `id+uuid+规范化邮箱+password_version` 做 `Claims.BoundTo`，拒绝缺 `uuid` 的旧 JWT；`freshUser` 必须核对该快照。所有写入（改密、订阅安全重置、token 轮换、账号收回、佣金转账、邀请码与提现工单、下单 / 结账 / 取消 / 余额履约、规则配置、工单、提醒偏好、Passkey 重命名与 handle 创建、age key 写操作、Telegram 解绑）都在锁定用户行的事务内或 UPDATE 条件里核对快照（UUID / 邮箱 / 版本 / 封禁），失配返回 401；读取同样在持锁事务内复核快照后查询并返回事务内的数据（age 更新直接返回已核对事务中的行，结账沿用已核对的邮箱），知识库与套餐读取前重新读取实时套餐状态。代登录、MFA token、TOTP setup、Passkey 注册 ceremony 与 Telegram 绑定码都携带完整快照，消费时锁行核对；代登录使用原快照，不能升级到最新版本；订阅重置只签自己成功写入的版本，之后发生的安全变更只会让它失效。缓存回填的窗口按 #242 改为每用户 generation。订阅渲染在写任何响应头、访问日志、304 或正文前重新查询用户，核对 token、账户快照、套餐、分组、额度、到期时间和可用状态，失配返回 403。各处都补了暂停在中间件之后的 HTTP / 并发回归，并用旧实现 overlay 证明测试会失败。
+- **规则**：认证后拿到的主体必须是不可升级的账户实例快照；旧请求可以失败，但绝不能仅凭主键“搭车”到更新后的账户状态并获得新密码、凭据、会话或数据。有资产影响的写入、持久配置的读写、秘密响应和认证器写入，都要在最终那次数据操作（同一事务 / 同一条件 UPDATE）里复核账户实例和安全版本，不能依赖中间件那一次检查或事后重读；“先验证、后另起写事务”不是原子安全边界。任何能换会话、写认证器或产生长期通知 / 恢复 / 加密 / 第三方绑定能力的短期 token 都必须绑定完整账户实例。可撤销的能力 token 和付费授权要在响应边界重新核验。
 
 ### 246. （EPay·签名域混淆）未配置 `app_url` 时，攻击者可把 checkout 的商户请求签名重解释成 `TRADE_SUCCESS` 回调
 
@@ -1997,12 +1636,11 @@ worktree 守卫拒绝复合命令 203 / 236 / 241。
 - **修复**：MySQL 用反引号、SQLite/PostgreSQL 用双引号，并将内部引号加倍；测试覆盖注释、双/单引号、反引号和点号，旧逻辑 overlay 下全部失败。
 - **规则**：来自 catalog/schema/备份的对象名仍是输入；动态 SQL 的 identifier 必须按驱动方言引用，值继续参数化。
 
-### 249. （审计工具·路径 / 输出 / 沙箱）长文件一次读取被截断、凭约定猜文件名、接口迁移传错指针，且本地监听测试先在受限沙箱里失败
+### 249. （审计工具·沙箱）`httptest.NewServer` 测试在禁止 loopback 监听的受限沙箱里 panic
 
-- **现象**：一次读取 1935 行错题本和多份契约导致输出截断；随后猜了不存在的 `service/user/auth.go` 等路径，`&&` 后面的搜索也没运行；一次 patch 因多余空行上下文拒绝；`BoundTo(*User)` 迁移时把值传给指针参数，先产生编译错误。
-  `httptest.NewServer` 测试在禁止 loopback listen 的沙箱里 panic 后才改为授权环境运行。
-- **修复**：长文档按固定行段补读到 EOF；所有代码路径先 `rg --files` / `rg` 再定点打开；patch 失败重取原片段，不假定部分成功；接口改动立即全仓搜调用并跑小包编译；监听器测试统一在最小提权范围重跑。
-- **规则**：审计证据也要可验证：输出截断/命令失败等于没有检查，必须补跑；不要猜路径或函数签名。已知需要 socket 的测试直接按权限流程运行，不把环境失败误报成代码失败。
+- **现象**：`httptest.NewServer` 测试在禁止 loopback listen 的沙箱里 panic 后才改为授权环境运行。
+- **修复**：监听器测试统一在最小提权范围重跑。
+- **规则**：已知需要 socket 的测试直接按权限流程运行，不把环境失败误报成代码失败。
 
 ### 250. （订阅安全测试·编码）把 v2ray 的“空订阅”误认为空 HTTP body，实际格式是 `base64("\n") == "Cg=="`
 
@@ -2019,103 +1657,33 @@ worktree 守卫拒绝复合命令 203 / 236 / 241。
   `x/crypto/openpgp` 仍有“模块内存在、项目未导入/未调用且无修复版本”的提示，项目只使用 bcrypt/argon2。
 - **规则**：安全审计收尾必须跑官方可达性扫描；即使不可达，已有安全修复且兼容的直接依赖也立即升级并重跑全套测试，无修复且不可达的模块级提示明确记录而不虚报已消除。
 
-### 252. （邀请与佣金·旧会话）鉴权后仅按用户 ID 写入，账号安全版本变化后在途请求仍可操作新账号
+### 253. （调用方搜索）改函数签名前没有全仓搜索调用方：漏掉 DB 集成测试，分步改签名让共享包暂时无法编译
 
-- **现象**：旧 JWT 已过中间件后，另一请求改密、改邮箱、封禁或替换同 ID 账号，旧请求仍可转移当前账号的佣金、创建邀请码或把提现工单指向攻击者账户；极端余额还可能在加法中溢出。
-- **根因**：这些写入只按 ID 定位账号，未在最后一次持久化操作时绑定入站会话的 UUID、邮箱、`password_version` 和封禁状态；转账也未限制加法上界。
-- **修复**：转账 SQL 同时比较会话快照和余额上界；邀请码插入和提现工单插入在持锁事务内复核账号快照；失效会话返回 401。新增四种会话变化和溢出的回归测试。
-- **规则**：有资产影响的在途写入必须在同一个条件更新中复核账号实例和安全版本；中间件的一次检查不足以覆盖后续并发变化。
+- **现象**：修改 `GenerateCode` 签名后局部测试通过，全仓 `go test ./...` 在 `internal/db/copy_test.go` 编译失败，因为该测试仍传用户 ID 而新签名要求用户快照。另一次逐步修改后台优惠券 helper（`adminCouponViews`、`adminValidateCoupon`、`adminLoadCoupon`）的签名，调用方尚未同步，其他 agent 的后台包编译中断。
+- **根因**：调用方搜索限定在预计的目录（业务和 API），没有在改签名前全仓搜索；共享包中的函数签名分步保存，没有在一个完整补丁中同步所有调用。
+- **修复**：更新全部调用（含 DB 集成测试）后运行最小包编译，再重跑全仓测试。
+- **规则**：改函数签名前全仓 `rg` 搜索所有调用，包括测试和脚本，不依赖目录地图推断调用范围；共享包里的签名和调用方尽可能在一次修改里改完。
 
-### 253. （调用方搜索）修改 `GenerateCode` 签名前只搜索了业务和 API 目录，漏掉 DB 集成测试
+### 254. （整数溢出）流量、套餐 GB 换算、金额与余额的加法和乘法溢出：已耗尽用户重新获得节点权限，收费套餐被当作免费履约
 
-- **现象**：局部测试通过，全仓 `go test ./...` 在 `internal/db/copy_test.go` 编译失败，因为该测试仍传用户 ID 而新签名要求用户快照。
-- **根因**：调用方搜索限定在预计的目录，没有在改导出方法签名前全仓搜索。
-- **修复**：更新 DB 集成测试调用并重跑全仓测试。
-- **规则**：改导出函数签名前全仓 `rg` 搜索所有调用，包括测试和脚本，不依赖目录地图推断调用范围。
+- **现象**：`users.u + users.d`、节点 `/user` 筛选 SQL 和落库 `u = u + 增量` 可能在 `int64` 上界溢出；异常大流量报告能把已耗尽用量变负并重新满足套餐流量条件。同一轮审计又找出三处：管理员可保存超过 `int64/2^30` GB 的套餐，`Plan.TransferBytes` 直接相乘溢出，流量字节数出错；`percentOf` 用 `amount*pct+50` 算折扣，合法的超大价格下乘法溢出，结账又把 `total <= 0` 当成免费订单，可能不付款就履约收费套餐；佣金转入余额的加法没有上界。
+- **根因**：缓冲区虽使用饱和加法，已有 DB 计数和两个方向用量的合并仍直接相加，统计 upsert 同样直接相加；单位换算、金额的乘法和加法都没有逐步检查 `int64` 边界，同时把异常负值等同于合法零价。
+- **修复**：模型用量及 SQL 筛选改为不会溢出的判断，用户和日统计的数据库增量改为饱和加法；后台套餐限制到 `MaxInt64/BytesPerGB`，旧异常数据换算为 0；百分比改用商与余数安全舍入，组合折扣限制在价格内，只允许 `total == 0` 免费履约，应付额与手续费求和溢出时拒绝；转账 SQL 比较余额上界。补模型、节点用户筛选、连续两次 flush、`MaxInt64` 价格与余额溢出的回归测试。
+- **规则**：流量、余额、金额等授权计数的所有层（缓冲、落库、查询、呈现）都须使用相同的溢出策略，每一步乘法、加法都用安全运算并做边界测试，不能只修其中一个；单位换算先校验乘法上界，旧异常数据按拒绝授权处理；只有明确计算出的零金额才走免费履约。
 
-### 254. （流量·整数溢出）多个非负流量计数相加后绕回负数，已耗尽用户重新获得节点权限
+### 260. （后台·权限撤销）管理员降权后，在途请求仍可读写后台数据：密钥与设置、用户与认证资料、日志与内容、商业配置
 
-- **现象**：`users.u + users.d`、节点 `/user` 筛选 SQL 和落库 `u = u + 增量` 可能在 `int64` 上界溢出；异常大流量报告能把已耗尽用量变负并重新满足套餐流量条件。
-- **根因**：缓冲区虽使用饱和加法，已有 DB 计数和两个方向用量的合并仍直接相加；统计 upsert 同样直接相加。
-- **修复**：模型用量及 SQL 筛选改为不会溢出的判断，用户和日统计的数据库增量改为饱和加法；新增模型、节点用户筛选与连续两次 flush 的回归测试。
-- **规则**：流量、余额等授权计数的所有层（缓冲、落库、查询、呈现）都须使用相同的溢出策略，不能只修其中一个加法。
+- **现象**：`RequireAdmin` 只在路由入口检查角色。管理员在入口鉴权后被降权（或更换 UUID），在途请求仍可：GET 读 `server_token` 等密钥、PUT 改安全设置；创建、编辑、删除用户，重置密钥、登录 token、流量，批量生成账号或发送邮件（编辑密码的写入还可能落在首次授权事务之外）；读取系统日志、节点状态、订阅泄露记录、邮件模板、内容及工单，或执行对应的更新和 age 密钥重置；读写套餐、分组、路由、优惠券及规则集。
+- **根因**：这些处理器只依赖入口中间件的管理员角色快照，业务服务在另一个事务里或按 ID 执行最终的读取和写入，handler 单独重查仍有窗口。
+- **修复**：敏感读取在持锁事务中复核 JWT 与实时管理员角色后生成快照（如设置快照）；写入在最终事务内复核角色和会话版本，失配回滚（设置写事务、后台用户操作连同密码更新及返回视图、套餐 / 分组 / 路由 / 优惠券、规则集设置）；补覆盖各路由的降权与账号替换竞态测试。
+- **规则**：管理权限可以随时撤销，后台路由的入口鉴权不代表后续数据库操作仍被授权：读取秘密要在持锁授权期间取数，最终持久写入与敏感响应必须和实时管理员角色校验共享同一个事务。
 
-### 255. （审计工具·重复 #249）凭印象猜文件和 patch 上下文，且新测试先写了不存在的 helper
+### 262. （并行重构·编译）结构性修改后没有立即编译：指针 / 值不符、遗留未使用的变量、补丁上下文重复删错了 return
 
-- **现象**：尝试读取不存在的 `internal/app/traffic/expr.go` 和 `internal/model/user_test.go`；修改 `user.go` 时误以为 import 是分组形式导致 patch 失败；新测试草稿引用了不存在的 `accTime`。
-- **根因**：没有坚持先用 `rg --files` 和定点读取，再编辑准确上下文；测试代码写完前未检查标识符。
-- **修复**：重新读取真实文件、修正 patch 和测试标识符，定向包测试通过。
-- **规则**：沿用 #249：先查真实路径和原文，再做窄 patch；测试草稿先自检所有新标识符，再运行 gofmt 与编译。
-
-### 256. （订单·旧会话 / 套餐溢出）旧请求可操作新账号订单，超大 GB 换算产生错误流量
-
-- **现象**：改密、改邮箱或替换 UUID 后，在途旧请求仍可占用当前余额、选择支付渠道或取消订单返还余额；管理员可保存超过 `int64/2^30` GB 的套餐，使流量字节数溢出。
-- **根因**：订单事务只按用户 ID 定位，没有复核 JWT 绑定的账号实例；`Plan.TransferBytes` 直接乘法且后台套餐没有上界。
-- **修复**：下单、结账、取消及余额履约在事务内锁行核对 UUID、邮箱、版本与封禁；后台套餐限制到 `MaxInt64/BytesPerGB`，旧异常数据换算为 0；补回归测试。
-- **规则**：资产写入在最终事务中复核会话快照；单位换算先校验乘法上界，旧异常数据按拒绝授权处理。
-
-### 257. （age / MFA·响应竞态）按可复用用户 ID 读取私钥或安全资料，可能返回替换账号的数据
-
-- **现象**：GET age 私钥、安全概览、订阅访问日志在中间件后只按 ID 查询；PATCH age 密钥提交后又按 ID 读取响应。在途旧请求可拿到同 ID 新账号的私钥或安全资料。
-- **根因**：响应数据没有与最初认证的 UUID、邮箱、密码版本绑定，且关键写入后又释放边界重新查询。
-- **修复**：读事务锁用户行并复核完整快照；age 更新直接返回已核对事务中的行，补精确并发回归。
-- **规则**：秘密响应与秘密写入使用相同的账号实例边界，不得在释放该边界后按可复用 ID 重查。
-
-### 258. （Passkey·旧会话写入）认证器重命名及注册开始可在账号替换后修改新账号数据
-
-- **现象**：重命名先按 ID 验证拥有关系，随后无条件更新凭据 ID；注册开始会在核对会话快照前创建持久 WebAuthn handle。
-- **根因**：把初始拥有关系和账号 ID 当成最终写入授权，未把持久凭据操作放入账号快照事务。
-- **修复**：重命名与 handle 创建均在锁用户行、核对 UUID/邮箱/版本的事务中进行；补旧会话回归。
-- **规则**：认证器的名称和注册准备数据也是持久安全状态，最终写入必须复核账号实例。
-
-### 259. （规则配置·旧会话）在途请求按用户 ID 读取和写入新账号的 rule_profiles
-
-- **现象**：旧 JWT 先通过中间件，账号随后改密、改邮箱、封禁或同 ID 替换；旧请求还能创建、保存、重命名、删除、切换默认规则配置，或读到新账号的配置。
-- **根因**：配置事务只按主键串行化；首次创建默认行后的读取又另按 ID 查询，均未复核认证快照。
-- **修复**：在用户行锁内比较 UUID、邮箱、密码版本和封禁；用户配置的读写均传入原快照，失配返回 401；补四种安全变化及读写回归。
-- **规则**：只按用户 ID 加锁不能防旧会话搭车；用户持久配置的读写都须绑定认证快照。
-
-### 260. （后台设置·权限撤销）管理员降权后，在途请求仍可读密钥或改安全设置
-
-- **现象**：`RequireAdmin` 只在路由入口检查角色，降权后在途 GET 仍可读 `server_token` 等密钥，PUT 仍可写设置。
-- **根因**：角色检查没有贴近秘密读取和持久化动作；设置服务另开事务，handler 单独重查仍有窗口。
-- **修复**：GET 在持锁事务中复核 JWT 与管理员角色并复制设置快照；PUT 在设置写事务内同样复核，失配回滚；补降权竞态测试。
-- **规则**：敏感后台读取要在持锁授权期间取数，写入须在同一事务内授权，不能只依赖入口中间件。
-
-### 261. （订单·账号替换后的读取）列表、详情、状态和支付邮箱只按用户 ID 查询
-
-- **现象**：在途旧 JWT 可看到同 ID 新账号的订单；结账写事务后又按 ID 重读邮箱，可能把新账号邮箱送给支付网关。
-- **根因**：读取没有在同一事务内复核 JWT 账号快照；结账丢弃已核对的用户行并重新查询。
-- **修复**：读事务锁行复核 UUID/邮箱/版本/封禁后查询订单及视图；结账沿用已核对的邮箱，补并发回归。
-- **规则**：账号实例绑定也覆盖读路径；事务后不要仅凭可复用 ID 重读敏感数据。
-
-### 262. （订单·重构编译）返回对象改成值类型后仍直接作为指针返回
-
-- **现象**：`internal/service/order/admin.go` 的 `SetCommissionStatus` 编译失败，函数需要 `*model.Order` 却返回 `model.Order`。
-- **根因**：重构事务时没有立即跑包级编译核对返回签名。
-- **修复**：改为返回 `&o` 并重跑订单与用户 API 聚焦测试。
-- **规则**：修改返回对象的指针或值类型后立即核对所有 return 并运行最小包编译。
-
-### 263. （测试·方法名猜测）套餐溢出测试调用不存在的 `User.Available`
-
-- **现象**：新测试编译失败，模型实际方法是 `IsAvailable`。
-- **根因**：未先搜索模型方法签名，凭印象写测试。
-- **修复**：改为 `IsAvailable` 并重跑测试。
-- **规则**：测试引用项目方法前先 `rg` 定位签名。
-
-### 264. （普通用户·同 ID 替换）工单、邀请、统计与订阅配置读取仍信任中间件中的用户 ID
-
-- **现象**：旧请求可读同 ID 新账号的工单、邀请码、佣金、流量和规则配置；工单创建、回复、关闭还可修改新账号记录。
-- **根因**：中间件之后的读写只以数字 ID 限定所有权，没有在最终数据操作中绑定 UUID、邮箱、密码版本和封禁状态。
-- **修复**：工单、邀请、统计、流量与配置名称在持锁事务中复核账号快照并返回事务内数据；补暂停在中间件后的 HTTP 回归。
-- **规则**：owner-scoped 的数字 ID 查询仍需账号实例绑定，尤其是读秘密和写持久记录。
-
-### 265. （个人设置·旧会话）提醒偏好仅按用户 ID 更新，失效请求仍会修改替换账号
-
-- **现象**：`PATCH /user/me` 通过 JWT 中间件后若账号 UUID 改变，原请求仍可更新新账号的提醒偏好，随后才因 `freshUser` 返回 401。
-- **根因**：更新 SQL 只限制 ID，响应阶段的复核无法撤销已提交写入。
-- **修复**：更新条件加入原会话 UUID、邮箱、密码版本和未封禁状态；在中间件暂停回归中断言返回 401 且偏好不变。
-- **规则**：即使是非安全偏好，持久写入也必须在 UPDATE 本身绑定账号实例，不能依赖事后重读。
+- **现象**：`internal/service/order/admin.go` 的 `SetCommissionStatus` 编译失败，函数需要 `*model.Order` 却返回 `model.Order`。同一轮安全修复里还有：`BoundTo(*User)` 迁移时把值传给指针参数；`internal/api/admin/tickets.go` 把旧查询移入受保护事务后遗留未使用的 `ctx`；清理重复返回语句的补丁用了重复出现的 return 上下文，匹配到另一个函数，`internal/service/adminuser/service.go` 的 `checkGroup` 缺了 return。每次都让订单或后台包暂时无法编译。
+- **根因**：重构事务、改指针 / 值类型或移动查询时，没有在每一步之后立即跑包级编译；补丁上下文在文件里不唯一。
+- **修复**：改为返回 `&o`；移除未使用的变量；恢复 `checkGroup` 的 return，删除目标函数 `DeleteWithDB` 中真正不可达的 return；每次都重跑格式化、包编译、聚焦测试和 vet。
+- **规则**：每改写一个处理器，或改了返回值、参数的指针 / 值类型之后，立即核对所有 return 和调用并编译目标包，再改下一个；对重复出现的代码打补丁时用函数名锚定上下文。
 
 ### 266. （访问日志·能力 token）404 原样记录路径会泄露拼错的订阅或 webhook 密钥
 
@@ -2130,86 +1698,6 @@ worktree 守卫拒绝复合命令 203 / 236 / 241。
 - **根因**：项目正式引擎显式关闭该重定向，测试自建路由器却没有复制这项安全配置。
 - **修复**：测试路由器关闭 `RedirectTrailingSlash` 与 `RedirectFixedPath` 后重跑通过。
 - **规则**：路由安全测试若不用正式引擎，须显式复刻影响路径匹配的引擎选项。
-
-### 268. （后台用户管理·权限撤销）管理员降权后，在途请求仍可修改账号和认证资料
-
-- **现象**：已通过入口鉴权的管理员请求在被降权后，仍可创建、编辑、删除用户，重置密钥、登录 token、流量，批量生成账号或发送邮件；编辑密码的写入还可能落在首次授权事务之外。
-- **根因**：后台用户操作只依赖入口中间件的角色快照，业务服务在另一个事务或按 ID 执行最终写入。
-- **修复**：后台用户操作在持锁事务中重新核对管理员身份和目标账号，把密码更新及返回视图纳入同一事务；补覆盖八个路由的降权竞态测试。
-- **规则**：管理权限可以随时撤销；最终持久写入与敏感响应必须和当前管理员角色校验共享事务。
-
-### 269. （并行修改·补丁上下文）清理重复返回语句时误删了另一个函数的必需 return
-
-- **现象**：`internal/service/adminuser/service.go` 的 `checkGroup` 暂时缺少 return，后台包无法编译。
-- **根因**：清理补丁使用重复出现的 return 上下文，匹配到错误函数。
-- **修复**：恢复 `checkGroup` 的 return，删除目标函数 `DeleteWithDB` 中真正不可达的 return，并重跑格式化、编译、测试和 vet。
-- **规则**：对重复代码做补丁时用函数名锚定上下文，结构性清理后立即编译目标包。
-
-### 270. （后台读取与操作·权限撤销）在途请求可继续访问降权后的管理数据
-
-- **现象**：管理员在入口鉴权后被降权，请求仍可读取系统日志、节点状态、订阅泄露记录、邮件模板、内容及工单，或执行对应的更新和 age 密钥重置。
-- **根因**：这些后台处理器仅依赖入口角色快照，实际读取或写入时没有在同一事务中核对当前管理员角色。
-- **修复**：敏感读取在持锁事务内生成快照，写入在最终事务内复核角色和会话版本；补降权竞态测试。
-- **规则**：后台路由的入口鉴权不代表后续数据库操作仍被授权，读取秘密和最终写入均须复核实时角色。
-
-### 271. （后台工单·重构编译）移入受保护事务后遗留未使用的局部变量
-
-- **现象**：`internal/api/admin/tickets.go` 暂时因未使用的 `ctx` 无法编译。
-- **根因**：把旧查询移入事务时遗漏了旧查询路径使用的局部变量。
-- **修复**：移除变量并重跑后台包测试。
-- **规则**：逐个处理器改写后立即编译目标包，再继续改下一个。
-
-### 272. （用户内容与套餐·旧快照）账号或套餐撤销后在途请求仍可读付费内容和隐藏套餐
-
-- **现象**：用户请求通过中间件后，改密、封禁、同 ID 账号替换或套餐撤销，原请求仍可用旧 `User` 快照搜索知识库付费内容、渲染订阅 URL 占位符，或看到当前隐藏套餐及 `is_current` 信息。
-- **根因**：知识库和套餐读取直接使用中间件缓存的账号与套餐状态，数据查询和鉴权状态不在同一事务快照。
-- **修复**：读取前在事务内锁定并复核账号实例，重新读取实时套餐状态，在同一事务完成知识库与套餐查询；补四个端点、四类状态变化的 16 个回归子测试。
-- **规则**：依赖用户付费状态的内容与目录查询必须在读取时复核账号和权限，不能沿用入口鉴权时的旧状态。
-
-### 273. （支付报价·整数溢出）超大套餐价格与折扣可生成负应付额并被当作免费履约
-
-- **现象**：`percentOf` 用 `amount*pct+50` 算折扣，在合法的超大价格下乘法溢出；结账把 `total <= 0` 当成免费订单，可能无支付履约收费套餐。
-- **根因**：金额乘法和相加没有逐步检查 `int64` 边界，同时把异常负值等同于合法零价。
-- **修复**：百分比改用商与余数安全舍入，组合折扣限制在价格内，只允许 `total == 0` 免费履约；应付额与手续费求和溢出时拒绝；补 `MaxInt64` 价格回归。
-- **规则**：金额计算的每一步均须安全运算和边界测试；只有明确计算出的零金额才走免费履约。
-
-### 274. （后台商业配置·权限撤销）旧管理员请求仍可访问套餐、分组、路由、优惠券及规则集
-
-- **现象**：入口鉴权后管理员被降权或更换 UUID，在途请求仍可读写商业目录与规则集。
-- **根因**：这些处理器依赖中间件的管理员快照，最终数据查询或写入没有复核当前角色。
-- **修复**：套餐、分组、路由、优惠券使用持锁的实时管理员事务完成读取与写入；规则集设置写入用同事务授权；补降权与账号替换回归。
-- **规则**：敏感后台请求以最终数据操作时的实时角色作为授权边界。
-
-### 275. （并行集成·签名修改）后台优惠券 helper 逐步改签名时共享包暂时无法编译
-
-- **现象**：修改 `adminCouponViews`、`adminValidateCoupon`、`adminLoadCoupon` 签名期间，调用方尚未同步，其他 agent 的后台包编译中断。
-- **根因**：共享包中的函数签名分步保存，没有在一个完整补丁中同步所有调用。
-- **修复**：更新全部调用后运行最小包编译。
-- **规则**：共享 helper 改签名前全仓搜索调用，并尽可能一次性完成签名和调用方修改。
-
-### 276. （订阅响应·并发撤权）生成期间令牌或付费授权失效仍可返回旧节点配置
-
-- **现象**：订阅入口查到有效 token 和付费用户后，管理员撤销套餐权限、封禁账号或用户轮换 token；已在生成中的请求仍可能返回旧节点配置，304 与 HEAD 也可能沿用旧授权。
-- **根因**：订阅渲染使用入口的用户快照，发送响应前不再核对 token、账号实例及节点授权字段。
-- **修复**：在写任何订阅响应头、访问日志、304 或正文前重新查询用户，核对 token、UUID、邮箱、安全版本、套餐、分组、额度、到期时间和可用状态；失配返回 403。补两条路由和 GET/HEAD 的可控并发回归。
-- **规则**：可撤销的能力 token 和付费授权要在响应边界重新核验，生成耗时的内容不能只依赖入口快照。
-
-### 277. （文档中英拆分）翻译时对照代码，发现面向用户的文档有 5 处与实现不符
-
-- **现象**：把 README 与面向用户的文档拆成中英两版时，翻译 agent 逐句对照代码与 i18n，发现：
-  (1) README、SECURITY、管理员指南 §7、CHANGELOG 1.0.0 都写“从 Xboard 导入保留 `server_token`”，但不足 16 个字符的 token
-  不导入、沿用 ggboard 生成的（`importer/xboard/settings.go`，`IMPORT_XBOARD.md` 与导入报告早已这样写）；
-  (2) 管理员指南 §10 仍称泄露处理选项为“仅通知管理员”，界面标签在 #160 已改为“通知（邮件给用户，Telegram 给管理员与已绑定用户）”；
-  (3) 用户指南 §9 说泄露提醒“只发邮件”，管理员指南 §9.4 与 SECURITY 的用户侧通知也漏了它，而 #160 起 `notify.SubscriptionLeak`
-  会经 Telegram 发给已绑定的用户（只看 `telegram_user_notify`，与管理员的通知事件勾选无关）；
-  (4) 群发邮件的内容提示写“支持 Markdown”，后端把内容作为纯文本转义后插入 `notify` 模板（保留换行）；
-  (5) 节点页的设置入口写“节点通信 / Node communication”，导入报告写“Admin → Settings → Server”，设置分组实际叫“节点通讯 / Node connection”。
-- **根因**：改变用户可见行为的提交（#160 的泄露通知收件人与标签、短 token 拒绝导入）只改了代码、界面和就近的契约文档，没有搜索其他文档与文案里
-  对同一行为的描述；旧文档是中文正文配英文摘要，摘要也各自过时（如邮件模板写“六个”，实为七个）。
-- **修复**：两种语言的 README、SECURITY、管理员指南 §7 / §9.4 / §10、用户指南 §3.3 / §9、CHANGELOG 1.0.0 改为与代码一致；改正
-  `admin-users:mail.contentHint`、`admin-nodes:nodes.integration.settingsLink`、`importer/xboard/report.go` 与 `IMPORT_XBOARD.md` §7 的设置路径。
-- **规则**：改变用户可见行为（谁收到通知、什么会被导入、界面标签）时，用设置键、事件名和标签原文 `grep` 全部 `*.md` 与 `web/src/i18n/*/*.json`，
-  中英两版文档在同一个提交里一起改；文档里写界面名称前，先到 i18n 词典核对原文。
 
 ### 278. （优惠券校验·隐藏套餐）`POST /user/coupons/check` 的报错区分“套餐不存在”与“周期不可用”，可枚举隐藏套餐
 
@@ -2283,12 +1771,12 @@ worktree 守卫拒绝复合命令 203 / 236 / 241。
 
 ## 2026-10-30
 
-### 288. （CVE 审计·工具）长输出被截断、猜测 pnpm 路径，以及高并发测试超时
+### 288. （CVE 审计·工具）前端 68 个 worker 与构建同时运行，4 个测试超时
 
-- **现象**：一次读取整份错题本与多个文档导致工具输出截断；把传递依赖 `@lhci/utils` 当成根 `node_modules` 下的直接依赖，搜索失败；前端 68 个 worker 与构建同时运行，4 个测试超过原有 5 秒阈值。
-- **根因**：没有按输出预算分段；没有先按实际调用方解析模块；验证任务的并发没有考虑机器资源。
-- **修复**：分段读取并定点检查证据；用 `createRequire` 从 LHCI 解析依赖路径；完整前端测试以 `--maxWorkers=2` 重跑，387 项通过，未改断言或超时值。
-- **规则**：延续 #249：截断与失败不算已检查；pnpm 传递依赖从调用方解析；重量级测试先限制 worker，避免与构建争抢资源。
+- **现象**：前端 68 个 worker 与构建同时运行，4 个测试超过原有 5 秒阈值。
+- **根因**：验证任务的并发没有考虑机器资源。
+- **修复**：完整前端测试以 `--maxWorkers=2` 重跑，387 项通过，未改断言或超时值。
+- **规则**：重量级测试先限制 worker，避免与构建争抢资源。
 
 ### 289. （依赖安全·传递依赖）只更新顶层工具不能消除旧工具链漏洞，新浏览器依赖还需要单独的 peer
 
@@ -2299,12 +1787,12 @@ worktree 守卫拒绝复合命令 203 / 236 / 241。
 
 ## 2026-11-02
 
-### 290. （路由批量粘贴·顺手改契约）后端加了去重，撞坏既有的 `TestValidateRoute`；以及 zsh 通配符再犯
+### 290. （路由批量粘贴·顺手改契约）后端加了去重，撞坏既有的 `TestValidateRoute`
 
-- **现象**：给 `NormalizeRoute` 加“清理粘贴列表”时顺带按条目去重，`TestValidateRoute` 用 1000 个相同的 `example.com` 测 999 上限，去重后变成 1 条，用例失败。另外 `grep -rniE … --include=*.go` 没加引号、`echo =====` 被 zsh 当成命令展开，两条命令直接没执行（重犯 #234）。
-- **根因**：把“用户没要求的行为”（去重）塞进了会改变既有契约的函数，没先搜谁依赖它；zsh 下 `*`、`=` 开头的词都会被展开。
-- **修复**：后端只做用户要的清理（去引号、去结尾逗号、拆行、JSON 数组），保持顺序与重复；去重只放在前端粘贴整理那一层。没有改既有测试。shell 里通配符一律加引号，分隔线用 `printf '%s\n' --`。
-- **规则**：改共享的 Normalize/Validate 函数前先 `grep` 它的调用方与测试，新增行为只做被要求的那部分；不要为了让自己的代码通过去改别人的用例。zsh 里 `--include='*.go'`、`echo` 的分隔线不要以 `=` 开头。
+- **现象**：给 `NormalizeRoute` 加“清理粘贴列表”时顺带按条目去重，`TestValidateRoute` 用 1000 个相同的 `example.com` 测 999 上限，去重后变成 1 条，用例失败。
+- **根因**：把“用户没要求的行为”（去重）塞进了会改变既有契约的函数，没先搜谁依赖它。
+- **修复**：后端只做用户要的清理（去引号、去结尾逗号、拆行、JSON 数组），保持顺序与重复；去重只放在前端粘贴整理那一层。没有改既有测试。
+- **规则**：改共享的 Normalize/Validate 函数前先 `grep` 它的调用方与测试，新增行为只做被要求的那部分；不要为了让自己的代码通过去改别人的用例。
 
 ### 291. （CI audit·新公告）一个全局 override 修好了公告，却会弄坏另一条依赖链里的 glob 7
 
@@ -2313,21 +1801,14 @@ worktree 守卫拒绝复合命令 203 / 236 / 241。
 - **修复**：LHCI 只用 `chrome-launcher` 的静态 `Launcher.getInstallations()`，所以把 `chrome-launcher@0.13.4` 覆盖成最后一个 CommonJS 版本 0.15.2（不再依赖 rimraf / glob），再把 `minimatch@<11.0.1` 覆盖到已发布 5 天的 11.0.3，不动豁免名单。验证：`pnpm audit`、`peers check`、`lint`（含一个故意违规的探针文件仍被报错）、`build`、`tsc`、`lhci healthcheck` 全部通过。
 - **规则**：延续 #289：公告修复后要用真实工具执行验证每条受影响的依赖链，而不只看 audit；覆盖到大版本之前先用最小脚本调用旧调用方的 API；优先选已过供应链冷却期的版本，不加豁免。
 
-### 292. （安全验证）防回归用例和探针的夹具在有漏洞的系统上也打不中，还差点据此下结论
-
-- **现象**：核查 Xboard 数字 token 漏洞（JSON body 里的数字与 CHAR 列比较，MySQL 把列值转成数字）时，`token_type_test.go` 和手工探针都用 `44155` + `0123…` 作夹具。MySQL 8.4 上裸 SQL `token = 44155` 返回 0 行，这份夹具换到有漏洞的代码上同样不会命中，所以当时看到的 403 不能证明安全。测试本身又跑在 SQLite 上，SQLite 不做这种转换，数字用例同样不可能失败。另外第一轮 grep 的 `--include=*.go` 没加引号，直接没执行（重犯 #234、#290）。
-- **根因**：MySQL 转换时读完整的数字前缀，`441550123…a` 转成 `441550123…`，不等于 44155；“以 44155 开头”不准确，要求数字到此为止（后面也不能是 `e`，否则按指数解析）。写用例时只看到了 403，没有先证明同样的输入能打穿有漏洞的实现。
-- **修复**：夹具改成 `44155abc…`；用一次性 MySQL 8.4 容器对比：scratch 副本里按旧 Xboard 写的有漏洞版本（读 body、`any` 直传 `Where`）对 `{"token":44155}`、`{"token":0}` 返回 200，当前代码全部 403，完整 token 对照两边都是 200。结论是 ggboard 不受影响（只从 query/path 取 string、`validToken`、`FindByToken` 精确比较），生产代码没有改。SQLite 上真正能抓回归的是“body 里的完整 token 被忽略”这一条，已写进用例注释。
-- **规则**：安全回归用例要有反事实：先证明它在有漏洞的实现上失败，再用通过的结果下结论。依赖数据库行为的漏洞要在对应数据库上验证，SQLite 通过不代表 MySQL 安全；正向对照（裸 SQL 能命中）没成立时，后面的探针结果全部作废。
-
 ## 2026-11-04
 
-### 293. （表单布局）绝对定位按被 grid 拉高的盒子居中，ⓘ 掉到开关下面；说明文字没核对代码；zsh 通配符第四次重犯
+### 293. （表单布局）绝对定位按被 grid 拉高的盒子居中，ⓘ 掉到开关下面；说明文字没核对代码
 
-- **现象**：节点编辑页「显示」开关和「排序」同一行时，开关在单元格顶部，ⓘ 落在下方约 20px。节点标签的说明写“显示在订阅节点名中”，实际节点名从不包含标签。另外第一轮 `grep --include=*.tsx` 没加引号，直接没执行（重犯 #234、#290、#292）。
+- **现象**：节点编辑页「显示」开关和「排序」同一行时，开关在单元格顶部，ⓘ 落在下方约 20px。节点标签的说明写“显示在订阅节点名中”，实际节点名从不包含标签。
 - **根因**：`.switch-help` 是 grid 项，默认 `align-self: stretch`，被旁边“标签 + 输入框”的字段撑高；ⓘ 用 `top: 50%` 按撑高后的盒子定位，开关按自身内容排在顶部。其他页面的开关旁边都是等高的开关，所以一直没暴露。说明文字是写功能时按设想写的，没有回到 `proxy.go`、`nodes.go` 核对。
 - **修复**：`.switch-help--row` 改为 flex 居中并 `align-self: center`，裸的 `.switch-row` 同样处理；节点编辑页再加 `self-end min-h-(--field-h)`，让开关对齐输入框。用无头 Chromium 量了桌面和手机宽度：开关、ⓘ、文字的中线相同。标签说明按实际用途改写。
-- **规则**：绝对定位的 `top: 50%` 要确认容器高度等于内容高度；组件要放进比它高的 grid 邻居里看一次。CSS 对齐问题用真实浏览器量坐标，jsdom 测不出来。界面说明文字写的行为要在代码里找到出处。zsh 下 `--include` 的值一律加引号，写之前先想一遍。
+- **规则**：绝对定位的 `top: 50%` 要确认容器高度等于内容高度；组件要放进比它高的 grid 邻居里看一次。CSS 对齐问题用真实浏览器量坐标，jsdom 测不出来。界面说明文字写的行为要在代码里找到出处。
 
 ### 294. （前端类型·契约漂移）类型把 `parent` 写成字符串，子节点行显示 `[object Object]`；表单留着不生效的路由规则字段
 
@@ -2343,19 +1824,21 @@ worktree 守卫拒绝复合命令 203 / 236 / 241。
 - **修复**：先列出键名再取值；按日志实际字段统计路径和状态码，才发现一个 soga 实例持续 403；`gh` 改用完整 SHA。
 - **规则**：延续 #287：生产脚本和验证命令里的名字先查源头。验证结果是 0 时，先证明这条检查在正常情况下能数到东西，再下结论。上线复查要看状态码分布，不能只看错误级别日志，403 在这里是 INFO 级。
 
-### 296. （预渲染·登录态）快照固定是未登录页面，已登录用户先看到“登录”，等应用加载完才变成“进入控制台”
+### 296. （预渲染·登录态 / 主题）快照固定是未登录、按系统配色的页面：已登录用户先看到“登录”，手动选的深 / 浅色也要等应用加载完才生效
 
 - **现象**：已登录打开首页，顶部先是“登录”，主按钮指向注册，过一会才变成“进入控制台”。无头 Chromium 逐帧采样：慢速 4G + 4 倍 CPU 降速下错误状态停留 1300 ms，本机 139 ms；`router.load()` 还会等 `/guest/config`，最长多等 3 秒。
-- **根因**：`dist/index.html` 是构建时清空 `localStorage` 后拍的快照，只含未登录状态。为了性能（#101），应用在首次绘制之后才启动，并且等路由数据到齐才替换快照，所以这段时间屏幕上一直是快照。`auth` store 本身是同步的，看代码查不出问题；本地没有 Chrome 时 `pnpm build` 又会跳过预渲染，开发环境也复现不出来。
+  主题也一样（逐帧采样，系统浅色、`gg-ui` 里存着 `dark`，4 倍 CPU 降速）：`/` 从 138 ms 到 602 ms、`/login` 从 95 ms 到 539 ms 一直是浅色快照，应用启动后才变深色；`/dashboard` 这类走 `spa.html` 的页面先闪一下浅色背景，地址栏颜色（`theme-color`）同样晚一拍。
+- **根因**：`dist/index.html` 是构建时清空 `localStorage` 后拍的快照，只含未登录状态。为了性能（#101），应用在首次绘制之后才启动，并且等路由数据到齐才替换快照，所以这段时间屏幕上一直是快照。`auth` store 本身是同步的，看代码查不出问题；本地没有 Chrome 时 `pnpm build` 又会跳过预渲染，开发环境也复现不出来。修登录态时只把登录态挪到了首次绘制之前，主题仍由 `main.tsx` 的 `syncTheme()` 在 module 入口里应用；规则写的是“凡是取决于访客的内容”，当时没有把 `gg-ui` 里的主题列进去。
 - **修复**：快照同时带两种状态（`BySession` 渲染的 `data-session-only`），`boot-*.js` 改成阻塞的经典脚本，在首次绘制前按 `gg-auth` 设置 `<html data-session>`，CSS 决定显示哪一种。内联脚本会被 CSP `script-src 'self'` 拦截，所以用同源文件，请求数不变。启动逻辑挪到 `DOMContentLoaded`，否则 `setTimeout(start, 0)` 可能早于 `#root` 解析。`session-mark.test.ts` 让它和 store 读同一份存储，结果必须一致。
-- **规则**：预渲染快照对每个访客都一样，页面上凡是取决于访客的内容（登录态、角色）都不能只拍一种，要提前想好首次绘制前怎么分流。排查公开页的闪烁要用 `CHROME_PATH=... pnpm build` 构建带快照的产物，再逐帧采样；`pnpm dev` 看不到快照阶段。
+  主题：`scripts/session-mark.mjs` 新增 `markTheme()`，和 `applyTheme` 写出同样的 DOM（`data-theme` 加两个 `theme-color`），快照页的 `boot-*.js` 里一并执行，`spa.html` 加载单独的 `assets/theme-*.js`（阻塞的同源脚本），不需要 Chrome、跳过预渲染的构建也会做；`session-mark.test.ts` 逐个存储值比较 `markTheme` 和 `applyTheme` 的结果，并覆盖交接后再切回“跟随系统”，当场抓到 `meta.media` 这个属性 jsdom 没有（Firefox 106 之前也没有），改用 `getAttribute('media')`。修复后三类页面的第一帧就是所选配色。
+- **规则**：预渲染快照对每个访客都一样，页面上凡是取决于访客的内容（登录态、角色）都不能只拍一种，要提前想好首次绘制前怎么分流。排查公开页的闪烁要用 `CHROME_PATH=... pnpm build` 构建带快照的产物，再逐帧采样；`pnpm dev` 看不到快照阶段。首次绘制前要分流的访客状态要列全：登录态、主题，语言也属于这一类（语言存为 `en` 的访客在 `/login` 先看到中文快照，4 倍降速下约 240 ms 后才换成英文；尚未处理）。新增一个存在 `localStorage` 里的界面偏好时，先问它在快照阶段长什么样。
 
-### 297. （验证工具）`pkill -f` 杀掉了自己所在的 shell，Lighthouse 没跑；回归用例的夹具走不到被测分支
+### 297. （验证工具）在多个会话共用、负载很高的机器上测性能和耗时，数字被环境扭曲
 
-- **现象**：同一条命令里先 `pkill -f 'vite preview ...'` 再跑 Lighthouse，任务立刻以 144 退出。变异测试里，去掉 `-` → `+` 替换后 13 个用例全过，`url-safe` 用例没起作用。
-- **根因**：`pkill -f` 匹配完整命令行，而执行它的 shell 的命令行里就有这串模式。令牌未过期时，解码失败走“读不到过期时间就保留令牌”的分支，结果碰巧正确，用例只验证了 live token。
-- **修复**：改用 `pkill -x <进程名>`；夹具改成已过期的 URL 安全令牌，并断言它确实含 `-`、`_` 且无填充。6 个变异全部被抓到。
-- **规则**：`pkill -f` 不要和模式写在同一条 shell 命令里跑其他步骤，优先按进程名或任务 ID 停止。失败时会回退到“看起来正确”的代码，用例要选回退结果和正确结果不同的输入（同 #292 的反事实）；后台任务退出后先看退出码，再用它的结果。性能分下降时不要直接归因：先用改动前的提交构建基线，在同一台机器上交替测量。这次移动端一度 74 分，A/B 显示基线同样波动，改动前后 FCP、TBT 没有差别，原因是机器负载约 15。
+- **现象**：验证一次改动时，移动端 Lighthouse 一度掉到 74 分。后来评估 Vitest 分片时直接跑了 `--shard=1/2` 和 `--shard=2/2`，得到 41 s 和 32 s，比不分片的 42 s 还慢，其中一片还超时失败；当时负载已经从 0.1 升到 10（别的会话在跑 ffmpeg），我只在开头看过一次 `uptime`。
+- **根因**：这台机器由多个会话共用，负载经常很高（Lighthouse 那次约 15）；没有在每组测量前后确认负载，也没有和基线交替测量。
+- **修复**：用改动前的提交构建基线，在同一台机器上交替测量：基线同样波动，改动前后 FCP、TBT 没有差别。分片计时用 `taskset` 绑到空闲的核上重测，计时前后各看一次负载。
+- **规则**：性能分下降或计时数据违背常识（分片比不分片慢）时先怀疑环境，不要直接归因：计时前后都看负载，用改动前的提交构建基线，在同一台机器上交替测量。
 
 ## 2026-11-05
 
@@ -2398,13 +1881,6 @@ worktree 守卫拒绝复合命令 203 / 236 / 241。
 
 ## 2026-11-15
 
-### 303. （预渲染·主题）手动选的深 / 浅色在首次绘制前没有生效，快照页先按系统配色显示约 450 ms（#296 同类）
-
-- **现象**：用 Modern Web Guidance 复查前端时逐帧采样（无头 Chromium，系统浅色、`gg-ui` 里存着 `dark`，4 倍 CPU 降速）：`/` 从 138 ms 到 602 ms、`/login` 从 95 ms 到 539 ms 一直是浅色快照，应用启动后才变深色；`/dashboard` 这类走 `spa.html` 的页面先闪一下浅色背景。地址栏颜色（`theme-color`）同样晚一拍。
-- **根因**：#296 只把登录态挪到了首次绘制之前。主题仍由 `main.tsx` 的 `syncTheme()` 应用，而入口是 module 脚本，在首次绘制之后才执行；快照页还特意等 LCP 之后才启动应用。#296 的规则写的是“凡是取决于访客的内容”，当时只想到了登录态，没有把 `gg-ui` 里的主题列进去。
-- **修复**：`scripts/session-mark.mjs` 新增 `markTheme()`，和 `applyTheme` 写出同样的 DOM（`data-theme` 加两个 `theme-color`）。快照页的 `boot-*.js` 里一并执行；`spa.html` 加载单独的 `assets/theme-*.js`（阻塞的同源脚本，CSP 不允许内联）。这一步不需要 Chrome，跳过预渲染的构建也会做。`session-mark.test.ts` 逐个存储值比较 `markTheme` 和 `applyTheme` 的结果，并覆盖交接后再切回“跟随系统”。测试当场抓到一处：`meta.media` 这个属性 jsdom 没有（Firefox 106 之前也没有），改用 `getAttribute('media')`。修复后三类页面的第一帧就是所选配色。
-- **规则**：首次绘制前要分流的访客状态要列全：登录态、主题，语言也属于这一类（逐帧采样确认：语言存为 `en` 的访客在 `/login` 先看到中文快照，4 倍降速下约 240 ms 后才换成英文；本次未处理）。新增一个存在 `localStorage` 里的界面偏好时，先问它在快照阶段长什么样。
-
 ### 304. （减少动态）全局 `* { animation-duration: 0.01ms !important }` 让转圈停住、让提示条的淡入失效；拆掉以后靠浏览器审计才找全还在动的地方
 
 - **现象**：`theme.css` 的 base 层用一条全局规则处理 `prefers-reduced-motion`。结果：三处加载转圈转一下就停住，看起来像卡死；`toast.css` 自己写的“减少动态时 160 ms 淡入”从未生效（base 层的 `!important` 压过后面所有层）；颜色过渡全部被截断；HeroUI 靠 `transition: background-color 9999s` 压住自动填充底色的写法也失效。改成逐条处理后，第一次在真实浏览器里审计（`prefers-reduced-motion: reduce` 下列出所有位移类过渡和动画）还剩两处：侧栏的 `transition-[width]`，以及 HeroUI `.select__indicator` 的旋转。
@@ -2426,12 +1902,12 @@ worktree 守卫拒绝复合命令 203 / 236 / 241。
 - **修复**：选择器排除 `.help-tip` 和 `.gg-tag__remove`；新增 `focus.test.tsx`（ⓘ 在前、按钮型控件、用户已移走焦点三种情况）。修改密码、两步验证、通行密钥这些 `noValidate` 表单原来根本不移动焦点，这次一并接上。
 - **规则**：往字段里加按钮（ⓘ、清除、显示密码）时，检查所有“按 DOM 顺序找第一个控件”的选择器。焦点类的测试夹具要用真实字段的结构，不能只用一个光秃秃的输入框。
 
-### 307. （流程）`prettier --write src` 顺手改了两个不属于本次改动的测试文件；JSX 注释写进三元表达式的分支
+### 307. （流程）JSX 注释写进三元表达式的分支
 
-- **现象**：为了格式化自己的改动跑了 `pnpm exec prettier --write src scripts`，`features/admin/routes/` 下两个原本就没格式化的测试文件也被改了，`git status` 里多出两个文件。另外把 `{/* … */}` 注释插在 `cond ? (` 之后，`TagInput.tsx` 直接语法错误，typecheck 和 lint 同时报错。
-- **根因**：图省事对整个目录写盘，没有先用 `--check` 看会动哪些文件。JSX 注释只能出现在子节点的位置，三元分支里是表达式位置。
-- **修复**：`git checkout --` 还原那两个文件（它们之前没有别的改动），之后只对 `git status` 列出的自己改过的文件执行 `--write`。注释改成表达式里的 `//` 注释。
-- **规则**：格式化、codemod 这类批量写盘只针对自己改过的文件列表。别人的文件即使不符合格式也不动，在汇报里说明。
+- **现象**：把 `{/* … */}` 注释插在 `cond ? (` 之后，`TagInput.tsx` 直接语法错误，typecheck 和 lint 同时报错。
+- **根因**：JSX 注释只能出现在子节点的位置，三元分支里是表达式位置。
+- **修复**：注释改成表达式里的 `//` 注释。
+- **规则**：`{/* */}` 只写在 JSX 子节点的位置；表达式位置（三元分支、属性值）里用 `//` 注释。
 
 ### 308. （打包·首屏）新加的共享模块被打进 `auth-kit` 分组，首页多了一个阻塞渲染的样式表，模拟移动端 LCP 慢了一个往返
 
@@ -2439,13 +1915,6 @@ worktree 守卫拒绝复合命令 203 / 236 / 241。
 - **根因**：新模块 `lib/announce.ts` 同时被根路由的 `ToastMount`（入口）和 `components/auth/EmailCodeButton`（`auth-kit` 分组）引用。它不在 `vite.config.ts` 的任何分组里，Rolldown 把它放进了 `auth-kit`，于是每个页面都要先加载 `auth-kit` 的 JS 和 CSS；预渲染把这个 CSS 写进了首页快照的 `<head>`，成了第四个阻塞请求。排查时先怀疑入口 CSS 越过了 14.6 KB 的首个拥塞窗口，按这个假设裁了一轮 CSS，LCP 没变；打印 Lighthouse 的 `network-requests` 才看到多出来的 `auth-kit-*.css`。另外，测试里的字符串 `'sepia'` 被 Tailwind 当成类名扫到，给入口 CSS 生成了一条 `.sepia` 规则。
 - **修复**：把 `announce` 加进 `app` 分组（每个页面都要的核心）。测试值改成 `'solarized'`。顺手裁掉的入口 CSS 保留：必填星号改成覆盖 HeroUI 的 `--tw-content`（一条短规则），按钮只保留一份过渡列表，转圈用 `animate-[gg-spin_var(--spin-duration)_linear_infinite]` 代替体积很大的 `motion-reduce:` 变体。最终入口 CSS 比改动前小，首页 `<head>` 和改动前一致，交替测量 LCP 持平。
 - **规则**：入口（根路由、`main.tsx`）新引用一个模块时，确认它落在哪个 chunk：对比构建前后 `dist/index.html` 的 `<head>` 和 `gg-preload` 列表。性能回归要和基线构建交替测量并看指标本身，不能只看分数是不是 100。先打印请求列表再下结论，不要按第一个假设动手。测试文件里避免出现恰好是 Tailwind 工具类的单词。
-
-### 309. （发版·验证）后台 `go test … | tail` 的通知写着 exit code 0，就汇报“Go 全量测试已通过”，实际大半的包因为 `/tmp` 写满没编译出来（重犯 #163）
-
-- **现象**：发版前在后台跑 `go test ./... -race -count=1 2>&1 | tail -60`。完成通知是 exit code 0，我在进度里写了“Go 全量测试（含 race）已通过”。下一步读输出才看到几十个 `[build failed]`，以及 `no space left on device`、`database or disk is full`。
-- **根因**：管道的退出码是 `tail` 的，不是 `go test` 的（#163 记过）。`/tmp` 是内存盘，被其他项目的会话占到 95%，Go 的编译临时目录和 `t.TempDir()` 都落在那里。没读输出，就把通知里的退出码当成了结论。
-- **修复**：当即更正。把 `TMPDIR` 指到真实磁盘上的目录重跑，输出重定向到文件，`$?` 紧跟在命令后面写进同一个文件，再核对 `ok` 的包数和有没有 `FAIL`。其他会话在 `/tmp` 下的文件没有动。
-- **规则**：要汇报“通过”的命令不接管道：输出重定向到文件，退出码紧跟着取，先读结果再汇报。后台任务通知里的退出码只代表整条命令行最后一个进程。这台机器的 `/tmp` 是多个会话共用的内存盘，跑全量构建或测试前先看 `df -h /tmp`，不够就把 `TMPDIR` 指到磁盘。
 
 ### 310. （发版·依赖安全）1.0.4 发版前只看了 govulncheck、`pnpm audit` 和 Dependabot 告警，三者都没报，但 pgx 的两条高危公告已经发布半个月
 
@@ -2458,7 +1927,7 @@ worktree 守卫拒绝复合命令 203 / 236 / 241。
 
 - **现象**：升级生产环境前的备份脚本用 `ssh <主机> 'bash -s' <<'EOF'` 传入。输出只有第一行，没有报错，退出码 0。到服务器上看，只生成了 `.env` 备份和数据库 dump，后面的校验和数据卷打包都没有执行。第二次在脚本开头加了 `exec 0</dev/null`，结果一行都没执行，同样没有报错。
 - **根因**：`bash -s` 从标准输入逐行读脚本。`docker exec -i … pg_dump` 继承了同一个标准输入，把剩下的脚本全部读走，bash 读到 EOF 就正常结束。`exec 0</dev/null` 则切断了 bash 自己读脚本的来源。
-- **修复**：先用 `cat > 文件` 把脚本传到服务器，再 `bash 文件 </dev/null` 执行，跑完删除；不需要标准输入的 `docker exec` 不加 `-i`。脚本最后一行打印结束标记，回到本地核对标记和退出码。重新执行后 dump 用 `pg_restore -l` 校验通过，才做版本切换。
+- **修复**：先用 `cat > 文件` 把脚本传到服务器，再 `bash 文件 </dev/null` 执行，跑完删除；不需要标准输入的 `docker exec` 不加 `-i`。（部署脚本演练时用过的另一种写法也能避免：脚本体放进 `main() { … }`，以 `main "$@" </dev/null` 调用，bash 先读完整个函数定义再执行，读标准输入的命令就吃不掉脚本剩余部分。）脚本最后一行打印结束标记，回到本地核对标记和退出码。重新执行后 dump 用 `pg_restore -l` 校验通过，才做版本切换。
 - **规则**：经 ssh 执行多步脚本时，脚本走文件，不走标准输入。每个脚本以一行结束标记收尾，没看到标记就当作没跑完。备份和切换（改版本、`up -d`）分成两个脚本，前一个确认完整再跑后一个；切换脚本自带健康检查和回滚。
 
 ### 312. （CI·Dependabot）按文档的“先匹配的组优先”写分组，实际按模式的具体程度分配，没写 `patterns` 的兜底组把 `@heroui/*`、`@tanstack/*` 和构建插件都收走了
@@ -2481,16 +1950,15 @@ worktree 守卫拒绝复合命令 203 / 236 / 241。
 
 ## 2026-11-16
 
-### 314. （前端 CI 提速）在别的会话占着 CPU 的机器上量耗时，第一组分片数据是错的；迁移工具生成的 Oxlint 配置少了 4 条规则；并行后的 CI 耗时估少了近一半
+### 314. （前端 CI 提速）迁移工具生成的 Oxlint 配置少了 4 条规则；并行后的 CI 耗时估少了近一半
 
 - **现象**：
-  - 评估 Vitest 分片时直接跑了 `--shard=1/2` 和 `--shard=2/2`，得到 41 s 和 32 s，比不分片的 42 s 还慢，其中一片还超时失败。当时负载已经从 0.1 升到 10（别的会话在跑 ffmpeg），我只在开头看过一次 `uptime`。
   - `@oxlint/migrate` 报告“125 条规则已迁移”，生成的配置里却没有 `prefer-const`、`no-var`、`prefer-rest-params`、`prefer-spread`（这 4 条来自 typescript-eslint 的 `eslint-recommended` 覆盖块）。`@tanstack/query/no-void-query-fn` 被原样写进了配置，但 Oxlint 的 JS 插件拿不到类型信息，这条规则什么都不查，也不报错。
   - 推送前告诉用户“拆成并行任务后前端 CI 大约 35 到 45 秒”。PR 上真实跑了四次：64、77、76、75 秒。
-- **根因**：这台机器由多个会话共用，负载经常很高，我没有在每组计时前后确认；另外把迁移工具报的条数当成了“规则一条不少”的证明。
+- **根因**：把迁移工具报的条数当成了“规则一条不少”的证明。
   CI 的估算用的是旧工作流（只有一个任务）里十几秒的固定开销。实际上托管 runner 分快慢两类：快的固定开销约 12 秒，慢的 35 到 55 秒（checkout、安装 pnpm、恢复依赖缓存、Chrome 冷启动全都慢三四倍），这四次运行里约六成任务落在慢的上面。六个任务同时跑，几乎每次都至少有一个在慢 runner 上，总耗时由它决定。
-- **修复**：用 `taskset` 绑到空闲的核上重测，计时前后各看一次负载；再用“冷缓存、4 个 worker 挤在 2 个核上”模拟慢一倍的 runner，确认三个分片都能通过。规则方面写了一个每条规则各违反一次的探针文件，用 ESLint 和 Oxlint 各跑一遍逐条对照，补上漏掉的 4 条，把查不了的那条从配置里拿掉并在配置和文档里写明原因。
-- **规则**：计时前后都看负载；数据违背常识时（分片比不分片慢）先怀疑环境。换 linter 或升级预设后，用探针文件逐条对照新旧工具的输出，迁移工具报的条数不算验证。配置里不留不会生效的规则。估算并行 CI 的耗时，取“慢 runner 的固定开销加上该任务的工作量”里最大的那个，不能用平均开销：拆任务减少的是每个任务的工作量，固定开销每个任务都要付一次。上线后看过三四次真实运行再报数。
+- **修复**：用“冷缓存、4 个 worker 挤在 2 个核上”模拟慢一倍的 runner，确认三个分片都能通过。规则方面写了一个每条规则各违反一次的探针文件，用 ESLint 和 Oxlint 各跑一遍逐条对照，补上漏掉的 4 条，把查不了的那条从配置里拿掉并在配置和文档里写明原因。
+- **规则**：换 linter 或升级预设后，用探针文件逐条对照新旧工具的输出，迁移工具报的条数不算验证。配置里不留不会生效的规则。估算并行 CI 的耗时，取“慢 runner 的固定开销加上该任务的工作量”里最大的那个，不能用平均开销：拆任务减少的是每个任务的工作量，固定开销每个任务都要付一次。上线后看过三四次真实运行再报数。
 
 ## 2026-11-25
 
@@ -2549,7 +2017,7 @@ worktree 守卫拒绝复合命令 203 / 236 / 241。
 
 - **现象**：升级生产环境前的备份脚本最后一步校验数据卷包里有 `jwt.secret`，脚本报“没有 jwt.secret”并以 1 退出。实际列出包内容，`./jwt.secret` 就在里面，备份是完整的。
 - **根因**：脚本用了 `set -euo pipefail`。`grep -q` 一找到匹配就退出，`tar` 继续往已关闭的管道写，收到 SIGPIPE 以 141 结束；`pipefail` 让整条管道取 `tar` 的非零状态，`||` 后面的“失败”分支就执行了。只有包比较大、匹配项靠前时才会出现，所以小样本上看不出来。
-- **修复**：先把 `tar tzf` 的输出写进文件，再对文件 `grep -x`；同时 `gzip -t` 校验压缩包，`pg_restore -l` 的输出也先落文件再计数。重新校验三份备份都完整，才继续切换版本。
+- **修复**：先把 `tar tzf` 的输出写进文件，再对文件 `grep -x`（部署脚本演练时用过的 `grep -q … <<<"$(cmd)"` 同样可行）；同时 `gzip -t` 校验压缩包，`pg_restore -l` 的输出也先落文件再计数。重新校验三份备份都完整，才继续切换版本。
 - **规则**：开着 `pipefail` 时，不要把 `grep -q`、`head`、`grep -m` 这类会提前退出的命令接在大输出后面做判断；要么先落文件，要么只对管道里最后一个命令的状态做判断。校验失败时先看被校验的东西本身，再决定是不是真的失败。
 
 ## 2026-11-28
@@ -2569,23 +2037,6 @@ worktree 守卫拒绝复合命令 203 / 236 / 241。
 - **规则**：用户看得到的文字，不论来自前端还是服务器，都要走 i18n；把“显示服务器原文”当成设计时，要同时决定这段原文用什么语言。新增服务器错误信息时，在同一个提交里加中文词条（测试会拦住）；`err.Error()` 这类依赖库原文无法翻译，不要直接拿来当用户提示。
 
 ## 2026-12-02
-
-### 325. （Resend·zsh）`grep -rn ... --include=*.go` 未加引号，又报 `no matches found`（重犯 #8 / #64 / #94 / #147 / #154 / #172 / #185）
-
-- **现象**：实现 Resend 发信与邮件工单时，三次用 `grep -rn "..." --include=*.go internal` 搜索调用方，zsh 直接报 `no matches found: --include=*.go`，命令没执行，白跑一轮。
-- **根因**：工具 shell 是 zsh，未加引号的 `*.go` 在当前目录展开失败即报错（不像 bash 原样传给 grep）。这条在错题本里已经记了七次。
-- **修复**：改成 `grep -rn "..." internal`（不带 `--include`）或 `--include='*.go'`。
-- **规则**：在工具 shell 里，任何含 `*`、`?`、`[` 的参数一律加单引号，包括 `--include=`、`-name`、`git ... -- '*.ts'`；写命令前先扫一眼有没有裸的 glob。
-- **再犯（同日，Webhook 注册与收信加固）**：刚记完这条，又在 `grep -rn "ResendWebhookPath" --include=*.go .` 和 `grep ... web/src --include=*.ts` 里写了裸 glob，两次都报 `no matches found`。光“记得规则”不够：发送任何含 `--include` 的命令前，逐个确认 `=` 后面有引号。
-- **第三次再犯（2026-12-02，通行密钥弹窗自动填充）**：排查时又写了 `grep -rn "UsernameHint" ../ --include=*.tsx` 和 `grep -rn ... --include=*.mjs`，两次都报 `no matches found`。改用不带 `--include` 的写法，例如 `grep -rln ... dir | grep -v map`。
-
-### 326. （邮件工单·测试）测试里的 `\u2028`、`\ufeff` 转义被写成了真字符，Go 报 `illegal byte order mark`
-
-- **日期**：2026-12-02
-- **现象**：给 `CleanText` 写表驱动测试时，用 heredoc（以及 Python 原始字符串 `r'''…'''`）写入 `"zero\u200bwidth\ufeff"` 这类 Go 字符串，落盘后转义序列变成了真实的 U+2028、U+200B、U+FEFF 等字符；`gofmt` / 编译报 `illegal byte order mark`，其余不可见字符则悄悄进了源码。
-- **根因**：从工具调用写进文件的文本里，单个反斜杠的 `\uXXXX` 在到达 shell 之前就被当成转义解析成了字符；用 Python 非原始字符串并写成双反斜杠 `\\u2028` 的那部分（`email.go` 的 `CleanText`）没有受影响。
-- **修复**：用 Python 非原始字符串、反斜杠写双份重新生成测试块；之后用 `grep -nP '[\x{2028}\x{200b}\x{202e}\x{feff}]'` 确认源码里没有真实的不可见字符。
-- **规则**：源码里要写 `\u`/`\U`/`\x` 转义时，经 Python 非原始字符串写入并把反斜杠写双份；写完用 `grep -nP` 查一遍不可见字符。涉及不可见字符的测试一律用转义序列，不在源码里放真实字符。
 
 ### 327. （安全设置·密码管理器）弹窗里的密码框无法用扩展自动填充：HeroUI 弹窗把弹窗外后插入的元素都设成了 `inert`
 

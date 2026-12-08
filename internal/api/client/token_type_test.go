@@ -15,7 +15,7 @@ import (
 // validated, and is matched exactly.
 //
 // SQLite never coerces, so the numeric cases cannot fail on this suite by themselves. The case that catches a
-// reintroduced body fallback is "full token in JSON body is ignored"; MySQL needs a manual run (MISTAKES #292).
+// reintroduced body fallback is "full token in JSON body is ignored"; MySQL needs a manual run (MISTAKES #166).
 func TestNumericTokenPrefixDoesNotMatch(t *testing.T) {
 	e := setup(t, nil)
 	const token = "44155" + "abcdef0123456789abcdef01234" // 32 characters; a letter must follow the digits
