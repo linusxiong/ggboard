@@ -363,7 +363,7 @@ func (r *Report) checklist() []string {
 	if r.LegacyHashes > 0 || r.UnusableHashes > 0 {
 		item("Logins: %d md5/sha256 password hashes upgrade to argon2id on the next login; %d users with unusable hashes must use \"forgot password\".", r.LegacyHashes, r.UnusableHashes)
 	}
-	item("Settings: send a test mail (Admin → Settings → Mail), re-check captcha keys and re-set the dropped settings you need (theme, Telegram). Xboard's secure_path no longer applies: restrict /admin at the proxy if you relied on it.")
+	item("Settings: send a test email (Admin → Settings → Email), re-check captcha keys and re-set the dropped settings you need (theme, Telegram). Xboard's secure_path no longer applies: restrict /admin at the proxy if you relied on it.")
 	if r.AccessArticles > 0 {
 		item("Content: %d knowledge articles use <!--access start--> blocks; ggboard hides them for users without an active plan (review the wording).", r.AccessArticles)
 	}
