@@ -9,7 +9,7 @@ import type { AdminMailTemplate, AdminMailTemplateSummary, MailTemplatePreview, 
 import { createQueryClient } from '@/lib/queryClient'
 import { useAuthStore } from '@/stores/auth'
 import { useUiStore } from '@/stores/ui'
-import fixtureUser from '../../../../scripts/fixtures/user.json'
+import fixtureUser from '../../../../scripts/fixtures/user'
 import { type MailTemplateSelection, MailTemplatesPage } from './MailTemplatesPage'
 import {
   editorVariables,

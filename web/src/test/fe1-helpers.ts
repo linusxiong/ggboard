@@ -12,7 +12,7 @@ import { useAuthStore } from '@/stores/auth'
 import { brandFromDocument, useSiteStore } from '@/stores/site'
 import { useUiStore } from '@/stores/ui'
 import config from '../../scripts/fixtures/guest-config.json'
-import fixtureUser from '../../scripts/fixtures/user.json'
+import fixtureUser from '../../scripts/fixtures/user'
 
 export const TEST_USER = { ...fixtureUser, is_admin: false } as User
 export const GUEST_CONFIG = config

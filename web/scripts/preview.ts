@@ -12,6 +12,7 @@ import { existsSync, readFileSync, statSync } from 'node:fs'
 import path from 'node:path'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import type { Plugin } from 'vite'
+import fixtureUser from './fixtures/user.ts'
 
 const MIME: Record<string, string> = {
   '.js': 'text/javascript; charset=utf-8',
@@ -48,7 +49,7 @@ function mockApi(req: IncomingMessage, res: ServerResponse): boolean {
       return true
     case '/api/v1/passport/login':
     case '/api/v1/passport/register':
-      sendJson(res, 200, { data: { token: MOCK_TOKEN, user: fixture('user.json') } })
+      sendJson(res, 200, { data: { token: MOCK_TOKEN, user: fixtureUser } })
       return true
     case '/api/v1/user/logout':
     case '/api/v1/passport/email/send-code':
@@ -56,8 +57,7 @@ function mockApi(req: IncomingMessage, res: ServerResponse): boolean {
       sendJson(res, 200, { data: true })
       return true
     case '/api/v1/user/me':
-      if (req.headers.authorization === `Bearer ${MOCK_TOKEN}`)
-        sendJson(res, 200, { data: fixture('user.json') })
+      if (req.headers.authorization === `Bearer ${MOCK_TOKEN}`) sendJson(res, 200, { data: fixtureUser })
       else sendJson(res, 401, { code: 'unauthorized', message: 'mock backend: not signed in' })
       return true
     default:

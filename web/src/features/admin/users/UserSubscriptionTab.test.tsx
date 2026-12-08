@@ -8,7 +8,7 @@ import type { AdminUser } from '@/lib/api/types'
 import { createQueryClient } from '@/lib/queryClient'
 import { useAuthStore } from '@/stores/auth'
 import { useUiStore } from '@/stores/ui'
-import fixtureUser from '../../../../scripts/fixtures/user.json'
+import fixtureUser from '../../../../scripts/fixtures/user'
 import { UserSubscriptionTab } from './UserSubscriptionTab'
 
 const USER = {

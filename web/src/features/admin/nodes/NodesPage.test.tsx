@@ -13,7 +13,7 @@ import { routeTree } from '@/routeTree.gen'
 import { useAuthStore } from '@/stores/auth'
 import { useUiStore } from '@/stores/ui'
 import config from '../../../../scripts/fixtures/guest-config.json'
-import fixtureUser from '../../../../scripts/fixtures/user.json'
+import fixtureUser from '../../../../scripts/fixtures/user'
 
 const TOKEN = `eyJhbGciOiJub25lIn0.${btoa(JSON.stringify({ sub: 1, exp: 4102444800 })).replace(/=+$/, '')}.test`
 const admin = { ...(fixtureUser as User), is_admin: true }

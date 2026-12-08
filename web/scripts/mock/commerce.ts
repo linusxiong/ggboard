@@ -16,6 +16,7 @@ const PORT = Number(process.env.PORT ?? 8787)
 const now = () => new Date().toISOString()
 const minutesAgo = (m: number) => new Date(Date.now() - m * 60_000).toISOString()
 const daysAgo = (d: number) => new Date(Date.now() - d * 86_400_000).toISOString()
+const inDays = (d: number) => daysAgo(-d)
 
 // ------------------------------------------------------------------------------------- state
 
@@ -52,8 +53,8 @@ const user = {
   transfer_enable: 536870912000,
   u: 21474836480,
   d: 107374182400,
-  expired_at: '2027-01-01T00:00:00Z',
-  next_reset_at: '2026-11-01T00:00:00Z',
+  expired_at: inDays(90),
+  next_reset_at: inDays(10),
   speed_limit: null,
   device_limit: 5,
   conn_limit: 64 as number | null,

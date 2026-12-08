@@ -13,6 +13,7 @@ import { randomBytes } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http'
 import path from 'node:path'
+import fixtureUser from '../fixtures/user.ts'
 import { handleFeSAdmin } from './fe-s.ts'
 
 const PORT = Number(process.env.MOCK_PORT ?? 8091)
@@ -468,10 +469,10 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
 
   if (p === '/guest/config') return ok(res, fixture('guest-config.json'))
   if (p === '/passport/login' || p === '/passport/login/token' || p === '/passport/register')
-    return ok(res, { token: TOKEN, user: { ...fixture('user.json'), email: 'admin@example.com' } })
+    return ok(res, { token: TOKEN, user: { ...fixtureUser, email: 'admin@example.com' } })
   if (req.headers.authorization !== `Bearer ${TOKEN}`)
     return fail(res, 401, 'unauthorized', 'mock: not signed in')
-  if (p === '/user/me') return ok(res, { ...fixture('user.json'), email: 'admin@example.com' })
+  if (p === '/user/me') return ok(res, { ...fixtureUser, email: 'admin@example.com' })
   if (p === '/user/logout') return ok(res, true)
 
   // ---- stats

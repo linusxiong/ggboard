@@ -13,7 +13,7 @@ import { useAuthStore } from '@/stores/auth'
 import { brandFromDocument, useSiteStore } from '@/stores/site'
 import { useUiStore } from '@/stores/ui'
 import config from '../../scripts/fixtures/guest-config.json'
-import userFixture from '../../scripts/fixtures/user.json'
+import userFixture from '../../scripts/fixtures/user'
 
 export interface MockRequest {
   method: string

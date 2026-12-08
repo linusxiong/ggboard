@@ -11,6 +11,7 @@
 import { readFileSync } from 'node:fs'
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http'
 import path from 'node:path'
+import fixtureUser from '../fixtures/user.ts'
 import { handleMailTemplates } from './mail-templates.ts'
 
 const PORT = Number(process.env.MOCK_PORT ?? 8787)
@@ -30,7 +31,7 @@ const str = (v: unknown): string => (typeof v === 'string' ? v : typeof v === 'n
 
 // ---------------------------------------------------------------- data
 
-const user = { ...(readJson(path.join(fixtures, 'user.json')) as Json), is_admin: true }
+const user = { ...(fixtureUser as Json), is_admin: true }
 const config = readJson(path.join(fixtures, 'guest-config.json')) as Json
 
 const plans = [

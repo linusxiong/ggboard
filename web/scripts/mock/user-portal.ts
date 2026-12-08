@@ -14,6 +14,7 @@ import { readFileSync } from 'node:fs'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import path from 'node:path'
 import type { Plugin } from 'vite'
+import fixtureUser from '../fixtures/user.ts'
 import { guestExtras, handleFeSUser, subscriptionExtras, type FeSUserContext } from './fe-s.ts'
 
 const here = import.meta.dirname
@@ -62,10 +63,7 @@ const state = {
       transports: ['internal', 'hybrid'],
     },
   ] as Array<Record<string, unknown>>,
-  user: { ...read(path.join(fixtures, 'user.json')), is_admin: false, avatar_url: '' } as Record<
-    string,
-    unknown
-  >,
+  user: { ...fixtureUser, is_admin: false, avatar_url: '' } as Record<string, unknown>,
   subToken: 'a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6',
   profile: null as Profile | null,
 }
