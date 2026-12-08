@@ -2,9 +2,12 @@ package telegram_test
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"net/http"
+	"os"
+	"path/filepath"
 	"regexp"
 	"strings"
 	"sync/atomic"
@@ -288,5 +291,44 @@ func TestRenderBudgetsCountEscapedText(t *testing.T) {
 	}
 	if !strings.HasSuffix(strings.SplitN(got, "\n", 3)[1], "…") {
 		t.Fatal("the cut body must end in an ellipsis")
+	}
+}
+
+// /help sends users to the binding code by the labels the web UI shows (web/src/i18n/<locale>): the Profile page
+// (nav.json user.profile), its Account tab (security.json profile.tab.account) and the Telegram card
+// (security.json telegram.title). It used to name a "Profile → Telegram" page that does not exist.
+func TestHelpNamesTheBindingCardByItsUILabels(t *testing.T) {
+	read := func(locale, file string, v any) {
+		t.Helper()
+		raw, err := os.ReadFile(filepath.Join("..", "..", "..", "web", "src", "i18n", locale, file))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := json.Unmarshal(raw, v); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, locale := range []string{notify.LocaleZH, notify.LocaleEN} {
+		var nav struct {
+			User struct{ Profile string } `json:"user"`
+		}
+		var security struct {
+			Profile struct {
+				Tab struct{ Account string } `json:"tab"`
+			} `json:"profile"`
+			Telegram struct{ Title string } `json:"telegram"`
+		}
+		read(locale, "nav.json", &nav)
+		read(locale, "security.json", &security)
+		path := strings.Join([]string{nav.User.Profile, security.Profile.Tab.Account, security.Telegram.Title}, " → ")
+		if nav.User.Profile == "" || security.Profile.Tab.Account == "" || security.Telegram.Title == "" {
+			t.Fatalf("%s: missing UI label in %q", locale, path)
+		}
+		a := testutil.NewTestApp(t, testutil.WithSettings(map[string]any{"default_locale": locale}))
+		r := telegram.HandleUpdate(context.Background(), a, telegram.Update{Message: &telegram.Message{
+			From: &telegram.User{ID: 4242}, Chat: telegram.Chat{ID: 4242, Type: "private"}, Text: "/help"}})
+		if r == nil || !strings.Contains(r.Text, path) {
+			t.Fatalf("%s: /help does not name %q: %+v", locale, path, r)
+		}
 	}
 }

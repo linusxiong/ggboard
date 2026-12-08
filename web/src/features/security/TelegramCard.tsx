@@ -1,5 +1,5 @@
 /**
- * Profile → Telegram (`/user/telegram`): bind with a one-time code (`t.me/<bot>?start=<code>` deep link + QR),
+ * Profile → Account → Telegram (`/user/telegram`): bind with a one-time code (`t.me/<bot>?start=<code>` deep link + QR),
  * polling `GET /user/telegram` every 3 s while the dialog is open; unbind; discussion-group link.
  * Hidden when the server has no Telegram endpoint (404); `enabled: false` (no bot token) shows a muted state
  * instead of the bind button (a bound account can still unbind).
