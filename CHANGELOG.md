@@ -6,6 +6,24 @@ Notable changes to GG Bond (ggboard), per version. The format follows [Keep a Ch
 
 ## [Unreleased]
 
+### Removed
+
+- The four **Appearance** settings (accent colour, sign-in background, customer service URL, footer HTML) and their settings tab. No page ever used them; values saved earlier stay in the database unused. The Xboard import now drops `frontend_background_url` and lists it with the other dropped settings.
+
+### Fixed
+
+- The shop no longer offers a traffic reset once the plan has expired; ordering one failed with an error.
+- The hint for **Settings → Subscription → Subscription URLs** now says one entry is picked at random for each link, which is what the server does. The up and down buttons, which changed nothing, are gone.
+- The Telegram bot's `/help` points to **Profile → Account → Telegram** for the binding code.
+- The checklist of the Xboard import report names **Settings → Email** for the test email.
+- An invalid rule-set mirror is reported as "must be an https URL" (http was never accepted), and the message is translated into Chinese.
+- Node API: after too many wrong node tokens from one address, the 429 answer carries `Retry-After`, like the panel's other 429 answers.
+- Docs: removed or corrected passages that contradicted the panel or each other. Among them: suspected-leak alerts also reach the bound user on Telegram; Resend is one of the mail drivers; MySQL connections always use `loc=UTC`; a traffic reset is only for a plan that has not expired.
+
+### Security
+
+- A session that is no longer valid (password or email changed, account banned or replaced) got its 401 only after the order lookup, so checkout and cancellation still told it whether an order existed and whether it was paid, cancelled or expired. They now check the session before anything else. The admin's mark-paid and cancel actions do the same for an administrator who was demoted or banned (403).
+
 ## [1.2.1] - 2026-12-07
 
 The site name, logo and description from the settings now show throughout the panel, password managers fill passwords in dialogs again, and dependencies are updated. No database change.
