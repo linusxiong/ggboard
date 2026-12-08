@@ -4,7 +4,7 @@ go 1.27.4
 
 require (
 	charm.land/lipgloss/v2 v2.1.1
-	filippo.io/age v1.3.2
+	filippo.io/age v1.4.0
 	github.com/charmbracelet/colorprofile v0.4.3
 	github.com/dgraph-io/ristretto/v2 v2.4.2
 	github.com/gin-contrib/cors v1.7.11
@@ -13,7 +13,7 @@ require (
 	github.com/go-playground/validator/v10 v10.30.6
 	github.com/go-sql-driver/mysql v1.11.0
 	github.com/go-webauthn/webauthn v0.18.2
-	github.com/golang-jwt/jwt/v5 v5.3.1
+	github.com/golang-jwt/jwt/v5 v5.4.0
 	github.com/google/uuid v1.6.0
 	github.com/jackc/pgx/v5 v5.13.0
 	github.com/lmittmann/tint v1.2.1
@@ -26,7 +26,7 @@ require (
 	github.com/stripe/stripe-go/v87 v87.2.0
 	github.com/wneessen/go-mail v0.8.2
 	github.com/yuin/goldmark v1.8.7
-	golang.org/x/crypto v0.59.0
+	golang.org/x/crypto v0.60.0
 	golang.org/x/net v0.63.0
 	golang.org/x/sync v0.25.0
 	golang.org/x/term v0.48.0
