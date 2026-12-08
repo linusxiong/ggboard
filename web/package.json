@@ -44,8 +44,8 @@
     "motion": "^14.14.0",
     "qrcode": "^1.5.4",
     "react": "19.3.1",
-    "react-aria": "^3.53.1",
-    "react-aria-components": "^1.22.1",
+    "react-aria": "^3.54.0",
+    "react-aria-components": "^1.23.0",
     "react-dom": "19.3.1",
     "zustand": "^5.1.0"
   },
