@@ -143,7 +143,7 @@
     },
     "subscribe_url": {
       "label": "Subscription URLs",
-      "hint": "Alternative subscription hosts; the first is shown by default. Empty uses the site URL."
+      "hint": "Subscription hosts; one is picked at random each time a link is generated. Empty uses the site URL."
     },
     "plan_change_enable": {
       "label": "Allow plan changes",
@@ -533,8 +533,6 @@
   "urlList": {
     "empty": "None configured; the site URL is used.",
     "item": "URL {n}",
-    "up": "Move URL {n} up",
-    "down": "Move URL {n} down",
     "remove": "Remove URL {n}",
     "add": "Add URL",
     "invalid": "Enter a URL starting with http(s)://"
