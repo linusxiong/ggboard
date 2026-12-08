@@ -120,13 +120,19 @@ func (l *Limiter) Check(c *gin.Context, name, key string) bool {
 	return false
 }
 
-// Deny aborts the request with 429 and the Retry-After of key.
-func (l *Limiter) Deny(c *gin.Context, name, key string) {
+// SetRetryAfter sets the Retry-After header of a 429 for key: the whole seconds (rounded up, at least 1) until its
+// next token. Deny uses it; call it directly when the 429 body has another shape (the node APIs).
+func (l *Limiter) SetRetryAfter(c *gin.Context, key string) {
 	secs := int(math.Ceil(l.RetryAfter(key).Seconds()))
 	if secs < 1 {
 		secs = 1
 	}
 	c.Header("Retry-After", strconv.Itoa(secs))
+}
+
+// Deny aborts the request with 429 and the Retry-After of key.
+func (l *Limiter) Deny(c *gin.Context, name, key string) {
+	l.SetRetryAfter(c, key)
 	Logger(c).Info("rate limited", "limiter", name, "path", LogPath(c))
 	Fail(c, NewError(http.StatusTooManyRequests, CodeRateLimited, "too many requests, retry later"))
 }

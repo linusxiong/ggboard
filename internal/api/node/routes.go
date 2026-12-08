@@ -28,7 +28,8 @@ type handler struct {
 	fails *httpx.Limiter // failed token checks per client IP (IPv6 per /64)
 }
 
-// Failed node-token checks allowed per client address (30, refilled at 60 per hour); further failures get 429.
+// Failed node-token checks allowed per client address (30, refilled at 60 per hour); further failures get 429 with
+// Retry-After.
 // The token is always compared first and the right one is never refused: an address is not a principal (backends
 // share it with anonymous clients behind NAT, a proxy without server.trusted_proxies, the Docker bridge or a shared
 // IPv6 /64), so refusing it would let anyone stop node sync. Online guessing is defeated by the token's length
@@ -93,8 +94,17 @@ func (h *handler) tokenCheck(c *gin.Context, given string) (ok, limited bool, er
 	return false, h.miss(c), nil
 }
 
-// miss charges a failed check to the client's address; true once its bucket is empty.
-func (h *handler) miss(c *gin.Context) bool { return !h.fails.Allow(httpx.KeyByIP(c)) }
+// miss charges a failed check to the client's address. Once its bucket is empty it sets Retry-After (when the
+// address may fail again, as httpx.Limiter.Deny computes it) and returns true; the caller answers 429 in its
+// protocol's body shape.
+func (h *handler) miss(c *gin.Context) bool {
+	key := httpx.KeyByIP(c)
+	if h.fails.Allow(key) {
+		return false
+	}
+	h.fails.SetRetryAfter(c, key)
+	return true
+}
 
 // tokenFits is the second check, once the node is loaded: a node with its own token (a child: its parent's) accepts
 // only that token, any other node only server_token. A key that passed tokenCheck as another node's token is

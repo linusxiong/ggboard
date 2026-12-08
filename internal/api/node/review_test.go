@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -205,6 +206,71 @@ func TestAuditNodeTokenLimiterKeyAndValidToken(t *testing.T) {
 	}
 	if code := from("[2001:db8:1:2:ffff::2]:443", testToken); code != http.StatusOK {
 		t.Fatalf("backend in the exhausted /64 = %d, want 200", code)
+	}
+}
+
+// Every 429 carries Retry-After (docs/API.md, Conventions); the node 429s had none. Both protocols now set it from the
+// failure bucket as httpx.Limiter.Deny does (seconds until the address may fail again; the bucket refills one failure
+// a minute) and keep their own 429 bodies, for a wrong token (first check) and for another node's token (second
+// check). The right token from the exhausted address still gets its 200 and 304, without Retry-After.
+func TestNodeTokenLimitRetryAfter(t *testing.T) {
+	e := newEnv(t)
+	g := e.group("g")
+	n := e.node(model.Node{Type: "vmess", Host: "v.example.com", ServerPort: 443, Rate: 1, GroupIDs: model.JSONSlice[uint64]{g}, ProtocolSettings: model.JSONMap{}})
+	e.node(model.Node{Type: "vmess", Host: "o.example.com", ServerPort: 443, Rate: 1, GroupIDs: model.JSONSlice[uint64]{g}, Token: nodeAToken, ProtocolSettings: model.JSONMap{}})
+	send := func(remote string, soga bool, key, ifNoneMatch string) *httptest.ResponseRecorder {
+		t.Helper()
+		req := httptest.NewRequest(http.MethodGet, uniURLWith("config", n.ID, "vmess", key), nil)
+		if soga {
+			req = httptest.NewRequest(http.MethodGet, "/soga/api/v1/node", nil)
+			for k, v := range sogaHeadersWith(n.ID, "vmess", key) {
+				req.Header.Set(k, v)
+			}
+		}
+		req.RemoteAddr = remote
+		if ifNoneMatch != "" {
+			req.Header.Set("If-None-Match", ifNoneMatch)
+		}
+		rec := httptest.NewRecorder()
+		e.r.ServeHTTP(rec, req)
+		return rec
+	}
+	const (
+		uniDenied   = `{"code":"forbidden","message":"invalid token"}`
+		uniLimited  = `{"code":"rate_limited","message":"too many invalid tokens, retry later"}`
+		sogaDenied  = `{"code":403,"message":"invalid API-KEY"}`
+		sogaLimited = `{"code":429,"message":"too many invalid API-KEY attempts, retry later"}`
+	)
+	for i, tc := range []struct {
+		name            string
+		soga            bool
+		key             string
+		denied, limited string
+	}{
+		{"uniproxy, wrong token", false, "wrong", uniDenied, uniLimited},
+		{"uniproxy, another node's token", false, nodeAToken, uniDenied, uniLimited},
+		{"soga, wrong key", true, "wrong", sogaDenied, sogaLimited},
+		{"soga, another node's key", true, nodeAToken, sogaDenied, sogaLimited},
+	} {
+		remote := fmt.Sprintf("192.0.2.%d:40000", 20+i) // a bucket of its own
+		for j := range 30 {
+			if rec := send(remote, tc.soga, tc.key, ""); rec.Code != http.StatusForbidden || rec.Body.String() != tc.denied || rec.Header().Get("Retry-After") != "" {
+				t.Fatalf("%s: failure %d = %d %s (Retry-After %q)", tc.name, j+1, rec.Code, rec.Body.String(), rec.Header().Get("Retry-After"))
+			}
+		}
+		rec := send(remote, tc.soga, tc.key, "")
+		ra := rec.Header().Get("Retry-After")
+		if secs, err := strconv.Atoi(ra); rec.Code != http.StatusTooManyRequests || rec.Body.String() != tc.limited || err != nil || secs < 1 || secs > 60 {
+			t.Fatalf("%s: limited = %d %s (Retry-After %q, want 1..60)", tc.name, rec.Code, rec.Body.String(), ra)
+		}
+		ok := send(remote, tc.soga, testToken, "")
+		tag := ok.Header().Get("ETag")
+		if ok.Code != http.StatusOK || tag == "" || ok.Header().Get("Retry-After") != "" {
+			t.Fatalf("%s: right token from the exhausted address = %d, ETag %q, Retry-After %q", tc.name, ok.Code, tag, ok.Header().Get("Retry-After"))
+		}
+		if rec := send(remote, tc.soga, testToken, tag); rec.Code != http.StatusNotModified || rec.Header().Get("Retry-After") != "" {
+			t.Fatalf("%s: If-None-Match = %d, Retry-After %q, want 304 without it", tc.name, rec.Code, rec.Header().Get("Retry-After"))
+		}
 	}
 }
 
