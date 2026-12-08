@@ -6,6 +6,17 @@ Notable changes to GG Bond (ggboard), per version. The format follows [Keep a Ch
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-12-07
+
+The site name, logo and description from the settings now show throughout the panel, password managers fill passwords in dialogs again, and dependencies are updated. No database change.
+
+### Changed
+
+- Markdown (notices, plan descriptions, knowledge-base articles) is rendered with marked 18.4.0, which follows CommonMark more closely in a few edge cases: bold or italic text right before Chinese text (`中文**加粗**文字`) now renders instead of showing the asterisks, a list numbered `01.` can start right after a paragraph, and an indented `~~~` code fence loses its indentation. Text that relied on the old output may look slightly different. DOMPurify, which cleans that HTML, is updated to 3.5.1 (no advisory; the change is in options the panel does not use).
+- Icons come from lucide-react 1.87, which redraws a few of them (copy, phone, monitor and phone, link, send, star and others). TanStack Query, Form and Virtual are updated to 5.108.4, 1.33.6 and 3.14.29.
+- The MySQL driver is updated to 1.11.0. Upstream now supports MySQL 8.0 and later and MariaDB 10.11 and later; ggboard's MySQL tests still pass on MySQL 5.7 and MariaDB 10.6, but upstream no longer tests them. SQLite and PostgreSQL installations are not affected.
+- Development only: Vite 8.4.0, Vitest 5.1.2, Puppeteer 25.19.0.
+
 ### Fixed
 
 - The site name (**Settings → Site → Site name**) now shows everywhere: the sidebar, the phone header, the sign-in, sign-up and password-reset pages and the browser-tab title of every page used to say "GG Bond" whatever the setting. The HTML the server sends carries it too, so link previews, search results, "Add to Home Screen" and the installed app use the site name, and the landing and sign-in pages no longer show "GG Bond" for a moment while they load. After saving settings, the admin's own pages pick up the new name at once.
@@ -265,7 +276,8 @@ The first stable release: a single Go binary with the React frontend, scheduled 
 - Scheduled jobs: order timeout, commission settlement, traffic reset, expiry and traffic reminders, daily statistics; `GET /healthz` for liveness probes.
 - `make bench`: a reproducible load test (10,000 users, 50 nodes); results in `docs/perf/`.
 
-[Unreleased]: https://github.com/linusxiong/ggboard/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/linusxiong/ggboard/compare/v1.2.1...HEAD
+[1.2.1]: https://github.com/linusxiong/ggboard/releases/tag/v1.2.1
 [1.2.0]: https://github.com/linusxiong/ggboard/releases/tag/v1.2.0
 [1.1.2]: https://github.com/linusxiong/ggboard/releases/tag/v1.1.2
 [1.1.1]: https://github.com/linusxiong/ggboard/releases/tag/v1.1.1

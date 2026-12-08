@@ -6,6 +6,17 @@
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-12-07
+
+设置里的站点名称、Logo 和站点描述在整个面板中生效，密码管理器在弹窗里恢复自动填充，并更新了依赖。没有数据库变更。
+
+### 变更
+
+- Markdown（公告、套餐说明、知识库文章）改用 marked 18.4.0 渲染，在少数边界情况下更贴近 CommonMark：紧挨着中文的粗体或斜体（`中文**加粗**文字`）现在能正确渲染，不再显示星号；用 `01.` 编号的列表可以紧接在段落后开始；缩进的 `~~~` 代码块会去掉缩进。依赖旧渲染结果的内容可能会略有不同。负责清理这些 HTML 的 DOMPurify 更新到 3.5.1（没有安全公告，改动只涉及面板未使用的选项）。
+- 图标改用 lucide-react 1.87，其中几个图标重新绘制（复制、手机、电脑与手机、链接、发送、星标等）。TanStack Query、Form、Virtual 分别更新到 5.108.4、1.33.6、3.14.29。
+- MySQL 驱动更新到 1.11.0。上游现在只支持 MySQL 8.0 及以上和 MariaDB 10.11 及以上；ggboard 的 MySQL 测试在 MySQL 5.7 和 MariaDB 10.6 上仍然通过，但上游已不再测试这些版本。SQLite 和 PostgreSQL 部署不受影响。
+- 仅开发环境：Vite 8.4.0、Vitest 5.1.2、Puppeteer 25.19.0。
+
 ### 修复
 
 - 站点名称（**设置 → 站点 → 站点名称**）在所有地方生效：侧边栏、手机顶栏、登录/注册/找回密码页，以及每个页面的浏览器标签标题，之前无论怎么设置都显示「GG Bond」。服务端下发的 HTML 也带上站点名称，链接预览、搜索结果、「添加到主屏幕」和安装后的应用都使用站点名称；首页和登录页加载时也不会再短暂闪现「GG Bond」。保存设置后，管理员自己的页面会立即显示新名称。
@@ -265,7 +276,8 @@
 - 定时任务：订单超时、佣金结算、流量重置、到期与流量提醒、每日统计；`GET /healthz` 用于存活探针。
 - `make bench`：可复现的压测（10,000 个用户、50 个节点），结果见 `docs/perf/`。
 
-[Unreleased]: https://github.com/linusxiong/ggboard/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/linusxiong/ggboard/compare/v1.2.1...HEAD
+[1.2.1]: https://github.com/linusxiong/ggboard/releases/tag/v1.2.1
 [1.2.0]: https://github.com/linusxiong/ggboard/releases/tag/v1.2.0
 [1.1.2]: https://github.com/linusxiong/ggboard/releases/tag/v1.1.2
 [1.1.1]: https://github.com/linusxiong/ggboard/releases/tag/v1.1.1
