@@ -15,7 +15,6 @@ export const GROUP_ORDER = [
   'invite',
   'server',
   'email',
-  'frontend',
   'app',
   'security',
   'telegram',

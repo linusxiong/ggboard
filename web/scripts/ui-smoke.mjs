@@ -99,7 +99,7 @@ const pages = {
     '/admin/notices',
     '/admin/knowledge',
     '/admin/settings',
-    ...['register', 'subscribe', 'order', 'invite', 'server', 'email', 'frontend', 'app', 'security'].map(
+    ...['register', 'subscribe', 'order', 'invite', 'server', 'email', 'app', 'security'].map(
       (g) => `/admin/settings?group=${g}`,
     ),
     '/admin/mail-templates',

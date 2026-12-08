@@ -555,12 +555,6 @@ const defs: Record<string, Def[]> = {
     s('email_from_name'),
     b('remind_mail_enable', true),
   ],
-  frontend: [
-    s('frontend_accent', '#007AFF'),
-    s('frontend_background_url'),
-    s('frontend_customer_service_url'),
-    s('frontend_footer_html'),
-  ],
   app: ['windows', 'macos', 'android', 'ios'].flatMap((p) => [s(`${p}_download_url`), s(`${p}_version`)]),
 }
 const settings: Record<string, unknown> = {}

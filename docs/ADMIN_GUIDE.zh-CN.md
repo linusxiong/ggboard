@@ -40,7 +40,7 @@ ggboard admin promote --email user@example.com              # 把已有用户提
 ## 2. 系统设置导览
 
 后台 **系统设置**（`/admin/settings`）依次分为 **站点、注册与登录、订阅、订单、邀请与佣金、节点通讯、邮件、
-前端外观、客户端下载、安全、Telegram** 11 个分组，组内再按小节排列；依附于开关或下拉框的字段（白名单后缀、IP 注册次数、
+客户端下载、安全、Telegram** 10 个分组，组内再按小节排列；依附于开关或下拉框的字段（白名单后缀、IP 注册次数、
 验证码密钥、SMTP 服务器、分销比例等）只在开关打开后出现。每组单独点 **保存**（⌘/Ctrl+S），切换分组时未保存的修改会保留。
 键名与默认值以 `internal/settings/defs.go` 为准；下表列出全部可见键，括号内为界面名称。
 
@@ -217,11 +217,10 @@ ggboard admin promote --email user@example.com              # 把已有用户提
 - **恢复默认**：确认后删除该语言的自定义内容，改回内置模板（只在已自定义时可用）。
 - 有未保存的修改时，切换模板、切换语言或离开页面都会先询问。
 
-### 前端外观 `frontend`、客户端下载 `app`
+### 客户端下载 `app`
 
-`frontend_accent`、`frontend_background_url`、`frontend_customer_service_url`、`frontend_footer_html` 与
 `windows|macos|android|ios_download_url` / `_version` 可以在后台保存。下载地址会出现在公开配置
-`GET /api/v1/guest/config` 的 `downloads` 中；**当前版本的前端尚未读取这些外观与下载设置**，保存后页面不会变化。
+`GET /api/v1/guest/config` 的 `downloads` 中；**当前版本的前端尚未读取这些下载设置**，保存后页面不会变化。
 
 ### 安全 `security`
 

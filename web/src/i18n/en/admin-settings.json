@@ -29,9 +29,6 @@
       "title": "Email",
       "help": "Verification codes, reminders and notices are sent with these settings; edit their subject and body under “Email templates”."
     },
-    "frontend": {
-      "title": "Appearance"
-    },
     "app": {
       "title": "Client apps"
     },
@@ -305,23 +302,6 @@
     "remind_mail_enable": {
       "label": "Send expiry and traffic reminders",
       "hint": ""
-    },
-    "frontend_accent": {
-      "label": "Accent color",
-      "hint": "Hex color such as #007AFF.",
-      "picker": "Pick a color"
-    },
-    "frontend_background_url": {
-      "label": "Sign-in background",
-      "hint": "Optional."
-    },
-    "frontend_customer_service_url": {
-      "label": "Customer service URL",
-      "hint": "Support link in the user area."
-    },
-    "frontend_footer_html": {
-      "label": "Footer HTML",
-      "hint": "Sanitised and shown in the footer."
     },
     "windows_download_url": {
       "label": "Windows download URL",

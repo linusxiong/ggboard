@@ -22,7 +22,7 @@ import (
 var (
 	settingStrings = []string{
 		"app_name", "app_description", "app_url", "logo", "tos_url", "currency", "currency_symbol",
-		"email_host", "email_username", "email_password", "email_from_address", "frontend_background_url",
+		"email_host", "email_username", "email_password", "email_from_address",
 		"windows_version", "windows_download_url", "macos_version", "macos_download_url",
 		"android_version", "android_download_url",
 	}
@@ -43,9 +43,10 @@ var (
 	}
 	// explicitly dropped keys / prefixes (listed in the summary).
 	settingDropped = []string{
-		"force_https", "secure_path", "frontend_admin_path", "safe_mode_enable", "email_gmail_limit_enable",
-		"email_template", "new_order_event_id", "renew_order_event_id", "change_order_event_id", "try_out_enable",
-		"server_ws_enable", "server_ws_url", "ticket_must_wait_reply", "subscribe_path",
+		"force_https", "secure_path", "frontend_admin_path", "frontend_background_url", "safe_mode_enable",
+		"email_gmail_limit_enable", "email_template", "new_order_event_id", "renew_order_event_id",
+		"change_order_event_id", "try_out_enable", "server_ws_enable", "server_ws_url", "ticket_must_wait_reply",
+		"subscribe_path",
 	}
 	settingDroppedPrefixes = []string{"frontend_theme", "telegram_", "recaptcha_v3_", "subscribe_template_"}
 

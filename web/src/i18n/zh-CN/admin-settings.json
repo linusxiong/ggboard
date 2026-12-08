@@ -29,9 +29,6 @@
       "title": "邮件",
       "help": "验证码、提醒与通知邮件都按这里的配置发送；邮件的标题与正文在「邮件模板」中修改。"
     },
-    "frontend": {
-      "title": "前端外观"
-    },
     "app": {
       "title": "客户端下载"
     },
@@ -305,23 +302,6 @@
     "remind_mail_enable": {
       "label": "发送到期与流量提醒邮件",
       "hint": ""
-    },
-    "frontend_accent": {
-      "label": "主题色",
-      "hint": "十六进制颜色，例如 #007AFF。",
-      "picker": "选择颜色"
-    },
-    "frontend_background_url": {
-      "label": "登录页背景图",
-      "hint": "可选。"
-    },
-    "frontend_customer_service_url": {
-      "label": "在线客服地址",
-      "hint": "显示在用户中心的客服入口。"
-    },
-    "frontend_footer_html": {
-      "label": "页脚 HTML",
-      "hint": "会被安全过滤后显示在页脚。"
     },
     "windows_download_url": {
       "label": "Windows 下载地址",

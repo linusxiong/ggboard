@@ -670,7 +670,7 @@ gateway's default (`epay` → `epay`, or `alipay` / `wechat` / `usdt` from its `
 
 | method | path | req | res |
 | --- | --- | --- | --- |
-| GET | `/admin/settings` | — | `{"<group>": {"<key>": value}, …, "groups": [{name, keys:[{key, group, type, default, secret?, options?, min?, max?, min_len?, url?}]}]}`: every visible key by group (secrets included) + UI metadata in display order (`site`, `register`, `subscribe`, `order`, `invite`, `server`, `email`, `frontend`, `app`, `security`, `telegram`); `url: true` = a non-empty value must be an absolute `http`/`https` URL with a host and without credentials (≤ 2048 bytes, trimmed) |
+| GET | `/admin/settings` | — | `{"<group>": {"<key>": value}, …, "groups": [{name, keys:[{key, group, type, default, secret?, options?, min?, max?, min_len?, url?}]}]}`: every visible key by group (secrets included) + UI metadata in display order (`site`, `register`, `subscribe`, `order`, `invite`, `server`, `email`, `app`, `security`, `telegram`); `url: true` = a non-empty value must be an absolute `http`/`https` URL with a host and without credentials (≤ 2048 bytes, trimmed) |
 | PUT | `/admin/settings` | `{"<key>": value, ...}` (`null` resets a key to its default) | `true`; unknown keys, invalid values and hidden keys (`rulesets_custom`, use `/admin/rulesets`) → 400 per key, nothing saved |
 | POST | `/admin/settings/mail/test` | `{email*}` | `true`; sent synchronously (template `notify`) with the current mail settings; delivery error → 400 with the driver's message and `errors.email` |
 | POST | `/admin/settings/resend/webhook` | — | `{url, webhook_id, created}`: makes Resend deliver `email.received` to `url` = `<app_url>/api/v1/guest/mail/resend/webhook` and saves the webhook's signing secret as `resend_webhook_secret`. With the saved `resend_api_key` (full access) it lists the account's webhooks (`GET /webhooks`); one for `url` is reused (`created: false`; its secret read with `GET /webhooks/{id}`, and `PATCH`ed to `enabled` with `email.received` added when it was disabled or not subscribed), otherwise one is created (`POST /webhooks`, `created: true`). 400 with `errors` on `app_url` (unset or not http(s); or Resend refused the URL, with Resend's message) or `resend_api_key` (unset; or Resend answered 401/403, e.g. a sending-only key); 502 `resend_unavailable` when Resend cannot be reached or fails |
@@ -900,10 +900,6 @@ admins only and masked in logs; `server_token` and `telegram_webhook_secret` are
 | email | `email_ticket_enable` | bool | `false` | tickets by e-mail (§Guest); saving it on with an empty `email_ticket_address` or `resend_api_key` → 400 on the empty keys. It takes effect once `resend_webhook_secret` is set too (`POST /admin/settings/resend/webhook` sets it); until then the webhook answers 404 and mail carries no reply address |
 | email | `email_ticket_address` | string (e-mail) | `""` | address on a Resend receiving domain; a bare address without a `+tag` |
 | email | `resend_webhook_secret` | string (secret) | `""` | the `whsec_…` signing secret of the Resend webhook (`POST /admin/settings/resend/webhook` fills it in) |
-| frontend | `frontend_accent` | string | `"#007AFF"` | editable, not exposed by `/guest/config` yet |
-| frontend | `frontend_background_url` | string | `""` | editable, not exposed by `/guest/config` yet |
-| frontend | `frontend_customer_service_url` | string | `""` | editable, not exposed by `/guest/config` yet |
-| frontend | `frontend_footer_html` | string | `""` | editable, not exposed by `/guest/config` yet |
 | app | `windows_download_url` (URL), `windows_version` | string | `""` | `downloads.windows` in `/guest/config` |
 | app | `macos_download_url` (URL), `macos_version` | string | `""` | `downloads.macos` |
 | app | `android_download_url` (URL), `android_version` | string | `""` | `downloads.android` |

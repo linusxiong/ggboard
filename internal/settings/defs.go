@@ -77,7 +77,6 @@ const (
 	GroupInvite    = "invite"
 	GroupServer    = "server"
 	GroupEmail     = "email"
-	GroupFrontend  = "frontend"
 	GroupApp       = "app"
 	GroupSecurity  = "security"
 	GroupTelegram  = "telegram"
@@ -175,11 +174,6 @@ var defs = []Def{
 	withEmail(s(GroupEmail, "email_ticket_address", "")),
 	secret(GroupEmail, "resend_webhook_secret"),
 
-	s(GroupFrontend, "frontend_accent", "#007AFF"),
-	s(GroupFrontend, "frontend_background_url", ""),
-	s(GroupFrontend, "frontend_customer_service_url", ""),
-	s(GroupFrontend, "frontend_footer_html", ""),
-
 	withURL(s(GroupApp, "windows_download_url", "")),
 	s(GroupApp, "windows_version", ""),
 	withURL(s(GroupApp, "macos_download_url", "")),
@@ -214,7 +208,7 @@ var defs = []Def{
 	withURL(s(GroupSubscribe, "geoip_version_url", "https://raw.githubusercontent.com/metowolf/qqwry.dat/main/version.json")),
 }
 
-var groupOrder = []string{GroupSite, GroupRegister, GroupSubscribe, GroupOrder, GroupInvite, GroupServer, GroupEmail, GroupFrontend, GroupApp, GroupSecurity, GroupTelegram}
+var groupOrder = []string{GroupSite, GroupRegister, GroupSubscribe, GroupOrder, GroupInvite, GroupServer, GroupEmail, GroupApp, GroupSecurity, GroupTelegram}
 
 var defIndex = func() map[string]Def {
 	m := make(map[string]Def, len(defs))

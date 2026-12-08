@@ -49,7 +49,7 @@ func TestDefaultsAndServerToken(t *testing.T) {
 	}
 	for _, k := range []string{"app_name", "show_info_to_user", "email_whitelist_suffix", "captcha_secret", "subscribe_url",
 		"allow_user_rule_profile", "order_timeout_minutes", "commission_distribution_l3", "server_white_list",
-		"device_limit_mode", "remind_mail_enable", "frontend_footer_html", "ios_version", "rulesets_custom"} {
+		"device_limit_mode", "remind_mail_enable", "ios_version", "rulesets_custom"} {
 		if _, ok := Defaults[k]; !ok {
 			t.Errorf("missing default for %s", k)
 		}
@@ -143,7 +143,7 @@ func TestGroupedAndSecrets(t *testing.T) {
 		t.Fatal("app_name is not secret")
 	}
 	groups := Groups()
-	if len(groups) != 11 || groups[0].Name != "site" || groups[8].Name != "app" || groups[9].Name != "security" || groups[10].Name != "telegram" {
+	if len(groups) != 10 || groups[0].Name != "site" || groups[7].Name != "app" || groups[8].Name != "security" || groups[9].Name != "telegram" {
 		t.Fatalf("groups = %d", len(groups))
 	}
 	total := 0

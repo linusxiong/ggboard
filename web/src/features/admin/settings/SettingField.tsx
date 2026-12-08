@@ -35,8 +35,6 @@ const URL_KEYS = new Set([
   'app_url',
   'logo',
   'tos_url',
-  'frontend_background_url',
-  'frontend_customer_service_url',
   'windows_download_url',
   'macos_download_url',
   'android_download_url',
@@ -45,7 +43,7 @@ const URL_KEYS = new Set([
   'geoip_download_url',
   'geoip_version_url',
 ])
-const TEXTAREA_KEYS = new Set(['app_description', 'frontend_footer_html'])
+const TEXTAREA_KEYS = new Set(['app_description'])
 const MONO_KEYS = new Set(['server_white_list', 'captcha_site_key', 'email_host', 'ruleset_mirror'])
 const EMAIL_KEYS = new Set(['email_from_address', 'email_ticket_address'])
 
@@ -300,25 +298,6 @@ export function SettingField({ def, value, onChange, error, ctx }: SettingFieldP
           }
         />
       )
-    case 'frontend_accent':
-      return (
-        <TextInput
-          {...common}
-          value={str(value)}
-          onChange={onChange}
-          monospace
-          placeholder="#007AFF"
-          endContent={
-            <input
-              type="color"
-              aria-label={t('keys.frontend_accent.picker')}
-              value={/^#[0-9a-fA-F]{6}$/.test(str(value)) ? str(value) : '#007aff'}
-              onChange={(e) => onChange(e.target.value.toUpperCase())}
-              className="size-7 cursor-pointer rounded-lg border-0 bg-transparent p-0"
-            />
-          }
-        />
-      )
   }
 
   // ------------------------------------------------------------ by type
@@ -387,15 +366,7 @@ export function SettingField({ def, value, onChange, error, ctx }: SettingFieldP
         )
       if (def.secret) return <SecretInput {...common} value={str(value)} onChange={onChange} />
       if (TEXTAREA_KEYS.has(def.key))
-        return (
-          <TextAreaInput
-            {...common}
-            value={str(value)}
-            onChange={onChange}
-            rows={def.key === 'frontend_footer_html' ? 5 : 3}
-            monospace={def.key === 'frontend_footer_html'}
-          />
-        )
+        return <TextAreaInput {...common} value={str(value)} onChange={onChange} rows={3} />
       return (
         <TextInput
           {...common}

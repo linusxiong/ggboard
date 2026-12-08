@@ -42,8 +42,8 @@ Passwords need at least 8 characters. Database tables are migrated automatically
 
 ## 2. Settings tour
 
-The admin **Settings** page (`/admin/settings`) has 11 groups, in this order: **Site, Sign-up & sign-in, Subscription,
-Orders, Invites & commission, Node connection, Email, Appearance, Client apps, Security, Telegram**. Each group is
+The admin **Settings** page (`/admin/settings`) has 10 groups, in this order: **Site, Sign-up & sign-in, Subscription,
+Orders, Invites & commission, Node connection, Email, Client apps, Security, Telegram**. Each group is
 divided into sections. Fields that depend on a switch or a drop-down (allowed email domains, sign-ups per IP, CAPTCHA
 keys, SMTP host, distribution rates and so on) only appear once the switch is on. Each group is saved on its own with
 **Save** (⌘/Ctrl+S); unsaved edits are kept when you switch groups.
@@ -254,12 +254,11 @@ saving.
   template (only available when the template is customised).
 - With unsaved changes, switching template or locale, or leaving the page, asks you first.
 
-### Appearance `frontend`, client apps `app`
+### Client apps `app`
 
-`frontend_accent`, `frontend_background_url`, `frontend_customer_service_url`, `frontend_footer_html` and
 `windows|macos|android|ios_download_url` / `_version` can be saved in the admin console. The download URLs appear in
-`downloads` of the public config `GET /api/v1/guest/config`; **the current frontend does not read these appearance and
-download settings yet**, so saving them changes nothing on the pages.
+`downloads` of the public config `GET /api/v1/guest/config`; **the current frontend does not read these download settings
+yet**, so saving them changes nothing on the pages.
 
 ### Security `security`
 

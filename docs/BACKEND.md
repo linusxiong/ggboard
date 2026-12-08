@@ -157,7 +157,7 @@ after the scheduler, newest first; nil after `Close` — the notification queue 
   a key to its default, except the generated secrets `server_token` and `telegram_webhook_secret`, which get a fresh
   random value.
 - Admin metadata: `AllGrouped()` (secrets included, hidden keys excluded) and `settings.Groups()` (UI metadata, group order
-  site, register, subscribe, order, invite, server, email, frontend, app, security, telegram).
+  site, register, subscribe, order, invite, server, email, app, security, telegram).
 - Helpers: `settings.IsSecret(key)` (`server_token`, `email_password`, `resend_api_key`, `resend_webhook_secret`,
   `captcha_secret`, `telegram_bot_token`, `telegram_webhook_secret`), `settings.Lookup(key)`, `settings.Defaults`, `settings.SortedKeys()`,
   `settings.RandomToken(n)` (alphanumeric).

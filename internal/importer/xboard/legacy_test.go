@@ -465,6 +465,26 @@ func TestLegacySettingsCaseInsensitive(t *testing.T) {
 	}
 }
 
+// frontend_background_url has no ggboard setting: it is not written and is named among the dropped keys.
+func TestLegacySettingsDropsBackgroundURL(t *testing.T) {
+	a := testutil.NewTestApp(t)
+	rep, err := importInto(t, a, newSource(t, FlavorLegacy,
+		`INSERT INTO v2_settings ("id", "group", "type", "name", "value", "created_at", "updated_at") VALUES (900, NULL, NULL, 'frontend_background_url', 'https://example.com/bg.png', NULL, NULL);`))
+	if err != nil {
+		t.Fatalf("import: %v", err)
+	}
+	if !hasWarning(rep, "settings", "dropped (not supported by ggboard): frontend_background_url, frontend_theme") {
+		t.Errorf("frontend_background_url must be listed among the dropped settings: %+v", rep.WarningsFor("settings"))
+	}
+	var n int64
+	if err := a.DB.Model(&model.Setting{}).Where(&model.Setting{Key: "frontend_background_url"}).Count(&n).Error; err != nil || n != 0 {
+		t.Errorf("frontend_background_url rows = %d (%v), want 0", n, err)
+	}
+	if st := rep.Lookup("settings"); st.Source != 23 || st.Imported != 19 || st.Skipped != 4 {
+		t.Errorf("settings summary %+v", st)
+	}
+}
+
 func TestLegacyPayments(t *testing.T) {
 	a, rep := mustImport(t, FlavorLegacy)
 	var pays []model.Payment

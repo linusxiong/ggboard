@@ -1103,12 +1103,6 @@ export interface EmailSettings {
   /** secret: whsec_… signing secret of the Resend webhook */
   resend_webhook_secret: string
 }
-export interface FrontendSettings {
-  frontend_accent: string
-  frontend_background_url: string
-  frontend_customer_service_url: string
-  frontend_footer_html: string
-}
 export interface AppSettings {
   windows_download_url: string
   windows_version: string
@@ -1128,7 +1122,6 @@ export interface Settings {
   invite: InviteSettings
   server: ServerSettings
   email: EmailSettings
-  frontend: FrontendSettings
   app: AppSettings
 }
 export type SettingsGroup = keyof Settings
@@ -1141,7 +1134,6 @@ export type SettingsUpdate = Partial<
     InviteSettings &
     ServerSettings &
     EmailSettings &
-    FrontendSettings &
     AppSettings
 >
 

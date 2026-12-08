@@ -528,12 +528,11 @@ U's "optimised" table has the same columns; only `value` became `mediumtext`.
 | `email_driver` | (derived) | `smtp` if `email_host` is non-empty, else leave as is |
 | `email_encryption` | same | `ssl` / `tls` verbatim; NULL or `""` → `none` |
 | `remind_mail_enable` | U same; L — (L always sends) | U: bool, **absent → false**. L: leave ours (true) |
-| `frontend_background_url` | same | verbatim |
 | `windows_*`, `macos_*`, `android_*` (`_version`, `_download_url`) | same | `_version` verbatim; `_download_url` as `app_url` |
 
-Explicitly dropped (listed in the summary): `force_https`, `secure_path`, `frontend_admin_path`, `safe_mode_enable`,
-`email_gmail_limit_enable`, `frontend_theme*`, `email_template` (template sets differ), `telegram_*` (the ggboard bot has its
-own settings group: re-enter them, §7 step 5), `new_order_event_id`,
+Explicitly dropped (listed in the summary): `force_https`, `secure_path`, `frontend_admin_path`,
+`frontend_background_url`, `safe_mode_enable`, `email_gmail_limit_enable`, `frontend_theme*`, `email_template` (template
+sets differ), `telegram_*` (the ggboard bot has its own settings group: re-enter them, §7 step 5), `new_order_event_id`,
 `renew_order_event_id`, `change_order_event_id`, `try_out_enable`, `server_ws_enable`, `server_ws_url`,
 `ticket_must_wait_reply`, `recaptcha_v3_*`, `subscribe_template_*`, `subscribe_path` (W if ≠ `"s"`: our short link is
 fixed at `/s/:token`).
