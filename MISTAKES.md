@@ -2058,7 +2058,52 @@
 
 ### 329. （git·拆分提交）用 `git apply --cached --unidiff-zero` 只暂存一部分零上下文 hunk，纯插入的 hunk 落在错误的行上
 
-- **现象**：把一批改动拆成多个提交时，同一个文件里混有属于不同提交的改动（如 `docs/API.md`）。脚本从 `git diff -U0` 里挑出属于当前提交的 hunk，再用 `git apply --cached --unidiff-zero` 暂存。提交后检查才发现，几处只插入行的 hunk（表格前补的空行和表头）在暂存区里比工作区晚了一行：表头插到了第一行数据之后，表格照样渲染错。工作区本身是对的，问题只在中间的提交里。
-- **根因**：`--unidiff-zero` 去掉了上下文校验，纯插入 hunk 只靠行号定位；只应用一部分 hunk 时，git 按什么偏移算插入位置并不直观，而错位的结果照样能“干净地”应用，没有任何报错。
+- **现象**：把一批改动拆成多个提交时，同一个文件里混有属于不同提交的改动（如 `docs/API.md`）。脚本从 `git diff -U0` 里挑出属于当前提交的 hunk，再用 `git apply --cached --unidiff-zero` 暂存。提交后检查才发现，几处只插入行的 hunk（表格前补的空行和表头）在暂存区里比工作区晚了一行：表头插到了第一行数据之后，表格照样渲染错。工作区本身是对的，问题只在中间的提交里。后来又犯一次（2026-12-09，按内容构造的脚本）：hunk 编号是对着 `HEAD` 算的，计划也是对着当时的 `HEAD` 写的，可一个循环连续提交 11 次，`HEAD` 每次都往前走，从第 2 个提交起编号就对不上了：样式块进了“悬停”提交，Toast 的改动进了后面的提交。每个提交的文件数和预期不符才发现。
+- **根因**：`--unidiff-zero` 去掉了上下文校验，纯插入 hunk 只靠行号定位；只应用一部分 hunk 时，git 按什么偏移算插入位置并不直观，而错位的结果照样能“干净地”应用，没有任何报错。第二次是拆分基准跟着 `HEAD` 移动：hunk 编号只对某一个固定版本有意义。
 - **修复**：本地分支 `reset --soft` 回到起点（工作区不动），改用脚本按行比较暂存区版本和工作区版本（`difflib.SequenceMatcher(autojunk=False)`），只采纳选中的改动拼出该文件应有的暂存内容，用 `git hash-object -w` + `git update-index --cacheinfo` 写入暂存区；同一处改动分不开时（相邻两行属于不同提交），直接写出中间版本的文件内容。每个提交暂存后先看 `git diff -U0 <file>` 剩下的是否正好是后面提交的改动，再逐个提交检出构建、测试。
-- **规则**：拆分提交不要依赖 `git apply --unidiff-zero` 去应用挑选出来的 hunk；按内容构造每个中间版本再写入暂存区。拆完后核对两件事：最后一个提交的树与拆分前的工作区一致（`git status` 干净）；每个中间提交单独检出能构建、相关测试能通过，有渲染要求的文档（表格）也要看中间版本。
+- **规则**：拆分提交不要依赖 `git apply --unidiff-zero` 去应用挑选出来的 hunk；按内容构造每个中间版本再写入暂存区。hunk 和中间版本都对着一个固定的起点提交算（写死它的 SHA，不要用会移动的 `HEAD`），每提交一个就核对它的文件列表和预期一致再继续。拆完后核对两件事：最后一个提交的树与拆分前的工作区一致（`git status` 干净）；每个中间提交单独检出能构建、相关测试能通过，有渲染要求的文档（表格）也要看中间版本。
+
+## 2026-12-09
+
+### 330. （HeroUI 升级·抽屉）抽屉的弹簧进入动画早就失效：变量写在 `.drawer__dialog`，HeroUI 把进入动画移到了它的父元素 `.drawer__content`
+
+- **现象**：做动效审查时在真实浏览器里读 `getAnimations()`：抽屉打开时 `.drawer__content` 上跑的是 HeroUI 默认的 250 ms `cubic-bezier(0.32, 0.72, 0, 1)`，而 `app.css` 的注释写着“spring in”（500 ms、`--ease-spring`）。
+- **根因**：`app.css` 在 `.drawer__dialog` 上覆盖 `--drawer-enter-duration` / `--drawer-enter-ease`。HeroUI 后来把进入动画从对话框挪到了 `.drawer__content`（React Aria 监听的元素），并在那里声明这两个变量；CSS 变量只向下继承，子元素上的覆盖传不到父元素的动画。升级时的 ui-diff 只比较打开菜单、列表框和弹出框，不打开抽屉，所以没看出来（#313 也提醒过要手动打开抽屉）。
+- **修复**：把两个变量移到 `.drawer__content`（对话框照样继承，拖动后的回弹也用同一条曲线）。
+- **规则**：覆盖组件库的 CSS 变量时，写在读取它的那条规则所在的元素上，并在构建产物上用 `getAnimations()` 确认时长和曲线（关键帧的曲线在 `getKeyframes()[i].easing`，不在 `getTiming().easing`）。HeroUI 升级后要手动打开一个抽屉、一个弹窗，读一次它们的动画。
+
+### 331. （弹窗·退出动画）大多数弹窗和抽屉关闭时一帧就消失：父组件按条件挂载，关闭即卸载
+
+- **现象**：确认框、结账弹窗、用户/节点/套餐/路由编辑、两步验证、通行密钥、Telegram 绑定、工单、划转和提现弹窗关闭时没有任何退出动画；真实浏览器里按 Esc 后 16 ms 内整个弹窗就不在 DOM 里了。手机上的弹窗进入时从底部滑上来（`gg-sheet-up`），退出却用 HeroUI 的原地缩小淡出，进出方向也不一致。
+- **根因**：这些地方写成 `{selected ? <Dialog isOpen … /> : null}`，关闭时父组件直接卸载组件。React Aria 的退出动画要求组件还在、只是 `isOpen` 变成 false，它会等动画结束再移除 DOM；卸载后就没有动画可播。单元测试在 jsdom 里本来就没有动画，看不出区别。
+- **修复**：新增 `components/feedback/OverlayPresence.tsx`：值清空后继续用上一次的值渲染 300 ms（比任何退出动画都长），`isOpen` 为 false，之后再卸载，组件状态照旧重置；组件内部自己写 `isOpen` 的用 `useOverlayOpen()`（`overlayOpen.ts`）读，`FormDrawer` 把它和自己的 `isOpen` 合并。15 处挂载点全部改用它。手机弹窗增加 `gg-sheet-down`（200 ms，与抽屉退出一致），遮罩同步淡出 200 ms。`OverlayPresence.test.tsx` 覆盖保留、超时卸载和关闭途中重新打开。
+- **又犯的一处（同日，拆分提交时才发现）**：第一版在关闭途中重新打开时复用了正在退出的那个子组件，它的 state 跟着留下。`subscription-profiles.test.tsx` 先重命名、紧接着复制配置：复制弹窗沿用了重命名弹窗按 `mode` 初始化的 `base`，请求里少了 `copy_from`。这个用例在改动后一直失败，我却把它当成上一轮记下的“负载高时超时”略过了，直到逐个提交检出跑测试、拿起点提交对照才确认是回归。修复：每次从关闭变为打开都给子组件换一个 key（`Fragment key`），和原来“关闭即卸载”一样全新挂载；打开期间换值仍复用同一个实例。
+- **规则**：按条件挂载的弹窗、抽屉一律包在 `<OverlayPresence>` 里，不要写 `isOpen` 字面量再靠父组件卸载。检查退出动画要在真实浏览器里关闭后立刻读 `data-exiting` 和 `getAnimations()`。把“卸载”换成“延后卸载”时，要保留原来每次打开都全新挂载的语义。测试失败先看报错是不是超时，再拿改动前的提交跑同一个用例，不要凭印象归为不稳定。
+
+### 332. （CSS·overflow: clip）把 `overflow: hidden` 换成 `clip` 后，flex 子项不再收缩到设定高度
+
+- **现象**：公告卡片的折叠预览改成可以按高度动画展开（`height: calc-size(auto, min(size, 10rem))` + `overflow: clip`）后，折叠状态仍是完整高度 445 px；内联测试同样的值却得到 160 px。
+- **根因**：公告正文是 flex 列里的子项，`min-height: auto` 的自动最小尺寸等于内容高度，只有滚动容器例外。`overflow: hidden` 是滚动容器，所以原来的 `max-height` 写法没事；`clip` 不是滚动容器，自动最小尺寸把它撑回了内容高度。
+- **修复**：`gg-clamp` 里加 `min-height: 0`。
+- **规则**：在 flex / grid 子项上用 `overflow: clip` 限制尺寸时，同时写 `min-height: 0`（或 `min-width: 0`）。验证要在元素真实所在的布局里量，不能只看脱离上下文的测试元素。
+
+### 333. （无障碍·动效）首页的闪光和渐变文字无限循环、HeroUI 转圈在减少动态下停住、强制颜色模式下转圈成了静止的圆环
+
+- **现象**：按 modern-web-guidance 的 motion / spinner 指南审查：首页主视觉的 `ShinyText` 每 3 秒扫一次光、`GradientText` 10 秒一轮，都无限循环，旁边有正文却没有暂停按钮（WCAG 2.2.2：自动开始、超过 5 秒、与其他内容并列的动画要能暂停）；订单页“待支付”步骤的圆点 `animate-pulse` 也是无限闪烁。HeroUI 的 `.spinner` 自带 `motion-reduce:animate-none`，开启减少动态后直接停住，#304 定下的“转圈放慢不停”没覆盖到它。在真实浏览器里模拟 `forced-colors: active`，`<Spinner>` 和按钮加载圈的四条边都被改成同一个系统色，缺口没了，转动看不出来，像卡死。
+- **根因**：装饰动效只考虑了 `prefers-reduced-motion`，没考虑“没开减少动态的用户也要能停下”；#304 的审计只看了自己写的规则和当时列出的 HeroUI 组件；强制颜色模式从没测过，边框转圈靠颜色差画缺口，而强制颜色会统一边框颜色（连 `transparent` 也会被替换）。`effects.css` 还是“先声明动画、减少动态时 `animation: none` 取消”的写法，最终状态要靠取消规则兜底。
+- **修复**：效果组件加 `iterations`（闪光 1 次、渐变半轮），`delay + speed × iterations` ≤ 5 秒后停在终态，`forwards` 保持；`effects.css` 改成在 `no-preference` 里才加动画，默认即静止终态。订单圆点改为 `gg-pulse-twice`（闪两次）。`app.css` 在减少动态下给 `.spinner` 换成 `gg-spin var(--spin-duration)`。`theme.css` 在 `forced-colors: active` 下给 `.gg-spinner` 和按钮加载圈设 `forced-color-adjust: none` + `currentColor` / 透明缺口（放在层外，才能压过 Tailwind 颜色工具类）；toast 转圈同理。
+- **规则**：自动播放、可能超过 5 秒的动效，要么 5 秒内停下，要么给暂停按钮；减少动态不能代替暂停。动效用 `no-preference` 选择加入，不要先声明再取消。改转圈、进度这类靠颜色区分形状的东西，要在 `emulateMediaFeatures([{ name: 'forced-colors', value: 'active' }])` 下读一次计算样式。
+
+### 334. （复制·焦点与朗读）http 面板上点复制后焦点掉到 `<body>`；连续两次“已复制”VoiceOver 只读一次；大量图标复制按钮都叫“复制”
+
+- **现象**：没有异步剪贴板（面板用 http 访问）时，`copyText()` 退回 `execCommand`：选中临时 textarea 会把焦点移过去，删除后焦点落到 `<body>`，键盘用户下一次 Tab 从页首开始（真实 Chrome 验证；jsdom 的 `select()` 不移动焦点，原测试看不出来）。`announce()` 每条消息新建节点，但 VoiceOver 对同一区域连续相同的文字只读第一次。优惠券、支付方式、对接代码、订单详情等处的图标复制按钮名字都只是“复制”，读屏用户分不清复制的是什么。
+- **修复**：`legacyCopy` 固定在顶部（选中时不滚动页面），结束后把焦点还给原元素；`announce()` 与上一条相同时追加一个不读出的不换行空格；`CopyButton` 新增 `subject`（名字为“复制{subject}”），14 处图标按钮传入旁边的字段名或该行的值。测试里用 spy 模拟浏览器 `select()` 移动焦点，去掉修复后测试会失败。
+- **规则**：用 jsdom 测焦点时，先确认 jsdom 是否模拟了该 API 的焦点行为，否则在测试里按浏览器行为补上。图标按钮的名字要说清对象，同屏出现多个时尤其如此。
+
+### 335. （Tailwind·过渡）把“声明再取消”改成 `motion-safe:` 时差点留下单独的 `duration-200`：`transition-property` 的初始值是 `all`
+
+- **现象**：侧栏原来是 `transition-[width] duration-200 ease-apple-out motion-reduce:transition-none`。改成 `motion-safe:transition-[width]` 时，第一版保留了 `duration-200 ease-apple-out`：减少动态下没有 `transition-property` 声明，初始值 `all` 加上 200 ms 时长，侧栏的宽度和其他所有属性反而都会过渡。
+- **根因**：以为没有 `transition-property` 就不会有过渡；实际 `all` 是初始值，只要给了时长就会生效。
+- **修复**：只保留 `motion-safe:transition-[width]`：主题的默认过渡本来就是 200 ms + ease-apple-out，时长和曲线类是多余的。
+- **规则**：时长、曲线工具类要和 `transition-*` 放在同一个变体下，或者干脆依赖主题默认值；不要单独给元素一个时长。
+
