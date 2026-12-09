@@ -18,6 +18,8 @@ import { toast } from '@/lib/toast'
 import { CODE_OR_BACKUP_RE, securityKey, TOTP_RE, useSecurityError } from './api'
 import { BackupCodesView, PlainField, TotpField, UsernameHint } from './shared'
 import { ModalClose } from '@/components/feedback/ModalClose'
+import { OverlayPresence } from '@/components/feedback/OverlayPresence'
+import { useOverlayOpen } from '@/components/feedback/overlayOpen'
 
 const QRCode = lazy(() => import('@/components/QRCode').then((m) => ({ default: m.QRCode })))
 
@@ -91,9 +93,17 @@ export function TwoFactorCard({
         </div>
       ) : null}
 
-      {dialog === 'enable' ? <EnableDialog email={email} appName={appName} onClose={close} /> : null}
-      {dialog === 'disable' ? <DisableDialog email={email} onClose={close} /> : null}
-      {dialog === 'regenerate' ? <RegenerateDialog email={email} appName={appName} onClose={close} /> : null}
+      <OverlayPresence value={dialog}>
+        {(shown) =>
+          shown === 'enable' ? (
+            <EnableDialog email={email} appName={appName} onClose={close} />
+          ) : shown === 'disable' ? (
+            <DisableDialog email={email} onClose={close} />
+          ) : (
+            <RegenerateDialog email={email} appName={appName} onClose={close} />
+          )
+        }
+      </OverlayPresence>
     </section>
   )
 }
@@ -113,6 +123,7 @@ function Frame({
   footer: ReactNode
   onSubmit?: (event: FormEvent<HTMLFormElement>) => void
 }) {
+  const isOpen = useOverlayOpen()
   const body = (
     <>
       <Modal.Body className="flex flex-col gap-4">{children}</Modal.Body>
@@ -121,7 +132,7 @@ function Frame({
   )
   return (
     <Modal.Backdrop
-      isOpen
+      isOpen={isOpen}
       onOpenChange={(open) => {
         if (!open) onClose()
       }}

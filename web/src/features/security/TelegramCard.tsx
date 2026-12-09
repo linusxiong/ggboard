@@ -11,6 +11,8 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { CopyButton } from '@/components/CopyButton'
 import { confirm } from '@/components/feedback/confirm'
 import { ModalClose } from '@/components/feedback/ModalClose'
+import { OverlayPresence } from '@/components/feedback/OverlayPresence'
+import { useOverlayOpen } from '@/components/feedback/overlayOpen'
 import { TitleWithHelp } from '@/components/HelpTip'
 import { telegramKey, telegramQuery } from '@/lib/api/queries'
 import { isMissing } from '@/lib/errors'
@@ -142,16 +144,18 @@ export function TelegramCard() {
         </a>
       ) : null}
 
-      {binding ? (
-        <BindDialog
-          bound={data?.bound === true}
-          onClose={() => setBinding(false)}
-          onBound={() => {
-            setBinding(false)
-            toast.success(t('telegram.success'))
-          }}
-        />
-      ) : null}
+      <OverlayPresence value={binding || null}>
+        {() => (
+          <BindDialog
+            bound={data?.bound === true}
+            onClose={() => setBinding(false)}
+            onBound={() => {
+              setBinding(false)
+              toast.success(t('telegram.success'))
+            }}
+          />
+        )}
+      </OverlayPresence>
     </section>
   )
 }
@@ -167,6 +171,7 @@ function BindDialog({
   onBound: () => void
 }) {
   const t = useT(['security', 'common'])
+  const isOpen = useOverlayOpen()
   const [code, setCode] = useState<TelegramBindCode | null>(null)
   const [error, setError] = useState<string>()
   const started = useRef(false)
@@ -206,7 +211,7 @@ function BindDialog({
   const command = code ? `/start ${code.code}` : ''
 
   return (
-    <Modal.Backdrop isOpen onOpenChange={(open) => (open ? undefined : onClose())}>
+    <Modal.Backdrop isOpen={isOpen} onOpenChange={(open) => (open ? undefined : onClose())}>
       <Modal.Container size="sm" scroll="inside">
         <Modal.Dialog>
           <ModalClose />

@@ -28,6 +28,8 @@ import {
 import { securityKey, useSecurityError } from './api'
 import { PlainField, UsernameHint } from './shared'
 import { ModalClose } from '@/components/feedback/ModalClose'
+import { OverlayPresence } from '@/components/feedback/OverlayPresence'
+import { useOverlayOpen } from '@/components/feedback/overlayOpen'
 
 type Dialog =
   | { kind: 'add' }
@@ -134,11 +136,17 @@ export function PasskeysCard({
         </ul>
       )}
 
-      {dialog?.kind === 'add' ? <AddDialog email={email} onClose={close} /> : null}
-      {dialog?.kind === 'rename' ? <RenameDialog passkey={dialog.passkey} onClose={close} /> : null}
-      {dialog?.kind === 'delete' ? (
-        <DeleteDialog passkey={dialog.passkey} email={email} onClose={close} />
-      ) : null}
+      <OverlayPresence value={dialog}>
+        {(shown) =>
+          shown.kind === 'add' ? (
+            <AddDialog email={email} onClose={close} />
+          ) : shown.kind === 'rename' ? (
+            <RenameDialog passkey={shown.passkey} onClose={close} />
+          ) : (
+            <DeleteDialog passkey={shown.passkey} email={email} onClose={close} />
+          )
+        }
+      </OverlayPresence>
     </section>
   )
 }
@@ -161,9 +169,10 @@ function FormDialog({
   danger?: boolean
 }) {
   const t = useT('common')
+  const isOpen = useOverlayOpen()
   return (
     <Modal.Backdrop
-      isOpen
+      isOpen={isOpen}
       onOpenChange={(open) => {
         if (!open && !pending) onClose()
       }}

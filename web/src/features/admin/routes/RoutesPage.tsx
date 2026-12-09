@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Pencil, Plus, Route, Send, Trash2 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { EmptyState } from '@/components/EmptyState'
+import { OverlayPresence } from '@/components/feedback/OverlayPresence'
 import { createDataTableColumns, DataTable } from '@/components/data-table'
 import { confirm } from '@/components/feedback/confirm'
 import { PageShell } from '@/components/PageShell'
@@ -162,27 +163,33 @@ export function RoutesPage() {
           </>
         )}
       />
-      {dialog ? (
-        <RouteDialog
-          key={dialog.route?.id ?? 'new'}
-          route={dialog.route}
-          isOpen
-          onOpenChange={(open) => {
-            if (!open) setDialog(null)
-          }}
-        />
-      ) : null}
-      {pushing && nodes.data ? (
-        <RoutePushDialog
-          key={pushing.id}
-          route={pushing}
-          nodes={nodes.data}
-          isOpen
-          onOpenChange={(open) => {
-            if (!open) setPushing(null)
-          }}
-        />
-      ) : null}
+      <OverlayPresence value={dialog}>
+        {(shown, isOpen) => (
+          <RouteDialog
+            key={shown.route?.id ?? 'new'}
+            route={shown.route}
+            isOpen={isOpen}
+            onOpenChange={(open) => {
+              if (!open) setDialog(null)
+            }}
+          />
+        )}
+      </OverlayPresence>
+      <OverlayPresence value={nodes.data ? pushing : null}>
+        {(route, isOpen) =>
+          nodes.data ? (
+            <RoutePushDialog
+              key={route.id}
+              route={route}
+              nodes={nodes.data}
+              isOpen={isOpen}
+              onOpenChange={(open) => {
+                if (!open) setPushing(null)
+              }}
+            />
+          ) : null
+        }
+      </OverlayPresence>
     </PageShell>
   )
 }

@@ -10,6 +10,8 @@ import { type FormEvent, type ReactNode, useState } from 'react'
 import { FormError } from '@/components/FormError'
 import { confirm } from '@/components/feedback/confirm'
 import { ModalClose } from '@/components/feedback/ModalClose'
+import { OverlayPresence } from '@/components/feedback/OverlayPresence'
+import { useOverlayOpen } from '@/components/feedback/overlayOpen'
 import { FieldHint, FieldLabel } from '@/components/form/parts'
 import { HelpTip } from '@/components/HelpTip'
 import { SegmentedTabs } from '@/components/SegmentedControl'
@@ -189,19 +191,21 @@ export function ProfileTabs({ profiles, active, reserved, canManage, onSelect, c
         </SegmentedTabs.Panel>
       </SegmentedTabs>
       {/* Outside <Tabs>: React events from the portal would otherwise bubble into the tab list's handlers. */}
-      {dialog ? (
-        <ProfileDialog
-          mode={dialog.mode}
-          profiles={profiles}
-          active={active}
-          reserved={reserved}
-          onClose={() => setDialog(null)}
-          onCreated={(created) => {
-            setDialog(null)
-            onSelect(created)
-          }}
-        />
-      ) : null}
+      <OverlayPresence value={dialog}>
+        {(shown) => (
+          <ProfileDialog
+            mode={shown.mode}
+            profiles={profiles}
+            active={active}
+            reserved={reserved}
+            onClose={() => setDialog(null)}
+            onCreated={(created) => {
+              setDialog(null)
+              onSelect(created)
+            }}
+          />
+        )}
+      </OverlayPresence>
     </>
   )
 }
@@ -222,6 +226,7 @@ function ProfileDialog({
   onCreated: (profile: RuleProfileSummary) => void
 }) {
   const t = useT(['subscription', 'common'])
+  const isOpen = useOverlayOpen()
   const queryClient = useQueryClient()
   const label = (p: RuleProfileSummary) => p.name || t('profiles.default')
   const [name, setName] = useState(mode === 'rename' ? active.name : '')
@@ -295,7 +300,7 @@ function ProfileDialog({
         : t('profiles.duplicateTitle', { name: label(active) })
 
   return (
-    <Modal.Backdrop isOpen onOpenChange={(open) => (open ? undefined : onClose())}>
+    <Modal.Backdrop isOpen={isOpen} onOpenChange={(open) => (open ? undefined : onClose())}>
       <Modal.Container size="md" scroll="inside">
         <Modal.Dialog>
           <ModalClose />

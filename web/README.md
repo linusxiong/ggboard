@@ -267,7 +267,9 @@ backend CSP must allow the provider when it is on; `LazyCaptcha` defers it), `Ar
 `editor/` (`MarkdownEditor`: textarea + formatting toolbar, write / preview segments, lazy preview; `markdownEdit.ts`),
 `native/` (`NativeField`, `NativeButton`), `icons/inline.tsx` (inline SVG icons for the public pages), `icons/payments/` (below),
 `auth/EmailCodeButton`, `feedback/` (`ToastHost`/`ToastMount`, `ConfirmDialog`/`ConfirmHost`, `ModalClose`,
-`DrawerClose`).
+`DrawerClose`, `OverlayPresence` + `useOverlayOpen`). A dialog or drawer that is mounted only while something is selected
+goes through `<OverlayPresence value={selected}>{(shown, isOpen) => …}</OverlayPresence>`: unmounting it on close cuts
+its exit animation (MISTAKES #331).
 `effects/` — ShinyText, GradientText (landing hero), BlurText, SpotlightCard (landing sections), CountUp (`StatCard`):
 original CSS keyframes / IntersectionObserver / rAF effects written for this GPL-3.0 project — **no React Bits source**
 (MIT + Commons Clause is not GPL-compatible); always behind `WhenIdle`/`lazy`, all off under `prefers-reduced-motion`.

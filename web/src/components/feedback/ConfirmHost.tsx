@@ -1,28 +1,32 @@
 import { lazy, Suspense } from 'react'
 import { useConfirmStore } from './confirm'
+import { OverlayPresence } from './OverlayPresence'
 
 const ConfirmDialog = lazy(() => import('./ConfirmDialog'))
 
-/** Renders pending `confirm()` requests. Mount once per layout. */
+/** Renders pending `confirm()` requests. Mount once per layout. The answered one stays while its dialog closes. */
 export function ConfirmHost() {
   const current = useConfirmStore((s) => s.current)
   const settle = useConfirmStore((s) => s.settle)
-  if (!current) return null
   return (
-    <Suspense fallback={null}>
-      <ConfirmDialog
-        key={current.id}
-        isOpen
-        onOpenChange={(open) => {
-          if (!open) settle(current.id, false)
-        }}
-        title={current.title}
-        description={current.description}
-        confirmLabel={current.confirmLabel}
-        cancelLabel={current.cancelLabel}
-        tone={current.tone ?? 'primary'}
-        onConfirm={() => settle(current.id, true)}
-      />
-    </Suspense>
+    <OverlayPresence value={current}>
+      {(request, isOpen) => (
+        <Suspense fallback={null}>
+          <ConfirmDialog
+            key={request.id}
+            isOpen={isOpen}
+            onOpenChange={(open) => {
+              if (!open) settle(request.id, false)
+            }}
+            title={request.title}
+            description={request.description}
+            confirmLabel={request.confirmLabel}
+            cancelLabel={request.cancelLabel}
+            tone={request.tone ?? 'primary'}
+            onConfirm={() => settle(request.id, true)}
+          />
+        </Suspense>
+      )}
+    </OverlayPresence>
   )
 }

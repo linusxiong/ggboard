@@ -8,6 +8,7 @@ import { getRouteApi } from '@tanstack/react-router'
 import { BarChart3, Copy, Ellipsis, Pencil, Plus, Server, Trash2, Users } from 'lucide-react'
 import { type Key, useMemo, useState } from 'react'
 import { EmptyState } from '@/components/EmptyState'
+import { OverlayPresence } from '@/components/feedback/OverlayPresence'
 import { createDataTableColumns, DataTable, DragHandle, useRowReorder } from '@/components/data-table'
 import { confirm } from '@/components/feedback/confirm'
 import { PageShell } from '@/components/PageShell'
@@ -462,19 +463,23 @@ export function NodesPage() {
         )}
       />
 
-      {panel?.kind === 'sheet' ? (
-        <NodeSheet
-          key={panel.node?.id ?? 'new'}
-          node={panel.node}
-          nodes={all}
-          isOpen
-          onOpenChange={(open) => !open && setPanel(null)}
-        />
-      ) : null}
-      {panel?.kind === 'stats' ? <NodeStatsDrawer node={panel.node} onClose={() => setPanel(null)} /> : null}
-      {panel?.kind === 'online' ? (
-        <NodeOnlineDrawer node={panel.node} onClose={() => setPanel(null)} />
-      ) : null}
+      <OverlayPresence value={panel}>
+        {(shown, isOpen) =>
+          shown.kind === 'sheet' ? (
+            <NodeSheet
+              key={shown.node?.id ?? 'new'}
+              node={shown.node}
+              nodes={all}
+              isOpen={isOpen}
+              onOpenChange={(open) => !open && setPanel(null)}
+            />
+          ) : shown.kind === 'stats' ? (
+            <NodeStatsDrawer key={shown.node.id} node={shown.node} onClose={() => setPanel(null)} />
+          ) : (
+            <NodeOnlineDrawer key={shown.node.id} node={shown.node} onClose={() => setPanel(null)} />
+          )
+        }
+      </OverlayPresence>
     </PageShell>
   )
 }

@@ -5,6 +5,7 @@ import { LifeBuoy, Plus } from 'lucide-react'
 import { lazy, Suspense, useMemo, useState } from 'react'
 import { createDataTableColumns, DataTable } from '@/components/data-table'
 import { EmptyState } from '@/components/EmptyState'
+import { OverlayPresence } from '@/components/feedback/OverlayPresence'
 import { DateTime } from '@/components/Formatters'
 import { PageShell } from '@/components/PageShell'
 import { SegmentedControl } from '@/components/SegmentedControl'
@@ -158,11 +159,13 @@ function TicketsPage() {
         {table}
       </div>
 
-      {dialogOpen ? (
-        <Suspense fallback={null}>
-          <CreateTicketDialog isOpen onOpenChange={setDialog} />
-        </Suspense>
-      ) : null}
+      <OverlayPresence value={dialogOpen || null}>
+        {(_, isOpen) => (
+          <Suspense fallback={null}>
+            <CreateTicketDialog isOpen={isOpen} onOpenChange={setDialog} />
+          </Suspense>
+        )}
+      </OverlayPresence>
     </PageShell>
   )
 }

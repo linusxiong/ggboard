@@ -3,6 +3,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import { ShoppingBag } from 'lucide-react'
 import { lazy, Suspense, useState } from 'react'
 import { EmptyState } from '@/components/EmptyState'
+import { OverlayPresence } from '@/components/feedback/OverlayPresence'
 import { PageShell } from '@/components/PageShell'
 import type { CheckoutSelection } from '@/features/shop/CheckoutSheet'
 import { PlanCard } from '@/features/shop/PlanCard'
@@ -71,15 +72,18 @@ function ShopPage() {
         </ul>
       )}
 
-      {selection ? (
-        <Suspense fallback={null}>
-          <CheckoutSheet
-            selection={selection}
-            isCurrent={selection.plan.id === planId}
-            onClose={() => setSelection(null)}
-          />
-        </Suspense>
-      ) : null}
+      <OverlayPresence value={selection}>
+        {(picked) => (
+          <Suspense fallback={null}>
+            <CheckoutSheet
+              key={`${picked.plan.id}:${picked.period}`}
+              selection={picked}
+              isCurrent={picked.plan.id === planId}
+              onClose={() => setSelection(null)}
+            />
+          </Suspense>
+        )}
+      </OverlayPresence>
     </PageShell>
   )
 }

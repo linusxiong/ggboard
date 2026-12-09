@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Package, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { EmptyState } from '@/components/EmptyState'
+import { OverlayPresence } from '@/components/feedback/OverlayPresence'
 import { createDataTableColumns, DataTable } from '@/components/data-table'
 import { confirm } from '@/components/feedback/confirm'
 import { PageShell } from '@/components/PageShell'
@@ -224,16 +225,18 @@ export function PlansPage() {
           </>
         )}
       />
-      {sheet ? (
-        <PlanSheet
-          key={sheet.plan?.id ?? 'new'}
-          plan={sheet.plan}
-          isOpen
-          onOpenChange={(open) => {
-            if (!open) setSheet(null)
-          }}
-        />
-      ) : null}
+      <OverlayPresence value={sheet}>
+        {(shown, isOpen) => (
+          <PlanSheet
+            key={shown.plan?.id ?? 'new'}
+            plan={shown.plan}
+            isOpen={isOpen}
+            onOpenChange={(open) => {
+              if (!open) setSheet(null)
+            }}
+          />
+        )}
+      </OverlayPresence>
     </PageShell>
   )
 }

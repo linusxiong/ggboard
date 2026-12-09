@@ -10,6 +10,7 @@ import { Link, useNavigate } from '@tanstack/react-router'
 import { TicketPercent, X } from 'lucide-react'
 import { type FormEvent, type ReactNode, useState } from 'react'
 import { FormError } from '@/components/FormError'
+import { useOverlayOpen } from '@/components/feedback/overlayOpen'
 import { HelpTip } from '@/components/HelpTip'
 import { useT } from '@/i18n'
 import { cx } from '@/lib/cn'
@@ -38,6 +39,7 @@ interface CheckoutSheetProps {
 
 export default function CheckoutSheet({ selection, isCurrent, onClose }: CheckoutSheetProps) {
   const t = useT(['shop', 'common'])
+  const isOpen = useOverlayOpen()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const user = useAuthStore((s) => s.user)
@@ -133,7 +135,7 @@ export default function CheckoutSheet({ selection, isCurrent, onClose }: Checkou
 
   return (
     <Modal.Backdrop
-      isOpen
+      isOpen={isOpen}
       onOpenChange={(open) => {
         if (!open && !busy) onClose()
       }}

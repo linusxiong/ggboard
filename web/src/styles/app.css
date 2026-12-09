@@ -702,6 +702,18 @@
       .modal__container[data-entering='true'] {
         animation: gg-sheet-up 500ms var(--ease-spring, var(--ease-apple-out)) both;
       }
+      /* A sheet leaves the way it came, back down, at the drawers' exit speed. The dimmed backdrop fades with it
+         (HeroUI's 100 ms fade would clear it while the sheet is still on screen). Both ends of the keyframes are
+         set and the fill stays `none`: WebKit does not run an exit that starts from an implicit value
+         (HeroUI's overlay-motion.css). */
+      .modal__container[data-exiting='true']:is([data-placement='auto'], [data-placement='bottom']) {
+        animation: gg-sheet-down 200ms var(--ease-apple-out);
+      }
+      .modal__backdrop[data-exiting='true']:has(
+          .modal__container:is([data-placement='auto'], [data-placement='bottom'])
+        ) {
+        animation-duration: 200ms;
+      }
     }
   }
   @keyframes gg-sheet-up {
@@ -712,11 +724,23 @@
       transform: none;
     }
   }
+  @keyframes gg-sheet-down {
+    from {
+      transform: translate3d(0, 0, 0);
+    }
+    to {
+      transform: translate3d(0, 100%, 0);
+    }
+  }
 
-  /* Drawers: floating inspector panel on desktop, bottom sheet (handle) on phones; spring in, ease out. */
-  .drawer__dialog {
+  /* Drawers: floating inspector panel on desktop, bottom sheet (handle) on phones; spring in, ease out.
+     HeroUI runs the enter animation on `.drawer__content` and the dialog inherits the timing from it, so the
+     spring is set there (on the dialog it never reached the animation). */
+  .drawer__content {
     --drawer-enter-duration: 500ms;
     --drawer-enter-ease: var(--ease-spring, cubic-bezier(0.32, 0.72, 0, 1));
+  }
+  .drawer__dialog {
     padding: 0;
     background-color: var(--overlay);
     box-shadow: var(--float-shadow);

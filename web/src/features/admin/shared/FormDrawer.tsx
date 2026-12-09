@@ -3,6 +3,7 @@ import { type FormEvent, type ReactNode, useCallback } from 'react'
 import { TitleWithHelp } from '@/components/HelpTip'
 import { cx } from '@/lib/cn'
 import { DrawerClose } from '@/components/feedback/DrawerClose'
+import { useOverlayOpen } from '@/components/feedback/overlayOpen'
 import { useIsDesktop } from '@/hooks/useMediaQuery'
 
 interface FormDrawerProps {
@@ -42,6 +43,8 @@ export function FormDrawer({
   onSubmit,
 }: FormDrawerProps) {
   const desktop = useIsDesktop()
+  // Inside an `<OverlayPresence>` the drawer also closes (and slides out) when its value clears.
+  const open = useOverlayOpen() && isOpen
   // Forms on desktop: put the caret in the first field once the sheet has opened (phones skip it —
   // the keyboard would cover the sheet).
   const isForm = Boolean(onSubmit)
@@ -69,7 +72,7 @@ export function FormDrawer({
     </>
   )
   return (
-    <Drawer.Backdrop isOpen={isOpen} onOpenChange={onOpenChange} isDismissable={isDismissable}>
+    <Drawer.Backdrop isOpen={open} onOpenChange={onOpenChange} isDismissable={isDismissable}>
       <Drawer.Content placement={desktop ? 'right' : 'bottom'}>
         <Drawer.Dialog className={cx('w-full max-w-full', WIDTH[size])}>
           {desktop ? null : <Drawer.Handle />}

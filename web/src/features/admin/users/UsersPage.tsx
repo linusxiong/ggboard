@@ -8,6 +8,7 @@ import { getRouteApi } from '@tanstack/react-router'
 import { Download, Eye, Mail, Plus, UsersRound } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { EmptyState } from '@/components/EmptyState'
+import { OverlayPresence } from '@/components/feedback/OverlayPresence'
 import { createDataTableColumns, DataTable } from '@/components/data-table'
 import { PageShell } from '@/components/PageShell'
 import { useT } from '@/i18n'
@@ -267,29 +268,31 @@ export function UsersPage() {
         )}
       />
 
-      {openUser !== null ? (
-        <UserDrawer key={openUser} userId={openUser} canEdit={canEdit} onClose={() => setOpenUser(null)} />
-      ) : null}
+      <OverlayPresence value={openUser}>
+        {(id) => <UserDrawer key={id} userId={id} canEdit={canEdit} onClose={() => setOpenUser(null)} />}
+      </OverlayPresence>
       <LoginAsDialog value={actions.loginUrl} onClose={actions.closeLoginUrl} />
-      {dialog === 'create' ? (
-        <CreateUserDialog
-          isOpen
-          onOpenChange={(open) => !open && setDialog(null)}
-          onCreated={(id) => setOpenUser(id)}
-        />
-      ) : null}
-      {dialog === 'generate' ? (
-        <GenerateUsersDialog isOpen onOpenChange={(open) => !open && setDialog(null)} />
-      ) : null}
-      {dialog === 'mail' ? (
-        <MailUsersDialog
-          isOpen
-          onOpenChange={(open) => !open && setDialog(null)}
-          filters={toFilterParams(search)}
-          matching={users.data?.total}
-          filterSummary={filterSummary}
-        />
-      ) : null}
+      <OverlayPresence value={dialog}>
+        {(shown, isOpen) =>
+          shown === 'create' ? (
+            <CreateUserDialog
+              isOpen={isOpen}
+              onOpenChange={(open) => !open && setDialog(null)}
+              onCreated={(id) => setOpenUser(id)}
+            />
+          ) : shown === 'generate' ? (
+            <GenerateUsersDialog isOpen={isOpen} onOpenChange={(open) => !open && setDialog(null)} />
+          ) : (
+            <MailUsersDialog
+              isOpen={isOpen}
+              onOpenChange={(open) => !open && setDialog(null)}
+              filters={toFilterParams(search)}
+              matching={users.data?.total}
+              filterSummary={filterSummary}
+            />
+          )
+        }
+      </OverlayPresence>
     </PageShell>
   )
 }

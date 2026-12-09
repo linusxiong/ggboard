@@ -79,6 +79,8 @@ file is missing here or a line names a file that is gone. Features import these;
 - ConfirmHost: renders pending `confirm()` requests. `@/components/feedback/ConfirmHost.tsx`
 - DrawerClose: drawer close button with a localized label. `@/components/feedback/DrawerClose.tsx`
 - ModalClose: modal close button with a localized label. `@/components/feedback/ModalClose.tsx`
+- OverlayPresence: keeps a dialog or drawer mounted while it closes, so its exit plays. `@/components/feedback/OverlayPresence.tsx`
+- overlayOpen: `useOverlayOpen()`, the open state an `OverlayPresence` passes to the overlay inside it. `@/components/feedback/overlayOpen.ts`
 - ToastHost: renders toasts. `@/components/feedback/ToastHost.tsx`
 - ToastMount: mounts the toast host and the live region. `@/components/feedback/ToastMount.tsx`
 - confirm: imperative `confirm()`. `@/components/feedback/confirm.ts`

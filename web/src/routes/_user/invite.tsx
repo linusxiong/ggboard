@@ -5,6 +5,7 @@ import { ArrowRightLeft, BadgePercent, Banknote, Hourglass, Users, Wallet } from
 import { lazy, Suspense, useMemo, useState } from 'react'
 import { createDataTableColumns, DataTable } from '@/components/data-table'
 import { EmptyState } from '@/components/EmptyState'
+import { OverlayPresence } from '@/components/feedback/OverlayPresence'
 import { DateTime } from '@/components/Formatters'
 import { TitleWithHelp } from '@/components/HelpTip'
 import { PageShell } from '@/components/PageShell'
@@ -218,14 +219,25 @@ function InvitePage() {
         />
       </section>
 
-      <Suspense fallback={null}>
-        {dialog === 'transfer' ? (
-          <TransferDialog isOpen onOpenChange={(open) => !open && setDialog(null)} available={commission} />
-        ) : null}
-        {dialog === 'withdraw' ? (
-          <WithdrawDialog isOpen onOpenChange={(open) => !open && setDialog(null)} available={commission} />
-        ) : null}
-      </Suspense>
+      <OverlayPresence value={dialog}>
+        {(shown, isOpen) => (
+          <Suspense fallback={null}>
+            {shown === 'transfer' ? (
+              <TransferDialog
+                isOpen={isOpen}
+                onOpenChange={(open) => !open && setDialog(null)}
+                available={commission}
+              />
+            ) : (
+              <WithdrawDialog
+                isOpen={isOpen}
+                onOpenChange={(open) => !open && setDialog(null)}
+                available={commission}
+              />
+            )}
+          </Suspense>
+        )}
+      </OverlayPresence>
     </PageShell>
   )
 }
