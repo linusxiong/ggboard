@@ -6,6 +6,10 @@ Notable changes to GG Bond (ggboard), per version. The format follows [Keep a Ch
 
 ## [Unreleased]
 
+## [1.2.2] - 2026-12-09
+
+Checkout and order cancellation check the session before they say anything about an order, dialogs and drawers animate out when they close, the landing page's effects stop within 5 seconds, and the appearance settings no page used are removed. No database change.
+
 ### Changed
 
 - Motion polish in the signed-in pages. A copy button's icon turns into a check and back with a short crossfade. A ticket reply you send rises into the thread from its side. A long notice and the collapsible sections (the age-encryption how-to, dropped nodes, a node's network JSON) open and close by height in browsers that can animate to an automatic height. A toast that updates (a finished save, the same message again) changes in place instead of entering a second time, and the other toasts slide to make room or close the gap. The two-factor step of sign-in rises in after the password step, and payment method tiles dip when pressed. With reduced motion, these fade or change at once.
@@ -306,7 +310,8 @@ The first stable release: a single Go binary with the React frontend, scheduled 
 - Scheduled jobs: order timeout, commission settlement, traffic reset, expiry and traffic reminders, daily statistics; `GET /healthz` for liveness probes.
 - `make bench`: a reproducible load test (10,000 users, 50 nodes); results in `docs/perf/`.
 
-[Unreleased]: https://github.com/linusxiong/ggboard/compare/v1.2.1...HEAD
+[Unreleased]: https://github.com/linusxiong/ggboard/compare/v1.2.2...HEAD
+[1.2.2]: https://github.com/linusxiong/ggboard/releases/tag/v1.2.2
 [1.2.1]: https://github.com/linusxiong/ggboard/releases/tag/v1.2.1
 [1.2.0]: https://github.com/linusxiong/ggboard/releases/tag/v1.2.0
 [1.1.2]: https://github.com/linusxiong/ggboard/releases/tag/v1.1.2

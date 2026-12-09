@@ -6,6 +6,10 @@
 
 ## [Unreleased]
 
+## [1.2.2] - 2026-12-09
+
+结账和取消订单先核对会话，再透露订单的任何信息；弹窗和抽屉关闭时有退出动画，首页的特效在 5 秒内停下；删除了没有任何页面使用的外观设置。没有数据库变更。
+
 ### 变更
 
 - 登录后页面的动效打磨：复制按钮的图标短暂淡变为对勾再变回；发出的工单回复从自己一侧升入对话；较长的公告和可折叠的段落（age 加密说明、被丢弃的节点、节点的网络 JSON）在支持自动高度动画的浏览器里按高度展开和收起；提示条更新时（保存完成、同一条消息再次出现）原地变化，不再重新进场，其他提示条平滑让位或补位；登录的两步验证步骤在密码步骤之后升入；支付方式卡片按下时轻微下沉。开启“减少动态效果”时，这些改为淡入淡出或直接切换。
@@ -306,7 +310,8 @@
 - 定时任务：订单超时、佣金结算、流量重置、到期与流量提醒、每日统计；`GET /healthz` 用于存活探针。
 - `make bench`：可复现的压测（10,000 个用户、50 个节点），结果见 `docs/perf/`。
 
-[Unreleased]: https://github.com/linusxiong/ggboard/compare/v1.2.1...HEAD
+[Unreleased]: https://github.com/linusxiong/ggboard/compare/v1.2.2...HEAD
+[1.2.2]: https://github.com/linusxiong/ggboard/releases/tag/v1.2.2
 [1.2.1]: https://github.com/linusxiong/ggboard/releases/tag/v1.2.1
 [1.2.0]: https://github.com/linusxiong/ggboard/releases/tag/v1.2.0
 [1.1.2]: https://github.com/linusxiong/ggboard/releases/tag/v1.1.2
