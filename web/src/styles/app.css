@@ -187,8 +187,12 @@
     border-radius: 9999px;
     color: var(--label-secondary);
   }
-  .button.button--icon-only.help-tip:hover {
-    color: var(--label);
+  /* Hover rules sit behind `(hover: hover)` so a tap on a phone leaves no stuck highlight (Tailwind's `hover:`
+     does the same). React Aria's `[data-hovered]` already ignores touch. */
+  @media (hover: hover) {
+    .button.button--icon-only.help-tip:hover {
+      color: var(--label);
+    }
   }
   /* Touch: the 24 px ⓘ gets a wider hit area (sideways, so it does not cover the field below). */
   @media (pointer: coarse) {
@@ -588,9 +592,13 @@
   .table-root--secondary .table__row:last-child .table__cell {
     box-shadow: none;
   }
-  .table-root--secondary .table__row:hover .table__cell,
   .table-root--secondary .table__row[data-hovered='true'] .table__cell {
     background-color: var(--fill-quaternary);
+  }
+  @media (hover: hover) {
+    .table-root--secondary .table__row:hover .table__cell {
+      background-color: var(--fill-quaternary);
+    }
   }
   .table__footer {
     box-shadow: inset 0 0.5px 0 var(--hairline);
@@ -854,8 +862,10 @@
       background-color 150ms var(--ease-apple-out),
       box-shadow 150ms var(--ease-apple-out);
   }
-  .gg-field__control:hover:not(:focus-within) {
-    background-color: var(--field-hover);
+  @media (hover: hover) {
+    .gg-field__control:hover:not(:focus-within) {
+      background-color: var(--field-hover);
+    }
   }
   .gg-field__control:focus-within {
     box-shadow: 0 0 0 2px var(--focus);
@@ -928,9 +938,11 @@
     width: 12px;
     height: 12px;
   }
-  .gg-tag__remove:hover {
-    background-color: var(--fill-tertiary);
-    color: var(--label);
+  @media (hover: hover) {
+    .gg-tag__remove:hover {
+      background-color: var(--fill-tertiary);
+      color: var(--label);
+    }
   }
   .gg-tag--armed .gg-tag__remove {
     color: inherit;
@@ -949,8 +961,10 @@
     cursor: pointer;
     transition: background-color 150ms var(--ease-apple-out);
   }
-  .gg-suggestion:hover {
-    background-color: var(--fill-tertiary);
+  @media (hover: hover) {
+    .gg-suggestion:hover {
+      background-color: var(--fill-tertiary);
+    }
   }
 }
 
@@ -972,8 +986,10 @@
       background-color 150ms var(--ease-apple-out),
       color 150ms var(--ease-apple-out);
   }
-  .gg-chip-toggle:hover {
-    background-color: var(--fill-secondary);
+  @media (hover: hover) {
+    .gg-chip-toggle:hover {
+      background-color: var(--fill-secondary);
+    }
   }
   @media (prefers-reduced-motion: no-preference) {
     .gg-chip-toggle {

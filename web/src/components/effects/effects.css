@@ -77,7 +77,12 @@
     transparent 65%
   );
 }
-.gg-spotlight:hover > .gg-spotlight-glow,
+/* Pointer hover only: a tap on a phone would leave the glow stuck on. */
+@media (hover: hover) {
+  .gg-spotlight:hover > .gg-spotlight-glow {
+    opacity: 1;
+  }
+}
 .gg-spotlight:focus-within > .gg-spotlight-glow {
   opacity: 1;
 }

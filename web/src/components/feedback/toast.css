@@ -136,8 +136,10 @@
     cursor: pointer;
     transition: background-color 150ms var(--ease-apple-out);
   }
-  .gg-toast__close:hover {
-    background-color: var(--fill-tertiary);
+  @media (hover: hover) {
+    .gg-toast__close:hover {
+      background-color: var(--fill-tertiary);
+    }
   }
 
   @keyframes gg-toast-in-down {
