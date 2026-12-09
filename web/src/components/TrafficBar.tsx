@@ -48,7 +48,7 @@ export function TrafficBar({ used, total, label, showLabel = true, className }: 
         className="h-2 w-full overflow-hidden rounded-full bg-fill-tertiary"
       >
         <div
-          className={cx('h-full rounded-full transition-[width] duration-300 ease-out', tone)}
+          className={cx('h-full rounded-full transition-[width] duration-300 ease-apple-out', tone)}
           style={{ width: `${(ratio * 100).toFixed(2)}%` }}
         />
       </div>

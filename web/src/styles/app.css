@@ -1067,6 +1067,131 @@
   }
 }
 
+/* ------------------------------------------------------------------ small state transitions
+   `gg-swap-icon`: two stacked icons; the second shows while `data-on` is set (CopyButton: copy → check). They trade
+   places with a fade and a 2 px blur, plus a scale where motion is welcome.
+   `gg-appear`: children added after the list first rendered rise in (iMessage-style, from `data-side`); the ones it
+   opened with are simply there. The list gets `data-live` once its first frame is painted (`useAppearAfterMount`).
+   `gg-clamp`: cut to 10 rem until `data-expanded` (NoticeCard). The height animates where the browser can size to
+   `auto` (`calc-size()`), and jumps elsewhere.
+   `details`: opens and closes by height where `::details-content` can animate to `auto`. `contain: layout` keeps the
+   content's own margins inside the box in both states (content-visibility toggles containment, so without it a
+   child's top margin would jump in or out when the content shows or hides). */
+@layer gg-overrides {
+  .gg-swap-icon {
+    display: inline-grid;
+    flex: none;
+  }
+  .gg-swap-icon > svg {
+    grid-area: 1 / 1;
+    transition:
+      opacity 200ms var(--ease-apple-out),
+      filter 200ms var(--ease-apple-out);
+  }
+  .gg-swap-icon > svg:last-child,
+  .gg-swap-icon[data-on] > svg:first-child {
+    opacity: 0;
+    filter: blur(2px);
+  }
+  .gg-swap-icon[data-on] > svg:last-child {
+    opacity: 1;
+    filter: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .gg-swap-icon > svg {
+      transition:
+        opacity 200ms var(--ease-apple-out),
+        filter 200ms var(--ease-apple-out),
+        transform 200ms var(--ease-apple-out);
+    }
+    .gg-swap-icon > svg:last-child,
+    .gg-swap-icon[data-on] > svg:first-child {
+      transform: scale(0.5);
+    }
+    .gg-swap-icon[data-on] > svg:last-child {
+      transform: none;
+    }
+  }
+
+  .gg-appear[data-live] > * {
+    transform-origin: 50% 100%;
+    transition: opacity 200ms var(--ease-apple-out);
+  }
+  .gg-appear > [data-side='start'] {
+    transform-origin: 0 100%;
+  }
+  .gg-appear > [data-side='end'] {
+    transform-origin: 100% 100%;
+  }
+  @starting-style {
+    .gg-appear[data-live] > * {
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .gg-appear[data-live] > * {
+      transition:
+        opacity 200ms var(--ease-apple-out),
+        transform 400ms var(--ease-spring, var(--ease-apple-out));
+    }
+    @starting-style {
+      .gg-appear[data-live] > * {
+        transform: translateY(12px) scale(0.94);
+      }
+    }
+  }
+
+  .gg-clamp {
+    max-height: 10rem;
+    overflow: hidden;
+  }
+  .gg-clamp[data-expanded] {
+    max-height: none;
+    overflow: visible;
+  }
+  @supports (height: calc-size(auto, size)) {
+    @media (prefers-reduced-motion: no-preference) {
+      /* `min-height: 0`: a flex item's automatic minimum is its content height unless it scrolls, and `clip` does
+         not scroll (`hidden` did), so without it the box would not shrink below its content. */
+      .gg-clamp,
+      .gg-clamp[data-expanded] {
+        min-height: 0;
+        max-height: none;
+        overflow: clip;
+        overflow-clip-margin: 4px;
+        transition: height 300ms var(--ease-apple-out);
+      }
+      .gg-clamp {
+        height: calc-size(auto, min(size, 10rem));
+      }
+      .gg-clamp[data-expanded] {
+        height: calc-size(auto, size);
+      }
+    }
+  }
+
+  @supports (interpolate-size: allow-keywords) {
+    @media (prefers-reduced-motion: no-preference) {
+      details {
+        interpolate-size: allow-keywords;
+      }
+      details::details-content {
+        block-size: 0;
+        overflow: clip;
+        overflow-clip-margin: 4px;
+        contain: layout;
+        transition-property: block-size, content-visibility, display;
+        transition-duration: 250ms;
+        transition-timing-function: var(--ease-apple-out);
+        transition-behavior: allow-discrete;
+      }
+      details[open]::details-content {
+        block-size: auto;
+      }
+    }
+  }
+}
+
 /* Registered, so the scroll-driven animation above can interpolate them (an unregistered property would jump). */
 @property --fade-start {
   syntax: '<length>';

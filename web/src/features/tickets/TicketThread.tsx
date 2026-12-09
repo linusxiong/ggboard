@@ -5,6 +5,7 @@
 import { Headset } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import { DateTime } from '@/components/Formatters'
+import { useAppearAfterMount } from '@/hooks/useAppearAfterMount'
 import { useT } from '@/i18n'
 import type { TicketMessage } from '@/lib/api/types'
 import { cx } from '@/lib/cn'
@@ -13,6 +14,7 @@ export function TicketThread({ messages }: { messages: readonly TicketMessage[] 
   const t = useT('tickets')
   const scroller = useRef<HTMLDivElement>(null)
   const last = messages.at(-1)?.id
+  const live = useAppearAfterMount<HTMLOListElement>()
 
   // Keep the newest message in view (inside the thread only — the page does not jump).
   useEffect(() => {
@@ -29,10 +31,11 @@ export function TicketThread({ messages }: { messages: readonly TicketMessage[] 
       aria-live="polite"
       tabIndex={0}
     >
-      <ol className="flex flex-col gap-4">
+      <ol ref={live} className="gg-appear flex flex-col gap-4">
         {messages.map((message) => (
           <li
             key={message.id}
+            data-side={message.is_me ? 'end' : 'start'}
             className={cx('flex items-end gap-2', message.is_me ? 'flex-row-reverse' : 'flex-row')}
           >
             {message.is_me ? null : (

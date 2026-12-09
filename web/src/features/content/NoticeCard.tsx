@@ -52,7 +52,11 @@ export function NoticeCard({ notice, priority = false }: { notice: Notice; prior
             ))}
           </div>
         </header>
-        <div id={bodyId} className={cx('relative', long && !expanded && 'max-h-40 overflow-hidden')}>
+        <div
+          id={bodyId}
+          className={cx('relative', long && 'gg-clamp')}
+          data-expanded={(long && expanded) || undefined}
+        >
           <Markdown source={notice.content} size="subhead" />
           {long && !expanded ? (
             <div

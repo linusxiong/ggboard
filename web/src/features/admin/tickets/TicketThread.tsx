@@ -4,6 +4,7 @@ import { ArrowLeft, Lock, SendHorizontal } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { DateTime } from '@/components/Formatters'
 import { confirm } from '@/components/feedback/confirm'
+import { useAppearAfterMount } from '@/hooks/useAppearAfterMount'
 import { useT } from '@/i18n'
 import { adminApi } from '@/lib/api'
 import { adminTicketQuery, qk } from '@/lib/api/queries'
@@ -31,6 +32,7 @@ export function TicketThread({ id, onBack, className }: TicketThreadProps) {
   const [draft, setDraft] = useState('')
   const scroller = useRef<HTMLDivElement>(null)
   const replyRef = useRef<HTMLTextAreaElement>(null)
+  const live = useAppearAfterMount<HTMLOListElement>()
   const count = ticket?.messages?.length ?? 0
 
   // Keep the newest message in view when the thread loads or grows.
@@ -146,9 +148,13 @@ export function TicketThread({ id, onBack, className }: TicketThreadProps) {
             <Skeleton className="ms-auto h-14 w-1/2 rounded-bubble" />
           </div>
         ) : (
-          <ol className="flex flex-col gap-3">
+          <ol ref={live} className="gg-appear flex flex-col gap-3">
             {(ticket.messages ?? []).map((m) => (
-              <li key={m.id} className={cx('flex flex-col gap-1', m.is_me ? 'items-end' : 'items-start')}>
+              <li
+                key={m.id}
+                data-side={m.is_me ? 'end' : 'start'}
+                className={cx('flex flex-col gap-1', m.is_me ? 'items-end' : 'items-start')}
+              >
                 <span className="sr-only">{m.is_me ? t('tickets.staff') : t('tickets.user')}</span>
                 <div
                   className={cx(

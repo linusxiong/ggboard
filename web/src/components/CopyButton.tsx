@@ -47,7 +47,6 @@ export function CopyButton({
     timer.current = window.setTimeout(() => setCopied(false), 1500)
   }
 
-  const Icon = copied ? Check : Copy
   return (
     <Button
       size={size}
@@ -58,7 +57,11 @@ export function CopyButton({
       onPress={() => void onPress()}
       className={className}
     >
-      <Icon className="size-4" aria-hidden="true" />
+      {/* Copy and check trade places (app.css `gg-swap-icon`), so the confirmation reads as the same control changing. */}
+      <span className="gg-swap-icon" data-on={copied || undefined} aria-hidden="true">
+        <Copy className="size-4" />
+        <Check className="size-4" />
+      </span>
       {children}
     </Button>
   )

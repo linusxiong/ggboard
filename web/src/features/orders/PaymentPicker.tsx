@@ -36,8 +36,9 @@ export function PaymentPicker({ methods, value, onChange, total, isDisabled }: P
       {methods.map((method) => {
         const fee = handlingFee(method, total)
         return (
-          // mt-0: HeroUI gives vertical-group radios `mt-4`, which doubled the row gap of this grid.
-          <Radio key={method.id} value={String(method.id)} className="group mt-0 w-full">
+          // mt-0: HeroUI gives vertical-group radios `mt-4`, which doubled the row gap of this grid. `pressable`: the
+          // tile dips when pressed, like the other tappable cards.
+          <Radio key={method.id} value={String(method.id)} className="pressable group mt-0 w-full">
             <Radio.Content
               className={cx(
                 'flex w-full items-center gap-3 rounded-tile bg-fill-quaternary px-4 py-3 ring-1 ring-transparent transition-[box-shadow,background-color]',

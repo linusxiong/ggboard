@@ -82,7 +82,13 @@ export default function MfaStep({
   }
 
   return (
-    <form noValidate className="flex flex-col gap-4" onSubmit={onSubmit} aria-label={t('mfa.title')}>
+    // Step two rises in after the password step (not the LCP: the password form is what the page loads with).
+    <form
+      noValidate
+      className="flex animate-enter flex-col gap-4"
+      onSubmit={onSubmit}
+      aria-label={t('mfa.title')}
+    >
       <p className="text-center text-subhead text-label-secondary">
         {mode === 'totp' ? t('mfa.subtitle') : t('mfa.subtitleBackup')}
       </p>
