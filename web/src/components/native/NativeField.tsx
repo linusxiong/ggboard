@@ -43,6 +43,7 @@ export function NativeField({
   variant = 'text',
   className,
   id,
+  'aria-describedby': describedByProp,
   ...input
 }: NativeFieldProps) {
   const auto = useId()
@@ -50,8 +51,10 @@ export function NativeField({
   const descId = `${inputId}-desc`
   const errId = `${inputId}-err`
   const invalid = Boolean(error)
+  // The caller's description (page context for an autofocused field) comes first, then the field's own hint or error.
   const describedBy =
-    cx(description && !invalid ? descId : undefined, invalid ? errId : undefined) || undefined
+    cx(describedByProp, description && !invalid ? descId : undefined, invalid ? errId : undefined) ||
+    undefined
 
   const control = (
     <input

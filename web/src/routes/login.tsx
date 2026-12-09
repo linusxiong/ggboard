@@ -3,7 +3,7 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import type { CaptchaHandle } from '@/components/Captcha'
 import { LazyCaptcha } from '@/components/LazyCaptcha'
 import { FormError } from '@/components/FormError'
-import { AuthLayout } from '@/components/layout/AuthLayout'
+import { AUTH_SUBTITLE_ID, AuthLayout } from '@/components/layout/AuthLayout'
 import { Spinner } from '@/components/LoadingPage'
 import { NativeButton } from '@/components/native/NativeButton'
 import { NativeField } from '@/components/native/NativeField'
@@ -286,6 +286,10 @@ function LoginPage() {
             spellCheck={false}
             placeholder={t('fields.emailPlaceholder')}
             required
+            // A dedicated sign-in page: focus here so the browser shows saved accounts and passkeys at once, and say
+            // what the page is, since focus skips the heading.
+            autoFocus
+            aria-describedby={AUTH_SUBTITLE_ID}
           />
           <NativeField
             {...form.field('password')}

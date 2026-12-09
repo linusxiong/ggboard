@@ -17,6 +17,10 @@ interface AuthLayoutProps {
 }
 
 /** Centered card layout for login / register / forgot password. */
+/** Ids of the card's title and subtitle: an autofocused field describes itself with them (it skips past them). */
+export const AUTH_TITLE_ID = 'auth-title'
+export const AUTH_SUBTITLE_ID = 'auth-subtitle'
+
 export function AuthLayout({ title, subtitle, children, footer, icon }: AuthLayoutProps) {
   const t = useT('core')
   const appName = useAppName()
@@ -58,9 +62,13 @@ export function AuthLayout({ title, subtitle, children, footer, icon }: AuthLayo
                   {icon}
                 </span>
               ) : null}
-              <h1 className="text-title1 text-label">{title}</h1>
+              <h1 id={AUTH_TITLE_ID} className="text-title1 text-label">
+                {title}
+              </h1>
               {subtitle ? (
-                <p className="mt-2 text-subhead text-balance text-label-secondary">{subtitle}</p>
+                <p id={AUTH_SUBTITLE_ID} className="mt-2 text-subhead text-balance text-label-secondary">
+                  {subtitle}
+                </p>
               ) : null}
             </div>
             {children}

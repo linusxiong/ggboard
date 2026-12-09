@@ -41,6 +41,12 @@ describe('login page (smoke)', () => {
     const email = screen.getByLabelText(/邮箱/)
     const password = screen.getByLabelText(/密码/)
     expect(email).toHaveAttribute('autocomplete', 'username webauthn')
+    // A dedicated sign-in page: the email field has focus (saved accounts and passkeys show at once) and carries the
+    // page's subtitle as its description, since focus skips past the heading.
+    await waitFor(() => expect(email).toHaveFocus())
+    const subtitle = document.getElementById('auth-subtitle')
+    expect(subtitle).not.toBeNull()
+    expect(email).toHaveAccessibleDescription(subtitle?.textContent ?? '')
     expect(password).toHaveAttribute('type', 'password')
     expect(screen.getByRole('link', { name: '立即注册' })).toHaveAttribute('href', '/register')
 
