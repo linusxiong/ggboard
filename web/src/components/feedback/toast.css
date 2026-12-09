@@ -61,6 +61,14 @@
       animation-name: gg-toast-in-down;
     }
   }
+  /* Refreshed in place (a settled promise, the same message again): no second entrance. The capsule gives a short
+     nudge and the new content fades in from a slight blur, so the change reads as one toast updating. */
+  .gg-toast[data-refreshed] {
+    animation: gg-toast-nudge 300ms var(--ease-apple-out);
+  }
+  .gg-toast[data-refreshed] > :not(.gg-toast__close) {
+    animation: gg-toast-swap 240ms var(--ease-apple-out);
+  }
   .gg-toast[data-leaving] {
     animation: gg-toast-out 200ms var(--ease-apple-out) both;
   }
@@ -152,6 +160,17 @@
       transform: none;
     }
   }
+  @keyframes gg-toast-nudge {
+    from {
+      transform: scale(0.97);
+    }
+  }
+  @keyframes gg-toast-swap {
+    from {
+      opacity: 0;
+      filter: blur(2px);
+    }
+  }
   @keyframes gg-toast-out {
     to {
       opacity: 0;
@@ -170,6 +189,10 @@
       animation-name: gg-toast-fade;
       animation-duration: 160ms;
       animation-timing-function: linear;
+    }
+    /* Refreshed: the capsule stays as it is; only its new content fades in (the rule above). */
+    .gg-toast[data-refreshed]:not([data-leaving]) {
+      animation: none;
     }
     .gg-toast[data-leaving] {
       animation-direction: reverse;

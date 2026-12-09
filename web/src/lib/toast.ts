@@ -35,6 +35,8 @@ export interface ToastRecord {
   timeout: number
   /** Changes whenever the toast is (re)shown, so the renderer restarts its timer. */
   version: number
+  /** Replaced a toast that was already showing (same id or same message): it updates in place, without a second entrance. */
+  refreshed?: boolean
 }
 
 /** Visible at once (older ones are dropped). */
@@ -95,7 +97,7 @@ function push(tone: ToastTone, message: ReactNode, options: ToastOptions = {}): 
   )
   if (same >= 0) {
     const id = items[same]!.id
-    items = items.map((t, i) => (i === same ? { ...record, id } : t))
+    items = items.map((t, i) => (i === same ? { ...record, id, refreshed: true } : t))
     emit()
     return id
   }

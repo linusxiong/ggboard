@@ -41,6 +41,8 @@ describe('toast store', () => {
     toast('four')
     expect(snapshot()).toHaveLength(MAX_TOASTS)
     expect(snapshot().map((t) => t.message)).toEqual(['two', 'three', 'four'])
+    // Only the refreshed one is marked: it updates in place instead of entering a second time.
+    expect(snapshot().map((t) => Boolean(t.refreshed))).toEqual([false, true, false])
   })
 
   it('auto-dismisses after 3–4 s by default; 0 keeps it', () => {
@@ -205,6 +207,26 @@ describe('<ToastHost/>', () => {
     })
     expect(screen.getByRole('region', { name: 'Notifications' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Dismiss notification' })).toBeInTheDocument()
+  })
+
+  it('updates a refreshed toast in place and keeps it, even when it was on its way out', () => {
+    vi.useFakeTimers()
+    render(<ToastHost />)
+    act(() => {
+      toast.success('Copied')
+    })
+    expect(capsule('Copied')).not.toHaveAttribute('data-refreshed')
+    fireEvent.click(screen.getByRole('button', { name: 'Dismiss notification' }))
+    expect(capsule('Copied')).toHaveAttribute('data-leaving')
+    // The same message before the exit has finished: the old instance's timer must not take the new one with it.
+    act(() => {
+      toast.success('Copied')
+    })
+    act(() => {
+      vi.advanceTimersByTime(250)
+    })
+    expect(capsule('Copied')).toHaveAttribute('data-refreshed')
+    expect(capsule('Copied')).not.toHaveAttribute('data-leaving')
   })
 
   it('auto-dismisses, but not while the pointer is over the stack', () => {

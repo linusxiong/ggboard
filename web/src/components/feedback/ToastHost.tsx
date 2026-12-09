@@ -1,7 +1,8 @@
 /**
  * Toast renderer (lazy, mounted by `ToastMount` in the root route). Apple-style capsules: frosted
  * material, hairline border, soft shadow, status-tinted symbol, 15 px medium text. They spring in
- * from the top on desktop and from the bottom (above the tab bar) on phones; reduced motion → fade.
+ * from the top on desktop and from the bottom (above the tab bar) on phones; reduced motion → fade. A refreshed
+ * toast (settled promise, repeated message) updates in place; the others slide to make room or close the gap.
  *
  * Timers pause while the pointer or focus is inside the stack and while the page is hidden.
  *
@@ -11,7 +12,15 @@
  * focus to the next one, or back to where it was before the stack was entered.
  */
 import './toast.css'
-import { type ReactNode, useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import {
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react'
 import { createPortal } from 'react-dom'
 import { useT } from '@/i18n'
 import { announce } from '@/lib/announce'
@@ -19,6 +28,12 @@ import { type ToastRecord, type ToastTone, toastStore } from '@/lib/toast'
 
 const EMPTY: readonly ToastRecord[] = []
 const LEAVE_MS = 200
+/** The others closing up or making room: the drawer curve, a little longer than a toast's exit. */
+const SHIFT: KeyframeAnimationOptions = {
+  duration: 300,
+  easing: 'cubic-bezier(0.32, 0.72, 0, 1)',
+  composite: 'add',
+}
 
 export default function ToastHost() {
   const t = useT('core')
@@ -27,6 +42,31 @@ export default function ToastHost() {
   const [hidden, setHidden] = useState(() => typeof document !== 'undefined' && document.hidden)
   /** What had focus before it entered the stack: a dismissed toast gives it back. */
   const cameFrom = useRef<Element | null>(null)
+  const list = useRef<HTMLDivElement>(null)
+  /** Where each toast sat after the last change, measured from the edge the stack grows from. */
+  const placed = useRef(new Map<string, number>())
+
+  // When a toast comes or goes, the ones that stay slide to their new place instead of jumping (FLIP). Positions are
+  // layout positions (`offsetTop` ignores the entrance transform), from the bottom on phones and from the top at
+  // 768 px and up, where toast.css anchors the stack. The slide is additive, so one that starts while another runs
+  // carries on from where the toast is on screen. Reduced motion: they move at once.
+  useLayoutEffect(() => {
+    const el = list.current
+    if (!el) return
+    const fromBottom = !window.matchMedia('(min-width: 768px)').matches
+    const slide = !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const next = new Map<string, number>()
+    for (const node of el.children) {
+      if (!(node instanceof HTMLElement) || !node.dataset.id) continue
+      const at = node.offsetTop - el.offsetTop - (fromBottom ? el.offsetHeight : 0)
+      const was = placed.current.get(node.dataset.id)
+      next.set(node.dataset.id, at)
+      if (slide && was !== undefined && was !== at && typeof node.animate === 'function') {
+        node.animate([{ transform: `translateY(${was - at}px)` }, { transform: 'none' }], SHIFT)
+      }
+    }
+    placed.current = next
+  }, [items])
 
   useEffect(() => {
     const onVisibility = () => setHidden(document.hidden)
@@ -49,7 +89,7 @@ export default function ToastHost() {
         if (!e.currentTarget.contains(e.relatedTarget)) setPaused(false)
       }}
     >
-      <div className="gg-toaster__list">
+      <div ref={list} className="gg-toaster__list">
         {items.map((item) => (
           // Keyed by version: a repeated message / settled promise re-enters with a fresh timer.
           <Toast
@@ -79,6 +119,9 @@ function Toast({ item, paused, dismissLabel, cameFrom }: ToastProps) {
   const startedAt = useRef(0)
   const ref = useRef<HTMLDivElement>(null)
   const textRef = useRef<HTMLDivElement>(null)
+  const leaveTimer = useRef<number | undefined>(undefined)
+  // A toast refreshed while it was leaving is a new instance: the old one's timer must not dismiss it.
+  useEffect(() => () => window.clearTimeout(leaveTimer.current), [])
 
   // Announce what is visible, once per appearance (a refreshed or settled toast is a new instance).
   useEffect(() => {
@@ -99,7 +142,8 @@ function Toast({ item, paused, dismissLabel, cameFrom }: ToastProps) {
       target?.focus({ preventScroll: true })
     }
     setLeaving(true)
-    window.setTimeout(() => toastStore.dismiss(item.id), LEAVE_MS)
+    window.clearTimeout(leaveTimer.current)
+    leaveTimer.current = window.setTimeout(() => toastStore.dismiss(item.id), LEAVE_MS)
   }, [item.id, cameFrom])
 
   useEffect(() => {
@@ -116,7 +160,9 @@ function Toast({ item, paused, dismissLabel, cameFrom }: ToastProps) {
     <div
       ref={ref}
       className="gg-toast"
+      data-id={item.id}
       data-tone={item.tone}
+      data-refreshed={item.refreshed || undefined}
       data-leaving={leaving || undefined}
       onKeyDown={(e) => {
         if (e.key === 'Escape') close()
