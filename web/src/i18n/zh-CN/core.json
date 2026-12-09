@@ -9,7 +9,8 @@
     "system": "跟随系统",
     "light": "浅色",
     "dark": "深色",
-    "toggle": "切换外观（当前：{mode}）"
+    "toDark": "切换到深色外观",
+    "toLight": "切换到浅色外观"
   },
   "locale": {
     "label": "语言",

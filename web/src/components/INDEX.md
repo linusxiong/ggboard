@@ -33,7 +33,7 @@ file is missing here or a line names a file that is gone. Features import these;
 - SegmentedControl: segmented control and `SegmentedTabs`. `@/components/SegmentedControl.tsx`
 - SiteMoney: `Money` in the site currency. `@/components/SiteMoney.tsx`
 - StatCard: a labelled number tile. `@/components/StatCard.tsx`
-- ThemeToggle: cycles system, light and dark. `@/components/ThemeToggle.tsx`
+- ThemeToggle: switches to the other scheme, or back to following the system. `@/components/ThemeToggle.tsx`
 - TrafficBar: traffic used as a bar. `@/components/TrafficBar.tsx`
 - TrafficRing: traffic used as an activity ring. `@/components/TrafficRing.tsx`
 

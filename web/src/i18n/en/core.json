@@ -9,7 +9,8 @@
     "system": "System",
     "light": "Light",
     "dark": "Dark",
-    "toggle": "Change appearance (current: {mode})"
+    "toDark": "Switch to dark appearance",
+    "toLight": "Switch to light appearance"
   },
   "locale": {
     "label": "Language",

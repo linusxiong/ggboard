@@ -49,13 +49,19 @@ describe('auth store', () => {
 })
 
 describe('ui store', () => {
-  it('cycles theme system → light → dark → system and persists', () => {
+  it('toggles to the other scheme, and back to the system when that is what the system shows; persists', () => {
+    const toggle = (systemDark: boolean) => useUiStore.getState().toggleTheme(systemDark)
     useUiStore.setState({ theme: 'system' })
-    useUiStore.getState().cycleTheme()
-    expect(useUiStore.getState().theme).toBe('light')
-    useUiStore.getState().cycleTheme()
+    // System light: the first press shows dark at once (no invisible "light" step), the second follows the system again.
+    toggle(false)
     expect(useUiStore.getState().theme).toBe('dark')
-    useUiStore.getState().cycleTheme()
+    toggle(false)
+    expect(useUiStore.getState().theme).toBe('system')
+    // A pinned scheme stays pinned when the system later matches it; pressing again goes to the other scheme.
+    useUiStore.setState({ theme: 'dark' })
+    toggle(true)
+    expect(useUiStore.getState().theme).toBe('light')
+    toggle(true)
     expect(useUiStore.getState().theme).toBe('system')
     useUiStore.getState().setTheme('dark')
     expect(JSON.parse(localStorage.getItem(UI_STORAGE_KEY) ?? '{}')).toMatchObject({
