@@ -105,6 +105,14 @@
     /* `--spin-duration` (theme.css) slows to 6 s with reduced motion: still visibly busy. */
     animation: gg-spin var(--spin-duration) linear infinite;
   }
+  /* Forced colors would paint the whole ring one colour, so it would not look like it turns: keep a gap. */
+  @media (forced-colors: active) {
+    .gg-toast__spinner {
+      forced-color-adjust: none;
+      border-color: currentColor;
+      border-right-color: transparent;
+    }
+  }
 
   .gg-toast__text {
     min-width: 0;

@@ -105,9 +105,7 @@ function Dot({ state }: { state: StepState }) {
     >
       {state === 'done' ? <Check className="size-3.5" strokeWidth={3} /> : null}
       {state === 'failed' ? <X className="size-3.5" strokeWidth={3} /> : null}
-      {state === 'current' ? (
-        <span className="size-2 rounded-full bg-system-orange motion-safe:animate-pulse" />
-      ) : null}
+      {state === 'current' ? <span className="gg-pulse-twice size-2 rounded-full bg-system-orange" /> : null}
     </span>
   )
 }

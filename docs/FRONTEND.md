@@ -644,8 +644,11 @@ React Bits (reactbits.dev) is **MIT + Commons Clause**, which is not GPL-compati
 decorative effects are original: `ShinyText` and `GradientText` (CSS `background-clip: text` keyframes), `BlurText`
 (IntersectionObserver + staggered CSS reveal), `SpotlightCard` (pointer-driven CSS variables + radial gradient) and
 `CountUp` (requestAnimationFrame with ease-out-expo, honours reduced motion). Always render them through `WhenIdle`
-or `lazy` so they never enter a route's first chunk; `effects.css` disables every animation under
-`prefers-reduced-motion: reduce`. Used by the landing page (`ShinyText`, `GradientText` in the hero with a static twin
+or `lazy` so they never enter a route's first chunk. `effects.css` opts into motion under
+`prefers-reduced-motion: no-preference`, so with reduced motion each effect shows its final, static state. The sweep and
+the drift play a set number of times (`iterations`; one sweep, half a cycle) and stop: motion that starts by itself and
+runs past 5 s next to other content needs a pause control (WCAG 2.2.2), so keep `delay + speed × iterations` within
+5 s. Used by the landing page (`ShinyText`, `GradientText` in the hero with a static twin
 until it loads; `BlurText`, `SpotlightCard` in `routes/-landing/`) and `StatCard` (`CountUp`); `src/test/effects.test.tsx`
 covers them.
 

@@ -80,7 +80,8 @@ function Shell({ area, items }: Omit<AppShellProps, 'queryClient'>) {
       <aside
         className={cx(
           'sticky top-0 hidden h-dvh shrink-0 flex-col bg-elevated shadow-[inset_-0.5px_0_0_var(--hairline)] md:flex',
-          'transition-[width] duration-200 ease-apple-out motion-reduce:transition-none',
+          // The theme's default transition is 200 ms on the ease-apple-out curve; only where motion is welcome.
+          'motion-safe:transition-[width]',
           collapsed ? 'w-18' : 'w-62',
         )}
       >

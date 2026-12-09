@@ -843,6 +843,13 @@
   .spinner {
     color: var(--label-secondary);
   }
+  /* HeroUI stops its spinner under reduced motion (`motion-reduce:animate-none`); a spinner that stands still reads as a
+     hang, so it keeps turning, slowly (`--spin-duration`, 6 s). */
+  @media (prefers-reduced-motion: reduce) {
+    .spinner {
+      animation: gg-spin var(--spin-duration) linear infinite;
+    }
+  }
 }
 
 /* ------------------------------------------------------------------ app form controls (TagInput, affixes) */
@@ -1170,6 +1177,14 @@
     }
   }
 
+  /* A status dot that pulses twice and rests (the order timeline's current step). Motion that starts by itself and
+     runs past 5 s next to other content needs a pause control (WCAG 2.2.2); a dot is not worth one. */
+  @media (prefers-reduced-motion: no-preference) {
+    .gg-pulse-twice {
+      animation: gg-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) 2;
+    }
+  }
+
   @supports (interpolate-size: allow-keywords) {
     @media (prefers-reduced-motion: no-preference) {
       details {
@@ -1211,6 +1226,12 @@
 @keyframes gg-fade-end {
   from {
     --fade-end: var(--fade-size);
+  }
+}
+
+@keyframes gg-pulse {
+  50% {
+    opacity: 0.5;
   }
 }
 

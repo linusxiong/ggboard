@@ -518,6 +518,16 @@
     transform: rotate(360deg);
   }
 }
+/* Forced colors repaint every border in one system colour, and a spinner ring without its gap looks still: keep the
+   gap. Unlayered, so it beats the Tailwind colour utilities on `<Spinner>` (`gg-spinner`) and the pending button. */
+@media (forced-colors: active) {
+  .gg-spinner,
+  .button[data-pending='true']::before {
+    forced-color-adjust: none;
+    border-color: currentColor;
+    border-right-color: transparent;
+  }
+}
 
 /* ------------------------------------------------------------------ HeroUI skin (global part)
  * Buttons and text fields are also used by the public pages (native elements with HeroUI classes),

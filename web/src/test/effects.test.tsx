@@ -48,6 +48,8 @@ describe('effects', () => {
     expect(el.className).toContain('gg-shine')
     expect(el.style.getPropertyValue('--gg-speed')).toBe('2s')
     expect(el.style.getPropertyValue('--gg-delay')).toBe('1s')
+    // One sweep by default, then it rests (WCAG 2.2.2: no pause control needed within 5 s).
+    expect(el.style.getPropertyValue('--gg-iterations')).toBe('1')
   })
 
   it('GradientText repeats the first stop for a seamless loop', () => {
@@ -56,6 +58,8 @@ describe('effects', () => {
     expect(el.getAttribute('style')).toMatch(
       /#f00, #0f0, #f00|rgb\(255, 0, 0\), rgb\(0, 255, 0\), rgb\(255, 0, 0\)/,
     )
+    // Half a cycle by default: it drifts across once and stops.
+    expect(el.style.getPropertyValue('--gg-iterations')).toBe('0.5')
   })
 
   it('BlurText splits into words with staggered delays', () => {

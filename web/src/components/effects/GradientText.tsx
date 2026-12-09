@@ -7,8 +7,13 @@ export interface GradientTextProps {
   children?: ReactNode
   /** Gradient stops in order; the first one is repeated at the end so the loop is seamless. */
   colors?: string[]
-  /** Seconds per full cycle. */
+  /** Seconds per full cycle (across and back). */
   animationSpeed?: number
+  /**
+   * Cycles before it rests; the default half cycle drifts across once. Keep `animationSpeed × iterations` within 5 s:
+   * motion that starts by itself and runs longer next to other content needs a pause control (WCAG 2.2.2).
+   */
+  iterations?: number
   /** Gradient angle in degrees. */
   angle?: number
   className?: string
@@ -19,6 +24,7 @@ export default function GradientText({
   children,
   colors = ['#007AFF', '#AF52DE', '#FF2D55'],
   animationSpeed = 8,
+  iterations = 0.5,
   angle = 90,
   className,
   style,
@@ -27,6 +33,7 @@ export default function GradientText({
   const vars = {
     backgroundImage: `linear-gradient(${angle}deg, ${stops.join(', ')})`,
     '--gg-speed': `${animationSpeed}s`,
+    '--gg-iterations': iterations,
     ...style,
   } as CSSProperties
   return (

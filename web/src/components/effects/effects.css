@@ -39,27 +39,21 @@
     var(--gg-color) 62%,
     var(--gg-color) 100%
   );
+  /* At rest (no motion, or after the last sweep) the highlight sits outside the text: plain base colour. */
+  background-position: 150% center;
   background-size: 250% auto;
   background-clip: text;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
-  animation: gg-shine var(--gg-speed, 3s) linear var(--gg-delay, 0s) infinite;
 }
 .gg-gradient {
   background-size: 300% 100%;
   background-clip: text;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
-  animation: gg-gradient var(--gg-speed, 8s) ease-in-out infinite;
 }
 .gg-reveal > .gg-reveal-item {
   display: inline-block;
-  opacity: 0;
-  will-change: opacity, transform, filter;
-}
-.gg-reveal.is-visible > .gg-reveal-item {
-  animation: gg-reveal var(--gg-duration, 600ms) cubic-bezier(0.22, 1, 0.36, 1) both;
-  animation-delay: var(--gg-item-delay, 0ms);
 }
 .gg-spotlight {
   position: relative;
@@ -70,7 +64,6 @@
   position: absolute;
   inset: 0;
   opacity: 0;
-  transition: opacity 320ms ease;
   background: radial-gradient(
     var(--gg-size, 420px) circle at var(--gg-x, 50%) var(--gg-y, 50%),
     var(--gg-glow),
@@ -86,17 +79,30 @@
 .gg-spotlight:focus-within > .gg-spotlight-glow {
   opacity: 1;
 }
-@media (prefers-reduced-motion: reduce) {
-  .gg-shine,
-  .gg-gradient {
-    animation: none;
+
+/* Motion is opted into, so with reduced motion everything above is the final, static state (the words of a reveal
+   are simply there). Sweeps and drifts play a set number of times (`--gg-iterations`) and stop: motion that starts
+   by itself and runs past 5 s next to other content needs a pause control (WCAG 2.2.2), so keep
+   delay + speed × iterations within 5 s. `forwards` holds where the last pass ends. */
+@media (prefers-reduced-motion: no-preference) {
+  .gg-shine {
+    animation: gg-shine var(--gg-speed, 3s) linear var(--gg-delay, 0s) var(--gg-iterations, 1) forwards;
   }
-  .gg-reveal > .gg-reveal-item,
+  .gg-gradient {
+    animation: gg-gradient var(--gg-speed, 8s) ease-in-out var(--gg-iterations, 0.5) forwards;
+  }
+  .gg-reveal > .gg-reveal-item {
+    opacity: 0;
+  }
+  /* Promoted only until the words have revealed: a layer per word kept for the life of the page costs memory. */
+  .gg-reveal:not(.is-visible) > .gg-reveal-item {
+    will-change: opacity, transform, filter;
+  }
   .gg-reveal.is-visible > .gg-reveal-item {
-    animation: none;
-    opacity: 1;
+    animation: gg-reveal var(--gg-duration, 600ms) cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: var(--gg-item-delay, 0ms);
   }
   .gg-spotlight > .gg-spotlight-glow {
-    transition: none;
+    transition: opacity 320ms ease;
   }
 }

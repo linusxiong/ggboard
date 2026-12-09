@@ -127,6 +127,7 @@ function Hero({ signedIn }: { signedIn: boolean }) {
     <section className="mx-auto flex max-w-4xl flex-col items-center px-4 pt-20 pb-16 text-center sm:px-6 sm:pt-28 sm:pb-24">
       <p className="mb-5 rounded-full bg-fill-quaternary px-3.5 py-1 text-footnote font-semibold">
         <WhenIdle fallback={<span className="text-label-secondary">{t('hero.eyebrow')}</span>}>
+          {/* One sweep after 2 s, one 5 s drift: both rest within 5 s, so they need no pause control (WCAG 2.2.2). */}
           <ShinyText text={t('hero.eyebrow')} color={shine} shineColor={shineHighlight} speed={3} delay={2} />
         </WhenIdle>
       </p>

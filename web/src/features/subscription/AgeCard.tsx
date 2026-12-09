@@ -261,7 +261,7 @@ export function AgeCard({
             <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-subhead font-medium text-label [&::-webkit-details-marker]:hidden">
               {t('age.howto')}
               <ChevronDown
-                className="size-4 transition-transform group-open:rotate-180 motion-reduce:transition-none"
+                className="size-4 group-open:rotate-180 motion-safe:transition-transform"
                 aria-hidden="true"
               />
             </summary>

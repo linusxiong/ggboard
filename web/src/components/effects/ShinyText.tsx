@@ -14,6 +14,11 @@ export interface ShinyTextProps {
   speed?: number
   /** Seconds before the first sweep. */
   delay?: number
+  /**
+   * Sweeps before it rests. Keep `delay + speed × iterations` within 5 s: motion that starts by itself and runs longer
+   * next to other content needs a pause control (WCAG 2.2.2).
+   */
+  iterations?: number
   /** Gradient angle in degrees. */
   angle?: number
   className?: string
@@ -27,6 +32,7 @@ export default function ShinyText({
   shineColor = 'rgba(255,255,255,0.9)',
   speed = 3,
   delay = 0,
+  iterations = 1,
   angle = 110,
   className,
   style,
@@ -36,6 +42,7 @@ export default function ShinyText({
     '--gg-shine': shineColor,
     '--gg-speed': `${speed}s`,
     '--gg-delay': `${delay}s`,
+    '--gg-iterations': iterations,
     '--gg-angle': `${angle}deg`,
     ...style,
   } as CSSProperties

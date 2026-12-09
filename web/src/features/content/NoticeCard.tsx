@@ -76,10 +76,7 @@ export function NoticeCard({ notice, priority = false }: { notice: Notice; prior
           >
             {expanded ? t('notices.collapse') : t('notices.expand')}
             <ChevronDown
-              className={cx(
-                'size-4 transition-transform motion-reduce:transition-none',
-                expanded && 'rotate-180',
-              )}
+              className={cx('size-4 motion-safe:transition-transform', expanded && 'rotate-180')}
               aria-hidden="true"
             />
           </Button>
