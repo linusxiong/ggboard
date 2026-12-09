@@ -12,7 +12,7 @@ const COLLAPSED = 8
 export function NodesList({ nodes }: { nodes: readonly UserNode[] }) {
   const t = useT(['dashboard', 'common'])
   const [expanded, setExpanded] = useState(false)
-  const sorted = [...nodes].sort((a, b) => a.sort - b.sort || a.id - b.id)
+  const sorted = nodes.toSorted((a, b) => a.sort - b.sort || a.id - b.id)
   const visible = expanded ? sorted : sorted.slice(0, COLLAPSED)
   const online = nodes.filter((n) => n.is_online).length
 

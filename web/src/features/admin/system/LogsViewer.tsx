@@ -41,8 +41,7 @@ export function LogsViewer() {
   })
   // Newest first (the ring buffer is returned oldest → newest).
   const rows = useMemo(() => {
-    const list = filterLogs(logs.data ?? [], text)
-    return list.sort((a, b) => Date.parse(b.time) - Date.parse(a.time))
+    return filterLogs(logs.data ?? [], text).toSorted((a, b) => Date.parse(b.time) - Date.parse(a.time))
   }, [logs.data, text])
   const onSearch = useCallback((v: string | undefined) => setText(v), [])
   const scrollRef = useRef<HTMLDivElement>(null)

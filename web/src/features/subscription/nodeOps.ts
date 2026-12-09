@@ -497,14 +497,14 @@ export function applyNodeOps(nodes: readonly UserNode[], raw: NodeOperations): N
 
   if (ops.sort === 'name') {
     const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' })
-    kept = [...kept].sort((a, b) => collator.compare(a.name, b.name))
+    kept = kept.toSorted((a, b) => collator.compare(a.name, b.name))
   } else if (ops.sort === 'region') {
     const order = ops.regions.length > 0 ? ops.regions : REGIONS
     const rank = (r: string | null) => {
       const i = r === null ? -1 : order.indexOf(r)
       return i < 0 ? order.length : i
     }
-    kept = [...kept].sort((a, b) => rank(a.region) - rank(b.region))
+    kept = kept.toSorted((a, b) => rank(a.region) - rank(b.region))
   }
 
   if (ops.limit > 0 && kept.length > ops.limit) {

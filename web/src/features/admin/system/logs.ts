@@ -10,9 +10,12 @@ export function logsQuery(level: LogLevelFilter, limit: number): AdminLogQuery {
 }
 
 /** Client-side text filter over message and attributes. */
-export function filterLogs(entries: readonly AdminLogEntry[], text: string | undefined): AdminLogEntry[] {
+export function filterLogs(
+  entries: readonly AdminLogEntry[],
+  text: string | undefined,
+): readonly AdminLogEntry[] {
   const q = text?.trim().toLowerCase()
-  if (!q) return [...entries]
+  if (!q) return entries
   return entries.filter(
     (e) =>
       e.msg.toLowerCase().includes(q) ||

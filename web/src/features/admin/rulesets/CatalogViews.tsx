@@ -129,7 +129,7 @@ interface CategoriesViewProps {
 
 export function CategoriesView({ categories, customIds, locale }: CategoriesViewProps) {
   const t = useT('admin-settings')
-  const sorted = useMemo(() => [...categories].sort((a, b) => a.order - b.order), [categories])
+  const sorted = useMemo(() => categories.toSorted((a, b) => a.order - b.order), [categories])
   const columns = useMemo(
     () =>
       catCol.columns([

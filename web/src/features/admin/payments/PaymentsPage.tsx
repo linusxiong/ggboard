@@ -37,7 +37,7 @@ export function PaymentsPage() {
   })
 
   const list = useMemo(
-    () => [...(payments.data ?? [])].sort((a, b) => a.sort - b.sort || a.id - b.id),
+    () => (payments.data ?? []).toSorted((a, b) => a.sort - b.sort || a.id - b.id),
     [payments.data],
   )
   const gatewayList = useMemo(() => localizeGateways(gateways.data ?? [], t), [gateways.data, t])

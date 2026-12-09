@@ -295,7 +295,7 @@ export function bandOf(order: number): CategoryBand {
 
 export function groupCategories(categories: readonly RulesetCategory[]) {
   const bands = new Map<CategoryBand, RulesetCategory[]>()
-  for (const category of [...categories].sort((a, b) => a.order - b.order)) {
+  for (const category of categories.toSorted((a, b) => a.order - b.order)) {
     const band = bandOf(category.order)
     const list = bands.get(band)
     if (list) list.push(category)

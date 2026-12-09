@@ -3,7 +3,7 @@ import type { SubscriptionAccess, SubscriptionFormatInfo } from '@/lib/api/types
 
 /** Newest first (the server already sorts; this keeps the UI stable if it does not). */
 export const sortAccess = (log: readonly SubscriptionAccess[]) =>
-  [...log].sort((a, b) => Date.parse(b.at) - Date.parse(a.at))
+  log.toSorted((a, b) => Date.parse(b.at) - Date.parse(a.at))
 
 /** Distinct IPs that fetched the subscription within `hours` before `now`. */
 export function recentIpCount(log: readonly SubscriptionAccess[], now: number, hours = 24): number {
