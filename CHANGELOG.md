@@ -6,12 +6,24 @@ Notable changes to GG Bond (ggboard), per version. The format follows [Keep a Ch
 
 ## [Unreleased]
 
+### Changed
+
+- Motion polish in the signed-in pages. A copy button's icon turns into a check and back with a short crossfade. A ticket reply you send rises into the thread from its side. A long notice and the collapsible sections (the age-encryption how-to, dropped nodes, a node's network JSON) open and close by height in browsers that can animate to an automatic height. A toast that updates (a finished save, the same message again) changes in place instead of entering a second time, and the other toasts slide to make room or close the gap. The two-factor step of sign-in rises in after the password step, and payment method tiles dip when pressed. With reduced motion, these fade or change at once.
+- The appearance button in the header switches straight to the other scheme (dark when the page is light) and back to following the system; it used to cycle through system, light and dark, so one press in three changed nothing visible. The explicit system / light / dark choice is in **Profile → Account**.
+- The sign-in page puts the cursor in the email field, so the browser offers saved accounts and passkeys right away.
+- The shiny and gradient text on the home page play once and stop within 5 seconds instead of looping, and the pending-payment dot on an order pulses twice instead of forever (WCAG 2.2.2). Icon-only copy buttons say what they copy ("Copy order no.") instead of all being called "Copy".
+
 ### Removed
 
 - The four **Appearance** settings (accent colour, sign-in background, customer service URL, footer HTML) and their settings tab. No page ever used them; values saved earlier stay in the database unused. The Xboard import now drops `frontend_background_url` and lists it with the other dropped settings.
 
 ### Fixed
 
+- Dialogs and drawers now animate out when they close. Most of them (confirmations, checkout, the user, node, plan and route editors, two-factor, passkey and Telegram dialogs, new ticket, transfer and withdraw) disappeared in a single frame. On phones a dialog sheet now slides back down the way it came, with its backdrop, instead of shrinking in place, and drawers open with their intended spring again (they had fallen back to the library's 250 ms default).
+- A toast shown again while it was closing disappeared together with the old one.
+- On a panel opened over plain http, copying moved keyboard focus to the top of the page; it now stays on the button. A screen reader now announces "Copied" again when you copy twice in a row (VoiceOver skipped the repeat).
+- With reduced motion on, spinners in the admin pages stood still and looked stuck; they keep turning, slowly. In Windows high-contrast (forced colours) mode, spinners showed as a still ring; they keep their gap so the turning shows.
+- On phones, a tapped chip, tag suggestion, table row, ⓘ button or toast close button no longer keeps its hover highlight.
 - The shop no longer offers a traffic reset once the plan has expired; ordering one failed with an error.
 - The hint for **Settings → Subscription → Subscription URLs** now says one entry is picked at random for each link, which is what the server does. The up and down buttons, which changed nothing, are gone.
 - The Telegram bot's `/help` points to **Profile → Account → Telegram** for the binding code.
