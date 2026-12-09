@@ -51,7 +51,7 @@ export function OrderDetail({ order }: { order: Order }) {
             <Info label={t('detail.tradeNo')}>
               <span className="flex items-center justify-end gap-1">
                 <span className="truncate font-mono text-footnote">{order.trade_no}</span>
-                <CopyButton value={order.trade_no} variant="ghost" />
+                <CopyButton value={order.trade_no} subject={t('detail.tradeNo')} variant="ghost" />
               </span>
             </Info>
             <Info label={t('detail.plan')}>{order.plan.name}</Info>

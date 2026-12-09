@@ -8,6 +8,8 @@
  */
 export const LIVE_REGION_ID = 'gg-live'
 const KEEP_MS = 10_000
+/** VoiceOver skips a message identical to the last one from the same region, even after it was emptied. */
+let lastMessage = ''
 
 export function announce(message: string) {
   const text = message.trim()
@@ -19,8 +21,11 @@ export function announce(message: string) {
   }
   const region = document.getElementById(LIVE_REGION_ID)
   if (!region) return
+  // A no-break space (not read aloud) makes a repeat differ from the last message, so it is announced again.
+  const spoken = text === lastMessage ? `${text}\u00A0` : text
+  lastMessage = spoken
   const node = document.createElement('div')
-  node.textContent = text
+  node.textContent = spoken
   region.append(node)
   window.setTimeout(() => node.remove(), KEEP_MS)
 }

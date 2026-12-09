@@ -35,4 +35,9 @@ describe('<CopyButton/>', () => {
     expect(screen.getByRole('button', { name: 'Copy' })).toBeInTheDocument()
     expect(toastStore.getSnapshot()).toHaveLength(0)
   })
+
+  it('names an icon-only button after what it copies', () => {
+    render(<CopyButton value="20261209123456" subject="Order no." />)
+    expect(screen.getByRole('button', { name: 'Copy Order no.' })).toBeInTheDocument()
+  })
 })

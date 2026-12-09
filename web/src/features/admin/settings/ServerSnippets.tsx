@@ -44,7 +44,7 @@ export function ServerSnippets({ appUrl, token, revealed }: ServerSnippetsProps)
                 <code>{shown[item.id]}</code>
               </pre>
               <div className="absolute end-2 top-2">
-                <CopyButton value={real[item.id]} variant="ghost" />
+                <CopyButton value={real[item.id]} subject={item.label} variant="ghost" />
               </div>
             </div>
           </SegmentedTabs.Panel>

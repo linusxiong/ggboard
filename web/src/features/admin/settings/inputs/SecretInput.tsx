@@ -90,7 +90,13 @@ export function SecretInput({
           >
             {revealed ? <EyeOff className="size-4" aria-hidden /> : <Eye className="size-4" aria-hidden />}
           </Button>
-          {copyable && value ? <CopyButton value={value} variant="ghost" /> : null}
+          {copyable && value ? (
+            <CopyButton
+              value={value}
+              subject={typeof label === 'string' ? label : undefined}
+              variant="ghost"
+            />
+          ) : null}
           {actions}
         </InputGroup.Suffix>
       </InputGroup>

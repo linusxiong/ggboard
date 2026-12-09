@@ -122,7 +122,7 @@ function Summary({
                 <dt className="text-footnote text-label-secondary">{label}</dt>
                 <dd className="break-all font-mono text-footnote text-label">{value}</dd>
               </div>
-              <CopyButton value={value} />
+              <CopyButton value={value} subject={label} />
             </div>
           ) : null,
         )}

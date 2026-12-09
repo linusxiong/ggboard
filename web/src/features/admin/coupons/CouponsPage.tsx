@@ -222,7 +222,7 @@ export function CouponsPage({ search, onSearchChange }: CouponsPageProps) {
         getRowId={(c) => String(c.id)}
         rowActions={(c) => (
           <div className="flex items-center gap-1">
-            <CopyButton value={c.code} variant="ghost" />
+            <CopyButton value={c.code} subject={c.code} variant="ghost" />
             <Dropdown>
               <Button
                 size="sm"
@@ -277,7 +277,7 @@ export function CouponsPage({ search, onSearchChange }: CouponsPageProps) {
                 {generated?.map((c) => (
                   <li key={c.id} className="flex items-center justify-between px-4 py-2">
                     {c.code}
-                    <CopyButton value={c.code} variant="ghost" notify={false} />
+                    <CopyButton value={c.code} subject={c.code} variant="ghost" notify={false} />
                   </li>
                 ))}
               </ul>

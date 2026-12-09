@@ -81,7 +81,8 @@
   },
   "copy": {
     "success": "已复制到剪贴板",
-    "failed": "复制失败，请手动复制"
+    "failed": "复制失败，请手动复制",
+    "named": "复制{name}"
   },
   "qr": {
     "label": "二维码：{value}"

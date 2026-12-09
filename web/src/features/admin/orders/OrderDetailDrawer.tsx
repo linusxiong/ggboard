@@ -55,7 +55,7 @@ export function OrderDetailDrawer({ orderId, preview, onClose }: OrderDetailDraw
             {order ? (
               <p className="flex items-center gap-1 font-mono text-footnote text-label-secondary">
                 {order.trade_no}
-                <CopyButton value={order.trade_no} variant="ghost" />
+                <CopyButton value={order.trade_no} subject={t('fields.trade_no')} variant="ghost" />
               </p>
             ) : null}
           </Drawer.Header>
@@ -113,7 +113,11 @@ export function OrderDetailDrawer({ orderId, preview, onClose }: OrderDetailDraw
                       {order.callback_no ? (
                         <span className="inline-flex items-center gap-1 font-mono">
                           {order.callback_no}
-                          <CopyButton value={order.callback_no} variant="ghost" />
+                          <CopyButton
+                            value={order.callback_no}
+                            subject={t('fields.callback_no')}
+                            variant="ghost"
+                          />
                         </span>
                       ) : (
                         '—'

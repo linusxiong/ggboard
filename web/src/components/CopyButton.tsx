@@ -12,6 +12,11 @@ interface CopyButtonProps {
   children?: ReactNode
   /** Name of an icon-only button; say what it copies when several sit next to each other ("复制邀请码"). */
   label?: string
+  /**
+   * What an icon-only button copies, usually the visible label beside it: the name becomes "复制{subject}" /
+   * "Copy {subject}". Several bare "Copy" buttons on one screen cannot be told apart by a screen reader.
+   */
+  subject?: string
   size?: 'sm' | 'md' | 'lg'
   variant?: 'primary' | 'secondary' | 'tertiary' | 'outline' | 'ghost'
   className?: string
@@ -23,6 +28,7 @@ export function CopyButton({
   value,
   children,
   label,
+  subject,
   size = 'sm',
   variant = 'secondary',
   className,
@@ -53,7 +59,9 @@ export function CopyButton({
       variant={variant}
       isIconOnly={!children}
       // The name stays put: a label that flips to "已复制" is not reliably read out (see `announce`).
-      aria-label={children ? undefined : (label ?? t('actions.copy'))}
+      aria-label={
+        children ? undefined : (label ?? (subject ? t('copy.named', { name: subject }) : t('actions.copy')))
+      }
       onPress={() => void onPress()}
       className={className}
     >

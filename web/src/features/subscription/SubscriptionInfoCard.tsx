@@ -20,7 +20,7 @@ function ReadOnlyRow({ id, label, value }: { id: string; label: string; value: s
           onFocus={(e) => e.currentTarget.select()}
           className="min-w-0 flex-1 truncate rounded-input bg-fill-tertiary px-3 py-2 font-mono text-footnote text-label outline-none focus-visible:ring-2 focus-visible:ring-focus"
         />
-        <CopyButton value={value} size="md" />
+        <CopyButton value={value} subject={label} size="md" />
       </div>
     </div>
   )

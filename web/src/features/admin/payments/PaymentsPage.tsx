@@ -182,7 +182,7 @@ export function PaymentsPage() {
                     <span className="truncate font-mono" title={url}>
                       {url}
                     </span>
-                    <CopyButton value={url} variant="ghost" />
+                    <CopyButton value={url} subject={`${p.name} ${t('list.notifyUrl')}`} variant="ghost" />
                   </p>
                 </div>
                 <div className="flex items-center gap-2">

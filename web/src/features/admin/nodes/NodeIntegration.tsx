@@ -24,7 +24,7 @@ function Snippet({
         <TitleWithHelp help={code ? hint : undefined} subject={title}>
           <h3 className="text-headline text-label">{title}</h3>
         </TitleWithHelp>
-        {code ? <CopyButton value={code} /> : null}
+        {code ? <CopyButton value={code} subject={title} /> : null}
       </div>
       {code ? (
         <pre className="overflow-x-auto rounded-input bg-elevated p-3 font-mono text-footnote text-label">

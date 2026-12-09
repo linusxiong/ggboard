@@ -318,7 +318,9 @@ function PaymentSheetInner({
                     onChange={() => undefined}
                     isReadOnly
                     monospace
-                    endContent={<CopyButton value={notifyUrl} variant="ghost" />}
+                    endContent={
+                      <CopyButton value={notifyUrl} subject={t('form.notifyUrl')} variant="ghost" />
+                    }
                     description={WEBHOOK_GATEWAYS.has(values.gateway) ? undefined : t('form.notifyAuto')}
                   />
                   {/* A step the admin must take now, so it stays on the page. */}

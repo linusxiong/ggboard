@@ -188,7 +188,7 @@ export function AgeCard({
                 <code className="min-w-0 flex-1 break-all rounded-input bg-fill-tertiary px-3 py-2 font-mono text-footnote text-label">
                   {key.public_key}
                 </code>
-                <CopyButton value={key.public_key ?? ''} />
+                <CopyButton value={key.public_key ?? ''} subject={t('age.publicKey')} />
               </dd>
             </div>
             <div className="flex flex-col gap-1.5">
@@ -276,7 +276,7 @@ export function AgeCard({
               <div className="flex flex-col gap-1.5">
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-medium">{t('age.snippet')}</span>
-                  <CopyButton value={ageSnippet(subscribeUrl)} />
+                  <CopyButton value={ageSnippet(subscribeUrl)} subject={t('age.snippet')} />
                 </div>
                 <pre
                   tabIndex={0}

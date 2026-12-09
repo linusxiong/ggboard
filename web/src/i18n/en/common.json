@@ -81,7 +81,8 @@
   },
   "copy": {
     "success": "Copied to clipboard",
-    "failed": "Copy failed — please copy manually"
+    "failed": "Copy failed — please copy manually",
+    "named": "Copy {name}"
   },
   "qr": {
     "label": "QR code: {value}"
