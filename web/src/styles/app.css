@@ -1079,8 +1079,11 @@
    places with a fade and a 2 px blur, plus a scale where motion is welcome.
    `gg-appear`: children added after the list first rendered rise in (iMessage-style, from `data-side`); the ones it
    opened with are simply there. The list gets `data-live` once its first frame is painted (`useAppearAfterMount`).
-   `gg-clamp`: cut to 10 rem until `data-expanded` (NoticeCard). The height animates where the browser can size to
-   `auto` (`calc-size()`), and jumps elsewhere.
+   `gg-clamp`: cut to `--gg-clamp-h` (10 rem, which NoticeCard moves up to the end of the last whole line of text)
+   until `data-expanded`. The last 4 rem fade out through a mask rather than a gradient laid over the text: a mask
+   needs no background colour and also hides what `overflow-clip-margin` lets paint past the box (the overlay did not,
+   and the line the cut ran through showed its top 4 px, MISTAKES #336). The height animates where the browser can
+   size to `auto` (`calc-size()`), once the reader has toggled it (`data-animate`), and jumps elsewhere.
    `details`: opens and closes by height where `::details-content` can animate to `auto`. `contain: layout` keeps the
    content's own margins inside the box in both states (content-visibility toggles containment, so without it a
    child's top margin would jump in or out when the content shows or hides). */
@@ -1149,27 +1152,34 @@
   }
 
   .gg-clamp {
-    max-height: 10rem;
+    max-height: var(--gg-clamp-h, 10rem);
     overflow: hidden;
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 4rem), transparent);
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 4rem), transparent);
   }
   .gg-clamp[data-expanded] {
     max-height: none;
     overflow: visible;
+    -webkit-mask-image: none;
+    mask-image: none;
   }
   @supports (height: calc-size(auto, size)) {
     @media (prefers-reduced-motion: no-preference) {
       /* `min-height: 0`: a flex item's automatic minimum is its content height unless it scrolls, and `clip` does
-         not scroll (`hidden` did), so without it the box would not shrink below its content. */
+         not scroll (`hidden` did), so without it the box would not shrink below its content. The 4 px clip margin
+         keeps the focus ring of a link at the edge of an open notice; while cut, the mask hides it. */
       .gg-clamp,
       .gg-clamp[data-expanded] {
         min-height: 0;
         max-height: none;
         overflow: clip;
         overflow-clip-margin: 4px;
+      }
+      .gg-clamp[data-animate] {
         transition: height 300ms var(--ease-apple-out);
       }
       .gg-clamp {
-        height: calc-size(auto, min(size, 10rem));
+        height: calc-size(auto, min(size, var(--gg-clamp-h, 10rem)));
       }
       .gg-clamp[data-expanded] {
         height: calc-size(auto, size);
