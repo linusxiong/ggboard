@@ -6,6 +6,10 @@ Notable changes to GG Bond (ggboard), per version. The format follows [Keep a Ch
 
 ## [Unreleased]
 
+### Fixed
+
+- A long notice's preview drew the top few pixels of the line it cut through, sharp and unfaded, below the fade (Chrome and Edge since 1.2.2). The preview now ends after the last whole line of text and fades through a mask. A notice that fits in the preview, such as a few hundred Chinese characters on a wide screen, is shown in full: it used to have its last lines faded and a **Read more** button that only removed the fade. Tabbing to a link the preview hides opens the notice, and the button's label lines up with the text.
+
 ## [1.2.2] - 2026-12-09
 
 Checkout and order cancellation check the session before they say anything about an order, dialogs and drawers animate out when they close, the landing page's effects stop within 5 seconds, and the appearance settings no page used are removed. No database change.
