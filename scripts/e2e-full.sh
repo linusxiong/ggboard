@@ -221,6 +221,10 @@ ok "payments: gateways, required-field 400, create epay, list"
 expect POST /api/v1/admin/notices 201 '{"title":"Welcome to GG Bond","content":"Maintenance window **Sunday 02:00 UTC**. Nodes may restart.","tags":["Maintenance"],"show":true}' "$ADMIN"
 NOTICE="$(py "d['data']['id']")"
 expect PATCH "/api/v1/admin/notices/$NOTICE" 200 '{"sort":1}' "$ADMIN"
+# Long enough to collapse on any width, so a UI crawl over the seed sees the notice preview (MISTAKES #336).
+TERMS='Using the service means accepting these terms.\n\n'
+for i in 1 2 3 4 5 6 7 8 9 10 11 12; do TERMS+="$i. Keep to the rules of fair use, and do not share or resell your subscription.\n"; done
+expect POST /api/v1/admin/notices 201 "{\"title\":\"Terms of service\",\"content\":\"$TERMS\",\"tags\":[],\"show\":true}" "$ADMIN"
 expect GET /api/v1/admin/notices 200 "" "$ADMIN"
 KB_BODY='# Getting started\n\nYour subscription: `{{subscribeUrl}}`\n\n<!--access start-->\nSecret members-only setup steps.\n<!--access end-->\n\n[Import to Clash](clash://install-config?url={{urlEncodeSubscribeUrl}})'
 expect POST /api/v1/admin/knowledge 201 "{\"language\":\"zh-CN\",\"category\":\"Getting started\",\"title\":\"Clash setup\",\"body\":\"$KB_BODY\",\"show\":true}" "$ADMIN"

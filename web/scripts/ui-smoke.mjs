@@ -2,8 +2,8 @@
 /**
  * UI smoke crawl against a running ggboard (the Go binary serving dist/, seeded by scripts/e2e-full.sh):
  * visits every public, user and admin page in both locales, light + dark, desktop + phone width, and
- * reports console errors/warnings, page errors, failed requests, leaked i18n keys / placeholders and
- * horizontal overflow. Optional screenshots.
+ * reports console errors/warnings, page errors, failed requests, leaked i18n keys / placeholders, text lines a
+ * clipping box cuts through and horizontal overflow. Optional screenshots.
  *
  *   BASE=http://127.0.0.1:18090 node scripts/ui-smoke.mjs                 # report (exit 1 on findings)
  *   BASE=… USER_EMAIL=user@example.com node scripts/ui-smoke.mjs --quick  # zh-CN light desktop + phone only
@@ -145,6 +145,49 @@ const LEAK_SCRIPT = () => {
   return [...new Set(out)].slice(0, 20)
 }
 
+// Text a clipping box cuts through: a line partly drawn at the edge of an `overflow: hidden | clip` box, like the
+// notice preview whose cut line showed its top 4 px (MISTAKES #336). Lines wholly outside the box (line-clamp, a
+// closed section), lines in a scroll area (the reader moves them) and edges a mask fades out are fine.
+const CLIP_SCRIPT = () => {
+  const out = []
+  const range = document.createRange()
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+    const host = n.parentElement
+    if (!n.textContent.trim() || !host || host.closest('script,style,textarea,select,option')) continue
+    if (!host.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue
+    range.selectNodeContents(n)
+    lines: for (const line of range.getClientRects()) {
+      if (line.width < 2 || line.height < 4) continue
+      for (let el = host; el && el !== document.documentElement; el = el.parentElement) {
+        const cs = getComputedStyle(el)
+        const scrolls = cs.overflowY === 'auto' || cs.overflowY === 'scroll'
+        if (!scrolls && cs.overflowY !== 'hidden' && cs.overflowY !== 'clip') continue
+        const box = el.getBoundingClientRect()
+        if (box.height < 2) continue // visually hidden (sr-only)
+        const margin = cs.overflowY === 'clip' ? Number.parseFloat(cs.overflowClipMargin) || 0 : 0
+        const top = box.top + Number.parseFloat(cs.borderTopWidth) - margin
+        const bottom = box.bottom - Number.parseFloat(cs.borderBottomWidth) + margin
+        const shown = Math.min(line.bottom, bottom) - Math.max(line.top, top)
+        if (shown >= line.height - 0.5) continue // whole line inside: ask the next box out
+        if (scrolls || shown <= 0) continue lines
+        const hidden = line.height - shown
+        if (cs.maskImage === 'none' && shown > 2 && hidden > Math.max(3, line.height * 0.3)) {
+          const name = `${el.tagName.toLowerCase()}${[...el.classList]
+            .slice(0, 3)
+            .map((c) => `.${c}`)
+            .join('')}`
+          out.push(
+            `"${n.textContent.trim().slice(0, 24)}" in ${name} (${Math.round(shown)}/${Math.round(line.height)} px)`,
+          )
+        }
+        continue lines
+      }
+    }
+  }
+  return [...new Set(out)].slice(0, 20)
+}
+
 const browser = await puppeteer.launch({
   executablePath: CHROME,
   headless: true,
@@ -208,6 +251,8 @@ try {
         if (landed !== expected) add('redirect', `→ ${landed}`)
         const leaks = await page.evaluate(LEAK_SCRIPT)
         if (leaks.length) add('i18n', leaks.join(' | '))
+        const clipped = await page.evaluate(CLIP_SCRIPT)
+        if (clipped.length) add('clipped-text', clipped.join(' | '))
         if (axeSource) {
           await page.evaluate(axeSource)
           const violations = await page.evaluate(async () => {
