@@ -1,6 +1,6 @@
 module github.com/linusxiong/ggboard
 
-go 1.27.4
+go 1.27.5
 
 require (
 	charm.land/lipgloss/v2 v2.1.1
@@ -26,8 +26,8 @@ require (
 	github.com/stripe/stripe-go/v87 v87.2.0
 	github.com/wneessen/go-mail v0.8.2
 	github.com/yuin/goldmark v1.8.7
-	golang.org/x/crypto v0.59.0
-	golang.org/x/net v0.63.0
+	golang.org/x/crypto v0.60.0
+	golang.org/x/net v0.64.0
 	golang.org/x/sync v0.25.0
 	golang.org/x/term v0.48.0
 	golang.org/x/text v0.44.0
