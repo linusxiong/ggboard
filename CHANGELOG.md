@@ -6,9 +6,17 @@ Notable changes to GG Bond (ggboard), per version. The format follows [Keep a Ch
 
 ## [Unreleased]
 
+### Changed
+
+- TanStack Query, Router and Virtual are updated to 5.108.5, 1.171.0 and 3.14.32, React Aria to 3.54.0 (React Aria Components 1.23.0, under HeroUI), lucide-react to 1.88.0 and Vite to 8.4.1. Pages look and behave the same. On the server, age is updated to 1.4.0 and golang-jwt to 5.4.0; subscriptions are still encrypted to the same X25519 keys, and existing sign-ins stay valid.
+
 ### Fixed
 
 - A long notice's preview drew the top few pixels of the line it cut through, sharp and unfaded, below the fade (Chrome and Edge since 1.2.2). The preview now ends after the last whole line of text and fades through a mask. A notice that fits in the preview, such as a few hundred Chinese characters on a wide screen, is shown in full: it used to have its last lines faded and a **Read more** button that only removed the fade. Tabbing to a link the preview hides opens the notice, and the button's label lines up with the text.
+
+### Security
+
+- Built with Go 1.27.5 and golang.org/x/net 0.64.0. They fix excessive CPU or memory use in the HTTP server and client (international host names, media types, many HTTP/2 trailers) and in JSON decoding, and an HTTP/2 connection through an HTTPS proxy that was pooled under the target's host name ([GO-2026-7037](https://pkg.go.dev/vuln/GO-2026-7037), [GO-2026-7038](https://pkg.go.dev/vuln/GO-2026-7038), [GO-2026-7049](https://pkg.go.dev/vuln/GO-2026-7049), [GO-2026-7051](https://pkg.go.dev/vuln/GO-2026-7051), [GO-2026-7052](https://pkg.go.dev/vuln/GO-2026-7052)). The payment gateways and the GeoIP download use `HTTPS_PROXY` when it is set. `go.mod` now requires Go 1.27.5, so a build from source uses it too.
 
 ## [1.2.2] - 2026-12-09
 

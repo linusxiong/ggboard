@@ -6,9 +6,17 @@
 
 ## [Unreleased]
 
+### 变更
+
+- TanStack Query、Router、Virtual 更新到 5.108.5、1.171.0、3.14.32，React Aria 更新到 3.54.0（React Aria Components 1.23.0，HeroUI 的底层），lucide-react 更新到 1.88.0，Vite 更新到 8.4.1。页面的外观和行为不变。服务端的 age 更新到 1.4.0，golang-jwt 更新到 5.4.0；订阅仍然用原来的 X25519 密钥加密，已登录的会话继续有效。
+
 ### 修复
 
 - 较长公告的折叠预览会在渐隐下方露出被截断那一行顶部的几像素，清晰、没有渐隐（Chrome、Edge，自 1.2.2 起）。现在预览停在最后一整行文字之后，用遮罩渐隐。预览放得下的公告（例如宽屏上几百字的中文）完整显示：以前会把最后几行调暗，还给一个只会去掉渐隐的“展开全文”按钮。用 Tab 键移到预览遮住的链接时公告自动展开；按钮文字与正文左对齐。
+
+### 安全
+
+- 使用 Go 1.27.5 和 golang.org/x/net 0.64.0 构建。它们修复了 HTTP 服务端和客户端（国际化域名、媒体类型、大量 HTTP/2 trailer）以及 JSON 解码中 CPU 或内存占用过高的问题，还有经 HTTPS 代理的 HTTP/2 连接被按目标主机名放进连接池的问题（[GO-2026-7037](https://pkg.go.dev/vuln/GO-2026-7037)、[GO-2026-7038](https://pkg.go.dev/vuln/GO-2026-7038)、[GO-2026-7049](https://pkg.go.dev/vuln/GO-2026-7049)、[GO-2026-7051](https://pkg.go.dev/vuln/GO-2026-7051)、[GO-2026-7052](https://pkg.go.dev/vuln/GO-2026-7052)）。设置了 `HTTPS_PROXY` 时，支付网关和 GeoIP 下载会经过它。`go.mod` 现在要求 Go 1.27.5，从源码构建也会用到它。
 
 ## [1.2.2] - 2026-12-09
 
