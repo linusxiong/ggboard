@@ -53,10 +53,7 @@
     "react/rules-of-hooks": "error",
     "react/unsupported-syntax": "warn",
 
-    // outtrue: `src/components` holds the primitives; each folder of `src/features` is a surface. `single-export-default`
-    // is in 0.3.0's `all` but was withdrawn in 0.3.1 (it contradicts `import/no-default-export`): delete this line
-    // when upgrading past 0.3.0.
-    "design-system/single-export-default": "off",
+    // outtrue: `src/components` holds the primitives; each folder of `src/features` is a surface.
     "design-system/known-tokens": [
       "error",
       { "theme": ["src/styles/theme.css", "node_modules/@heroui/styles/dist/themes/default/index.css"] }

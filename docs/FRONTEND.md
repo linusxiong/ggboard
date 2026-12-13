@@ -10,14 +10,14 @@ Versions below are the ones resolved in `web/pnpm-lock.yaml`.
 | --- | --- | --- | --- |
 | `@heroui/react` / `@heroui/styles` | 3.2.8 / 3.2.8 | `@tanstack/react-table` | 9.3.1 |
 | `tailwindcss` / `@tailwindcss/vite` | 4.3.5 | `@tanstack/react-form` | 1.33.6 |
-| `vite` / `@vitejs/plugin-react` | 8.4.0 / 6.3.0 | `@tanstack/react-virtual` | 3.14.29 |
+| `vite` / `@vitejs/plugin-react` | 8.4.1 / 6.3.1 | `@tanstack/react-virtual` | 3.14.32 |
 | `react` / `react-dom` | 19.3.1 | `zustand` | 5.1.0 |
-| `@tanstack/react-router` / `router-plugin` | 1.170.46 / 1.170.0 | `motion` | 14.14.0 |
-| `@tanstack/react-query` | 5.108.4 | `lucide-react` | 1.87.0 |
+| `@tanstack/react-router` / `router-plugin` | 1.171.0 / 1.170.1 | `motion` | 14.14.0 |
+| `@tanstack/react-query` | 5.108.5 | `lucide-react` | 1.88.0 |
 | `typescript` | 7.0.2 | `@simplewebauthn/browser` | 14.0.0 |
-| `vite-plugin-compression2` / `@lhci/cli` | 2.5.4 / 0.16.1 | `react-aria-components` / `react-aria` | 1.22.1 / 3.53.1 |
+| `vite-plugin-compression2` / `@lhci/cli` | 2.5.4 / 0.16.1 | `react-aria-components` / `react-aria` | 1.23.0 / 3.54.0 |
 | `marked` / `dompurify` | 18.4.0 / 3.5.1 | `qrcode` | 1.5.4 |
-| `vitest` / `jsdom` | 5.1.2 / 30.1.3 | `oxlint` / `oxlint-tsgolint` / `outtrue` / `oxfmt` | 1.95.0 / 7.0.2009 / 0.3.0 / 0.80.0 |
+| `vitest` / `jsdom` | 5.1.2 / 30.1.3 | `oxlint` / `oxlint-tsgolint` / `outtrue` / `oxfmt` | 1.96.0 / 7.0.2009 / 0.6.0 / 0.81.0 |
 | `puppeteer-core` (scripts only: prerender, screenshots, ui-smoke) | 25.19.0 | `tw-animate-css` | 1.4.0 |
 
 There is **no schema library** (no Zod): search params and form fields are validated with plain functions
