@@ -9,7 +9,7 @@
 
 # ---- frontend ----
 # The SPA is architecture-independent, so it is built (and cached) once, natively, for every target platform.
-FROM --platform=$BUILDPLATFORM node:24-alpine@sha256:116b800c3754b440ee0aa3ed2f20f5bf3d99a554bfd9adeea09ea8017f6e85f5 AS web
+FROM --platform=$BUILDPLATFORM node:24-alpine@sha256:c20202e30389495313c0525dea9595a486ff2b09dda6bdf40bf95706e2498a54 AS web
 WORKDIR /src/web
 # Chromium prerenders the public routes at build time (web/scripts/prerender.mjs); build stage only.
 RUN apk add --no-cache chromium && npm install -g pnpm@12.4.1
