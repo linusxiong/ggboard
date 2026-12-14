@@ -52,7 +52,17 @@ export function FormDrawer({
     (node: HTMLDivElement | null) => {
       if (!node || !isForm || !desktop) return
       const timer = window.setTimeout(() => {
-        if (node.contains(document.activeElement) && document.activeElement !== node) return
+        // Only while the focus is where opening left it (the dialog, or nothing). Anything else was the user's
+        // doing, including a Select or menu opened from the sheet: its popover sits in a portal outside the
+        // sheet, and taking the focus from it closes it.
+        const active = document.activeElement
+        if (
+          active &&
+          active !== document.body &&
+          active !== node &&
+          active !== node.closest('[role="dialog"]')
+        )
+          return
         node
           .querySelector<HTMLElement>(
             'input:not([type="hidden"]):not([disabled]):not([readonly]), textarea:not([disabled])',
