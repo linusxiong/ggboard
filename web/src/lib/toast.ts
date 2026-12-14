@@ -6,12 +6,14 @@
  *   toast.error(errorMessage(err))            // alias: toast.danger
  *   toast.info('…'); toast.warning('…'); toast('neutral text')
  *   toast.success(t('saved'), { description: t('savedHint'), timeout: 0 })   // 0 = stays until dismissed
+ *   toast.info(t('update.title'), { timeout: 0, action: { label: t('update.reload'), onPress: reload } })
  *   toast.promise(save(), { loading: '…', success: 'Saved', error: (e) => errorMessage(e) })
  *   toast.dismiss(id)
  *
  * This module is a dependency-free store (it ships in the first-load bundle); the renderer
  * (`components/feedback/ToastHost.tsx`) is lazy-loaded by `<ToastMount/>` on first use or after idle.
- * At most three toasts are visible; repeating the same message refreshes it instead of stacking.
+ * At most three toasts are visible (a fourth pushes out the oldest one that would go by itself, so a persistent
+ * one stays); repeating the same message refreshes it instead of stacking.
  */
 import type { ReactNode } from 'react'
 
@@ -24,6 +26,13 @@ export interface ToastOptions {
   timeout?: number
   /** Stable id: a later toast with the same id replaces this one (used by `promise`). */
   id?: string | number
+  /** A button next to the message. Pressing it leaves the toast up (dismiss it from `onPress` when done). */
+  action?: ToastAction
+}
+
+export interface ToastAction {
+  label: string
+  onPress: () => void
 }
 
 export interface ToastRecord {
@@ -33,6 +42,7 @@ export interface ToastRecord {
   description?: ReactNode
   /** 0 = persistent. */
   timeout: number
+  action?: ToastAction
   /** Changes whenever the toast is (re)shown, so the renderer restarts its timer. */
   version: number
   /** Replaced a toast that was already showing (same id or same message): it updates in place, without a second entrance. */
@@ -88,6 +98,7 @@ function push(tone: ToastTone, message: ReactNode, options: ToastOptions = {}): 
     message,
     description: options.description,
     timeout: options.timeout ?? DEFAULT_TIMEOUT[tone],
+    action: options.action,
     version: ++seq,
   }
   const same = items.findIndex(
@@ -101,7 +112,11 @@ function push(tone: ToastTone, message: ReactNode, options: ToastOptions = {}): 
     emit()
     return id
   }
-  items = [...items, record].slice(-MAX_TOASTS)
+  items = [...items, record]
+  if (items.length > MAX_TOASTS) {
+    const transient = items.findIndex((t, i) => t.timeout > 0 && i < MAX_TOASTS)
+    items = items.filter((_, i) => i !== (transient >= 0 ? transient : 0))
+  }
   emit()
   return record.id
 }

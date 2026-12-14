@@ -3,6 +3,7 @@
 package router
 
 import (
+	"net/http"
 	"time"
 
 	"github.com/gin-gonic/gin"
@@ -31,15 +32,31 @@ var Packages = []httpx.RegisterFunc{
 
 // New returns the fully wired engine.
 func New(a *app.App) (*gin.Engine, error) {
+	spa, err := static.New(a)
+	if err != nil {
+		return nil, err
+	}
 	e := httpx.NewEngine(a)
-	e.GET("/healthz", func(c *gin.Context) {
+	if id := spa.Build(); id != "" {
+		// Before any route: gin copies the middleware chain into each route (and the NoRoute chain) as it is added.
+		e.Use(buildHeader(id))
+	}
+	// HEAD too: an open tab that made no API call for a while asks for the build id with one bodiless request.
+	e.Match([]string{http.MethodGet, http.MethodHead}, "/healthz", func(c *gin.Context) {
 		httpx.OK(c, gin.H{"status": "ok", "version": a.Version, "uptime": time.Since(a.StartedAt).Round(time.Second).String()})
 	})
 	for _, register := range Packages {
 		register(e, a)
 	}
-	if err := static.Mount(e, a); err != nil {
-		return nil, err
-	}
+	e.NoRoute(spa.Serve)
 	return e, nil
+}
+
+// buildHeader tags every response with the build id of the served frontend (static.BuildHeader): the SPA notices a
+// newer deployment from its API calls without extra requests (web/src/lib/build.ts).
+func buildHeader(id string) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		c.Header(static.BuildHeader, id)
+		c.Next()
+	}
 }

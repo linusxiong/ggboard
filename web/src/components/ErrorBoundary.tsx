@@ -1,4 +1,5 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react'
+import { isChunkLoadError, isReloading, reloadOnce } from '@/lib/chunkReload'
 
 interface Props {
   children: ReactNode
@@ -7,6 +8,8 @@ interface Props {
 }
 interface State {
   error: Error | null
+  /** A chunk failed to load and the page is reloading (lib/chunkReload.ts): render nothing meanwhile. */
+  recovering: boolean
 }
 
 /**
@@ -14,21 +17,23 @@ interface State {
  * `errorComponent`). Plain text on purpose: dictionaries may be what failed.
  */
 export class ErrorBoundary extends Component<Props, State> {
-  override state: State = { error: null }
+  override state: State = { error: null, recovering: false }
 
-  static getDerivedStateFromError(error: Error): State {
-    return { error }
+  static getDerivedStateFromError(error: Error): Partial<State> {
+    return { error, recovering: isChunkLoadError(error) || isReloading() }
   }
 
   override componentDidCatch(error: Error, info: ErrorInfo) {
     if (import.meta.env.DEV) console.error(error, info.componentStack)
+    if ((isChunkLoadError(error) || isReloading()) && !reloadOnce()) this.setState({ recovering: false })
   }
 
-  reset = () => this.setState({ error: null })
+  reset = () => this.setState({ error: null, recovering: false })
 
   override render() {
-    const { error } = this.state
+    const { error, recovering } = this.state
     if (!error) return this.props.children
+    if (recovering) return null
     if (this.props.fallback) return this.props.fallback(error, this.reset)
     return (
       <main className="flex min-h-dvh flex-col items-center justify-center gap-3 px-6 text-center">

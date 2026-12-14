@@ -18,6 +18,11 @@
     "zh-CN": "简体中文",
     "en": "English"
   },
+  "update": {
+    "title": "A new version is available",
+    "body": "Reload to use it.",
+    "reload": "Reload"
+  },
   "errors": {
     "network": "Network error. Check your connection and try again.",
     "timeout": "The request timed out. Please try again.",

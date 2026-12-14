@@ -3,6 +3,7 @@
 // prerendered public routes (`/login` → login/index.html, written by web/scripts/prerender.mjs) and SPA
 // fallback (spa.html — the plain shell — when present, else index.html) for every other non-API path.
 // HTML documents and the web app manifest carry the site's brand (app_name, app_description, logo; brand.go).
+// The build id in index.html (`<meta name="ggboard-build">`, build.go) is exposed for the X-GGBoard-Build header.
 package static
 
 import (
@@ -99,6 +100,7 @@ type Handler struct {
 	csp        func() string // policy for HTML documents (CSP when nil)
 	brand      func() Brand  // brand of HTML documents and the manifest (as built when nil)
 	brandCache sync.Map      // file name → *brandedFile
+	build      string        // build id of the served index.html ("" when it has none)
 }
 
 // SetCSP makes HTML documents carry the policy returned by fn (evaluated per request, so settings changes
@@ -129,13 +131,24 @@ func FS(a *app.App) (fs.FS, error) {
 
 // Mount installs the SPA handler as the engine's NoRoute handler (call after registering all routes).
 func Mount(e *gin.Engine, a *app.App) error {
-	fsys, err := FS(a)
+	h, err := New(a)
 	if err != nil {
 		return err
 	}
+	e.NoRoute(h.Serve)
+	return nil
+}
+
+// New returns the handler for a's frontend (FS) with the HTML policy and brand taken from the settings. Install
+// its Serve as the engine's NoRoute handler; Build is known before any route is registered.
+func New(a *app.App) (*Handler, error) {
+	fsys, err := FS(a)
+	if err != nil {
+		return nil, err
+	}
 	h, err := NewHandler(fsys)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	h.SetCSP(func() string {
 		if !captcha.Enabled(a.Settings) {
@@ -150,8 +163,7 @@ func Mount(e *gin.Engine, a *app.App) error {
 			Logo:        a.Settings.String("logo"),
 		}
 	})
-	e.NoRoute(h.Serve)
-	return nil
+	return h, nil
 }
 
 // ImmutablePrefix is the directory Vite writes content-hashed files to (build.assetsDir); only files under it
@@ -206,6 +218,7 @@ func NewHandler(fsys fs.FS) (*Handler, error) {
 		}
 		h.files[p] = f
 	}
+	h.build = buildOf(fsys)
 	return h, nil
 }
 

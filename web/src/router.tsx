@@ -8,7 +8,10 @@ import {
   setUnauthorizedHandler,
 } from '@/lib/api/client'
 import { loadNamespaces, t } from '@/i18n'
+import { guardStaleNavigation, onStale } from '@/lib/build'
+import { recoverPreloadError } from '@/lib/chunkReload'
 import { toast } from '@/lib/toast'
+import { showUpdateNotice } from '@/lib/updateNotice'
 import { routeTree } from './routeTree.gen'
 
 export const router = createRouter({
@@ -29,6 +32,21 @@ declare module '@tanstack/react-router' {
     router: typeof router
   }
 }
+
+// A newer frontend is deployed (lib/build.ts). Registered before any `useBlocker`: it lets the unsaved-changes guards
+// decide first, then loads the next page from the server. The notice stays until dismissed, once per new build.
+guardStaleNavigation(router.history)
+onStale(() => void showUpdateNotice())
+
+// A chunk of the page being navigated to failed to load (Vite's preload helper): reload that page once instead of
+// rendering its error (lib/chunkReload.ts). Hover preloads are left alone: they must not reload the page under the
+// user, and a failure surfaces again, in the error component, if the user does go there.
+window.addEventListener('vite:preloadError', (event) =>
+  recoverPreloadError(event, router.state.status === 'pending', () =>
+    // The navigation got past the unsaved-changes guards already: no native prompt on top.
+    router.history._ignoreNextBeforeUnload?.(location.href),
+  ),
+)
 
 // 401 on an authenticated request → session cleared in the API client → back to login.
 setUnauthorizedHandler(() => {

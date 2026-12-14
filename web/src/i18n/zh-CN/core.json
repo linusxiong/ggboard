@@ -18,6 +18,11 @@
     "zh-CN": "简体中文",
     "en": "English"
   },
+  "update": {
+    "title": "已有新版本",
+    "body": "刷新页面即可使用最新版本。",
+    "reload": "刷新"
+  },
   "errors": {
     "network": "网络连接失败，请检查网络后重试。",
     "timeout": "请求超时，请稍后重试。",

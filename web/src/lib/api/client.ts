@@ -7,7 +7,9 @@
  * - A 401 on an authenticated request clears the session and calls the registered
  *   unauthorized handler (the router redirects to `/login?redirect=…`).
  * - Every request has a timeout (default 15s) and honours an optional `AbortSignal`.
+ * - Every response's `X-GGBoard-Build` goes to `lib/build.ts` (a newer frontend deployed → stale tab).
  */
+import { observeResponse } from '@/lib/build'
 import { useAuthStore } from '@/stores/auth'
 import { useUiStore } from '@/stores/ui'
 import type { ErrorBody, ErrorCode, Page, QueryParams } from './types'
@@ -156,6 +158,7 @@ async function send(method: HttpMethod, path: string, opts: RequestOptions = {})
     if (name === 'AbortError') throw new ApiError(0, { code: 'aborted', message: 'Request aborted' })
     throw new ApiError(0, { code: 'network', message: err instanceof Error ? err.message : 'Network error' })
   }
+  observeResponse(res)
 
   if (!res.ok) {
     const error = await toApiError(res)

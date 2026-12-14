@@ -45,6 +45,27 @@ describe('toast store', () => {
     expect(snapshot().map((t) => Boolean(t.refreshed))).toEqual([false, true, false])
   })
 
+  it('a fourth toast pushes out the oldest one that would go by itself, not a persistent one', () => {
+    toast('sticky', { timeout: 0 })
+    toast('one')
+    toast('two')
+    toast('three')
+    expect(snapshot().map((t) => t.message)).toEqual(['sticky', 'two', 'three'])
+    toastStore.clear()
+    // Nothing goes by itself: the oldest goes, never the new one.
+    toast('a', { timeout: 0 })
+    toast('b', { timeout: 0 })
+    toast('c', { timeout: 0 })
+    toast('d')
+    expect(snapshot().map((t) => t.message)).toEqual(['b', 'c', 'd'])
+  })
+
+  it('keeps an action with the toast', () => {
+    const onPress = vi.fn()
+    toast.info('New version', { timeout: 0, action: { label: 'Reload', onPress } })
+    expect(snapshot()[0]).toMatchObject({ action: { label: 'Reload', onPress } })
+  })
+
   it('auto-dismisses after 3–4 s by default; 0 keeps it', () => {
     const ok = toast.success('ok')
     toast.error('bad')
@@ -108,6 +129,39 @@ describe('<ToastHost/>', () => {
       vi.advanceTimersByTime(250)
     })
     expect(screen.queryByText('Profile saved')).not.toBeInTheDocument()
+  })
+
+  it('renders an action button that leaves the toast up; Tab reaches it before the dismiss button', async () => {
+    const user = userEvent.setup()
+    const onPress = vi.fn()
+    render(
+      <>
+        <LiveRegion />
+        <button type="button">Save</button>
+        <ToastHost />
+      </>,
+    )
+    act(() => {
+      toast.info('A new version is available', {
+        description: 'Reload to use it.',
+        timeout: 0,
+        action: { label: 'Reload', onPress },
+      })
+    })
+    // Announced once, politely, without the buttons' names.
+    expect(document.getElementById('gg-live')).toHaveTextContent(
+      'A new version is available Reload to use it.',
+    )
+    expect(document.getElementById('gg-live')).not.toHaveTextContent('Reload to use it. Reload')
+
+    screen.getByRole('button', { name: 'Save' }).focus()
+    await user.tab()
+    expect(screen.getByRole('button', { name: 'Reload' })).toHaveFocus()
+    await user.keyboard('{Enter}')
+    expect(onPress).toHaveBeenCalledOnce()
+    expect(capsule('A new version is available')).not.toHaveAttribute('data-leaving')
+    await user.tab()
+    expect(screen.getByRole('button', { name: 'Dismiss notification' })).toHaveFocus()
   })
 
   it('announces the visible text once through the live region that was there first', () => {

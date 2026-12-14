@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { isStale, onStale, resetBuild } from '@/lib/build'
 import { useAuthStore } from '@/stores/auth'
 import {
   ApiError,
@@ -157,5 +158,35 @@ describe('api client', () => {
   it('rejects responses without the data envelope', async () => {
     fetchMock.mockResolvedValueOnce(jsonResponse(200, { ok: true }))
     await expect(api.get('/guest/config')).rejects.toMatchObject({ code: 'bad_response' })
+  })
+
+  it("hands every response's build id to lib/build (errors too), without extra requests", async () => {
+    resetBuild('aaaaaaaaaaaa')
+    const stale = vi.fn()
+    const stop = onStale(stale)
+    try {
+      const withBuild = (res: Response, id: string) => {
+        res.headers.set('X-GGBoard-Build', id)
+        return res
+      }
+      fetchMock.mockResolvedValueOnce(withBuild(jsonResponse(200, { data: 1 }), 'aaaaaaaaaaaa'))
+      await api.get('/guest/config')
+      expect(isStale()).toBe(false)
+
+      fetchMock.mockResolvedValueOnce(
+        withBuild(jsonResponse(404, { code: 'not_found', message: 'gone' }), 'bbbbbbbbbbbb'),
+      )
+      await expect(api.get('/user/orders/x')).rejects.toBeInstanceOf(ApiError)
+      expect(isStale()).toBe(true)
+      expect(stale).toHaveBeenCalledExactlyOnceWith('bbbbbbbbbbbb')
+
+      fetchMock.mockResolvedValueOnce(jsonResponse(200, { data: 1 }))
+      await api.get('/guest/config')
+      expect(isStale()).toBe(true)
+      expect(fetchMock).toHaveBeenCalledTimes(3)
+    } finally {
+      stop()
+      resetBuild('')
+    }
   })
 })

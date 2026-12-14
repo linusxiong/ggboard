@@ -1,7 +1,8 @@
 /**
  * Toast renderer (lazy, mounted by `ToastMount` in the root route). Apple-style capsules: frosted
  * material, hairline border, soft shadow, status-tinted symbol, 15 px medium text. They spring in
- * from the top on desktop and from the bottom (above the tab bar) on phones; reduced motion → fade. A refreshed
+ * from the top on desktop and from the bottom (above the tab bar) on phones; reduced motion → fade. An `action`
+ * shows as a tinted button before the close button. A refreshed
  * toast (settled promise, repeated message) updates in place; the others slide to make room or close the gap.
  *
  * Timers pause while the pointer or focus is inside the stack and while the page is hidden.
@@ -173,6 +174,11 @@ function Toast({ item, paused, dismissLabel, cameFrom }: ToastProps) {
         <p className="gg-toast__title">{item.message}</p>
         {item.description ? <p className="gg-toast__description">{item.description}</p> : null}
       </div>
+      {item.action ? (
+        <button type="button" className="gg-toast__action" onClick={() => item.action?.onPress()}>
+          {item.action.label}
+        </button>
+      ) : null}
       <button type="button" className="gg-toast__close" aria-label={dismissLabel} onClick={close}>
         <svg viewBox="0 0 16 16" aria-hidden="true" className="size-3">
           <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />

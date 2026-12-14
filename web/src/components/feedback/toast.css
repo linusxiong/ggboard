@@ -133,6 +133,32 @@
     overflow-wrap: anywhere;
   }
 
+  /* A toast's action (`toast(…, { action })`): a tinted capsule, the one thing to do about the message. Soft blue on
+     the lightest fill: ≥ 4.8:1 on the toast material in both schemes (label-blue on fill-tertiary is 3.9:1 in dark). */
+  .gg-toast__action {
+    flex: none;
+    min-height: 32px;
+    padding-inline: 14px;
+    border-radius: 999px;
+    background-color: var(--fill-quaternary);
+    color: var(--label-blue-soft);
+    font-size: 0.9375rem;
+    line-height: 1.25rem;
+    font-weight: 600;
+    letter-spacing: -0.016em;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 150ms var(--ease-apple-out);
+  }
+  @media (hover: hover) {
+    .gg-toast__action:hover {
+      background-color: var(--fill-tertiary);
+    }
+  }
+  .gg-toast__action:active {
+    background-color: var(--fill-secondary);
+  }
+
   .gg-toast__close {
     flex: none;
     display: grid;

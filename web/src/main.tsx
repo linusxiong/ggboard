@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { RouterProvider } from '@tanstack/react-router'
 import { ErrorBoundary } from '@/components/ErrorBoundary'
 import { FirstCommit } from '@/components/FirstCommit'
+import { watchBuild } from '@/lib/build'
 import { keepPasswordManagersUsable } from '@/lib/passwordManagers'
 import { carryInputs, isPrerendering } from '@/lib/snapshot'
 import { loadNamespaces, syncDocumentLanguage } from '@/i18n'
@@ -18,6 +19,8 @@ syncDocumentLanguage()
 // Before any modal: password-manager menus stay usable over a modal's `inert` backdrop.
 keepPasswordManagersUsable()
 const core = loadNamespaces(['core'])
+// A tab left in the background asks once whether a newer frontend has been deployed (lib/build.ts).
+watchBuild()
 // Signed-in users will land in the app shell: fetch React Query in parallel with the routes.
 if (useAuthStore.getState().token) void import('@/lib/queryClient')
 

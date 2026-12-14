@@ -1,9 +1,10 @@
 /// <reference types="vitest/config" />
+import { createHash } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 import tailwindcss from '@tailwindcss/vite'
 import { tanstackRouter } from '@tanstack/router-plugin/vite'
 import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
+import { defineConfig, type Plugin } from 'vite'
 import { compression } from 'vite-plugin-compression2'
 import { herouiComponentCss } from './scripts/heroui-css.ts'
 import { productionPreview } from './scripts/preview.ts'
@@ -27,7 +28,7 @@ const vendorGroups = [
   {
     // App core that every page needs (entry-adjacent): one file compresses better than five.
     name: 'app',
-    test: /[\\/]src[\\/](i18n[\\/]index|stores[\\/]|lib[\\/](api[\\/](client|guest|passport|types)|publicData|theme|motion|toast|announce|guards|cn|errors)\.)/,
+    test: /[\\/]src[\\/](i18n[\\/]index|stores[\\/]|lib[\\/](api[\\/](client|guest|passport|types)|publicData|theme|motion|toast|announce|guards|cn|errors|build|chunkReload)\.)/,
     priority: 15,
   },
   {
@@ -61,6 +62,32 @@ const vendorGroups = [
   },
 ]
 
+/**
+ * Build id: `<meta name="ggboard-build" content="<12 hex>">` in index.html (and so in spa.html and the prerendered
+ * pages, scripts/prerender.mjs builds them from it), the first 12 hex of the sha256 of the bundle's sorted file
+ * names. Those names carry content hashes, so any change to a chunk changes the id. The server sends it back as
+ * `X-GGBoard-Build` (internal/static, internal/router) and src/lib/build.ts compares the two. Build only: the dev
+ * server has no meta, which turns the feature off.
+ */
+function buildId(): Plugin {
+  return {
+    name: 'ggboard-build-id',
+    apply: 'build',
+    transformIndexHtml: {
+      // After Vite's own tags, when the bundle is complete.
+      order: 'post',
+      handler(_html, ctx) {
+        if (!ctx.bundle) return
+        const names = Object.keys(ctx.bundle)
+          .filter((name) => !/\.(html|br|gz)$/.test(name))
+          .sort()
+        const id = createHash('sha256').update(names.join('\n')).digest('hex').slice(0, 12)
+        return [{ tag: 'meta', attrs: { name: 'ggboard-build', content: id }, injectTo: 'head' }]
+      },
+    },
+  }
+}
+
 export default defineConfig({
   plugins: [
     tanstackRouter({
@@ -72,6 +99,7 @@ export default defineConfig({
       semicolons: false,
     }),
     react(),
+    buildId(),
     herouiComponentCss(),
     tailwindcss(),
     compression({
