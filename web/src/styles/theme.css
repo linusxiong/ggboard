@@ -480,6 +480,14 @@
     text-wrap: balance;
   }
 
+  /* Chinese and Japanese may break between any two characters, so balancing can split a word ("分流规 / 则").
+     In balanced text, break only at punctuation and spaces there; a run with neither that is wider than its box
+     still wraps where it overflows (`overflow-wrap`). Body text keeps the usual per-character wrapping. */
+  :where(h1, h2, h3, h4, h5, h6, .text-balance):where(:lang(zh), :lang(ja)) {
+    word-break: keep-all;
+    overflow-wrap: break-word;
+  }
+
   /* Session-dependent parts of a prerendered snapshot come in both variants; `<html data-session>` from the boot
      script shows one before the first paint. `contents` keeps the wrappers out of the layout, so nothing moves
      when the app swaps them for the bare element (scripts/session-mark.mjs, `routes/index.tsx`). */
