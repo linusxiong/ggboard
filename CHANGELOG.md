@@ -6,6 +6,10 @@ Notable changes to GG Bond (ggboard), per version. The format follows [Keep a Ch
 
 ## [Unreleased]
 
+## [1.2.3] - 2026-12-13
+
+New age keys for encrypted subscriptions are post-quantum, passkeys made on an authenticator that supports ML-DSA are post-quantum, REALITY nodes can turn on post-quantum key exchange, and the server is built with Go 1.27.5 and golang.org/x/net 0.65.0 for their security fixes. One database change: on start, `subscription_keys.public_key` becomes text. Going back to an older version narrows that column to 128 characters again, which on PostgreSQL cuts every post-quantum key made since the upgrade, so those users would have to make new keys.
+
 ### Added
 
 - Passkeys ask for a post-quantum ML-DSA credential first and fall back to the usual algorithms, so a passkey made on an authenticator that supports ML-DSA is post-quantum. Chrome 156's built-in authenticator makes ML-DSA-44 passkeys, which register and sign in; authenticators without ML-DSA make the same passkeys as before, and existing passkeys keep working.
@@ -330,7 +334,8 @@ The first stable release: a single Go binary with the React frontend, scheduled 
 - Scheduled jobs: order timeout, commission settlement, traffic reset, expiry and traffic reminders, daily statistics; `GET /healthz` for liveness probes.
 - `make bench`: a reproducible load test (10,000 users, 50 nodes); results in `docs/perf/`.
 
-[Unreleased]: https://github.com/linusxiong/ggboard/compare/v1.2.2...HEAD
+[Unreleased]: https://github.com/linusxiong/ggboard/compare/v1.2.3...HEAD
+[1.2.3]: https://github.com/linusxiong/ggboard/releases/tag/v1.2.3
 [1.2.2]: https://github.com/linusxiong/ggboard/releases/tag/v1.2.2
 [1.2.1]: https://github.com/linusxiong/ggboard/releases/tag/v1.2.1
 [1.2.0]: https://github.com/linusxiong/ggboard/releases/tag/v1.2.0

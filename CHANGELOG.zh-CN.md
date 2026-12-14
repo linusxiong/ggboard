@@ -6,6 +6,10 @@
 
 ## [Unreleased]
 
+## [1.2.3] - 2026-12-13
+
+订阅加密新生成的 age 密钥改为抗量子密钥，在支持 ML-DSA 的认证器上注册的通行密钥也是抗量子的，REALITY 节点可以开启抗量子密钥交换；服务端改用 Go 1.27.5 和 golang.org/x/net 0.65.0 构建，带上它们的安全修复。有一处数据库变更：启动时 `subscription_keys.public_key` 改为 text。退回旧版本会把这一列重新收窄到 128 个字符，在 PostgreSQL 上会截断升级后生成的所有抗量子密钥，这些用户需要重新生成密钥。
+
 ### 新增
 
 - 注册通行密钥时优先请求抗量子的 ML-DSA 凭据，认证器不支持时退回常用算法；在支持 ML-DSA 的认证器上注册的通行密钥就是抗量子的。Chrome 156 内置的认证器会生成 ML-DSA-44 通行密钥，能正常注册和登录；不支持 ML-DSA 的认证器生成的通行密钥和以前一样，已有的通行密钥继续可用。
@@ -330,7 +334,8 @@
 - 定时任务：订单超时、佣金结算、流量重置、到期与流量提醒、每日统计；`GET /healthz` 用于存活探针。
 - `make bench`：可复现的压测（10,000 个用户、50 个节点），结果见 `docs/perf/`。
 
-[Unreleased]: https://github.com/linusxiong/ggboard/compare/v1.2.2...HEAD
+[Unreleased]: https://github.com/linusxiong/ggboard/compare/v1.2.3...HEAD
+[1.2.3]: https://github.com/linusxiong/ggboard/releases/tag/v1.2.3
 [1.2.2]: https://github.com/linusxiong/ggboard/releases/tag/v1.2.2
 [1.2.1]: https://github.com/linusxiong/ggboard/releases/tag/v1.2.1
 [1.2.0]: https://github.com/linusxiong/ggboard/releases/tag/v1.2.0
