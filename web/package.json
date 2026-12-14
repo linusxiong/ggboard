@@ -50,7 +50,7 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
-    "@lhci/cli": "^0.16.1",
+    "@lhci/cli": "^0.17.0",
     "@tailwindcss/vite": "^4.3.5",
     "@tanstack/eslint-plugin-query": "^5.108.5",
     "@tanstack/router-plugin": "^1.170.1",
