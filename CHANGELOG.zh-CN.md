@@ -6,6 +6,10 @@
 
 ## [Unreleased]
 
+## [1.2.4] - 2026-12-14
+
+有新版本时面板会提醒管理员；升级后，仍停在旧版本的浏览器标签会提示刷新，不再进入出错页；中文标题不再从词中间断行。没有数据库结构变更。新增两个设置（`update_check` 和隐藏的 `update_state`），之前保存过的 Telegram 事件列表会补上一次 `panel_update`。只要没关闭 **检查面板更新**，服务端每天会向 `api.github.com` 发一次请求。退回 1.2.3 时：它不认识 `panel_update`，会改用默认事件列表，直到重新保存一次不含该事件的列表。
+
 ### 新增
 
 - 有新版本时，面板会告诉管理员。它每天向 GitHub 查询一次最新正式版（不发送任何站点信息），在 **系统状态** 显示当前版本、更新说明链接、**立即检查** 按钮和升级步骤。侧边栏的 **系统状态** 上会出现红点；安全更新还会在概览页顶部显示横幅；管理员的 Telegram 每个版本收到一条消息（事件 `panel_update`，默认开启，之前保存过的事件列表也会补上一次）。在 **系统设置 → 站点 → 检查面板更新** 可以关闭，关闭后面板不会再访问 GitHub。
@@ -344,7 +348,8 @@
 - 定时任务：订单超时、佣金结算、流量重置、到期与流量提醒、每日统计；`GET /healthz` 用于存活探针。
 - `make bench`：可复现的压测（10,000 个用户、50 个节点），结果见 `docs/perf/`。
 
-[Unreleased]: https://github.com/linusxiong/ggboard/compare/v1.2.3...HEAD
+[Unreleased]: https://github.com/linusxiong/ggboard/compare/v1.2.4...HEAD
+[1.2.4]: https://github.com/linusxiong/ggboard/releases/tag/v1.2.4
 [1.2.3]: https://github.com/linusxiong/ggboard/releases/tag/v1.2.3
 [1.2.2]: https://github.com/linusxiong/ggboard/releases/tag/v1.2.2
 [1.2.1]: https://github.com/linusxiong/ggboard/releases/tag/v1.2.1

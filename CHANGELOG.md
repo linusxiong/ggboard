@@ -6,6 +6,10 @@ Notable changes to GG Bond (ggboard), per version. The format follows [Keep a Ch
 
 ## [Unreleased]
 
+## [1.2.4] - 2026-12-14
+
+The panel tells administrators when a new version is out, a browser tab left on an older version after an upgrade offers to reload and no longer runs into an error page, and Chinese headings no longer break inside a word. No database schema change. Two settings are added (`update_check` and the hidden `update_state`), and `panel_update` is added once to a saved Telegram event list. Unless **Check for panel updates** is off, the server now sends one request a day to `api.github.com`. Going back to 1.2.3: it does not know `panel_update`, so it uses the default event list until the list is saved again without that event.
+
 ### Added
 
 - The panel tells administrators when a newer version is out. It asks GitHub once a day for the newest stable release (nothing about the site is sent) and shows it on **System** with the running version, a link to the release notes, **Check now** and the upgrade steps. A red dot marks **System** in the sidebar, a security release also puts a banner on the dashboard, and the admin Telegram chats get one message per version (event `panel_update`, on by default and added once to a saved event list). **Settings → Site → Check for panel updates** turns it off, and then the panel never contacts GitHub.
@@ -344,7 +348,8 @@ The first stable release: a single Go binary with the React frontend, scheduled 
 - Scheduled jobs: order timeout, commission settlement, traffic reset, expiry and traffic reminders, daily statistics; `GET /healthz` for liveness probes.
 - `make bench`: a reproducible load test (10,000 users, 50 nodes); results in `docs/perf/`.
 
-[Unreleased]: https://github.com/linusxiong/ggboard/compare/v1.2.3...HEAD
+[Unreleased]: https://github.com/linusxiong/ggboard/compare/v1.2.4...HEAD
+[1.2.4]: https://github.com/linusxiong/ggboard/releases/tag/v1.2.4
 [1.2.3]: https://github.com/linusxiong/ggboard/releases/tag/v1.2.3
 [1.2.2]: https://github.com/linusxiong/ggboard/releases/tag/v1.2.2
 [1.2.1]: https://github.com/linusxiong/ggboard/releases/tag/v1.2.1
