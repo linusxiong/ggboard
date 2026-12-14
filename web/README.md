@@ -21,7 +21,8 @@ BASE=http://127.0.0.1:18090 pnpm ui:smoke --axe          # crawl every page: con
                                                          # (--quick, --only=guest|user|admin, --shots=<dir>)
 BASE=http://127.0.0.1:18090 pnpm ui:diff snapshot a.json # box + computed style of every element, and of the overlays it
 pnpm ui:diff diff a.json b.json                          # can open; then compare two builds served from one panel
-BASE=http://127.0.0.1:18090 node scripts/screenshots.mjs # README screenshots → ../docs/screenshots (no pnpm script)
+BASE=http://127.0.0.1:18090 node scripts/screenshots.mjs # README screenshots → ../docs/screenshots (no pnpm script;
+                                                         # ONLY=<scene,…>; adds demo data: throwaway panel only)
 pnpm format              # oxfmt (format:check = check only; CI runs it)
 ```
 
