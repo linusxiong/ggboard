@@ -311,6 +311,8 @@
       "shortId": "Short ID",
       "shortIdHint": "0–16 位十六进制且长度为偶数，可留空",
       "generateShortId": "随机生成 Short ID",
+      "realityPQ": "抗量子密钥交换（X25519MLKEM768）",
+      "realityPQHint": "节点内核为 Xray-core 25.5.16 或更新时再开启（V2bX 新版内置的 Xray 满足；XrayR 25.3.6 不满足；soga 请先确认）。开启后，订阅会让 mihomo（1.19.9 及以上）在 REALITY 握手里使用 X25519MLKEM768，内核太旧时客户端会连不上。其他客户端不受影响。",
       "encryption": "encryption",
       "encryptionHint": "下发给客户端，通常为 none",
       "decryption": "decryption",

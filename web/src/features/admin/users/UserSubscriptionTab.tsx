@@ -10,7 +10,7 @@ import { KeyRound, RotateCw } from 'lucide-react'
 import { confirm } from '@/components/feedback/confirm'
 import { TitleWithHelp } from '@/components/HelpTip'
 import { AccessLogList } from '@/components/AccessLogList'
-import { recentIpCount, sortAccess } from '@/lib/accessLog'
+import { recentIpCount, shortAgeKey, sortAccess } from '@/lib/accessLog'
 import { isMissing } from '@/lib/errors'
 import { useT } from '@/i18n'
 import * as adminApi from '@/lib/api/admin'
@@ -133,7 +133,9 @@ export function UserSubscriptionTab({ user }: { user: AdminUser }) {
           {hasAgeKey ? (
             <dl className="rounded-xl bg-fill-quaternary px-4 py-3">
               <dt className="text-footnote text-label-secondary">{t('subscription.publicKey')}</dt>
-              <dd className="break-all font-mono text-footnote text-label">{age.data.public_key}</dd>
+              <dd className="break-all font-mono text-footnote text-label">
+                {shortAgeKey(age.data.public_key ?? '')}
+              </dd>
             </dl>
           ) : (
             <p className="text-subhead text-label-secondary">{t('subscription.ageNone')}</p>

@@ -124,13 +124,14 @@ func lockUser(tx *gorm.DB, u *model.User) error {
 	return nil
 }
 
-// PrivateKey decrypts the stored identity (AGE-SECRET-KEY-1…). It fails after jwt.secret was rotated; the
+// PrivateKey decrypts the stored identity (AGE-SECRET-KEY-PQ-1…, or AGE-SECRET-KEY-1… for a legacy X25519 key).
+// It fails after jwt.secret was rotated; the
 // public key keeps working, the user just has to regenerate to see a private key again.
 func PrivateKey(a *app.App, k *model.SubscriptionKey) (string, error) {
 	return mfasvc.OpenString(a.Cfg.JWT.Secret, sealInfo, sealAAD(k.UserID), k.PrivateKeyEnc)
 }
 
-// GenerateKey creates the user's key pair (X25519). An existing key is replaced only with regenerate
+// GenerateKey creates the user's key pair (the post-quantum ML-KEM-768 + X25519 hybrid). An existing key is replaced only with regenerate
 // (ErrKeyExists otherwise); enabled nil keeps the current switch (false for a new key). It returns the row
 // and the plaintext identity.
 func GenerateKey(ctx context.Context, a *app.App, userID uint64, regenerate bool, enabled *bool) (*model.SubscriptionKey, string, error) {
@@ -151,7 +152,7 @@ func GenerateKeyForUser(ctx context.Context, a *app.App, u *model.User, regenera
 }
 
 func generateKey(ctx context.Context, a *app.App, userID uint64, u *model.User, regenerate bool, enabled *bool, authorize func(*gorm.DB) error) (*model.SubscriptionKey, string, error) {
-	id, err := age.GenerateX25519Identity()
+	id, err := age.GenerateHybridIdentity()
 	if err != nil {
 		return nil, "", fmt.Errorf("guard: generate age key: %w", err)
 	}
@@ -277,14 +278,14 @@ func deleteKey(ctx context.Context, a *app.App, userID uint64, u *model.User) er
 // Encrypt returns body encrypted to the age recipient publicKey in the armored age-encryption.org/v1 format
 // ("-----BEGIN AGE ENCRYPTED FILE-----" first, as mihomo's age.DecryptBytes requires).
 func Encrypt(body []byte, publicKey string) ([]byte, error) {
-	rs, err := age.ParseRecipients(strings.NewReader(publicKey))
-	if err != nil || len(rs) == 0 {
+	r, err := parseRecipient(publicKey)
+	if err != nil {
 		return nil, fmt.Errorf("guard: invalid age recipient: %w", err)
 	}
 	var buf bytes.Buffer
 	buf.Grow(len(body)*4/3 + 512)
 	aw := armor.NewWriter(&buf)
-	w, err := age.Encrypt(aw, rs...)
+	w, err := age.Encrypt(aw, r)
 	if err != nil {
 		return nil, fmt.Errorf("guard: age encrypt: %w", err)
 	}
@@ -298,6 +299,17 @@ func Encrypt(body []byte, publicKey string) ([]byte, error) {
 		return nil, fmt.Errorf("guard: age armor: %w", err)
 	}
 	return buf.Bytes(), nil
+}
+
+// parseRecipient parses a stored public key: the post-quantum hybrid "age1pq1…" that GenerateKey makes, or the
+// X25519 "age1…" of a key generated before keys became post-quantum. The owner of a legacy key has its
+// AGE-SECRET-KEY-1… in their client, so it keeps encrypting until they regenerate; age 1.4 deprecates X25519
+// only because it is not post-quantum (https://age-encryption.org/pq-warning).
+func parseRecipient(publicKey string) (age.Recipient, error) {
+	if strings.HasPrefix(publicKey, "age1pq1") {
+		return age.ParseHybridRecipient(publicKey)
+	}
+	return age.ParseX25519Recipient(publicKey) //nolint:staticcheck // SA1019: legacy keys, see above.
 }
 
 // KeyTag is a short fingerprint of the public key, appended to ETags of encrypted bodies so a new key never

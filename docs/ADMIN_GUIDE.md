@@ -338,6 +338,16 @@ traffic and online reports only count for users of the node's own groups.
 | anytls | — | `anytls` | `anytls` |
 | mieru | — | — | `mieru` |
 
+**Post-quantum options for vless.** Two settings keep recorded proxy traffic out of reach of a future quantum computer;
+both depend on the node's core, so check its version first.
+
+- **REALITY: Post-quantum key exchange (X25519MLKEM768)**: turn it on when the node runs Xray-core 25.5.16 or later
+  (recent V2bX bundles it; XrayR 25.3.6 does not; check soga first). mihomo clients then use X25519MLKEM768 in the
+  REALITY handshake; with an older core they cannot connect. The REALITY key pair itself stays X25519: the protocol
+  defines it.
+- **VLESS encryption** (`decryption`, `mlkem768x25519plus.…`): Xray's own ML-KEM-768 + X25519 layer inside the
+  connection, generated with `xray vlessenc` on the node.
+
 ### 3.2 XrayR (`PanelType: NewV2board`)
 
 ```yaml
@@ -623,6 +633,10 @@ The full mappings and the meaning of each warning are in [IMPORT_XBOARD.md](IMPO
   frontend signs it out and asks for a sign-in with the 2FA code or the passkey. After turning on 2FA, sign in again.
   Passkey sign-ins of admins and staff must include user verification (PIN, fingerprint or face).
   Regular users are not affected by this switch and can turn it on if they want.
+- **Post-quantum passkeys**: registration asks for an ML-DSA credential (FIPS 204) first and falls back to ES256 / EdDSA /
+  RS256, so a passkey becomes post-quantum as soon as the user's authenticator supports ML-DSA. Chrome 156's built-in
+  authenticator already makes ML-DSA-44 passkeys; an authenticator without ML-DSA makes a classical one as before.
+  Existing passkeys keep working.
 - **Passkey prerequisites**: `app_url` (or `passkey_rp_id`) must be set; otherwise `passkey_enabled` is `false` in the
   public config and the frontend hides passkeys. Users must visit the site through its official domain (HTTPS).
 - **Several domains**: set `passkey_rp_id` to the common parent domain (such as `example.com`) and add the other origins

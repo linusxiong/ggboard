@@ -5,6 +5,7 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { shortAgeKey } from '@/lib/accessLog'
 import type { AgeKey, SubscriptionAccess } from '@/lib/api/types'
 import { queryClient } from '@/lib/queryClient'
 import {
@@ -33,8 +34,9 @@ const LOG: SubscriptionAccess[] = [
   { ip: '192.0.2.*', client: '', format: 'v2ray', at: hoursAgo(5) },
 ]
 
-const PUB = (n: number) => `age1publickey${n}xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx`
-const PRIV = (n: number) => `AGE-SECRET-KEY-1PRIVATE${n}QQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQ`
+/** Post-quantum key shapes: a 1,959-character `age1pq1…` recipient and a 77-character identity. */
+const PUB = (n: number) => `age1pq1publickey${n}`.padEnd(1951, 'q') + `tail${n}xyz`
+const PRIV = (n: number) => `AGE-SECRET-KEY-PQ-1PRIVATE${n}`.padEnd(77, 'Q')
 /** Backend age view: null key fields without a key. */
 const view = (key: { n: number; enabled: boolean } | null, extra: Partial<AgeKey> = {}): AgeKey => ({
   enabled: key?.enabled ?? false,
@@ -172,13 +174,19 @@ describe('subscription security', () => {
     await user.keyboard('{Escape}')
 
     await user.click(await within(card).findByRole('button', { name: '生成密钥' }, T))
-    expect(await within(card).findByText(PUB(1))).toBeInTheDocument()
+    // The 1,959-character public key shows shortened; its copy button copies all of it.
+    expect(await within(card).findByText(shortAgeKey(PUB(1)))).toBeInTheDocument()
+    expect(shortAgeKey(PUB(1))).toBe('age1pq1publickey…tail1xyz')
+    expect(within(card).queryByText(PUB(1))).toBeNull()
+    expect(within(card).queryByText('旧格式')).toBeNull()
+    await user.click(within(card).getByRole('button', { name: '复制公钥' }))
+    await waitFor(async () => expect(await navigator.clipboard.readText()).toBe(PUB(1)))
     expect(bodiesOf(fetchMock, 'POST /user/subscription/age')).toEqual([{}])
 
     // Hidden by default; reveal shows the full identity.
     const secret = within(card).getByTestId('age-private-key')
     expect(secret).not.toHaveTextContent(PRIV(1))
-    expect(secret).toHaveTextContent(/^AGE-SECRET-KEY-1•+$/)
+    expect(secret).toHaveTextContent(/^AGE-SECRET-KEY-PQ-1•+$/)
     await user.click(within(card).getByRole('button', { name: '显示私钥' }))
     expect(secret).toHaveTextContent(PRIV(1))
     await user.click(within(card).getByRole('button', { name: '隐藏私钥' }))
@@ -196,7 +204,7 @@ describe('subscription security', () => {
     await user.click(within(card).getByRole('button', { name: '重新生成' }))
     const confirm = await screen.findByRole('alertdialog', { name: '重新生成 age 密钥？' })
     await user.click(within(confirm).getByRole('button', { name: '重新生成' }))
-    expect(await within(card).findByText(PUB(2))).toBeInTheDocument()
+    expect(await within(card).findByText(shortAgeKey(PUB(2)))).toBeInTheDocument()
     expect(bodiesOf(fetchMock, 'POST /user/subscription/age')).toEqual([{}, { regenerate: true }])
     expect(within(card).getByRole('switch', { name: '加密订阅内容' })).toBeChecked()
   })
@@ -218,5 +226,27 @@ describe('subscription security', () => {
     expect(about).not.toHaveTextContent(/&age=0/)
     await userEvent.keyboard('{Escape}')
     expect(within(card).getByLabelText('proxy-providers 示例')).toHaveTextContent(`url: "${BASE_URL}"`)
+    expect(within(card).getByLabelText('proxy-providers 示例')).toHaveTextContent(
+      'age-secret-key: AGE-SECRET-KEY-PQ-1…',
+    )
+  })
+
+  it('a legacy X25519 key still shows whole, masked and marked legacy with its ⓘ', async () => {
+    const legacyPub = 'age1' + 'x'.repeat(58)
+    const legacyPriv = 'AGE-SECRET-KEY-1' + 'Q'.repeat(58)
+    api({
+      'GET /user/subscription/age': view(
+        { n: 4, enabled: true },
+        { public_key: legacyPub, private_key: legacyPriv },
+      ),
+    })
+    renderAt('/subscription')
+    const user = userEvent.setup()
+    const card = (await screen.findByRole('heading', { name: /订阅加密/ }, T)).closest('section')!
+    expect(await within(card).findByText(legacyPub, undefined, T)).toBeInTheDocument()
+    expect(within(card).getByText('旧格式')).toBeInTheDocument()
+    expect(within(card).getByTestId('age-private-key')).toHaveTextContent(/^AGE-SECRET-KEY-1•+$/)
+    await user.click(within(card).getByRole('button', { name: '关于「旧格式」的说明' }))
+    expect(await screen.findByRole('dialog')).toHaveTextContent(/X25519.*重新生成会换成抗量子密钥/)
   })
 })

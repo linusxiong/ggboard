@@ -17,13 +17,16 @@ import type { AgeKey, SubscriptionFormatInfo } from '@/lib/api/types'
 import { createAgeKey, deleteAgeKey, setAgeEnabled } from '@/lib/api/user'
 import { errorMessage } from '@/lib/errors'
 import { toast } from '@/lib/toast'
-import { ageClients, ageSnippet } from '@/lib/accessLog'
+import { ageClients, ageSnippet, isLegacyAgeKey, shortAgeKey } from '@/lib/accessLog'
 import { Toggle } from '@/components/form/controls'
 import { isMissing } from '@/lib/errors'
 import { ageKeyKey, ageKeyQuery } from './queries'
 
-/** `AGE-SECRET-KEY-1QQQ…` → `AGE-SECRET-KEY-1` + dots (nothing secret is rendered). */
-const maskSecret = (key: string) => `${key.slice(0, 'AGE-SECRET-KEY-1'.length)}${'•'.repeat(24)}`
+/**
+ * `AGE-SECRET-KEY-PQ-1QQQ…` → `AGE-SECRET-KEY-PQ-1` + dots: the prefix up to bech32's `1` separator, which the
+ * key data never contains (nothing secret is rendered). Legacy `AGE-SECRET-KEY-1…` keys mask the same way.
+ */
+const maskSecret = (key: string) => `${key.slice(0, key.indexOf('1') + 1)}${'•'.repeat(24)}`
 
 const NO_KEY = { public_key: null, private_key: null, created_at: null, enabled: false } as const
 
@@ -122,6 +125,7 @@ export function AgeCard({
   const clients = ageClients(key?.formats, formats)
   const enabled = hasKey && Boolean(key?.enabled)
   const privateKey = key?.private_key ?? null
+  const legacy = isLegacyAgeKey(key?.public_key)
   // What it does, then which formats get encrypted and what the others receive (second level, ⓘ).
   const about = unsupported
     ? t('age.intro')
@@ -183,10 +187,22 @@ export function AgeCard({
 
           <dl className="flex flex-col gap-3">
             <div className="flex flex-col gap-1.5">
-              <dt className="text-subhead font-medium text-label">{t('age.publicKey')}</dt>
+              <dt className="flex items-center gap-1.5 text-subhead font-medium text-label">
+                {t('age.publicKey')}
+                {legacy ? (
+                  <>
+                    <Chip size="sm" variant="soft" color="warning">
+                      {t('age.legacy')}
+                    </Chip>
+                    <HelpTip subject={t('age.legacy')} className="-ms-1">
+                      {t('age.legacyHint')}
+                    </HelpTip>
+                  </>
+                ) : null}
+              </dt>
               <dd className="flex items-center gap-2">
                 <code className="min-w-0 flex-1 break-all rounded-input bg-fill-tertiary px-3 py-2 font-mono text-footnote text-label">
-                  {key.public_key}
+                  {shortAgeKey(key.public_key ?? '')}
                 </code>
                 <CopyButton value={key.public_key ?? ''} subject={t('age.publicKey')} />
               </dd>

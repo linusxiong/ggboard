@@ -6,17 +6,25 @@ Notable changes to GG Bond (ggboard), per version. The format follows [Keep a Ch
 
 ## [Unreleased]
 
+### Added
+
+- Passkeys ask for a post-quantum ML-DSA credential first and fall back to the usual algorithms, so a passkey made on an authenticator that supports ML-DSA is post-quantum. Chrome 156's built-in authenticator makes ML-DSA-44 passkeys, which register and sign in; authenticators without ML-DSA make the same passkeys as before, and existing passkeys keep working.
+- REALITY nodes have a **Post-quantum key exchange (X25519MLKEM768)** switch, for nodes whose Xray-core is 25.5.16 or later. mihomo subscriptions (1.19.9 or later) and vless and anytls links then use X25519MLKEM768 in the REALITY handshake. It is off by default: an older core refuses those connections.
+- The deployment guide says how to get post-quantum TLS (X25519MLKEM768) from the reverse proxy: nginx linked against OpenSSL 3.5 or later, or Caddy 2.10 or later, and how to check it.
+
 ### Changed
 
-- TanStack Query, Router and Virtual are updated to 5.108.5, 1.171.0 and 3.14.32, React Aria to 3.54.0 (React Aria Components 1.23.0, under HeroUI), lucide-react to 1.88.0 and Vite to 8.4.1. Pages look and behave the same. On the server, age is updated to 1.4.0 and golang-jwt to 5.4.0; subscriptions are still encrypted to the same X25519 keys, and existing sign-ins stay valid.
+- New age keys for encrypted subscriptions are post-quantum: the ML-KEM-768 + X25519 hybrid (`AGE-SECRET-KEY-PQ-1…`), so a subscription recorded today cannot be decrypted later with a quantum computer. The clients that decrypt age read them from their first version with age: mihomo 1.19.27, Clash Party 1.9.6 and FlClash. Existing X25519 keys keep working and are marked **Legacy** next to the public key; **Regenerate** replaces one, then the new private key goes into every client. The long public key is shown shortened (its copy button copies all of it). On start, the upgrade widens `subscription_keys.public_key` from 128 characters to text: PostgreSQL and MySQL would reject a 1,959-character key.
+- TanStack Query, Router and Virtual are updated to 5.108.5, 1.171.0 and 3.14.32, React Aria to 3.54.0 (React Aria Components 1.23.0, under HeroUI), lucide-react to 1.88.0 and Vite to 8.4.1. Pages look and behave the same. On the server, age is updated to 1.4.0, golang-jwt to 5.4.0 and golang.org/x/crypto, term and text to 0.61.0, 0.49.0 and 0.45.0; existing sign-ins stay valid.
 
 ### Fixed
 
+- In an admin edit sheet on a desktop screen, a list opened in the sheet's first moment closed again when the sheet put the caret in its first field. The caret now goes there only if nothing else has the focus yet.
 - A long notice's preview drew the top few pixels of the line it cut through, sharp and unfaded, below the fade (Chrome and Edge since 1.2.2). The preview now ends after the last whole line of text and fades through a mask. A notice that fits in the preview, such as a few hundred Chinese characters on a wide screen, is shown in full: it used to have its last lines faded and a **Read more** button that only removed the fade. Tabbing to a link the preview hides opens the notice, and the button's label lines up with the text.
 
 ### Security
 
-- Built with Go 1.27.5 and golang.org/x/net 0.64.0. They fix excessive CPU or memory use in the HTTP server and client (international host names, media types, many HTTP/2 trailers) and in JSON decoding, and an HTTP/2 connection through an HTTPS proxy that was pooled under the target's host name ([GO-2026-7037](https://pkg.go.dev/vuln/GO-2026-7037), [GO-2026-7038](https://pkg.go.dev/vuln/GO-2026-7038), [GO-2026-7049](https://pkg.go.dev/vuln/GO-2026-7049), [GO-2026-7051](https://pkg.go.dev/vuln/GO-2026-7051), [GO-2026-7052](https://pkg.go.dev/vuln/GO-2026-7052)). The payment gateways and the GeoIP download use `HTTPS_PROXY` when it is set. `go.mod` now requires Go 1.27.5, so a build from source uses it too.
+- Built with Go 1.27.5 and golang.org/x/net 0.65.0. They fix excessive CPU or memory use in the HTTP server and client (international host names, media types, many HTTP/2 trailers) and in JSON decoding, and an HTTP/2 connection through an HTTPS proxy that was pooled under the target's host name ([GO-2026-7037](https://pkg.go.dev/vuln/GO-2026-7037), [GO-2026-7038](https://pkg.go.dev/vuln/GO-2026-7038), [GO-2026-7049](https://pkg.go.dev/vuln/GO-2026-7049), [GO-2026-7051](https://pkg.go.dev/vuln/GO-2026-7051), [GO-2026-7052](https://pkg.go.dev/vuln/GO-2026-7052)). The payment gateways and the GeoIP download use `HTTPS_PROXY` when it is set. `go.mod` now requires Go 1.27.5, so a build from source uses it too.
 
 ## [1.2.2] - 2026-12-09
 

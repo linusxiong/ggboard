@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import type { RuleProfileSummary, UserSubscription } from '@/lib/api/types'
-import { ageClients, ageSnippet, clientLabel, recentIpCount, sortAccess } from '@/lib/accessLog'
+import {
+  ageClients,
+  ageSnippet,
+  clientLabel,
+  isLegacyAgeKey,
+  recentIpCount,
+  shortAgeKey,
+  sortAccess,
+} from '@/lib/accessLog'
 import {
   orderProfiles,
   pickActive,
@@ -91,6 +99,17 @@ describe('access log helpers', () => {
       ]),
     ).toEqual(['Clash Meta'])
     expect(ageSnippet('https://panel.example.com/s/tok')).toContain('url: "https://panel.example.com/s/tok"')
-    expect(ageSnippet(undefined)).toContain('age-secret-key: AGE-SECRET-KEY-1…')
+    expect(ageSnippet(undefined)).toContain('age-secret-key: AGE-SECRET-KEY-PQ-1…')
+  })
+
+  it('shortens post-quantum public keys and tells legacy X25519 keys apart', () => {
+    const pq = 'age1pq1' + 'q'.repeat(1944) + 'lastpart'
+    const x25519 = 'age1' + 'x'.repeat(58)
+    expect(shortAgeKey(pq)).toBe('age1pq1qqqqqqqqq…lastpart')
+    expect(shortAgeKey(x25519)).toBe(x25519)
+    expect(isLegacyAgeKey(pq)).toBe(false)
+    expect(isLegacyAgeKey(x25519)).toBe(true)
+    expect(isLegacyAgeKey(null)).toBe(false)
+    expect(isLegacyAgeKey('')).toBe(false)
   })
 })

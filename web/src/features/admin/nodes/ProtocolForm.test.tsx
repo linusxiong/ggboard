@@ -100,6 +100,20 @@ describe('<ProtocolForm> per node type', () => {
     },
   )
 
+  it('REALITY: the post-quantum key exchange switch writes support_x25519mlkem768', async () => {
+    const onChange = vi.fn<(s: Settings) => void>()
+    render(
+      <Suspense fallback={null}>
+        <Harness type="vless" initial={start('vless', [['tls', 2]])} onChange={onChange} />
+      </Suspense>,
+    )
+    const toggle = await screen.findByRole('switch', { name: /抗量子密钥交换/ })
+    expect(toggle).not.toBeChecked()
+    await userEvent.setup().click(toggle)
+    const final = finalizeSettings('vless', onChange.mock.lastCall![0])
+    expect((final.tls_settings as Settings).support_x25519mlkem768).toBe(true)
+  })
+
   it('mieru renders its selects with the current values', async () => {
     render(
       <Suspense fallback={null}>

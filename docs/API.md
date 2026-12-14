@@ -270,12 +270,12 @@ the region keyword table and limits in `docs/SUBSCRIPTION.md` "Node operations".
 | method | path | req | res |
 | --- | --- | --- | --- |
 | GET | `/user/subscription/age` | — | `AgeKey` (`public_key`, `private_key`, `created_at` null when the user has no key) |
-| POST | `/user/subscription/age` | `{regenerate?, enabled?}` | `AgeKey` with the new key pair (X25519); a new key is disabled unless `enabled: true`; `regenerate` keeps the current switch unless `enabled` is given; 409 when a key exists and `regenerate` is not true |
+| POST | `/user/subscription/age` | `{regenerate?, enabled?}` | `AgeKey` with the new key pair (post-quantum: ML-KEM-768 + X25519 hybrid); a new key is disabled unless `enabled: true`; `regenerate` keeps the current switch unless `enabled` is given; 409 when a key exists and `regenerate` is not true |
 | PATCH | `/user/subscription/age` | `{enabled*}` | `AgeKey`; 404 without a key |
 | DELETE | `/user/subscription/age` | — | `true` (encryption off; no error without a key) |
 | GET | `/user/subscription/access-log` | — | array `[{ip, client, format, at, location}]`, newest 50 first; `ip` masked (`203.0.113.*`, `2001:db8:1:2:*`); `location` is resolved from the full address before masking ([GeoIP](#geoip)); read against the authenticated account snapshot, 401 if it changed during the request |
 
-`AgeKey` = `{enabled, public_key ("age1…"), private_key ("AGE-SECRET-KEY-1…"; owner only, null when it cannot be decrypted after a jwt.secret rotation), created_at, formats (["clash-meta"]: formats served encrypted), optional (subscribe_age_optional), strict (subscribe_age_strict)}`.
+`AgeKey` = `{enabled, public_key ("age1pq1…", 1,959 characters; a key generated before keys became post-quantum is X25519 "age1…" and keeps working), private_key ("AGE-SECRET-KEY-PQ-1…", legacy "AGE-SECRET-KEY-1…"; owner only, null when it cannot be decrypted after a jwt.secret rotation), created_at, formats (["clash-meta"]: formats served encrypted), optional (subscribe_age_optional), strict (subscribe_age_strict)}`.
 Owner reads and updates return the key belonging to the authenticated account snapshot. If the account's UUID, email or `password_version` changes while a request is running, the request cannot read a replacement account's identity; a completed update returns only the key it updated, never a later key loaded by user id.
 `POST`/`PATCH`/`DELETE` here and `rotate-token` share 30 requests/min per user. See `docs/SUBSCRIPTION.md`
 "Encrypted subscriptions (age)" and "Access log and leak detection".

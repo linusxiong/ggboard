@@ -156,6 +156,15 @@ func TestSecurityPasskeyEndpoints(t *testing.T) {
 		len(opts.Exclude) != 0 {
 		t.Fatalf("creation options = %s", cer.Options)
 	}
+	// Post-quantum ML-DSA-44/65/87 first, then the classical algorithms (ES256 first) for today's authenticators.
+	if algs := func() (out []int) {
+		for _, p := range opts.Params {
+			out = append(out, p.Alg)
+		}
+		return out
+	}(); len(algs) < 4 || !slices.Equal(algs[:4], []int{-48, -49, -50, -7}) || !slices.Contains(algs, -257) || !slices.Contains(algs, -8) {
+		t.Fatalf("pubKeyCredParams = %v", algs)
+	}
 
 	key := mfatest.New(t, "panel.example.com", "https://panel.example.com")
 	credential := key.Register(t, cer.Options)

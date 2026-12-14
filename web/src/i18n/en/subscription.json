@@ -310,6 +310,8 @@
     "enabled": "Subscription encryption is on",
     "disabled": "Subscription encryption is off",
     "publicKey": "Public key",
+    "legacy": "Legacy",
+    "legacyHint": "This X25519 key was generated before keys became post-quantum. It still works, but it is not safe against quantum computers. Regenerate to get a post-quantum key (AGE-SECRET-KEY-PQ-1…), then put the new private key into every client.",
     "privateKey": "Private key",
     "privateHidden": "Private key hidden",
     "privateHint": "The private key is as sensitive as the subscription itself: paste it into your own clients only and never share it.",
@@ -342,7 +344,7 @@
     "privateUnavailable": "The private key can no longer be shown (the site changed its encryption secret). The public key still works; regenerate to get a new private key.",
     "optional": "Append &age=0 to a Clash Meta link when you need plaintext.",
     "snippet": "proxy-providers example",
-    "snippetKey": "Replace AGE-SECRET-KEY-1… with your private key. Providers import the nodes only, so routing rules belong in this local profile."
+    "snippetKey": "Replace AGE-SECRET-KEY-PQ-1… with your private key. Providers import the nodes only, so routing rules belong in this local profile."
   },
   "access": {
     "title": "Subscription security",

@@ -569,3 +569,54 @@ func BenchmarkRender(b *testing.B) {
 		})
 	}
 }
+
+// A REALITY node marked support_x25519mlkem768 tells mihomo to offer the post-quantum key share (reality-opts and
+// the share link); Stash has no such option, and nodes without the mark are unchanged.
+func TestRealityX25519MLKEM768(t *testing.T) {
+	c := rulesets.Builtin()
+	render := func(format string, pq bool) string {
+		t.Helper()
+		in := input(t, standard(c), c)
+		for i := range in.Proxies {
+			if p := &in.Proxies[i]; p.NodeID == 3 {
+				p.Vless.TLSSettings.SupportX25519MLKEM768 = pq
+			}
+		}
+		f, _ := subscription.GetFormat(format)
+		res, err := engine.Render(f, in)
+		if err != nil {
+			t.Fatal(err)
+		}
+		validate(t, format, res.Body)
+		if isBase64Format(format) {
+			return string(decodeB64(t, res.Body))
+		}
+		return string(res.Body)
+	}
+	const key = "support-x25519mlkem768"
+	for _, format := range []string{subscription.FormatClashMeta, subscription.FormatV2ray} {
+		if strings.Contains(render(format, false), key) {
+			t.Errorf("%s: %s without the node option", format, key)
+		}
+	}
+	meta := render(subscription.FormatClashMeta, true)
+	if !strings.Contains(meta, "reality-opts: {public-key: PUBLIC_KEY_BASE64URL, short-id: 0123abcd, "+key+": true}") &&
+		!strings.Contains(meta, key+": true") {
+		t.Errorf("clash-meta lacks %s:\n%s", key, meta)
+	}
+	if strings.Count(meta, key) != 1 {
+		t.Errorf("clash-meta: %s on %d proxies, want only node 3", key, strings.Count(meta, key))
+	}
+	if strings.Contains(render(subscription.FormatStash, true), key) {
+		t.Error("stash got " + key)
+	}
+	var link string
+	for line := range strings.SplitSeq(render(subscription.FormatV2ray, true), "\n") {
+		if strings.HasPrefix(line, "vless://") && strings.HasSuffix(line, "US%20VLESS%20Reality") { // node 3, not its relay
+			link = line
+		}
+	}
+	if !strings.Contains(link, key+"=true") {
+		t.Errorf("vless link = %q", link)
+	}
+}

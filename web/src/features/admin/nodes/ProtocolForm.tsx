@@ -206,6 +206,11 @@ function RealityKeys() {
           </Button>
         }
       />
+      <PSwitch
+        path="tls_settings.support_x25519mlkem768"
+        label={tp('realityPQ')}
+        description={tp('realityPQHint')}
+      />
     </>
   )
 }

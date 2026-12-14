@@ -32,7 +32,7 @@ func TestSubguardAgeKeyEndpoints(t *testing.T) {
 	if v.PublicKey == nil || v.PrivateKey == nil || v.CreatedAt == nil || v.Enabled {
 		t.Fatalf("created = %+v", v)
 	}
-	id, err := age.ParseX25519Identity(*v.PrivateKey)
+	id, err := age.ParseHybridIdentity(*v.PrivateKey)
 	if err != nil || id.Recipient().String() != *v.PublicKey {
 		t.Fatalf("key pair mismatch: %v", err)
 	}

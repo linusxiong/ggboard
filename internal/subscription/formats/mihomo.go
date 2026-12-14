@@ -281,7 +281,11 @@ func (f clashFormat) proxy(p *subscription.Proxy) ymap {
 			m.setTrue("skip-cert-verify", p.Insecure())
 			m.setStr("client-fingerprint", p.Fingerprint())
 			if pk, sid, ok := p.Reality(); ok {
-				m.set("reality-opts", ymap{{"public-key", pk}, {"short-id", sid}})
+				opts := ymap{{"public-key", pk}, {"short-id", sid}}
+				if p.RealityPQ() && f.flavor != flavorStash { // mihomo 1.19.9+; Stash has no such key
+					opts.set("support-x25519mlkem768", true)
+				}
+				m.set("reality-opts", opts)
 			}
 		}
 		f.transport(&m, p)

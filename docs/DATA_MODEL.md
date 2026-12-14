@@ -134,6 +134,7 @@ comments. A child node's `protocol_settings` are not validated or used (the pare
  "tls_settings":{"server_name":"","allow_insecure":false,
    "public_key":"","private_key":"","short_id":"",   // reality: X25519 keys (base64url), short_id = even-length hex ≤ 16
    "dest":"example.com:443","server_port":"443",     // reality handshake target ("host" or "host:port")
+   "support_x25519mlkem768":false,                   // reality: the server (Xray-core 25.5.16+) takes the post-quantum key share; subscriptions only
    "fingerprint":"chrome"}}
 // shadowsocks
 {"cipher":"aes-128-gcm",      // aes-128-gcm | aes-256-gcm | chacha20-ietf-poly1305 | 2022-blake3-aes-128-gcm | 2022-blake3-aes-256-gcm | 2022-blake3-chacha20-poly1305
@@ -156,7 +157,7 @@ comments. A child node's `protocol_settings` are not validated or used (the pare
 // anytls
 {"tls":1,                    // 1 tls | 2 reality
  "server_name":"", "allow_insecure":false, "padding_scheme":[],
- "tls_settings":{"public_key":"","private_key":"","short_id":"","dest":"","server_names":[]}}
+ "tls_settings":{"public_key":"","private_key":"","short_id":"","dest":"","server_names":[],"support_x25519mlkem768":false}}
 // mieru
 {"transport":"TCP",          // TCP | UDP
  "multiplexing":"MULTIPLEXING_LOW"}  // MULTIPLEXING_OFF | _LOW | _MIDDLE | _HIGH
@@ -362,8 +363,8 @@ One row per user who created an age key (docs/SUBSCRIPTION.md "Encrypted subscri
 | column | type | notes |
 | --- | --- | --- |
 | user_id | uint64 PK (no auto-increment) | |
-| public_key | varchar(128) not null | age X25519 recipient `age1…` |
-| private_key_enc | text not null | `v1.` + base64url(nonce ‖ AES-256-GCM ciphertext) of the `AGE-SECRET-KEY-1…` identity. Key = HKDF-SHA256(`jwt.secret`, info `ggboard/subscription/age-identity/v1`), AAD = `ggboard:age:<user id>` |
+| public_key | text not null | age recipient: the post-quantum hybrid `age1pq1…` (1,959 characters). A key generated before keys became post-quantum is X25519 `age1…` and keeps working; the column was varchar(128) until then and AutoMigrate widens it |
+| private_key_enc | text not null | `v1.` + base64url(nonce ‖ AES-256-GCM ciphertext) of the `AGE-SECRET-KEY-PQ-1…` identity (legacy: `AGE-SECRET-KEY-1…`). Key = HKDF-SHA256(`jwt.secret`, info `ggboard/subscription/age-identity/v1`), AAD = `ggboard:age:<user id>` |
 | enabled | bool | encrypt supported formats |
 | created_at | time | creation of the current key pair (regeneration resets it) |
 

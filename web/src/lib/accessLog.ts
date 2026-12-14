@@ -18,6 +18,15 @@ export function clientLabel(ua: string): string {
   return trimmed.length > 48 ? `${trimmed.slice(0, 47)}…` : trimmed
 }
 
+/**
+ * A public key short enough to read: a post-quantum `age1pq1…` key is about 1,960 characters, so it shows as its
+ * first 16 and last 8 (copy the full key); an X25519 `age1…` key (62) stays whole.
+ */
+export const shortAgeKey = (key: string) => (key.length > 80 ? `${key.slice(0, 16)}…${key.slice(-8)}` : key)
+
+/** An X25519 key from before keys became post-quantum (it still works; regenerating replaces it). */
+export const isLegacyAgeKey = (key: string | null | undefined) => !!key && !key.startsWith('age1pq1')
+
 /** Format id → display name for the formats that can carry age (mihomo YAML). */
 const FORMAT_NAMES: Record<string, string> = { 'clash-meta': 'Clash Meta (mihomo)' }
 const DEFAULT_AGE_FORMATS = ['clash-meta']
@@ -47,7 +56,7 @@ export function ageSnippet(url: string | undefined): string {
     '    type: http',
     `    url: "${url ?? 'https://…'}"`,
     '    interval: 3600',
-    '    age-secret-key: AGE-SECRET-KEY-1…',
+    '    age-secret-key: AGE-SECRET-KEY-PQ-1…',
     'proxy-groups:',
     '  - name: Proxy',
     '    type: select',

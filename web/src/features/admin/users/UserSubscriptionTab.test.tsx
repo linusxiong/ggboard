@@ -62,7 +62,7 @@ describe('admin user drawer → subscription tab', () => {
       ],
       'GET /admin/users/7/subscription/age': {
         enabled: true,
-        public_key: 'age1adminviewxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx',
+        public_key: 'age1pq1adminview'.padEnd(1951, 'q') + 'admintai',
         private_key: null,
         created_at: '2026-10-22T08:00:00Z',
       },
@@ -86,7 +86,8 @@ describe('admin user drawer → subscription tab', () => {
     expect(within(list).getByText('203.0.113.45')).toBeInTheDocument()
     expect(screen.getByText('近 24 小时 1 个不同 IP')).toBeInTheDocument()
     expect(within(list).getByText('#3f9a1c07')).toBeInTheDocument()
-    expect(await screen.findByText(/age1adminview/)).toBeInTheDocument()
+    // A post-quantum key is about 1,960 characters: the admin view shows it shortened.
+    expect(await screen.findByText('age1pq1adminview…admintai')).toBeInTheDocument()
     expect(screen.getByText('已开启')).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: '重置 age 密钥' }))

@@ -292,12 +292,26 @@ maintenance / subscription leak hook ──Emit──▶ 2 lanes (256+1024) ─�
   - An optional captcha (turnstile, recaptcha, hcaptcha).
 - **Subscriptions**: a malformed or unknown token gets 403 without revealing whether it exists. A banned, expired or
   over-quota user gets a valid document with only the info entries and no nodes.
-  - Optional **age encryption** per user (`internal/subscription/guard`): mihomo bodies are encrypted to the user's X25519
-    recipient; the identity is stored AES-256-GCM sealed under a key derived from `jwt.secret`. `subscribe_age_strict`
-    refuses (406) formats that cannot be encrypted instead of serving them in plaintext.
+  - Optional **age encryption** per user (`internal/subscription/guard`): mihomo bodies are encrypted to the user's
+    post-quantum (ML-KEM-768 + X25519) recipient, or to the X25519 one of a key generated before; the identity is stored
+    AES-256-GCM sealed under a key derived from `jwt.secret`. `subscribe_age_strict` refuses (406) formats that cannot be
+    encrypted instead of serving them in plaintext.
   - Every served fetch lands in `subscription_access` (IP, /64 bucket, token tag, client, format). More than
     `subscribe_leak_max_ips` distinct buckets per token within 24 h fires `subscription.LeakHook` (mail to the user,
     Telegram `subscription_leak` to administrators and the bound user) and, with `subscribe_leak_action=rotate`, rotates the token.
+- **Post-quantum status** (checked 2026-12-13). Shor's algorithm breaks RSA, ECDSA, Ed25519 and X25519; Grover only
+  halves symmetric strength, so 256-bit keys and SHA-256 keep 128 bits.
+  - Post-quantum: age subscriptions (ML-KEM-768 + X25519; legacy X25519 keys keep working until regenerated); outbound
+    TLS from the panel (Go's default X25519MLKEM768 wherever the server offers it: Telegram and Cloudflare do, Stripe
+    still answers P-384); VLESS encryption `mlkem768x25519plus` and REALITY `support_x25519mlkem768` per node.
+  - Preferred, with classical fallback: passkeys ask for ML-DSA-44/65/87 before the classical algorithms (Chrome 156's
+    built-in authenticator makes ML-DSA-44); inbound TLS is the reverse proxy's (OpenSSL 3.5+ nginx or Caddy 2.10+,
+    DEPLOY §3).
+  - Symmetric, unaffected: sessions (HS256 JWT), TOTP (HMAC-SHA1), sealed secrets (AES-256-GCM, HKDF-SHA256), password
+    hashes (argon2id, bcrypt), webhook HMACs, token hashes (SHA-256).
+  - Classical by someone else's protocol: Alipay RSA2 and Caihong EPay V2 RSA signatures, Coinbase CDP ES256 JWTs,
+    the REALITY X25519 key pair, WebPKI certificates. They authenticate in real time, so a quantum computer would have to
+    exist at the moment of attack; recorded traffic does not expose them later.
 - **Admin login alerts**: every sign-in of an administrator or staff member (password, password + TOTP or backup code,
   passkey) emits the `admin_login` notification with email, role, method, IP, User-Agent and time (`telegram_events`).
 - **Payment notify**: every gateway verifies its signature; fulfilment is idempotent and compares the amount with the order.

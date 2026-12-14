@@ -97,10 +97,10 @@ https://<订阅域名>/api/v1/client/subscribe?token=<你的 token>
 开启后，订阅内容用你的 [age](https://age-encryption.org/) 公钥加密，只有持有私钥的客户端能解开：即使订阅链接被别人拿到，
 也只能下载到一段密文。目前只有 mihomo（Clash Meta）格式会加密，需要 **mihomo 1.19.27 或更新** 的内核。
 
-1. 订阅页 **订阅加密** 卡片 → **生成密钥**，点 **显示私钥** / **复制私钥** 取得 `AGE-SECRET-KEY-1…`（之后随时可以再次查看）。
+1. 订阅页 **订阅加密** 卡片 → **生成密钥**，点 **显示私钥** / **复制私钥** 取得 `AGE-SECRET-KEY-PQ-1…`（之后随时可以再次查看）。
    新生成的密钥默认不开启加密，先配置客户端。
 2. 在客户端里填写私钥（卡片里的 **客户端设置方法** 有同样的说明）：
-   - **Clash Party（原 Mihomo Party，1.9.4 及以上）**、**FlClash**：编辑这个订阅，在 Age 私钥一栏粘贴私钥，保存后更新订阅。
+   - **Clash Party（原 Mihomo Party，1.9.6 及以上）**、**FlClash**：编辑这个订阅，在 Age 私钥一栏粘贴私钥，保存后更新订阅。
    - **mihomo 内核（1.19.27 及以上）/ 自己写配置**：用 `proxy-providers` 引用订阅地址并加上 `age-secret-key`：
 
      ```yaml
@@ -109,7 +109,7 @@ https://<订阅域名>/api/v1/client/subscribe?token=<你的 token>
          type: http
          url: "https://<订阅域名>/api/v1/client/subscribe?token=<你的 token>&flag=clash-meta"
          interval: 3600
-         age-secret-key: AGE-SECRET-KEY-1...
+         age-secret-key: AGE-SECRET-KEY-PQ-1...
      proxy-groups:
        - {name: Proxy, type: select, use: [ggboard]}
      rules:
@@ -126,6 +126,8 @@ https://<订阅域名>/api/v1/client/subscribe?token=<你的 token>
    站点开启“严格模式”时这些客户端会被拒绝（406），无法更新订阅。需要临时明文时可在 Clash Meta 链接后加 `&age=0`（站点允许时，卡片上会提示）。
 5. **重新生成** 后旧私钥立即失效，需要在所有客户端里换上新私钥（开关状态不变）；**删除密钥** 即恢复明文。
    私钥等同于订阅本身，只粘贴到你自己的客户端里。站点更换了内部加密密钥时私钥会无法再显示，此时公钥仍有效，需要私钥时请重新生成。
+   密钥是抗量子的（ML-KEM-768 + X25519 混合）。在这之前生成的密钥会在公钥旁标着 **旧格式**：仍然可用，**重新生成** 即换成抗量子密钥
+   （之后同样要在所有客户端里换上新私钥）。
 6. 订阅页的 **配置预览** 始终显示明文。
 
 ### 3.5 订阅访问记录

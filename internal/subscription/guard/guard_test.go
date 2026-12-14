@@ -24,14 +24,15 @@ import (
 	_ "github.com/linusxiong/ggboard/internal/subscription/formats"
 )
 
-// decrypt opens an armored age body with an AGE-SECRET-KEY-1… identity using the reference library.
+// decrypt opens an armored age body with an AGE-SECRET-KEY-PQ-1… (or legacy AGE-SECRET-KEY-1…) identity using the
+// reference library, through ParseIdentities as mihomo's component/age does.
 func decrypt(t *testing.T, body []byte, identity string) []byte {
 	t.Helper()
-	id, err := age.ParseX25519Identity(identity)
+	ids, err := age.ParseIdentities(strings.NewReader(identity))
 	if err != nil {
 		t.Fatal(err)
 	}
-	r, err := age.Decrypt(armor.NewReader(bytes.NewReader(body)), id)
+	r, err := age.Decrypt(armor.NewReader(bytes.NewReader(body)), ids...)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -57,7 +58,7 @@ func TestAgeKeyRoundTrip(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if k.Enabled || !strings.HasPrefix(k.PublicKey, "age1") || !strings.HasPrefix(priv, "AGE-SECRET-KEY-1") || strings.Contains(k.PrivateKeyEnc, priv) {
+	if k.Enabled || !strings.HasPrefix(k.PublicKey, "age1pq1") || !strings.HasPrefix(priv, "AGE-SECRET-KEY-PQ-1") || strings.Contains(k.PrivateKeyEnc, priv) {
 		t.Fatalf("key = %+v", k)
 	}
 	if _, _, err := guard.GenerateKey(ctx, a, u.ID, false, nil); err != guard.ErrKeyExists { //nolint:errorlint // sentinel
@@ -75,7 +76,7 @@ func TestAgeKeyRoundTrip(t *testing.T) {
 	if adm := guard.View(a, stored, false); adm.PrivateKey != nil {
 		t.Fatal("admin view must not carry the private key")
 	}
-	id, err := age.ParseX25519Identity(*v.PrivateKey)
+	id, err := age.ParseHybridIdentity(*v.PrivateKey)
 	if err != nil || id.Recipient().String() != k.PublicKey {
 		t.Fatalf("identity/recipient mismatch: %v", err)
 	}
@@ -92,8 +93,10 @@ func TestAgeKeyRoundTrip(t *testing.T) {
 	if got := decrypt(t, enc, priv); !bytes.Equal(got, plain) {
 		t.Fatalf("round trip = %q", got)
 	}
-	if _, err := guard.Encrypt(plain, "age1nope"); err == nil {
-		t.Fatal("invalid recipient accepted")
+	for _, bad := range []string{"age1nope", "age1pq1nope", "", k.PublicKey + "\n" + k.PublicKey} {
+		if _, err := guard.Encrypt(plain, bad); err == nil {
+			t.Fatalf("invalid recipient %.20q accepted", bad)
+		}
 	}
 
 	// Regenerate keeps the switch; enable/disable; delete.
@@ -125,6 +128,45 @@ func TestAgeKeyRoundTrip(t *testing.T) {
 	a.Cfg.JWT.Secret = "another-secret-another-secret-0123456789"
 	if v := guard.View(a, k3, true); v.PrivateKey != nil || v.PublicKey == nil {
 		t.Fatalf("view after rotation = %+v", v)
+	}
+}
+
+// A key generated before keys became post-quantum is X25519: it keeps encrypting for the AGE-SECRET-KEY-1… already in
+// the owner's client, and regenerating replaces it with a hybrid key without touching the switch.
+func TestAgeLegacyX25519Key(t *testing.T) {
+	a := testutil.NewTestApp(t)
+	u := testutil.CreateUser(t, a, "legacy-age@example.com")
+	ctx := t.Context()
+	legacy, err := age.GenerateX25519Identity() //nolint:staticcheck // SA1019: a legacy key on purpose.
+	if err != nil {
+		t.Fatal(err)
+	}
+	row := model.SubscriptionKey{UserID: u.ID, PublicKey: legacy.Recipient().String(), PrivateKeyEnc: "v1.legacy", Enabled: true, CreatedAt: time.Now()}
+	if err := a.DB.Create(&row).Error; err != nil {
+		t.Fatal(err)
+	}
+	plain := []byte("mixed-port: 7890\nproxies: []\n")
+	enc, err := guard.Encrypt(plain, row.PublicKey)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := decrypt(t, enc, legacy.String()); !bytes.Equal(got, plain) {
+		t.Fatalf("legacy round trip = %q", got)
+	}
+
+	k, priv, err := guard.GenerateKey(ctx, a, u.ID, true, nil)
+	if err != nil || !k.Enabled || !strings.HasPrefix(k.PublicKey, "age1pq1") || !strings.HasPrefix(priv, "AGE-SECRET-KEY-PQ-1") {
+		t.Fatalf("regenerated = %+v %v", k, err)
+	}
+	enc, err = guard.Encrypt(plain, k.PublicKey)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := decrypt(t, enc, priv); !bytes.Equal(got, plain) {
+		t.Fatalf("hybrid round trip = %q", got)
+	}
+	if _, err := age.Decrypt(armor.NewReader(bytes.NewReader(enc)), legacy); err == nil {
+		t.Fatal("the replaced X25519 identity still decrypts")
 	}
 }
 

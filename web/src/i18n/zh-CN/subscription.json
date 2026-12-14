@@ -310,6 +310,8 @@
     "enabled": "订阅加密已开启",
     "disabled": "订阅加密已关闭",
     "publicKey": "公钥",
+    "legacy": "旧格式",
+    "legacyHint": "这是旧版生成的 X25519 密钥，仍然可用，但不能抵御量子计算机。重新生成会换成抗量子密钥（AGE-SECRET-KEY-PQ-1…），之后要把新私钥填进所有客户端。",
     "privateKey": "私钥",
     "privateHidden": "私钥已隐藏",
     "privateHint": "私钥等同于订阅本身：只粘贴到你自己的客户端里，不要发给任何人。",
@@ -342,7 +344,7 @@
     "privateUnavailable": "私钥已无法显示（站点更换了加密密钥）。公钥仍然有效；需要私钥时请重新生成。",
     "optional": "需要明文时，可在 Clash Meta 链接后追加 &age=0。",
     "snippet": "proxy-providers 示例",
-    "snippetKey": "把 AGE-SECRET-KEY-1… 换成你的私钥。proxy-providers 只导入节点，分流规则需要写在这份本地配置里。"
+    "snippetKey": "把 AGE-SECRET-KEY-PQ-1… 换成你的私钥。proxy-providers 只导入节点，分流规则需要写在这份本地配置里。"
   },
   "access": {
     "title": "订阅安全",

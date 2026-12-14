@@ -311,6 +311,8 @@
       "shortId": "Short ID",
       "shortIdHint": "0–16 hex characters, even length; may be empty",
       "generateShortId": "Random short ID",
+      "realityPQ": "Post-quantum key exchange (X25519MLKEM768)",
+      "realityPQHint": "Turn on only when the node runs Xray-core 25.5.16 or later (recent V2bX bundles it; XrayR 25.3.6 does not; check soga first). Subscriptions then tell mihomo (1.19.9 or later) to use X25519MLKEM768 in the REALITY handshake, and an older core refuses the connection. Other clients are unaffected.",
       "encryption": "encryption",
       "encryptionHint": "Sent to clients, usually none",
       "decryption": "decryption",

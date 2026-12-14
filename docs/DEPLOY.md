@@ -315,6 +315,13 @@ The panel does not terminate TLS itself and does not send HSTS. The proxy must:
    short link, but a proxy's default access log keeps the full URL. Log the path without its query string and redact
    `/s/`: `deploy/nginx.example.conf` does both. nginx's error log also quotes the full request line when an upstream
    request fails, so keep it readable by root only.
+6. **Offer post-quantum key exchange.** Current browsers and most clients offer the hybrid X25519MLKEM768 in TLS 1.3,
+   which keeps recorded traffic (sign-ins, subscriptions, the node keys in the admin console) out of reach of a future
+   quantum computer. nginx negotiates it when it is linked against OpenSSL 3.5 or later (`nginx -V` names the version)
+   and `ssl_ecdh_curve` is left at its default or lists `X25519MLKEM768`; Caddy 2.10 and later use it by default. From a
+   machine with OpenSSL 3.5, `openssl s_client -connect panel.example.com:443 -groups X25519MLKEM768 </dev/null` should
+   print `Negotiated TLS1.3 group: X25519MLKEM768`. Keep TLS 1.2 on for old clients (such as subscription updaters on
+   Windows 10): hybrid key exchange exists only in TLS 1.3, so they would not get it either way.
 
 The panel does not use WebSocket, so no `Upgrade` header is needed. Responses are already gzip/br-compressed by the
 panel, so the proxy does not need to compress them again.

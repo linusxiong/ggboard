@@ -16,6 +16,7 @@ import (
 	"time"
 
 	"github.com/go-webauthn/webauthn/protocol"
+	"github.com/go-webauthn/webauthn/protocol/webauthncose"
 	"github.com/go-webauthn/webauthn/webauthn"
 	"gorm.io/gorm"
 
@@ -259,6 +260,19 @@ func cleanName(name string) string {
 	return name
 }
 
+// credentialParameters asks for a post-quantum ML-DSA credential first (FIPS 204; go-webauthn verifies it with Go
+// 1.27's crypto/mldsa), then for every classical algorithm the library accepts by default. An authenticator takes
+// the first algorithm it implements (Chrome 156's built-in authenticator makes ML-DSA-44); one without ML-DSA would
+// fail its registration if the classical algorithms were dropped.
+func credentialParameters() []protocol.CredentialParameter {
+	params := []protocol.CredentialParameter{
+		{Type: protocol.PublicKeyCredentialType, Algorithm: webauthncose.AlgMLDSA44},
+		{Type: protocol.PublicKeyCredentialType, Algorithm: webauthncose.AlgMLDSA65},
+		{Type: protocol.PublicKeyCredentialType, Algorithm: webauthncose.AlgMLDSA87},
+	}
+	return append(params, webauthn.CredentialParametersDefault()...)
+}
+
 // BeginRegistration starts adding a passkey for u: a discoverable credential (resident key required, user
 // verification preferred) that excludes the user's existing passkeys. name is the optional label to store.
 // Callers re-authenticate u first (ConfirmPassword).
@@ -287,6 +301,7 @@ func (s *Service) BeginRegistration(ctx context.Context, u *model.User, name str
 	creation, session, err := w.BeginRegistration(&waUser{handle: h, name: u.Email, creds: creds},
 		webauthn.WithExclusions(exclude),
 		webauthn.WithAuthenticatorSelection(selection),
+		webauthn.WithCredentialParameters(credentialParameters()),
 		webauthn.WithExtensions(webauthn.WithExtensionCredProps()),
 	)
 	if err != nil {

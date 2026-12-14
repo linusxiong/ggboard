@@ -295,6 +295,14 @@ ggboard admin promote --email user@example.com              # 把已有用户提
 | anytls | — | `anytls` | `anytls` |
 | mieru | — | — | `mieru` |
 
+**vless 的抗量子选项。** 下面两项能让被截获的代理流量将来也无法用量子计算机解密；两项都取决于节点内核，先确认版本。
+
+- **REALITY：抗量子密钥交换（X25519MLKEM768）**：节点运行 Xray-core 25.5.16 或更新版本时再开启（V2bX 新版内置的 Xray 满足；
+  XrayR 25.3.6 不满足；soga 请先确认）。开启后 mihomo 客户端在 REALITY 握手里使用 X25519MLKEM768；内核太旧时会连不上。
+  REALITY 密钥对本身仍是 X25519，这是协议规定的。
+- **VLESS 加密**（`decryption`，`mlkem768x25519plus.…`）：Xray 在连接内部再加一层 ML-KEM-768 + X25519 加密，在节点上用
+  `xray vlessenc` 生成。
+
 ### 3.2 XrayR（`PanelType: NewV2board`）
 
 ```yaml
@@ -526,6 +534,9 @@ ggboard import xboard --dsn "mysql://user:pass@127.0.0.1:3306/xboard" --with-sta
   `403 mfa_reauth_required`，前端会退出登录并要求用两步验证码或通行密钥重新登录。开启两步验证后请重新登录一次。
   管理员与客服用通行密钥登录时必须完成用户验证（PIN、指纹或面容）。
   普通用户不受此开关影响，可自愿开启。
+- **抗量子通行密钥**：注册时优先请求 ML-DSA 凭据（FIPS 204），不支持时退回 ES256 / EdDSA / RS256；用户的认证器一支持
+  ML-DSA，新注册的通行密钥就是抗量子的。Chrome 156 内置的认证器已经会生成 ML-DSA-44 通行密钥；不支持 ML-DSA 的认证器
+  和以前一样生成传统算法的通行密钥。已有的通行密钥继续可用。
 - **通行密钥前提**：必须设置 `app_url`（或 `passkey_rp_id`），否则公开配置里 `passkey_enabled` 为 `false`，
   前端隐藏通行密钥。用户须通过站点正式域名（HTTPS）访问。
 - **多个域名**：`passkey_rp_id` 设为共同的上级域名（如 `example.com`），并把其他来源（如 `https://www.example.com`）

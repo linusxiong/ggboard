@@ -269,6 +269,12 @@ sudo systemd-run --uid=ggboard --gid=ggboard --pty --wait --collect \
    订阅链接也是（`/api/v1/client/subscribe?token=…`、`/s/<token>`）。面板自己的日志从不记录查询串、短链接也会脱敏，
    但代理默认的访问日志会记下完整 URL。让代理只记录不带查询串的路径，并把 `/s/` 脱敏：`deploy/nginx.example.conf`
    两样都做了。nginx 的错误日志在上游请求失败时也会带上完整的请求行，请只让 root 可读。
+6. **提供抗量子密钥交换。** 现在的浏览器和多数客户端在 TLS 1.3 里会提供混合的 X25519MLKEM768，这样被截获的流量（登录、订阅、
+   后台里的节点密钥）将来也无法用量子计算机解密。nginx 链接的是 OpenSSL 3.5 或更新版本（`nginx -V` 能看到版本），且
+   `ssl_ecdh_curve` 保持默认或包含 `X25519MLKEM768` 时就会协商它；Caddy 2.10 及以上默认使用。在装有 OpenSSL 3.5 的机器上运行
+   `openssl s_client -connect panel.example.com:443 -groups X25519MLKEM768 </dev/null`，应输出
+   `Negotiated TLS1.3 group: X25519MLKEM768`。TLS 1.2 请保留给旧客户端（例如 Windows 10 上更新订阅的程序）：混合密钥交换只存在于
+   TLS 1.3，它们本来也用不上。
 
 面板不使用 WebSocket，无需 `Upgrade` 头；响应已由面板自己 gzip/br 压缩，代理不必再压。
 

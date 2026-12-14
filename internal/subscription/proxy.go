@@ -147,6 +147,18 @@ func (p *Proxy) Reality() (publicKey, shortID string, ok bool) {
 	return "", "", false
 }
 
+// RealityPQ reports whether a REALITY proxy's server takes the post-quantum X25519MLKEM768 key share
+// (tls_settings.support_x25519mlkem768).
+func (p *Proxy) RealityPQ() bool {
+	switch {
+	case p.Vless != nil && p.Vless.TLS == model.TLSReality:
+		return p.Vless.TLSSettings.SupportX25519MLKEM768
+	case p.AnyTLS != nil && p.AnyTLS.TLS == model.TLSReality:
+		return p.AnyTLS.TLSSettings.SupportX25519MLKEM768
+	}
+	return false
+}
+
 // Fingerprint returns the uTLS fingerprint ("" = client default). REALITY always needs one: "chrome" is
 // used when none is configured.
 func (p *Proxy) Fingerprint() string {

@@ -34,11 +34,11 @@ func (e env) from(t *testing.T, method, path, ip string, headers map[string]stri
 
 func ageOpen(t *testing.T, body []byte, identity string) []byte {
 	t.Helper()
-	id, err := age.ParseX25519Identity(identity)
+	ids, err := age.ParseIdentities(strings.NewReader(identity))
 	if err != nil {
 		t.Fatal(err)
 	}
-	r, err := age.Decrypt(armor.NewReader(bytes.NewReader(body)), id)
+	r, err := age.Decrypt(armor.NewReader(bytes.NewReader(body)), ids...)
 	if err != nil {
 		t.Fatalf("decrypt: %v\n%.200s", err, body)
 	}

@@ -1,15 +1,17 @@
-// Package mfatest provides a software WebAuthn authenticator (ES256, "none" attestation) and TOTP helpers so
+// Package mfatest provides a software WebAuthn authenticator (ES256 or ML-DSA-65, "none" attestation) and TOTP helpers so
 // tests can run passkey and two-factor ceremonies end to end without a browser. Test code only.
 package mfatest
 
 import (
 	"crypto/ecdsa"
 	"crypto/elliptic"
+	"crypto/mldsa"
 	"crypto/rand"
 	"crypto/sha256"
 	"encoding/base64"
 	"encoding/binary"
 	"encoding/json"
+	"slices"
 	"testing"
 	"time"
 
@@ -21,11 +23,12 @@ import (
 
 var b64 = base64.RawURLEncoding
 
-// Authenticator is a software passkey holding one ES256 credential.
+// Authenticator is a software passkey holding one ES256 credential, or an ML-DSA-65 one when MLDSA is set.
 type Authenticator struct {
 	RPID         string // RP id whose hash goes into authenticatorData
 	Origin       string // origin written into clientDataJSON
 	Key          *ecdsa.PrivateKey
+	MLDSA        *mldsa.PrivateKey // post-quantum key (NewMLDSA); Register fails unless the RP asks for ML-DSA-65
 	CredentialID []byte
 	UserHandle   []byte                      // learned from the creation options (user.id) by Register
 	SignCount    uint32                      // incremented before every assertion (set it back to test regressions)
@@ -53,6 +56,26 @@ func New(t testing.TB, rpID, origin string) *Authenticator {
 	}
 }
 
+// NewMLDSA is New with an ML-DSA-65 key instead of the ES256 one.
+func NewMLDSA(t testing.TB, rpID, origin string) *Authenticator {
+	t.Helper()
+	a := New(t, rpID, origin)
+	key, err := mldsa.GenerateKey(mldsa.MLDSA65())
+	if err != nil {
+		t.Fatalf("mfatest: ml-dsa key: %v", err)
+	}
+	a.Key, a.MLDSA = nil, key
+	return a
+}
+
+// alg is the COSE algorithm of the credential.
+func (a *Authenticator) alg() webauthncose.COSEAlgorithmIdentifier {
+	if a.MLDSA != nil {
+		return webauthncose.AlgMLDSA65
+	}
+	return webauthncose.AlgES256
+}
+
 // ID returns the base64url credential id.
 func (a *Authenticator) ID() string { return b64.EncodeToString(a.CredentialID) }
 
@@ -76,6 +99,17 @@ func (a *Authenticator) authData(flags protocol.AuthenticatorFlags, count uint32
 
 func (a *Authenticator) coseKey(t testing.TB) []byte {
 	t.Helper()
+	if a.MLDSA != nil { // COSE key type AKP (RFC 9964 §6): the public key as FIPS 204 encodes it
+		b, err := webauthncbor.Marshal(map[int64]any{
+			1:  int64(webauthncose.AKP),
+			3:  int64(webauthncose.AlgMLDSA65),
+			-1: a.MLDSA.PublicKey().Bytes(),
+		})
+		if err != nil {
+			t.Fatalf("mfatest: cose key: %v", err)
+		}
+		return b
+	}
 	pub := a.Key.PublicKey
 	x, y := make([]byte, 32), make([]byte, 32)
 	raw, err := pub.Bytes() // uncompressed point 0x04 || X || Y
@@ -97,6 +131,11 @@ func (a *Authenticator) coseKey(t testing.TB) []byte {
 	return b
 }
 
+// credParam is an entry of pubKeyCredParams (its type is always "public-key").
+type credParam struct {
+	Alg int64 `json:"alg"`
+}
+
 // Register answers PublicKeyCredentialCreationOptions JSON (the "options" of /user/security/passkeys/begin)
 // with a RegistrationResponseJSON like @simplewebauthn/browser startRegistration produces.
 func (a *Authenticator) Register(t testing.TB, options json.RawMessage) json.RawMessage {
@@ -106,9 +145,13 @@ func (a *Authenticator) Register(t testing.TB, options json.RawMessage) json.Raw
 		User      struct {
 			ID string `json:"id"`
 		} `json:"user"`
+		PubKeyCredParams []credParam `json:"pubKeyCredParams"`
 	}
 	if err := json.Unmarshal(options, &opts); err != nil {
 		t.Fatalf("mfatest: creation options: %v", err)
+	}
+	if !slices.Contains(opts.PubKeyCredParams, credParam{Alg: int64(a.alg())}) {
+		t.Fatalf("mfatest: the relying party does not ask for %s: %+v", a.alg(), opts.PubKeyCredParams)
 	}
 	handle, err := b64.DecodeString(opts.User.ID)
 	if err != nil {
@@ -157,8 +200,15 @@ func (a *Authenticator) Assert(t testing.TB, options json.RawMessage) json.RawMe
 	authData := a.authData(flags, a.SignCount, nil)
 	cdj := a.clientData(t, "webauthn.get", opts.Challenge)
 	cdh := sha256.Sum256(cdj)
-	digest := sha256.Sum256(append(append([]byte{}, authData...), cdh[:]...))
-	sig, err := ecdsa.SignASN1(rand.Reader, a.Key, digest[:])
+	signed := append(append([]byte{}, authData...), cdh[:]...)
+	var sig []byte
+	var err error
+	if a.MLDSA != nil { // ML-DSA signs the message itself, not a digest of it
+		sig, err = a.MLDSA.Sign(rand.Reader, signed, &mldsa.Options{})
+	} else {
+		digest := sha256.Sum256(signed)
+		sig, err = ecdsa.SignASN1(rand.Reader, a.Key, digest[:])
+	}
 	if err != nil {
 		t.Fatalf("mfatest: sign: %v", err)
 	}

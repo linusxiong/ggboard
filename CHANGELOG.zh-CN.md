@@ -6,17 +6,25 @@
 
 ## [Unreleased]
 
+### 新增
+
+- 注册通行密钥时优先请求抗量子的 ML-DSA 凭据，认证器不支持时退回常用算法；在支持 ML-DSA 的认证器上注册的通行密钥就是抗量子的。Chrome 156 内置的认证器会生成 ML-DSA-44 通行密钥，能正常注册和登录；不支持 ML-DSA 的认证器生成的通行密钥和以前一样，已有的通行密钥继续可用。
+- REALITY 节点新增 **抗量子密钥交换（X25519MLKEM768）** 开关，适用于 Xray-core 25.5.16 或更新的节点。开启后 mihomo 订阅（1.19.9 及以上）和 vless、anytls 链接会在 REALITY 握手里使用 X25519MLKEM768。默认关闭：内核太旧时这样的连接会被拒绝。
+- 部署指南说明了如何让反向代理提供抗量子 TLS（X25519MLKEM768）：nginx 链接 OpenSSL 3.5 或更新版本，或者用 Caddy 2.10 及以上，以及如何验证。
+
 ### 变更
 
-- TanStack Query、Router、Virtual 更新到 5.108.5、1.171.0、3.14.32，React Aria 更新到 3.54.0（React Aria Components 1.23.0，HeroUI 的底层），lucide-react 更新到 1.88.0，Vite 更新到 8.4.1。页面的外观和行为不变。服务端的 age 更新到 1.4.0，golang-jwt 更新到 5.4.0；订阅仍然用原来的 X25519 密钥加密，已登录的会话继续有效。
+- 订阅加密新生成的 age 密钥改为抗量子密钥：ML-KEM-768 + X25519 混合（`AGE-SECRET-KEY-PQ-1…`），今天被截获的订阅以后也无法用量子计算机解密。能解密 age 的客户端从支持 age 的第一个版本起就能读取它：mihomo 1.19.27、Clash Party 1.9.6、FlClash。已有的 X25519 密钥继续可用，公钥旁标着 **旧格式**；**重新生成** 即可替换，之后要把新私钥填进所有客户端。很长的公钥缩略显示（复制按钮复制完整公钥）。升级后启动时会把 `subscription_keys.public_key` 从 128 个字符扩为 text：PostgreSQL 和 MySQL 存不下 1,959 个字符的公钥。
+- TanStack Query、Router、Virtual 更新到 5.108.5、1.171.0、3.14.32，React Aria 更新到 3.54.0（React Aria Components 1.23.0，HeroUI 的底层），lucide-react 更新到 1.88.0，Vite 更新到 8.4.1。页面的外观和行为不变。服务端的 age 更新到 1.4.0，golang-jwt 更新到 5.4.0，golang.org/x/crypto、term、text 更新到 0.61.0、0.49.0、0.45.0；已登录的会话继续有效。
 
 ### 修复
 
+- 桌面端管理后台的编辑面板刚打开时就点开的下拉列表，会在面板把光标放进第一个输入框时自己关上。现在只有焦点还没被移到别处时，面板才会把光标放进第一个输入框。
 - 较长公告的折叠预览会在渐隐下方露出被截断那一行顶部的几像素，清晰、没有渐隐（Chrome、Edge，自 1.2.2 起）。现在预览停在最后一整行文字之后，用遮罩渐隐。预览放得下的公告（例如宽屏上几百字的中文）完整显示：以前会把最后几行调暗，还给一个只会去掉渐隐的“展开全文”按钮。用 Tab 键移到预览遮住的链接时公告自动展开；按钮文字与正文左对齐。
 
 ### 安全
 
-- 使用 Go 1.27.5 和 golang.org/x/net 0.64.0 构建。它们修复了 HTTP 服务端和客户端（国际化域名、媒体类型、大量 HTTP/2 trailer）以及 JSON 解码中 CPU 或内存占用过高的问题，还有经 HTTPS 代理的 HTTP/2 连接被按目标主机名放进连接池的问题（[GO-2026-7037](https://pkg.go.dev/vuln/GO-2026-7037)、[GO-2026-7038](https://pkg.go.dev/vuln/GO-2026-7038)、[GO-2026-7049](https://pkg.go.dev/vuln/GO-2026-7049)、[GO-2026-7051](https://pkg.go.dev/vuln/GO-2026-7051)、[GO-2026-7052](https://pkg.go.dev/vuln/GO-2026-7052)）。设置了 `HTTPS_PROXY` 时，支付网关和 GeoIP 下载会经过它。`go.mod` 现在要求 Go 1.27.5，从源码构建也会用到它。
+- 使用 Go 1.27.5 和 golang.org/x/net 0.65.0 构建。它们修复了 HTTP 服务端和客户端（国际化域名、媒体类型、大量 HTTP/2 trailer）以及 JSON 解码中 CPU 或内存占用过高的问题，还有经 HTTPS 代理的 HTTP/2 连接被按目标主机名放进连接池的问题（[GO-2026-7037](https://pkg.go.dev/vuln/GO-2026-7037)、[GO-2026-7038](https://pkg.go.dev/vuln/GO-2026-7038)、[GO-2026-7049](https://pkg.go.dev/vuln/GO-2026-7049)、[GO-2026-7051](https://pkg.go.dev/vuln/GO-2026-7051)、[GO-2026-7052](https://pkg.go.dev/vuln/GO-2026-7052)）。设置了 `HTTPS_PROXY` 时，支付网关和 GeoIP 下载会经过它。`go.mod` 现在要求 Go 1.27.5，从源码构建也会用到它。
 
 ## [1.2.2] - 2026-12-09
 

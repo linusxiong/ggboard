@@ -122,6 +122,9 @@ func vlessLink(p *subscription.Proxy) string {
 		q.set("fp", p.Fingerprint())
 		q.set("pbk", pk)
 		q.set("sid", sid)
+		if p.RealityPQ() {
+			q.set("support-x25519mlkem768", "true") // read by mihomo's link parser; other clients ignore it
+		}
 	case model.TLSEnabled:
 		q.set("security", "tls")
 		q.set("sni", p.SNI())
@@ -259,6 +262,9 @@ func anytlsLink(p *subscription.Proxy) string {
 		q.set("pbk", pk)
 		q.set("sid", sid)
 		q.set("fp", p.Fingerprint())
+		if p.RealityPQ() {
+			q.set("support-x25519mlkem768", "true")
+		}
 	}
 	return "anytls://" + escapeComponent(p.Password) + "@" + hostPort(p.Host, p.Port) + q.String() + "#" + escapeComponent(p.Name)
 }

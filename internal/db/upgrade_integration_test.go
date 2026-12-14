@@ -84,3 +84,21 @@ func TestIntegrationUpgradeRuleProfiles(t *testing.T) {
 		})
 	}
 }
+
+// PostgreSQL and MySQL enforce varchar(128), so the widened public_key is what lets a hybrid age key be stored.
+func TestIntegrationUpgradeAgeKeyColumn(t *testing.T) {
+	for _, driver := range []string{config.DriverPostgres, config.DriverMySQL} {
+		t.Run(driver, func(t *testing.T) {
+			d, err := Open(config.DatabaseConfig{Driver: driver, DSN: itDatabase(t, driver)}, nil)
+			if err != nil {
+				t.Fatal(err)
+			}
+			t.Cleanup(func() { _ = Close(d) })
+			legacyAgeKeys(t, d)
+			if err := Migrate(d); err != nil {
+				t.Fatal(err)
+			}
+			checkAgeKeyColumn(t, d)
+		})
+	}
+}

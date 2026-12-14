@@ -1543,9 +1543,12 @@ export interface UserSubscription {
  */
 export interface AgeKey {
   enabled: boolean
-  /** `age1…` recipient, `null` without a key. */
+  /** Post-quantum `age1pq1…` recipient (legacy keys: X25519 `age1…`), `null` without a key. */
   public_key: string | null
-  /** `AGE-SECRET-KEY-1…` identity (owner only); `null` without a key or when it cannot be decrypted any more. */
+  /**
+   * `AGE-SECRET-KEY-PQ-1…` identity (legacy: `AGE-SECRET-KEY-1…`; owner only); `null` without a key or when it cannot
+   * be decrypted any more.
+   */
   private_key: string | null
   created_at: ISODateTime | null
   /** Format ids served encrypted (currently `clash-meta`). */

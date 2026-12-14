@@ -3,12 +3,13 @@ package model
 import "time"
 
 // SubscriptionKey is a user's age key pair for encrypted subscriptions (internal/subscription/guard). PublicKey
-// is the age X25519 recipient ("age1…"); PrivateKeyEnc is the AGE-SECRET-KEY-1… identity sealed with
-// AES-256-GCM under a key derived from jwt.secret (so the owner can display it again). Enabled switches the
-// encryption of supported formats on.
+// is the age recipient: the post-quantum hybrid "age1pq1…" (about 1,960 characters), or the X25519 "age1…" of
+// a key generated before keys became post-quantum. PrivateKeyEnc is the AGE-SECRET-KEY-PQ-1… (or
+// AGE-SECRET-KEY-1…) identity sealed with AES-256-GCM under a key derived from jwt.secret (so the owner can
+// display it again). Enabled switches the encryption of supported formats on.
 type SubscriptionKey struct {
 	UserID        uint64    `gorm:"primaryKey;autoIncrement:false" json:"user_id"`
-	PublicKey     string    `gorm:"size:128;not null" json:"public_key"`
+	PublicKey     string    `gorm:"type:text;not null" json:"public_key"`
 	PrivateKeyEnc string    `gorm:"type:text;not null" json:"-"`
 	Enabled       bool      `gorm:"not null;default:false" json:"enabled"`
 	CreatedAt     time.Time `json:"created_at"`

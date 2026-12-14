@@ -119,10 +119,10 @@ download is ciphertext. For now only the mihomo (Clash Meta) format is encrypted
 later** as the core.
 
 1. On the subscription page, **Subscription encryption** card → **Generate key**, then click **Show private key** /
-   **Copy private key** to get `AGE-SECRET-KEY-1…` (you can view it again at any time). A newly generated key does not
+   **Copy private key** to get `AGE-SECRET-KEY-PQ-1…` (you can view it again at any time). A newly generated key does not
    turn encryption on; set up your clients first.
 2. Enter the private key in your client (**How to set up your client** on the card says the same):
-   - **Clash Party (formerly Mihomo Party, 1.9.4 or later)**, **FlClash**: edit this subscription, paste the key into the
+   - **Clash Party (formerly Mihomo Party, 1.9.6 or later)**, **FlClash**: edit this subscription, paste the key into the
      Age private key field, save, then update the subscription.
    - **mihomo core (1.19.27 or later) / your own config**: reference the subscription URL with `proxy-providers` and add
      `age-secret-key`:
@@ -133,7 +133,7 @@ later** as the core.
          type: http
          url: "https://<subscription-domain>/api/v1/client/subscribe?token=<your token>&flag=clash-meta"
          interval: 3600
-         age-secret-key: AGE-SECRET-KEY-1...
+         age-secret-key: AGE-SECRET-KEY-PQ-1...
      proxy-groups:
        - {name: Proxy, type: select, use: [ggboard]}
      rules:
@@ -157,6 +157,8 @@ later** as the core.
    switch stays as it is). **Delete key** goes back to plain text. The private key is as good as the subscription itself:
    paste it only into your own clients. If the site changes its internal encryption key, the private key can no longer
    be shown. The public key keeps working; regenerate when you need the private key.
+   Keys are post-quantum (ML-KEM-768 + X25519). A key generated before that is marked **Legacy** next to the public key:
+   it keeps working, and **Regenerate** replaces it with a post-quantum key (then update every client as above).
 6. The **Config preview** on the subscription page always shows plain text.
 
 ### 3.5 Access log

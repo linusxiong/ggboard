@@ -95,6 +95,7 @@ const REALITY_KEYS = [
   'server_port',
   'fingerprint',
   'server_names',
+  'support_x25519mlkem768',
 ] as const
 
 // ---------------------------------------------------------------- path helpers

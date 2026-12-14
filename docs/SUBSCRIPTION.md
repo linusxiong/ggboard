@@ -61,7 +61,7 @@ Content types: `text/yaml; charset=utf-8` (clash family), `application/json; cha
 
 Share-link conventions (v2ray/shadowrocket): vmess = base64 JSON `{v:"2",ps,add,port,id,aid,scy,net,type,host,path,tls,sni,fp}` (all values
 strings, as Xboard; `type` = tcp header type, `gun` for grpc, xhttp mode for xhttp);
-vless `vless://uuid@host:port?encryption=none&security=tls|reality|none&sni=&fp=&pbk=&sid=&type=tcp|ws|grpc|http|httpupgrade|xhttp&headerType=&host=&path=&serviceName=&mode=&extra=&flow=&allowInsecure=1#name`;
+vless `vless://uuid@host:port?encryption=none&security=tls|reality|none&sni=&fp=&pbk=&sid=[&support-x25519mlkem768=true]&type=tcp|ws|grpc|http|httpupgrade|xhttp&headerType=&host=&path=&serviceName=&mode=&extra=&flow=&allowInsecure=1#name`;
 ss `ss://base64url(method:password)@host:port[/?plugin=obfs-local;obfs=http;obfs-host=…]#name` (password = `<server_key>:<user_key>` for the AES 2022 ciphers, the user key alone for `2022-blake3-chacha20-poly1305`, see
 "Shadowsocks 2022 passwords" below);
 ssr `ssr://base64url(host:port:protocol:method:obfs:base64url(pass)/?obfsparam=&protoparam=&remarks=[&group=])`;
@@ -69,8 +69,14 @@ trojan `trojan://pass@host:port?security=tls&sni=&type=&host=&path=&serviceName=
 hysteria2 `hysteria2://pass@host:port?sni=&insecure=1&obfs=salamander&obfs-password=&mport=10000-20000#name`;
 hysteria (v1) `hysteria://host:port?protocol=udp&auth=&upmbps=&downmbps=&obfs=xplus&obfsParam=&peer=&insecure=1&alpn=#name`;
 tuic `tuic://uuid:pass@host:port?sni=&alpn=h3&congestion_control=bbr&udp_relay_mode=native&allow_insecure=1#name`;
-anytls `anytls://pass@host:port?sni=&insecure=1[&security=reality&pbk=&sid=&fp=]#name`; mieru `mieru://username:password@host:port?transport=TCP&multiplexing=MULTIPLEXING_LOW#name`.
+anytls `anytls://pass@host:port?sni=&insecure=1[&security=reality&pbk=&sid=&fp=[&support-x25519mlkem768=true]]#name`; mieru `mieru://username:password@host:port?transport=TCP&multiplexing=MULTIPLEXING_LOW#name`.
 IPv6 literals are bracketed. Params are emitted only when set (`insecure=1` only when certificate checks are off).
+
+**REALITY post-quantum key exchange**: a node with `tls_settings.support_x25519mlkem768` (its Xray-core is 25.5.16 or
+later) adds `support-x25519mlkem768: true` to mihomo's `reality-opts` (mihomo 1.19.9+; without it mihomo strips the
+X25519MLKEM768 key share because older REALITY servers fail on it) and `support-x25519mlkem768=true` to vless and anytls
+links, which mihomo's link parser reads and other clients ignore. Stash gets nothing (it has no such option);
+Xray-based clients (v2rayN, v2rayNG) decide this themselves.
 
 **SSR credentials** (soga/SSPanel single-port): password = node password (`protocol_settings.password`, else
 `base64(md5hex(P.created_at)[:16])`, the same value soga receives), protocol param = `"<user id>:<uuid>"`, obfs param = `obfs_param`.
@@ -399,37 +405,45 @@ Overrides merge by id; see docs/RULESETS.md → *Admin overrides*.
 
 ## Encrypted subscriptions (age)
 
-Verified 2026-10-22 against the sources listed at the end of this section.
+Verified 2026-10-22 against the sources listed at the end of this section; the key types and clients again on
+2026-12-13 for post-quantum keys.
 
 **What mihomo does** (since **v1.19.27**, release notes: `358fa5eb feat: add age-secret-key for proxy-provider and
 -age-secret-key for cmdline to support age armor format config decryption`, plus `1abd1261`, `b60e687e`, `d7ac7b52`):
 
-- **Per provider**: a `proxy-providers` entry takes `age-secret-key: AGE-SECRET-KEY-1…` (validated when the config
+- **Per provider**: a `proxy-providers` entry takes `age-secret-key: AGE-SECRET-KEY-PQ-1…` (validated when the config
   loads). Every downloaded body goes through `age.DecryptBytes`: when it **starts with**
   `-----BEGIN AGE ENCRYPTED FILE-----` (strict prefix, no leading whitespace or BOM) it is decrypted, otherwise it is
   used as is (plaintext keeps working). The result is parsed as YAML with a `proxies` list, or else as share links.
 - **Whole config**: the core decrypts an armored main config with keys from the command line `-age-secret-key` or the
   environment variable `CLASH_AGE_SECRET_KEY` (no YAML key, the config cannot carry its own key).
 - **Wire format**: only the official **ASCII armor** of age-encryption.org/v1 (binary age is not recognized); recipients:
-  X25519 (`age1…` / `AGE-SECRET-KEY-1…`) and the mlkem768-x25519 hybrid (`age1pq1…` / `AGE-SECRET-KEY-PQ-1…`). No content
-  type, header or file name is checked; the documented `X-Age-Public-Key` request header is only a convention a user can
-  add under the provider's `header:` (the core never sends the public key itself).
+  X25519 (`age1…` / `AGE-SECRET-KEY-1…`) and the mlkem768-x25519 hybrid (`age1pq1…` / `AGE-SECRET-KEY-PQ-1…`), both
+  since v1.19.27 (`component/age` uses `github.com/metacubex/age`, age 1.3 with ML-KEM backported to Go 1.20). No
+  content type, header or file name is checked; the documented `X-Age-Public-Key` request header is only a convention
+  a user can add under the provider's `header:` (the core never sends the public key itself).
 - Tools: `mihomo age keygen` / `keygen-pq` / `convert <secret key>` / `encrypt` / `decrypt`.
 
-**Clients**: **Clash Party** (formerly Mihomo Party, v1.9.4+ / 2.x: "新增 Age 加密配置") has an `ageSecretKey` per
-subscription profile and decrypts the downloaded subscription itself (it also trims a BOM and leading whitespace);
-**FlClash** (v0.9.x) stores an `age-secret-key` per profile and hands it to the core (`isAgeEncrypted` checks the exact
-prefix); **Clash Verge Rev** (v2.5.8, 2026-10-09) has no age support in its code, so Verge users need a local profile with
-a `proxy-providers` entry carrying `age-secret-key` (the bundled core decrypts it). Stash, the classic Clash core,
-**sing-box** (it links `filippo.io/age` only to encrypt crash reports), Surge, Quantumult X, Loon, Shadowrocket and the
-v2ray family cannot decrypt subscriptions. OpenClash, OneXray and Bettbox send `X-Age-Public-Key`.
+**Clients**: **Clash Party** (formerly Mihomo Party, v1.9.6+ / 2.x: "新增 Age 加密配置" is in the v1.9.6 notes) has an
+`ageSecretKey` per subscription profile and decrypts the downloaded subscription itself with `age-encryption` 0.3.x
+(typage; it also trims a BOM and leading whitespace); its key filter takes `AGE-SECRET-KEY-1` and `AGE-SECRET-KEY-PQ-1`
+from the first release with age. **FlClash** (v0.9.x) stores an `age-secret-key` per profile (the field only has to be
+non-empty) and hands it to the core (`isAgeEncrypted` checks the exact prefix); **Clash Verge Rev** (v2.5.8, 2026-10-09)
+has no age support in its code, so Verge users need a local profile with a `proxy-providers` entry carrying
+`age-secret-key` (the bundled core decrypts it). Stash, the classic Clash core, **sing-box** (it links `filippo.io/age`
+only to encrypt crash reports), Surge, Quantumult X, Loon, Shadowrocket and the v2ray family cannot decrypt
+subscriptions. OpenClash, OneXray and Bettbox send `X-Age-Public-Key`.
 
 **What ggboard does** (`internal/subscription/guard`):
 
-- Each user can create one X25519 key pair (`filippo.io/age` v1.3.2; `subscription_keys`). The public key encrypts;
-  the identity is stored sealed (AES-256-GCM, key = HKDF-SHA256(`jwt.secret`, info `ggboard/subscription/age-identity/v1`),
-  AAD `ggboard:age:<user id>`) so the owner can display it again; rotating `jwt.secret` makes it unreadable (the public
-  key keeps working; regenerate to see a private key again). Admins see the public key only.
+- Each user can create one post-quantum key pair: the ML-KEM-768 + X25519 hybrid (`age.GenerateHybridIdentity`,
+  `filippo.io/age` v1.4.0; `age1pq1…`, 1,959 characters, and `AGE-SECRET-KEY-PQ-1…`; `subscription_keys`). Keys
+  generated before are X25519 (`age1…`): they keep encrypting, because their owners' clients hold the matching
+  `AGE-SECRET-KEY-1…` (age 1.4 deprecates X25519 for not being post-quantum, not because it stopped working); the user
+  page marks them legacy and regenerating replaces them. The public key encrypts; the identity is stored sealed
+  (AES-256-GCM, key = HKDF-SHA256(`jwt.secret`, info `ggboard/subscription/age-identity/v1`), AAD
+  `ggboard:age:<user id>`) so the owner can display it again; rotating `jwt.secret` makes it unreadable (the public key
+  keeps working; regenerate to see a private key again). Admins see the public key only.
 - Formats declare support with `SupportsAge()`: only **clash-meta** (mihomo YAML, which mihomo providers, Clash Party
   and FlClash decrypt). With the key **enabled**:
 
@@ -443,20 +457,25 @@ v2ray family cannot decrypt subscriptions. OpenClash, OneXray and Bettbox send `
 
   The body is the whole rendered config encrypted to the user's key (`-----BEGIN AGE ENCRYPTED FILE-----` first);
   `Subscription-Userinfo`, `Profile-Update-Interval` and `Content-Disposition` (unchanged file name, which clients show as
-  the profile name) are still sent, plus `X-Subscription-Encryption: age`. Verified: mihomo v1.19.33's own
-  `component/age.DecryptBytes` decrypts the output of `guard.Encrypt`.
+  the profile name) are still sent, plus `X-Subscription-Encryption: age`. Verified 2026-12-13 with a hybrid key from
+  `guard.GenerateKey`: mihomo v1.19.27 and v1.19.35 `component/age` accept it (`VeritySecretKeys`, `ToPublicKeys` gives
+  back the stored public key) and `DecryptBytes` decrypts the output of `guard.Encrypt`, with the provider's key and
+  with the global keys. `age-encryption` 0.3.0 and 0.3.1 (Clash Party) implement the same `mlkem768x25519` stanza
+  (read in the source, not run). X25519 bodies were verified the same way with mihomo v1.19.33.
 - `X-Age-Public-Key` is **ignored** on purpose: encrypting to a key the request names would hand plaintext to anyone
   holding a leaked link. Real leak protection needs `subscribe_age_strict` on and `subscribe_age_optional` off; the
   defaults favour compatibility (a leaked link still yields plaintext through `age=0` or another format).
 - The user preview (`/user/subscription/preview`) always shows plaintext.
 
 Sources: [mihomo v1.19.27 release](https://github.com/MetaCubeX/mihomo/releases/tag/v1.19.27);
-mihomo v1.19.33 source `component/age/age.go`, `adapter/provider/provider.go` (`NewProxiesParser`), `config/config.go`
-(`UnmarshalRawConfig`), `main.go`, `docs/config.yaml`;
+mihomo v1.19.27, v1.19.33 and v1.19.35 source `component/age/age.go`, `adapter/provider/provider.go`
+(`NewProxiesParser`), `config/config.go` (`UnmarshalRawConfig`), `main.go`, `docs/config.yaml`;
 [Meta-Docs proxy-providers](https://wiki.metacubex.one/config/proxy-providers/) (`age-secret-key`, `X-Age-Public-Key`);
 [ChonglangTV: mihomo Age key](https://www.chonglangtv.org/t/topic/2339) (1.19.27, key distribution scenarios, Bettbox v1.18.0);
-[Clash Party](https://github.com/mihomo-party-org/clash-party) `src/main/utils/age.ts`, `src/main/config/profile.ts`;
-[FlClash](https://github.com/chen08209/FlClash) `lib/common/file.dart`, `core/protocol.go`;
+[Clash Party](https://github.com/mihomo-party-org/clash-party) `src/main/utils/age.ts` (v1.9.6, v2.0.5),
+`src/main/config/profile.ts`; [age-encryption](https://www.npmjs.com/package/age-encryption) 0.3.0 / 0.3.1
+`dist/recipients.js`; [FlClash](https://github.com/chen08209/FlClash) `lib/common/file.dart`, `lib/common/dialog.dart`
+(v0.9.5), `core/protocol.go`;
 [sing-box](https://github.com/SagerNet/sing-box) `experimental/libbox/log.go`;
 [OpenClash](https://github.com/vernesong/OpenClash) `openclash_curl.sh`.
 

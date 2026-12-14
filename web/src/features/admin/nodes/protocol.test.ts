@@ -82,6 +82,7 @@ describe('protocol_settings produced by the node form', () => {
         ['tls_settings.server_name', 'www.example.org'],
         ['tls_settings.private_key', 'K'],
         ['tls_settings.short_id', 'ab'],
+        ['tls_settings.support_x25519mlkem768', true],
         ['tls', 1],
       ],
       {

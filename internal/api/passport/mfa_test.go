@@ -9,6 +9,8 @@ import (
 	"time"
 
 	"github.com/gin-gonic/gin"
+	"github.com/go-webauthn/webauthn/protocol/webauthncose"
+	"github.com/go-webauthn/webauthn/webauthn"
 
 	"github.com/linusxiong/ggboard/internal/api/passport"
 	"github.com/linusxiong/ggboard/internal/app"
@@ -52,6 +54,12 @@ func enableTOTP(t *testing.T, a *app.App, u *model.User, now *time.Time) (string
 // enrollPasskey registers a software passkey for u through the service.
 func enrollPasskey(t *testing.T, a *app.App, u *model.User) *mfatest.Authenticator {
 	t.Helper()
+	return enrollKey(t, a, u, mfatest.New(t, rpID, rpOrigin))
+}
+
+// enrollKey registers key as a passkey of u.
+func enrollKey(t *testing.T, a *app.App, u *model.User, key *mfatest.Authenticator) *mfatest.Authenticator {
+	t.Helper()
 	s := mfasvc.New(a)
 	cer, err := s.BeginRegistration(bg, u, "")
 	if err != nil {
@@ -61,7 +69,6 @@ func enrollPasskey(t *testing.T, a *app.App, u *model.User) *mfatest.Authenticat
 	if err != nil {
 		t.Fatal(err)
 	}
-	key := mfatest.New(t, rpID, rpOrigin)
 	if _, err := s.FinishRegistration(bg, u, cer.ChallengeID, key.Register(t, opts), ""); err != nil {
 		t.Fatal(err)
 	}
@@ -294,6 +301,40 @@ func TestPasskeyDiscoverableLogin(t *testing.T) {
 	cer = beginLogin(t, r, nil)
 	if res := finishLogin(t, r, cer, key.Assert(t, cer.Options)); res.code != 403 {
 		t.Fatalf("banned = %+v", res)
+	}
+}
+
+// A post-quantum ML-DSA-65 passkey registers and signs in like an ES256 one, and is stored as ML-DSA.
+func TestPasskeyMLDSALogin(t *testing.T) {
+	a, r, _ := setupMFA(t)
+	u := testutil.CreateUser(t, a, "pq@example.com")
+	key := enrollKey(t, a, u, mfatest.NewMLDSA(t, rpID, rpOrigin))
+
+	var pk model.Passkey
+	if err := a.DB.Where("user_id = ?", u.ID).First(&pk).Error; err != nil {
+		t.Fatal(err)
+	}
+	var cred webauthn.Credential
+	if err := json.Unmarshal([]byte(pk.Credential), &cred); err != nil {
+		t.Fatal(err)
+	}
+	parsed, err := webauthncose.ParsePublicKey(cred.PublicKey)
+	if akp, ok := parsed.(webauthncose.AKPPublicKeyData); err != nil || !ok || webauthncose.COSEAlgorithmIdentifier(akp.Algorithm) != webauthncose.AlgMLDSA65 {
+		t.Fatalf("stored key = %T %v", parsed, err)
+	}
+
+	cer := beginLogin(t, r, map[string]any{})
+	rec := testutil.Do(t, r, http.MethodPost, base+"/passkey/login/finish",
+		map[string]any{"challenge_id": cer.ChallengeID, "credential": key.Assert(t, cer.Options)}, "")
+	if res := testutil.Decode[passport.AuthResult](t, rec); res.Token == "" || res.User.ID != u.ID {
+		t.Fatalf("ML-DSA passkey login = %+v", res)
+	}
+	// A signature by another ML-DSA key over the right data is rejected.
+	other := mfatest.NewMLDSA(t, rpID, rpOrigin)
+	other.CredentialID, other.UserHandle, other.SignCount = key.CredentialID, key.UserHandle, key.SignCount
+	cer = beginLogin(t, r, nil)
+	if res := finishLogin(t, r, cer, other.Assert(t, cer.Options)); res.code != 401 {
+		t.Fatalf("forged ML-DSA assertion = %+v", res)
 	}
 }
 

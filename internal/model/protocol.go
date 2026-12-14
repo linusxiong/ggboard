@@ -23,6 +23,9 @@ type TLSSettings struct {
 	ServerPort    string   `json:"server_port,omitempty"` // reality handshake target port
 	Fingerprint   string   `json:"fingerprint,omitempty"`
 	ServerNames   []string `json:"server_names,omitempty"`
+	// SupportX25519MLKEM768: the REALITY server (Xray-core 25.5.16 or later) takes the post-quantum X25519MLKEM768
+	// key share, so subscriptions tell mihomo to offer it. Panel only: the node APIs do not carry it.
+	SupportX25519MLKEM768 bool `json:"support_x25519mlkem768,omitempty"`
 }
 
 // TLS modes for vmess/vless/anytls "tls".
