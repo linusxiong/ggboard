@@ -54,8 +54,26 @@ Redis, no queue workers. PostgreSQL and MySQL work too.
   links and passwords keep working.
 - **Feels like an Apple app.** Light and dark, Chinese and English. Public pages score 100 in all four Lighthouse
   categories.
-- **Fast.** On one Mac with 10,000 users and 50 servers, it hands out about 13,000 subscriptions a second.
-  [How that was measured](docs/perf/README.md).
+
+## Performance
+
+One process, the default SQLite, 10,000 users and 50 nodes. The load generator runs on the same machine as the panel,
+over loopback (no TLS, no reverse proxy), with 64 connections per scenario (16 for sign-in). The numbers come from one
+real run, and `make bench` reproduces them.
+
+<p align="center"><img src="docs/perf/benchmark.svg" width="860" alt="Requests per second and p99 latency per scenario"></p>
+
+| Scenario | req/s | p99 |
+| --- | ---: | ---: |
+| Subscription · v2ray (base64) | 13,208 | 19 ms |
+| Subscription · mihomo + standard routing rules (18 rule sets) | 13,322 | 18 ms |
+| Node fetches the user list, ETag hit → 304 | 86,836 | 2.5 ms |
+| Node fetches the full user list (10,000 users, gzip) | 29,794 | 6.1 ms |
+| Node reports traffic (1,000 users per report, about 4.28 million rows/s) | 4,282 | 24 ms |
+| Password sign-in (argon2id, 64 MiB, deliberately slow) | 104 | 164 ms |
+
+Machine: Apple M5 Pro (18 cores) · 48 GB · macOS 27.0.1 · Go 1.27.3 · 2026-10-23 · commit `8db6777`.
+Method, every scenario (static files included), caveats and findings: [docs/perf/README.md](docs/perf/README.md).
 
 ## Screenshots
 
