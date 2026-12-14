@@ -26,8 +26,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          # Latest 1.27 patch release, not the go.mod minimum (1.27.1 has stdlib CVEs fixed in 1.27.2/1.27.3:
-          # net/http, http2, crypto/x509, html/template; see docs/REVIEW_2026-10-22.md).
+          # Builds and tests with the latest 1.27 patch release, like release.yml; the vulnerability scan below runs
+          # with the go.mod minimum instead.
           go-version: "1.27.x"
           check-latest: true
           cache: true
@@ -38,6 +38,9 @@ jobs:
       - name: Vet
         run: go vet ./...
       - name: Vulnerability scan
-        run: go run golang.org/x/vuln/cmd/govulncheck@v1.9.0 ./...
+        # With the go.mod minimum Go, not the latest patch this job has: the Docker image builds with GOTOOLCHAIN=local
+        # on a golang digest at least that version, so a standard-library fix newer than go.mod fails here until
+        # go.mod, the Dockerfile's golang digest and CONTRIBUTING move to it together (MISTAKES #338).
+        run: GOTOOLCHAIN="go$(go list -m -f '{{.GoVersion}}')" go run golang.org/x/vuln/cmd/govulncheck@v1.9.0 ./...
       - name: Test
         run: go test ./... -race -count=1
