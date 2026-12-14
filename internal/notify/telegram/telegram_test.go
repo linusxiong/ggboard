@@ -121,6 +121,24 @@ func TestAdminEventsFilteredAndSent(t *testing.T) {
 	}
 }
 
+// panel_update is in the default events: the running and latest version, whether it is a security update and the
+// release link (Telegram links the bare URL).
+func TestPanelUpdateMessage(t *testing.T) {
+	a, srv := newApp(t, map[string]any{telegram.KeyAdminChats: []string{"111"}})
+	notify.Emit(a, notify.PanelUpdate(a, notify.Update{Current: "v1.2.3", Latest: "1.2.4", Security: true,
+		URL: "https://github.com/linusxiong/ggboard/releases/tag/v1.2.4"}))
+	drain(t, a)
+	calls := srv.Calls("sendMessage")
+	if len(calls) != 1 {
+		t.Fatalf("sendMessage calls = %d", len(calls))
+	}
+	want := "<b>⬆️ 面板有新版本</b>\n此版本修复了安全问题，请尽快升级。升级前请先备份。\n\n当前版本：v1.2.3\n最新版本：1.2.4\n安全更新：是\n" +
+		"发布说明：https://github.com/linusxiong/ggboard/releases/tag/v1.2.4"
+	if got := calls[0].Text(); got != want {
+		t.Fatalf("text =\n%s\nwant\n%s", got, want)
+	}
+}
+
 func TestNoAdminChatsSkips(t *testing.T) {
 	a, srv := newApp(t)
 	notify.Emit(a, notify.AdminLogin(a, notify.Login{Email: "root@example.com", IsAdmin: true, Method: notify.MethodPassword}))

@@ -16,6 +16,8 @@ const groups: SettingGroupMeta[] = [
       { key: 'app_name', type: 'string', default: 'GG Bond' },
       { key: 'default_locale', type: 'string', default: 'zh-CN', options: ['zh-CN', 'en'] },
       { key: 'show_info_to_user', type: 'bool', default: true },
+      { key: 'update_check', type: 'bool', default: true },
+      { key: 'update_state', type: 'json', default: {}, hidden: true },
       { key: 'subscribe_update_interval', type: 'int', default: 3, min: 1, max: 100 },
       { key: 'captcha_secret', type: 'string', default: '', secret: true },
       { key: 'email_whitelist_suffix', type: 'strings', default: [] },
@@ -39,6 +41,7 @@ const response: AdminSettingsResponse = {
     app_name: 'GG Bond',
     default_locale: 'zh-CN',
     show_info_to_user: true,
+    update_check: true,
     subscribe_update_interval: 3,
     captcha_secret: 's3cret',
     email_whitelist_suffix: ['example.com'],
@@ -195,6 +198,11 @@ describe('SettingsPage', () => {
         'Shown in page titles, the header and sidebar, link previews, emails and subscription file names.',
       ),
     ).toHaveClass('sr-only')
+    // The update check: its own section; what it sends (nothing about the site) is in its ⓘ.
+    const updates = within(panel).getByRole('switch', { name: 'Check for panel updates' })
+    expect(updates).toBeChecked()
+    expect(updates).toHaveAccessibleDescription(/Asks GitHub once a day .* sends nothing about this site/)
+    expect(within(panel).getByRole('heading', { name: 'Updates' })).toBeInTheDocument()
     // Secret inputs (own component) follow the same pattern.
     await user.click(within(panel).getByRole('button', { name: 'About “Secret key”' }))
     expect(await screen.findByRole('dialog')).toHaveTextContent('Server-side key, never leaves the server.')
@@ -392,6 +400,7 @@ describe('SettingsPage → Telegram', () => {
     'ticket_reply',
     'withdraw',
     'subscription_leak',
+    'panel_update',
   ]
   const telegram: AdminSettingsResponse = {
     telegram: {
@@ -469,6 +478,10 @@ describe('SettingsPage → Telegram', () => {
     const events = within(panel).getByRole('group', { name: 'Events' })
     expect(within(events).getAllByRole('button')).toHaveLength(EVENTS.length)
     expect(within(events).getByRole('button', { name: 'Order paid' })).toHaveAttribute('aria-pressed', 'true')
+    expect(within(events).getByRole('button', { name: 'Panel update' })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    )
 
     // Test action (no unsaved edits yet): summary + per-chat failure.
     await user.click(within(panel).getByRole('button', { name: 'Send test message' }))

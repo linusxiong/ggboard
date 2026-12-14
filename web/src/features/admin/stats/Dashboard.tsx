@@ -15,6 +15,7 @@ import { useFormatters } from '../shared/useFormatters'
 import { OverviewTiles } from './OverviewTiles'
 import { RankingCards } from './RankingCards'
 import { TrendCard } from './TrendCard'
+import { UpdateBanner } from './UpdateBanner'
 
 export function AdminDashboard() {
   const t = useT(['admin-stats', 'common'])
@@ -55,6 +56,7 @@ export function AdminDashboard() {
           {t('loadError')}
         </p>
       ) : null}
+      <UpdateBanner />
       <OverviewTiles data={overview.data} fmt={fmt} />
       <TrendCard fmt={fmt} />
       <RankingCards

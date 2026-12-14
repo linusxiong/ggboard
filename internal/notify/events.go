@@ -283,6 +283,26 @@ func EmitSubscriptionLeak(a *app.App, u *model.User, distinct int) {
 	Emit(a, SubscriptionLeak(a, u, distinct))
 }
 
+// Update describes a newer panel release for panel_update.
+type Update struct {
+	Current  string // the running version as `ggboard version` prints it ("v1.2.3-4-gabc1234")
+	Latest   string // the newer release ("1.2.4")
+	Security bool   // its notes have a Security section
+	URL      string // its release page
+}
+
+// PanelUpdate is panel_update (administrators): current, latest, security (yes/no), url. Body asks to upgrade
+// soon when it is a security update.
+func PanelUpdate(a *app.App, u Update) Event {
+	l := Locale(a)
+	body, security := T(l, "body.panel_update"), T(l, "answer.no")
+	if u.Security {
+		body, security = T(l, "body.panel_update_security"), T(l, "answer.yes")
+	}
+	return New(a, TypePanelUpdate, body,
+		F("current", u.Current), F("latest", u.Latest), F("security", security), F("release", u.URL))
+}
+
 // Test is the administrators' test message: the site name and URL.
 func Test(a *app.App) Event {
 	site := a.Settings.String("app_name")

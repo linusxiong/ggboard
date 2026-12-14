@@ -98,6 +98,20 @@ func TestBuildersZH(t *testing.T) {
 	if ev.Admin || !strings.Contains(ev.Body, "2026-10-23 10:00") {
 		t.Fatalf("remind_expire = %+v", ev)
 	}
+
+	ev = notify.PanelUpdate(a, notify.Update{Current: "v1.2.3-4-gabc1234", Latest: "1.2.4", Security: true,
+		URL: "https://github.com/linusxiong/ggboard/releases/tag/v1.2.4"})
+	if f := fieldMap(ev); ev.Type != notify.TypePanelUpdate || !ev.Admin || ev.UserID != nil || ev.Title != "⬆️ 面板有新版本" ||
+		f["current"] != "v1.2.3-4-gabc1234" || f["latest"] != "1.2.4" || f["security"] != "是" ||
+		f["release"] != "https://github.com/linusxiong/ggboard/releases/tag/v1.2.4" || !strings.Contains(ev.Body, "安全问题") {
+		t.Fatalf("panel_update = %+v", ev)
+	}
+	if f := fieldMap(notify.PanelUpdate(a, notify.Update{Current: "v1.2.3", Latest: "1.2.4"})); f["security"] != "否" {
+		t.Fatalf("panel_update (not security) = %v", f)
+	}
+	if notify.Label("zh-CN", "current") != "当前版本" || notify.Label("zh-CN", "release") != "发布说明" {
+		t.Fatal("panel_update labels")
+	}
 }
 
 func TestBuildersEN(t *testing.T) {
@@ -114,6 +128,11 @@ func TestBuildersEN(t *testing.T) {
 	}
 	if notify.Label("en", "trade_no") != "Order" || notify.Label("zh-CN", "trade_no") != "订单号" || notify.Label("en", "custom_key") != "custom_key" {
 		t.Fatal("labels")
+	}
+	ev = notify.PanelUpdate(a, notify.Update{Current: "v1.2.3", Latest: "1.2.4", URL: "https://github.com/linusxiong/ggboard/releases/tag/v1.2.4"})
+	if f := fieldMap(ev); ev.Title != "⬆️ Panel update available" || f["security"] != "No" || !strings.Contains(ev.Body, "Back up") ||
+		notify.Label("en", "latest") != "Latest" || notify.Label("en", "security") != "Security update" {
+		t.Fatalf("en panel_update = %+v", ev)
 	}
 }
 

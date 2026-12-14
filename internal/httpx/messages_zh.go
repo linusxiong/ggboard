@@ -271,6 +271,25 @@ var messagesZH = map[string]string{
 	"IP locations are turned off (geoip_enable)":                "IP 归属地已关闭（geoip_enable）",
 	"geoip: stopped":                                            "IP 归属地服务已停止",
 
+	// Panel updates (internal/service/update): POST /admin/system/update/check and the stored error of GET
+	"update checks are turned off (update_check)":    "已关闭检查更新（update_check）",
+	"cannot reach GitHub: {}":                        "无法连接 GitHub：{}",
+	"GitHub rate limit reached; try again later":     "已达到 GitHub 的请求频率上限，请稍后再试",
+	"GitHub answered HTTP {n}":                       "GitHub 返回了 HTTP {}",
+	"GitHub's answer is larger than 1 MiB":           "GitHub 返回的内容超过 1 MiB",
+	"GitHub's answer is not a release":               "GitHub 返回的内容不是发布信息",
+	"the latest release's tag is not a version":      "最新发布的标签不是版本号",
+	"the latest release is a draft or a pre-release": "最新发布是草稿或预发布版本",
+	"timed out":          "请求超时",
+	"canceled":           "已取消",
+	"host not found":     "找不到主机",
+	"connection refused": "连接被拒绝",
+	"the connection closed without a response":  "连接在响应前断开",
+	"TLS certificate not trusted":               "TLS 证书不受信任",
+	"too many redirects":                        "重定向次数过多",
+	"redirect from https to plain http refused": "已拒绝从 https 重定向到 http",
+	"request failed":                            "请求失败",
+
 	// Subscriptions, rule profiles, rule-set catalog
 	"unknown client":                                     "未知客户端",
 	"unknown profile":                                    "未知的订阅配置",

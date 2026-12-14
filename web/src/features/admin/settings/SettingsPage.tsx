@@ -164,10 +164,12 @@ export function SettingsPage({
       )
       discard(g)
       toast.success(t('save.saved', { group: groupTitle(g.name) }))
-      // Public settings (site name, logo, currency…) reach the shells through /guest/config.
+      // Public settings (site name, logo, currency…) reach the shells through /guest/config;
+      // `update_check` switches the sidebar's update dot.
       await Promise.all([
         qc.invalidateQueries({ queryKey: qk.admin.settings() }),
         qc.invalidateQueries({ queryKey: qk.guest.config() }),
+        'update_check' in patch ? qc.invalidateQueries({ queryKey: qk.admin.update() }) : undefined,
       ])
     } catch (e) {
       if (isApiError(e) && Object.keys(e.errors).length) {

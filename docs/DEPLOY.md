@@ -699,6 +699,11 @@ Traffic is buffered in memory in batches and written to the database on graceful
    starting the server (it prints `database migrated (<driver>)`, preceded by `✓` in a terminal).
 4. Confirm the version with `ggboard version` / `GET /healthz`.
 
+The admin console tells you when a new version is out: **System** shows it, the sidebar gets a dot, and admins get a
+Telegram message (`update_check`, needs outbound access to `api.github.com`; see the admin guide). After an upgrade,
+browser tabs still open on the old version show "A new version is available" with **Reload**, and their next page
+change loads the new version by itself.
+
 Migrations only add, never remove (AutoMigrate does not drop columns). Restore a backup before you roll back to an older
 binary.
 

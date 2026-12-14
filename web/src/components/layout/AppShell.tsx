@@ -17,7 +17,8 @@ import { LocaleToggle } from '@/components/LocaleToggle'
 import { Logo } from '@/components/Logo'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { useT } from '@/i18n'
-import { meQuery } from '@/lib/api/queries'
+import { meQuery, updateStatusQuery } from '@/lib/api/queries'
+import { updateDue } from '@/lib/api/update'
 import * as userApi from '@/lib/api/user'
 import { cx } from '@/lib/cn'
 import { toast } from '@/lib/toast'
@@ -59,6 +60,10 @@ function Shell({ area, items }: Omit<AppShellProps, 'queryClient'>) {
   }, [me.data, setUser])
 
   const visible = area === 'admin' && !isAdmin(user) ? items.filter((i) => i.staff) : items
+  // A dot on 「系统状态」 while a newer panel release is known: administrators only (the endpoint is
+  // admin-only, so staff and the user area never ask).
+  const update = useQuery({ ...updateStatusQuery(), enabled: area === 'admin' && isAdmin(user) })
+  const dotOn = updateDue(update.data) ? UPDATE_NAV_ITEM : undefined
   const primary = visible.filter((i) => i.primary).slice(0, 4)
   const more = visible.filter((i) => !primary.includes(i))
   // The page behind "More" is open: the tab shows as current, like the other tabs do.
@@ -143,7 +148,12 @@ function Shell({ area, items }: Omit<AppShellProps, 'queryClient'>) {
               >
                 {sectionItems.map((item) => (
                   <li key={item.to}>
-                    <SidebarLink item={item} label={t(item.label)} collapsed={collapsed} />
+                    <SidebarLink
+                      item={item}
+                      label={t(item.label)}
+                      collapsed={collapsed}
+                      dot={item.to === dotOn}
+                    />
                   </li>
                 ))}
               </ul>
@@ -211,7 +221,7 @@ function Shell({ area, items }: Omit<AppShellProps, 'queryClient'>) {
         <ul className="mx-auto flex h-12.5 max-w-lg items-stretch justify-around px-1">
           {primary.map((item) => (
             <li key={item.to} className="flex flex-1">
-              <TabLink item={item} label={t(item.label)} />
+              <TabLink item={item} label={t(item.label)} dot={item.to === dotOn} />
             </li>
           ))}
           {more.length > 0 ? (
@@ -222,10 +232,12 @@ function Shell({ area, items }: Omit<AppShellProps, 'queryClient'>) {
                   className={cx(
                     'size-full flex-col gap-0.5 rounded-none px-0 pt-1 text-tab [&_svg]:m-0',
                     moreActive ? 'font-semibold text-label-blue' : 'font-medium text-label-secondary',
+                    'relative',
                   )}
                 >
                   <Ellipsis className="size-6" aria-hidden="true" />
                   <span>{t('more')}</span>
+                  {more.some((i) => i.to === dotOn) ? <NavDot className={TAB_DOT} /> : null}
                 </Button>
                 <Dropdown.Popover placement="top end" className="min-w-52">
                   <Dropdown.Menu aria-label={t('more')}>
@@ -233,6 +245,7 @@ function Shell({ area, items }: Omit<AppShellProps, 'queryClient'>) {
                       <Dropdown.Item key={item.to} id={item.to} href={item.to} textValue={t(item.label)}>
                         <item.icon className="size-5 text-label-secondary" aria-hidden="true" />
                         <Label>{t(item.label)}</Label>
+                        {item.to === dotOn ? <NavDot className="ms-auto" /> : null}
                       </Dropdown.Item>
                     ))}
                   </Dropdown.Menu>
@@ -260,14 +273,53 @@ function groupBySection(items: readonly NavItem[]) {
   return out
 }
 
-function SidebarLink({ item, label, collapsed }: { item: NavItem; label: string; collapsed: boolean }) {
+/** The nav item that carries the update dot. */
+const UPDATE_NAV_ITEM = '/admin/system'
+/** Tab bar: the dot sits at the top-right corner of the centred 24 px icon (after the label in DOM order). */
+const TAB_DOT = 'absolute top-1.5 start-1/2 ms-2'
+
+/**
+ * The red dot of a newer panel release. Its accessible text ("（有新版本）", after the item's label in
+ * DOM order) is in `admin-system`, which loads only once a dot shows.
+ */
+function NavDot({ className }: { className?: string }) {
+  return (
+    <Suspense fallback={null}>
+      <UpdateDot className={className} />
+    </Suspense>
+  )
+}
+
+function UpdateDot({ className }: { className?: string }) {
+  const t = useT('admin-system')
+  return (
+    <span
+      data-testid="update-dot"
+      className={cx('pointer-events-none size-2 shrink-0 rounded-full bg-system-red', className)}
+    >
+      <span className="sr-only"> {t('update.navBadge')}</span>
+    </span>
+  )
+}
+
+function SidebarLink({
+  item,
+  label,
+  collapsed,
+  dot,
+}: {
+  item: NavItem
+  label: string
+  collapsed: boolean
+  dot?: boolean
+}) {
   const Icon = item.icon
   return (
     <Link
       to={item.to}
       title={collapsed ? label : undefined}
       className={cx(
-        'group flex h-9 items-center gap-3 rounded-input px-3 text-subhead text-label transition-colors duration-150',
+        'group relative flex h-9 items-center gap-3 rounded-input px-3 text-subhead text-label transition-colors duration-150',
         'hover:bg-fill-quaternary data-[status=active]:bg-selection data-[status=active]:font-semibold data-[status=active]:text-label-blue-soft',
         collapsed && 'justify-center px-0',
       )}
@@ -277,19 +329,21 @@ function SidebarLink({ item, label, collapsed }: { item: NavItem; label: string;
         aria-hidden="true"
       />
       <span className={collapsed ? 'sr-only' : 'truncate'}>{label}</span>
+      {dot ? <NavDot className={collapsed ? 'absolute top-1.5 end-2.5' : 'ms-auto'} /> : null}
     </Link>
   )
 }
 
-function TabLink({ item, label }: { item: NavItem; label: string }) {
+function TabLink({ item, label, dot }: { item: NavItem; label: string; dot?: boolean }) {
   const Icon = item.icon
   return (
     <Link
       to={item.to}
-      className="flex flex-1 flex-col items-center justify-center gap-0.5 pt-1 text-tab font-medium text-label-secondary data-[status=active]:font-semibold data-[status=active]:text-label-blue"
+      className="relative flex flex-1 flex-col items-center justify-center gap-0.5 pt-1 text-tab font-medium text-label-secondary data-[status=active]:font-semibold data-[status=active]:text-label-blue"
     >
       <Icon className="size-6" aria-hidden="true" />
       <span>{label}</span>
+      {dot ? <NavDot className={TAB_DOT} /> : null}
     </Link>
   )
 }

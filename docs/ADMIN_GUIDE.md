@@ -62,6 +62,7 @@ with the UI label in parentheses.
 | `currency` / `currency_symbol` | `CNY` / `¥` | ISO 4217 code and symbol; all amounts are stored in cents |
 | `default_locale` | `zh-CN` | `zh-CN` or `en` |
 | `show_info_to_user` | `true` | When off, the user node list does not show hosts and ports |
+| `update_check` | `true` | Asks GitHub once a day for the newest stable release and shows it under **System** (nothing about the site is sent); off = no requests to GitHub, and the sidebar dot and the dashboard banner stay away |
 
 Link settings (`app_url`, `logo`, `tos_url`, `telegram_discuss_link`, the client download URLs and the GeoIP URLs) take a
 full `http(s)` address; without a scheme, `https://` is added. After an upgrade, a value saved earlier that is not such an
@@ -575,7 +576,10 @@ The catalog and template formats are in [RULESETS.md](RULESETS.md), the subscrip
   out. To settle one: lower the user's commission balance by the amount you pay in User details → Profile, then pay,
   then close the ticket. A user closing the ticket cancels the request and can move the commission again afterwards, so
   do not pay a request that is already closed.
-- **System** (`/admin/system`): runtime status, scheduled jobs, mail queue, cache and logs, refreshed every 30 seconds.
+- **System** (`/admin/system`): the version card (running and newest version, **Check now**, a link to the release notes
+  and the upgrade steps), then runtime status, scheduled jobs, mail queue, cache and logs, refreshed every 30 seconds.
+  When a newer version is out, **System** gets a red dot in the sidebar; a security release also puts a banner on the
+  dashboard, which can be dismissed for that version. Administrators only: staff do not see versions.
 
 ---
 
@@ -707,6 +711,7 @@ set the webhook here.
 | 🎫 New reply to your ticket | `ticket_reply` (Staff replied to a ticket) | Every reply from support (these go to the user anyway; admins usually do not need them) |
 | 💸 Withdrawal request | `withdraw` (Withdrawal request) | User, amount, method and the masked account; **on by default** |
 | 🚨 Possible subscription leak | `subscription_leak` (Subscription leak) | The user caught by leak detection and the number of distinct IPs (§10); **on by default** |
+| ⬆️ Panel update available | `panel_update` (Panel update) | A newer stable release (`update_check`): running and newest version, whether it is a security update, the release link. Once per version; **on by default**, and upgrading to 1.2.4 adds it once to a list you saved earlier |
 
 **Sign-in alerts**: keep `admin_login` on, and every sign-in to any admin or staff account (passkey sign-ins included)
 sends a message. If you see an IP or device you do not recognise, change that account's password right away (which ends

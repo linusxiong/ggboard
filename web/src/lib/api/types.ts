@@ -1702,6 +1702,37 @@ export interface GeoIPUpdateResult extends GeoIPStatus {
   updated: boolean
 }
 
+// ---- Panel updates (admin) — docs/API.md "Panel updates"
+/** The newest stable release on GitHub. */
+export interface PanelRelease {
+  /** `"1.2.4"` */
+  version: string
+  /** `"v1.2.4"` */
+  tag: string
+  /** The release page (notes). */
+  url: string
+  published_at: ISODateTime | null
+  /** The notes have a `### Security` / `### 安全` section. */
+  security: boolean
+}
+/** `GET /admin/system/update`, `POST /admin/system/update/check`. */
+export interface UpdateStatus {
+  /** The `update_check` setting. */
+  enabled: boolean
+  /** The running version as `ggboard version` prints it: `v1.2.3`, `v1.2.3-4-gabc1234[-dirty]`, `dev`. */
+  current: string
+  /** The release `current` is based on (`1.2.3`); `null` for a development build. */
+  current_base: string | null
+  /** `null` before the first successful check or when there is no release. */
+  latest: PanelRelease | null
+  /** `latest.version` is newer than `current_base`. */
+  available: boolean
+  /** The last check GitHub answered. */
+  checked_at: ISODateTime | null
+  /** Why the last check failed (localized); `""` after a successful one. */
+  error: string
+}
+
 // ---- Per-node token (admin) — docs/NODE_PROTOCOLS.md, docs/API.md "Nodes"
 // oxlint-disable-next-line no-unused-vars -- merged declaration must repeat the type parameter
 export interface Node<T extends NodeType = NodeType> {

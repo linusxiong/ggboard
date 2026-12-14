@@ -6,6 +6,16 @@ Notable changes to GG Bond (ggboard), per version. The format follows [Keep a Ch
 
 ## [Unreleased]
 
+### Added
+
+- The panel tells administrators when a newer version is out. It asks GitHub once a day for the newest stable release (nothing about the site is sent) and shows it on **System** with the running version, a link to the release notes, **Check now** and the upgrade steps. A red dot marks **System** in the sidebar, a security release also puts a banner on the dashboard, and the admin Telegram chats get one message per version (event `panel_update`, on by default and added once to a saved event list). **Settings → Site → Check for panel updates** turns it off, and then the panel never contacts GitHub.
+- A browser tab still running an older frontend after an upgrade says "A new version is available" with a **Reload** button, and its next move to another page loads the new version from the server. Unsaved-changes prompts still come first.
+
+### Fixed
+
+- After an upgrade, a tab still open on the old version showed an error page when it opened a page it had not loaded yet (its files were gone from the server), and **Retry** asked for the same missing file. It now reloads that page once and gets the new version.
+- In Chinese, a balanced heading or caption could break inside a word (the home page subtitle showed "分流规 / 则" on wide screens). Balanced text in Chinese and Japanese now breaks only at punctuation and spaces.
+
 ## [1.2.3] - 2026-12-13
 
 New age keys for encrypted subscriptions are post-quantum, passkeys made on an authenticator that supports ML-DSA are post-quantum, REALITY nodes can turn on post-quantum key exchange, and the server is built with Go 1.27.5 and golang.org/x/net 0.65.0 for their security fixes. One database change: on start, `subscription_keys.public_key` becomes text. Going back to an older version narrows that column to 128 characters again, which on PostgreSQL cuts every post-quantum key made since the upgrade, so those users would have to make new keys.

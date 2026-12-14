@@ -16,6 +16,7 @@ import { toast } from '@/lib/toast'
 import { buildDiagnostics } from './diagnostics'
 import { formatDuration, toSeconds } from './format'
 import { LogsViewer } from './LogsViewer'
+import { UpdateCard } from './UpdateCard'
 
 const STATUS_KEY = [...qk.admin.system(), 'full'] as const
 const jobCol = createDataTableColumns<SchedulerJobStatus>()
@@ -175,6 +176,8 @@ export function SystemPage() {
           </Alert.Content>
         </Alert>
       ) : null}
+
+      <UpdateCard />
 
       {!s ? (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" aria-busy="true">

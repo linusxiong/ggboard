@@ -64,5 +64,40 @@
   "diagnostics": {
     "copy": "Copy diagnostics",
     "copied": "Diagnostics copied — paste them into your bug report"
+  },
+  "update": {
+    "title": "Panel version",
+    "help": "Once a day the panel asks GitHub for the newest stable release (it only reads the public release information and sends nothing about this site). A newer version is shown here and in the sidebar; with Telegram notifications set up, administrators get a message too. Turn checks off in Settings → Site.",
+    "loadFailed": "Couldn't load the version information: {error}",
+    "status": {
+      "available": "Version {version} is available",
+      "current": "Up to date",
+      "dev": "Development build, not compared with releases",
+      "disabled": "Update checks are off",
+      "never": "Not checked yet",
+      "failed": "Update check failed"
+    },
+    "security": "Security update",
+    "running": "Running",
+    "latest": "Latest release",
+    "checkedAt": "Last checked",
+    "never": "Never",
+    "devBuild": "development build",
+    "lastError": "Last check failed: {error}",
+    "notes": "Release notes",
+    "newTab": "(opens in a new tab)",
+    "check": "Check now",
+    "enable": "Turn on in Site settings",
+    "found": "Version {version} is available",
+    "latestIs": "The latest release is {version}",
+    "navBadge": "(update available)",
+    "howTo": {
+      "title": "How to upgrade",
+      "backup": "Back up the database and the data directory first.",
+      "docker": "Docker (prebuilt image): set GGBOARD_VERSION in .env to {version}, then run in the directory of the compose file:",
+      "commands": "the upgrade commands",
+      "binary": "Binary or built from source:",
+      "docs": "follow the Upgrading section of the deployment guide"
+    }
   }
 }

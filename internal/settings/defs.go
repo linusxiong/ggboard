@@ -93,6 +93,10 @@ var defs = []Def{
 	s(GroupSite, "currency_symbol", "¥"),
 	s(GroupSite, "default_locale", "zh-CN", "zh-CN", "en"),
 	b(GroupSite, "show_info_to_user", true),
+	// Panel updates (internal/service/update): a daily anonymous request for the latest release on GitHub; the
+	// result (and the last version announced with panel_update) is kept in the hidden update_state.
+	b(GroupSite, "update_check", true),
+	{Key: "update_state", Group: GroupSite, Type: TypeJSON, Default: map[string]any{}, Hidden: true},
 
 	b(GroupRegister, "stop_register", false),
 	b(GroupRegister, "email_verify", false),
@@ -194,8 +198,8 @@ var defs = []Def{
 	// receive the events listed in telegram_events; telegram_webhook_secret is generated on first boot.
 	secret(GroupTelegram, "telegram_bot_token"),
 	ss(GroupTelegram, "telegram_admin_chat_ids"),
-	withOptions(ss(GroupTelegram, "telegram_events", "order_paid", "admin_login", "ticket_new", "ticket_user_reply", "withdraw", "subscription_leak"),
-		"order_new", "order_paid", "order_cancel", "admin_login", "ticket_new", "ticket_user_reply", "ticket_reply", "withdraw", "subscription_leak"),
+	withOptions(ss(GroupTelegram, "telegram_events", "order_paid", "admin_login", "ticket_new", "ticket_user_reply", "withdraw", "subscription_leak", "panel_update"),
+		"order_new", "order_paid", "order_cancel", "admin_login", "ticket_new", "ticket_user_reply", "ticket_reply", "withdraw", "subscription_leak", "panel_update"),
 	b(GroupTelegram, "telegram_user_notify", true),
 	withURL(s(GroupTelegram, "telegram_discuss_link", "")),
 	withMinLen(secret(GroupTelegram, "telegram_webhook_secret"), 16),

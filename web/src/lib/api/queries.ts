@@ -26,6 +26,7 @@ import type {
 } from './types'
 
 const MINUTE = 60_000
+const HOUR = 60 * MINUTE
 
 // Keys used on the public pages are standalone so the rest of the key objects tree-shake away.
 const guestConfigKey = () => ['guest', 'config'] as const
@@ -86,6 +87,8 @@ const adminKeys = {
   settings: () => ['admin', 'settings'] as const,
   rulesets: () => ['admin', 'rulesets'] as const,
   system: () => ['admin', 'system'] as const,
+  /** Outside the `system` prefix: the status page's 30 s refetch must not refetch it. */
+  update: () => ['admin', 'update'] as const,
   logs: (q: { level?: string; limit?: number } = {}) => ['admin', 'logs', q] as const,
   mailTemplates: () => ['admin', 'mail-templates'] as const,
   mailTemplate: (name: string, locale: Locale) => ['admin', 'mail-templates', name, locale] as const,
@@ -319,6 +322,17 @@ export const systemStatusQuery = () =>
     queryKey: adminKeys.system(),
     queryFn: ({ signal }) => adminApi.systemStatus(signal),
     refetchInterval: 30_000,
+  })
+
+/**
+ * The panel update status (admins only: staff get 403). The server checks GitHub once a day, so an hour is
+ * fresh enough for the sidebar dot and the dashboard banner; the system page and 「立即检查」 update it.
+ */
+export const updateStatusQuery = () =>
+  queryOptions({
+    queryKey: adminKeys.update(),
+    queryFn: ({ signal }) => adminApi.updateStatus(signal),
+    staleTime: HOUR,
   })
 
 export const systemLogsQuery = (q: { level?: string; limit?: number } = {}) =>

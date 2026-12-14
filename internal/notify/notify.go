@@ -23,8 +23,8 @@ import (
 // Type identifies an event.
 type Type string
 
-// Event types. The first nine can be delivered to administrators (setting telegram_events); the reminders,
-// TypeTest, TypeSubscriptionReset and TypeBroadcast are only ever sent to one recipient.
+// Event types. The first ten can be delivered to administrators (setting telegram_events); the reminders, TypeTest,
+// TypeSubscriptionReset and TypeBroadcast are only ever sent to one recipient.
 const (
 	TypeOrderNew         Type = "order_new"         // a user placed an order
 	TypeOrderPaid        Type = "order_paid"        // an order was paid (also sent to its user)
@@ -35,6 +35,7 @@ const (
 	TypeTicketReply      Type = "ticket_reply"      // staff replied to a ticket (sent to its user)
 	TypeWithdraw         Type = "withdraw"          // a user requested a commission withdrawal
 	TypeSubscriptionLeak Type = "subscription_leak" // a subscription token looks shared or leaked
+	TypePanelUpdate      Type = "panel_update"      // a newer ggboard release is out (internal/service/update)
 	TypeRemindExpire     Type = "remind_expire"     // the user's subscription expires within 24 h
 	TypeRemindTraffic    Type = "remind_traffic"    // the user used at least 80 % of the period's traffic
 	TypeTest             Type = "test"              // admin "send test message"
@@ -47,7 +48,7 @@ const (
 // telegram_events).
 var AdminTypes = []Type{
 	TypeOrderNew, TypeOrderPaid, TypeOrderCancel, TypeAdminLogin,
-	TypeTicketNew, TypeTicketUserReply, TypeTicketReply, TypeWithdraw, TypeSubscriptionLeak,
+	TypeTicketNew, TypeTicketUserReply, TypeTicketReply, TypeWithdraw, TypeSubscriptionLeak, TypePanelUpdate,
 }
 
 // Field is one labelled value of an event. Key is a stable identifier ("email", "trade_no"); drivers show

@@ -18,6 +18,10 @@ Base path `/api/v1` (exceptions: `/healthz`, `/.well-known/*`, the short subscri
 - Responses carry `Cache-Control: no-store` unless an endpoint documents its own caching (`GET /guest/rulesets/catalog`:
   `public, max-age=300`; `/.well-known/passkey-endpoints`: `public, max-age=3600` while `app_url` is set). ETag revalidation (node endpoints,
   subscriptions) is unaffected.
+- Every response (API, static files, `/healthz`) carries `X-GGBoard-Build: <id>` when the served frontend's `index.html`
+  (embedded, or from `GGBOARD_FRONTEND_DIR`) has `<meta name="ggboard-build" content="<id>">`: 12 lowercase hex characters
+  that `pnpm build` derives from the build's hashed file names. The SPA compares it with the meta of the page it loaded
+  to notice that a newer frontend has been deployed (ARCHITECTURE.md, "Frontend updates").
 - Authentication: `Authorization: Bearer <JWT>` (from `/passport/*`, lifetime `jwt.ttl`). A JWT stops working when
   `password_version` changes (password change or reset, subscription reset, admin password change or `reset-secret`) or the
   account's email or UUID no longer matches the token's `email` / `uuid` claims (admin email edit, or the id now belongs to
@@ -59,7 +63,7 @@ the process: run one instance (several instances would each keep their own).
 Account rules add per-email limits (code cooldown, password lockout), per-IP registrations and the second-factor failure
 counter.
 
-`GET /healthz` 🔓 → `{"data":{"status":"ok","version":"…","uptime":"1h2m3s"}}`.
+`GET /healthz` 🔓 (also `HEAD`, without a body) → `{"data":{"status":"ok","version":"…","uptime":"1h2m3s"}}`.
 
 Shared object shapes:
 
@@ -691,8 +695,43 @@ Ruleset catalog GET/PUT also recheck the current administrator account; PUT does
 | PUT | `/admin/rulesets` | `{custom: {sources?, categories?, templates?, mirrors?}}` or `{custom: null}` (reset) | `true` (merged over builtin by id and validated; 400 on `custom` or per field) |
 | GET | `/admin/system/status` | — | `{version, go_version, uptime (s), db_driver, started_at, scheduler:[{name, spec, running, last_run, last_duration?, last_error, next_run, runs, failures}], mail:{pending, sent, failed, driver}, mail_queue (= mail.pending), notify:{pending, sent, failed, drivers}, cache:{items, max_items, hits, misses, hit_ratio}, online:{nodes, users}, goroutines, memory:{alloc, sys}}` |
 | GET | `/admin/system/logs` | `level?` (`debug` default, `info`, `warn`/`warning`, `error` = minimum level), `limit?` (1..1000, default 200) | array `[{time, level, msg, attrs}]` newest first (in-memory ring buffer, last 1000 records) |
+| GET | `/admin/system/update` | — | `UpdateStatus` ([Panel updates](#panel-updates)) |
+| POST | `/admin/system/update/check` | — | `UpdateStatus` after asking GitHub now; 409 `update_check_disabled` while `update_check` is off; 502 `update_check_failed` when GitHub cannot be reached or answers with an error (the stored result is kept and its `error` set, in the request's language when read back); 503 `update_check_unavailable` while the server shuts down. A check already running is waited for, not repeated |
 | GET | `/admin/geoip` | — | `GeoIPStatus` ([GeoIP](#geoip)) |
 | POST | `/admin/geoip/update` | — | `GeoIPStatus` + `updated` (see [GeoIP](#geoip)); 202 while it is still downloading after 60 s, 409 `geoip_update_running` / `geoip_disabled`, 502 `geoip_update_failed` |
+
+### Panel updates
+
+`internal/service/update` asks GitHub which stable release is the newest:
+`GET https://api.github.com/repos/linusxiong/ggboard/releases/latest` (drafts and pre-releases are never "latest"), with
+`User-Agent: ggboard` (no version, nothing about the site), `If-None-Match` from the previous answer (a 304 does not count
+against GitHub's 60 unauthenticated requests per hour and IP), a 15 s timeout, a 1 MiB body limit and `HTTPS_PROXY` when
+set. It runs as the job `update_check` (daily at 05:37 server time) and once about two minutes after start when the last
+check is more than 12 hours old. Nothing is fetched while the setting `update_check` (bool, group `site`, default `true`)
+is off. The result lives in the hidden JSON setting `update_state` (`{latest, etag, checked_at, error, notified}`), so a
+restart neither loses it nor notifies again.
+
+`UpdateStatus`:
+
+| field | type | meaning |
+| --- | --- | --- |
+| `enabled` | bool | the `update_check` setting |
+| `current` | string | the running version as `ggboard version` prints it: `v1.2.3`, `v1.2.3-4-gabc1234` (a build after that tag, `-dirty` possible), `dev` |
+| `current_base` | string \| null | the release it is based on (`1.2.3`, `1.2.3-rc.1`); `null` when `current` is not `v<semver>[-<n>-g<hash>][-dirty]` |
+| `latest` | object \| null | `{version, tag, url, published_at, security}` (`"1.2.4"`, `"v1.2.4"`, the release page); `null` before the first successful check or when the repository has no release |
+| `available` | bool | `latest.version` is newer than `current_base` by semver precedence (`1.2.3-rc.1` < `1.2.3`); `false` when either is `null` |
+| `checked_at` | time \| null | the last check GitHub answered (200, 304, or 404 when the repository has no release) |
+| `error` | string | why the last check failed; `""` after a successful one |
+
+`latest.security` is true when the release notes have a `### Security` or `### 安全` heading: the notes are that
+version's CHANGELOG sections, and their Security section lists fixed vulnerabilities.
+
+When a check finds `available` and `latest.version` differs from `notified`, the notification event `panel_update` goes to
+the admin Telegram chats (it is in the default `telegram_events`): running and latest version, whether it is a security
+update, and the release link. `notified` then becomes that version, so each version is announced once. While no
+notification channel is configured nothing is marked, so the version is announced once Telegram is set up. Upgrading to
+1.2.4 adds `panel_update` once to a `telegram_events` list saved before it existed (marker row
+`upgrade_panel_update_event`, like `upgrade_ticket_user_reply_event`).
 
 ### GeoIP
 

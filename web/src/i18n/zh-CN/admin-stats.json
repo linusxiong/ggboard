@@ -56,5 +56,11 @@
     "upload": "上行",
     "download": "下行",
     "total": "合计"
+  },
+  "update": {
+    "title": "安全更新 {version} 已发布",
+    "body": "这个版本修复了安全问题，当前运行的是 {current}，请尽快升级。",
+    "view": "查看升级方法",
+    "dismiss": "不再提醒 {version}"
   }
 }

@@ -199,7 +199,7 @@ scripts/                e2e.sh（冒烟）、e2e-full.sh（API 全流程，也�
 | 规则集来源 | `internal/subscription/rulesets/catalog.json` | blackmatrix7, Loyalsoldier, MetaCubeX, ACL4SSR, SagerNet(sing-geosite/geoip), DustinWin |
 | 验证码 | `internal/captcha/captcha.go`（`captcha.Register`） | none, turnstile, recaptcha, hcaptcha |
 | 数据导入 | `internal/cli`（`cli.Register` 注册子命令） | `import xboard`（legacy 分表 / upstream 统一表） |
-| 定时任务 | `internal/app/app.go`（`app.RegisterJob`，见 `docs/ARCHITECTURE.md`） | online_cleanup, traffic_flush（`internal/app`）；order_timeout, commission_settle（`service/order`）；traffic_reset, expire_remind, traffic_remind, stats_daily（`service/maintenance`）；subscription_access_flush, subscription_access_prune（`subscription/guard`）；geoip_update（`geoip`，另有启动钩子 `app.RegisterStartHook`：无数据库时首次下载） |
+| 定时任务 | `internal/app/app.go`（`app.RegisterJob`，见 `docs/ARCHITECTURE.md`） | online_cleanup, traffic_flush（`internal/app`）；order_timeout, commission_settle（`service/order`）；traffic_reset, expire_remind, traffic_remind, stats_daily（`service/maintenance`）；subscription_access_flush, subscription_access_prune（`subscription/guard`）；geoip_update（`geoip`，另有启动钩子 `app.RegisterStartHook`：无数据库时首次下载）；update_check（`service/update`，另有启动钩子：上次检查超过 12 小时时，启动约 2 分钟后查一次） |
 | 邮件驱动 | `internal/mail/mailer.go`（`mail.FromSettings` 按 `email_driver` 选择，非 registry；实现 `mail.BatchMailer` 的驱动由队列批量发送） | smtp, resend, log |
 | 通知渠道 | `internal/notify/notify.go`（`notify.Register`；汇总导入 `cmd/ggboard/plugins_notify.go`） | telegram |
 | 订阅泄露钩子 | `internal/subscription/leak.go`（`subscription.LeakHook` 变量，在 `cmd/ggboard/wire_leak.go` 赋值，非 registry） | 日志 + 邮件通知用户（`DefaultLeakHook`）+ Telegram `subscription_leak` 告警管理员与已绑定的用户 |

@@ -1,7 +1,10 @@
 package admin
 
 import (
+	"context"
+	"errors"
 	"log/slog"
+	"net/http"
 	"runtime"
 	"time"
 
@@ -18,6 +21,14 @@ import (
 	"github.com/linusxiong/ggboard/internal/scheduler"
 	_ "github.com/linusxiong/ggboard/internal/service/maintenance" // registers traffic_reset, expire_remind, traffic_remind, stats_daily
 	statsvc "github.com/linusxiong/ggboard/internal/service/stat"
+	"github.com/linusxiong/ggboard/internal/service/update" // also registers the update_check job and its start check
+)
+
+// Error codes of POST /admin/system/update/check.
+const (
+	codeUpdateDisabled    = "update_check_disabled"    // 409
+	codeUpdateFailed      = "update_check_failed"      // 502
+	codeUpdateUnavailable = "update_check_unavailable" // 503 (only while the server shuts down)
 )
 
 // registerSystem mounts /admin/system/* (admin only).
@@ -26,6 +37,65 @@ func registerSystem(g *gin.RouterGroup, a *app.App) {
 	s := g.Group("/system", auth.RequireAdmin(a))
 	s.GET("/status", systemStatusHandler(a))
 	s.GET("/logs", systemLogsHandler(a))
+	s.GET("/update", systemUpdateHandler(a))
+	s.POST("/update/check", systemUpdateCheckHandler(a))
+}
+
+// updateStatus is update.StatusOf with the stored error in the language of the request (it is kept in English).
+func updateStatus(c *gin.Context, a *app.App) update.Status {
+	st := update.StatusOf(a)
+	st.Error = httpx.Translate(httpx.RequestLocale(c), st.Error)
+	return st
+}
+
+// systemUpdateHandler is GET /admin/system/update: the running version and the last check (docs/API.md "Panel
+// updates"). It never contacts GitHub.
+func systemUpdateHandler(a *app.App) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		if !requireLiveAdmin(c, a) {
+			return
+		}
+		httpx.OK(c, updateStatus(c, a))
+	}
+}
+
+// systemUpdateCheckHandler is POST /admin/system/update/check: asks GitHub now (waiting for a check already running)
+// and answers the new status. 409 while update_check is off, 502 when GitHub could not be reached or answered with
+// an error (the error is stored, the last known release kept).
+func systemUpdateCheckHandler(a *app.App) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		if !requireLiveAdmin(c, a) {
+			return
+		}
+		adminID := auth.CurrentUser(c).ID
+		// The check finishes (bounded by its own 15 s timeout) and is recorded even when the admin leaves the page,
+		// instead of storing "canceled" as the result.
+		err := update.Of(a).Check(context.WithoutCancel(c.Request.Context()))
+		log := httpx.Logger(c)
+		var checkErr *update.CheckError
+		switch {
+		case errors.Is(err, update.ErrDisabled):
+			httpx.Fail(c, httpx.NewError(http.StatusConflict, codeUpdateDisabled, "update checks are turned off (update_check)"))
+			return
+		case errors.Is(err, update.ErrStopped):
+			httpx.Fail(c, httpx.NewError(http.StatusServiceUnavailable, codeUpdateUnavailable, "shutting down"))
+			return
+		case errors.As(err, &checkErr):
+			log.Warn("admin update check failed", "admin_id", adminID, "err", err)
+			httpx.Fail(c, httpx.NewError(http.StatusBadGateway, codeUpdateFailed, checkErr.Error()))
+			return
+		case err != nil:
+			httpx.Fail(c, err)
+			return
+		}
+		st := updateStatus(c, a)
+		latest := ""
+		if st.Latest != nil {
+			latest = st.Latest.Version
+		}
+		log.Info("admin checked for panel updates", "admin_id", adminID, "available", st.Available, "latest", latest)
+		httpx.OK(c, st)
+	}
 }
 
 // systemStatus is GET /admin/system/status.

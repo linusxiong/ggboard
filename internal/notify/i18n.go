@@ -38,6 +38,7 @@ var texts = map[string]map[string]string{
 		"title.ticket_reply":      "🎫 工单有新回复",
 		"title.withdraw":          "💸 提现申请",
 		"title.subscription_leak": "🚨 订阅疑似泄露",
+		"title.panel_update":      "⬆️ 面板有新版本",
 		"title.remind_expire":     "订阅即将到期",
 		"title.remind_traffic":    "流量即将用尽",
 		"title.test":              "测试消息",
@@ -67,6 +68,10 @@ var texts = map[string]map[string]string{
 		"label.count":        "次数",
 		"label.subscription": "订阅",
 		"label.distinct":     "不同 IP 数",
+		"label.current":      "当前版本",
+		"label.latest":       "最新版本",
+		"label.security":     "安全更新",
+		"label.release":      "发布说明",
 
 		"role.admin": "管理员",
 		"role.staff": "客服",
@@ -90,6 +95,11 @@ var texts = map[string]map[string]string{
 		"body.test":              "Telegram 通知已正确配置。",
 		"body.subscription_leak": "该订阅短时间内被 %d 个不同 IP 拉取，可能已被分享。",
 
+		"body.panel_update":          "升级前请先备份。升级方法见后台「系统状态」。",
+		"body.panel_update_security": "此版本修复了安全问题，请尽快升级。升级前请先备份。",
+		"answer.yes":                 "是",
+		"answer.no":                  "否",
+
 		// subscription_reset (sent to the user only): the first body line depends on what changed.
 		"title.subscription_reset":           "🔄 订阅信息已重置",
 		"body.subscription_reset_link":       "系统已重置你的订阅链接，旧链接已失效。",
@@ -108,6 +118,7 @@ var texts = map[string]map[string]string{
 		"title.ticket_reply":      "🎫 New reply to your ticket",
 		"title.withdraw":          "💸 Withdrawal request",
 		"title.subscription_leak": "🚨 Possible subscription leak",
+		"title.panel_update":      "⬆️ Panel update available",
 		"title.remind_expire":     "Subscription expires soon",
 		"title.remind_traffic":    "Traffic almost used up",
 		"title.test":              "Test message",
@@ -137,6 +148,10 @@ var texts = map[string]map[string]string{
 		"label.count":        "Count",
 		"label.subscription": "Subscription",
 		"label.distinct":     "Distinct IPs",
+		"label.current":      "Running",
+		"label.latest":       "Latest",
+		"label.security":     "Security update",
+		"label.release":      "Release notes",
 
 		"role.admin": "Administrator",
 		"role.staff": "Staff",
@@ -159,6 +174,11 @@ var texts = map[string]map[string]string{
 		"body.remind_traffic":    "You have used %d%% of this period's traffic (%s / %s).",
 		"body.test":              "Telegram notifications are set up correctly.",
 		"body.subscription_leak": "This subscription was fetched from %d different IPs in a short time; it may be shared.",
+
+		"body.panel_update":          "Back up before upgrading. How to upgrade: System status in the admin panel.",
+		"body.panel_update_security": "This release fixes security issues; upgrade soon. Back up before upgrading.",
+		"answer.yes":                 "Yes",
+		"answer.no":                  "No",
 
 		"title.subscription_reset":           "🔄 Subscription reset",
 		"body.subscription_reset_link":       "Your subscription link was reset by the administrator; the old link no longer works.",

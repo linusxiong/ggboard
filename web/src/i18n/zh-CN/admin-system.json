@@ -64,5 +64,40 @@
   "diagnostics": {
     "copy": "复制诊断信息",
     "copied": "诊断信息已复制，可粘贴到问题反馈中"
+  },
+  "update": {
+    "title": "版本更新",
+    "help": "面板每天向 GitHub 查询一次最新正式版（只读取公开的发布信息，不发送站点信息）。发现新版本时在这里和侧边栏提示；配置了 Telegram 通知时也会推送给管理员。可在「系统设置 → 站点」中关闭。",
+    "loadFailed": "版本信息加载失败：{error}",
+    "status": {
+      "available": "有新版本 {version}",
+      "current": "已是最新版本",
+      "dev": "开发版本，不与正式版比较",
+      "disabled": "已关闭检查更新",
+      "never": "尚未检查更新",
+      "failed": "检查更新失败"
+    },
+    "security": "安全更新",
+    "running": "当前版本",
+    "latest": "最新版本",
+    "checkedAt": "上次检查",
+    "never": "从未",
+    "devBuild": "开发版本",
+    "lastError": "上次检查失败：{error}",
+    "notes": "发布说明",
+    "newTab": "（在新标签页中打开）",
+    "check": "立即检查",
+    "enable": "在站点设置中开启",
+    "found": "发现新版本 {version}",
+    "latestIs": "最新正式版是 {version}",
+    "navBadge": "（有新版本）",
+    "howTo": {
+      "title": "如何升级",
+      "backup": "先备份数据库和数据目录。",
+      "docker": "Docker（预构建镜像）：把 .env 中的 GGBOARD_VERSION 改为 {version}，然后在 compose 文件所在目录运行：",
+      "commands": "升级命令",
+      "binary": "二进制安装或从源码构建：",
+      "docs": "按部署文档的「升级」一节操作"
+    }
   }
 }

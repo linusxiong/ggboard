@@ -67,7 +67,7 @@ batched DB writes.
 4. `router.New(app)` (`internal/router`):
    - `httpx.NewEngine` sets the middleware chain below and `server.trusted_proxies` (an invalid list falls back to
      trusting none).
-   - `GET /healthz` returns `{"data":{"status":"ok","version","uptime"}}`.
+   - `GET /healthz` (and `HEAD`) returns `{"data":{"status":"ok","version","uptime"}}`.
    - The `Register` of `guest`, `passport`, `user`, `admin`, `client` and `node` runs in that order. Each mounts its own
      paths under `/api/v1`; `client` also mounts `/s/:token`, `node` mounts `/soga/api/v1`, and `passport` mounts `/.well-known/*`.
    - `static.Mount` serves the SPA as the NoRoute handler.
@@ -205,6 +205,7 @@ recovers panics, skips a run while the previous one is still running, and report
 | `subscription_access_flush` | `@every 10s` | `subscription/guard` | write buffered subscription access rows, then run leak detection (docs/SUBSCRIPTION.md) |
 | `subscription_access_prune` | `37 4 * * *` | `subscription/guard` | delete access rows older than 30 days; keep the newest 100 per user |
 | `geoip_update` | `23 5 * * *` | `geoip` | with `geoip_enable`: check `geoip_version_url` and, for a new release, download, validate and swap in `<data_dir>/geoip/qqwry.dat` (docs/API.md "GeoIP"); skipped while a manual update runs; a failure keeps the old file |
+| `update_check` | `37 5 * * *` | `service/update` | with `update_check`: ask GitHub for the newest stable release (docs/API.md "Panel updates"), keep it in `update_state` and send `panel_update` once per newer version; also once about two minutes after start when the last check is more than 12 hours old |
 
 `commission_settle`:
 
@@ -251,7 +252,7 @@ maintenance / subscription leak hook ──Emit──▶ 2 lanes (256+1024) ─�
 - **Events** are localized when built (`default_locale`, zh-CN or en; templates in `internal/notify/i18n.go`). `Title` and `Body`
   are plain text; `Fields` are `{key, value}` pairs whose labels come from `notify.Label`. Builders (`OrderNew`, `OrderPaid`,
   `OrderCancel`, `AdminLogin`, `TicketNew`, `TicketReply`, `Withdraw`, `SubscriptionLeak`, `RemindExpire`, `RemindTraffic`,
-  `SubscriptionReset`, `Test`) and the generic `notify.New(a, type, body, fields...)`. `notify.EmitSubscriptionLeak` matches `subscription.LeakHook`.
+  `SubscriptionReset`, `PanelUpdate`, `Test`) and the generic `notify.New(a, type, body, fields...)`. `notify.EmitSubscriptionLeak` matches `subscription.LeakHook`.
 - **Delivery**: one attempt plus 3 retries per channel and side (administrators / user), waiting 1 s, 2 s, 4 s, or the
   channel's `retry_after` when longer (429, capped at 60 s). `notify.Permanent` errors (Telegram 4xx such as "chat not found")
   and `notify.ErrSkipped` (event not subscribed, no destination) end at once. A channel that fans out to several chats marks
@@ -360,6 +361,11 @@ See `AGENTS.md` §7.
 - Files under `assets/` (content-hashed) get `Cache-Control: public, max-age=31536000, immutable`. Everything else,
   including `index.html` and `sw.js`, gets `no-cache` with a sha256 ETag.
 - `.br`/`.gz` siblings (emitted by `vite-plugin-compression2`) are served when `Accept-Encoding` allows.
+- Build id (`internal/static/build.go`, `web/vite.config.ts`): `pnpm build` writes
+  `<meta name="ggboard-build" content="<12 hex>">` (sha256 of the bundle's sorted file names, which carry content hashes)
+  into `index.html`, so `spa.html` and the snapshots carry it too. The handler reads it once when it is created and
+  `internal/router` sends it as `X-GGBoard-Build` on every response (before any route, so 404s and `/healthz` too).
+  A build without the meta (the Vite dev server) sends no header. See "Frontend updates".
 - Public routes are prerendered at build time (`web/scripts/prerender.mjs`, run by `pnpm build` when a Chrome/Chromium
   binary is available; the Docker web stage installs Chromium): `/` → `index.html`, `/login` → `login/index.html`,
   `/register`, `/forgot`. A snapshot page paints before the app's JS: it loads only CSS plus a tiny `assets/boot-*.js`,
@@ -381,6 +387,26 @@ See `AGENTS.md` §7.
   - Missing asset-like paths (with an extension, or under `assets/`) return 404.
   - `/api/*` and `/soga/*` return a JSON 404.
   - Without a built frontend, a small "Frontend not built" page is served.
+
+## Frontend updates (`web/src/lib/build.ts`, `web/src/lib/chunkReload.ts`)
+
+After a deploy the server holds only the new build's hashed files, so a tab still running the old build cannot load a
+page whose chunk it has not fetched yet.
+
+- **Noticing**: the API client hands every response's `X-GGBoard-Build` to `observeBuild` (no extra request). A tab that
+  has seen no id for 30 minutes asks once with `HEAD /healthz` when it becomes visible again, which also covers the
+  public pages that make no API call. An id other than the page's own meta makes the tab stale. No meta (dev): off.
+- **Next page**: `guardStaleNavigation`, the first history blocker, runs the blockers registered after it (the
+  unsaved-changes guards, `useBlocker`) itself and, when none blocks, loads the target from the server
+  (`location.assign` for a push, `replace` for a replace, a reload for back/forward). Navigations within the same path
+  (search changes such as a settings group) stay in the app, so drafts kept across them survive. It relies on
+  `history._getBlockers()` and `_ignoreNextBeforeUnload()` of `@tanstack/history`; `src/test/stale-navigation.test.tsx`
+  runs a real router and fails if an upgrade changes them.
+- **Notice**: a toast that stays until dismissed ("A new version is available", **Reload**), once per new id. Its text
+  is in the `core` dictionary, which every page loads at boot, because the tab's other chunks may be gone.
+- **Missing chunk**: `vite:preloadError` while a navigation is pending, and a failed dynamic import in the router's error
+  component or the app's error boundary, reload the same URL once. The same URL again within 30 s, offline, or no
+  sessionStorage → the normal error page, so an outage cannot loop. Hover preloads that fail are left alone.
 
 ## Testing
 

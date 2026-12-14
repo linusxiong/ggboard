@@ -57,10 +57,11 @@ func dump(t *testing.T, a *app.App, mask func(table string, r map[string]any)) s
 }
 
 // maskRegenerated blanks values generated randomly per run: the uuid/token regenerated for duplicates
-// (users 9 and 11), ggboard's own server_token (kept when Xboard has none) and the telegram_webhook_secret every
-// app generates on first boot (it differs between two target apps).
+// (users 9 and 11), ggboard's own server_token (kept when Xboard has none), the telegram_webhook_secret every
+// app generates on first boot (it differs between two target apps) and the time of the one-time settings upgrade
+// markers (upgrade_*, internal/settings/upgrade.go).
 func maskRegenerated(table string, r map[string]any) {
-	if table == "settings" && (r["key"] == "server_token" || r["key"] == "telegram_webhook_secret" || r["key"] == "upgrade_ticket_user_reply_event") {
+	if key, _ := r["key"].(string); table == "settings" && (key == "server_token" || key == "telegram_webhook_secret" || strings.HasPrefix(key, "upgrade_")) {
 		r["value"], r["updated_at"] = "generated", nil
 	}
 	if table != "users" {

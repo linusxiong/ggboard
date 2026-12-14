@@ -134,6 +134,9 @@ func TestGroupedAndSecrets(t *testing.T) {
 	if _, hidden := g["subscribe"]["rulesets_custom"]; hidden {
 		t.Fatal("hidden keys must not be grouped")
 	}
+	if _, hidden := g["site"]["update_state"]; hidden || g["site"]["update_check"] != true {
+		t.Fatalf("site group = %v", g["site"])
+	}
 	for _, k := range []string{"captcha_secret", "email_password", "server_token"} {
 		if !IsSecret(k) {
 			t.Errorf("%s must be secret", k)
@@ -150,7 +153,7 @@ func TestGroupedAndSecrets(t *testing.T) {
 	for _, grp := range groups {
 		total += len(grp.Keys)
 	}
-	if total != len(SortedKeys())-1 { // rulesets_custom is hidden
+	if total != len(SortedKeys())-2 { // rulesets_custom and update_state are hidden
 		t.Fatalf("group keys = %d, all = %d", total, len(SortedKeys()))
 	}
 	if d, ok := Lookup("reset_traffic_method"); !ok || *d.Max != 4 {

@@ -56,5 +56,11 @@
     "upload": "Upload",
     "download": "Download",
     "total": "Total"
+  },
+  "update": {
+    "title": "Security update {version} is out",
+    "body": "This release fixes security issues and this panel runs {current}. Upgrade soon.",
+    "view": "How to upgrade",
+    "dismiss": "Don't remind me about {version}"
   }
 }

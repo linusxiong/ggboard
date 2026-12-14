@@ -405,3 +405,12 @@ export const geoipStatus = (signal?: AbortSignal) =>
   api.get<GeoIPStatus>('/admin/geoip', undefined, o(signal))
 /** `POST /admin/geoip/update` — 202 while still downloading, 409 while running or disabled, 502 when rejected. */
 export const updateGeoIP = () => api.post<GeoIPUpdateResult>('/admin/geoip/update')
+
+// ---- Panel updates (admin only) — docs/API.md "Panel updates"
+import type { UpdateStatus } from './types'
+
+/** `GET /admin/system/update` — the stored result of the last check (never contacts GitHub). */
+export const updateStatus = (signal?: AbortSignal) =>
+  api.get<UpdateStatus>('/admin/system/update', undefined, o(signal))
+/** `POST /admin/system/update/check` — asks GitHub now; 409 `update_check_disabled`, 502 `update_check_failed`. */
+export const checkForUpdate = () => api.post<UpdateStatus>('/admin/system/update/check')

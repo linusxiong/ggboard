@@ -584,6 +584,9 @@ pg_dump "postgres://ggboard:<URL 编码的口令>@db.example.com:5432/ggboard?ss
 3. 新版本启动时自动迁移数据库；`ggboard migrate` 可在不启动服务的情况下单独执行迁移（打印 `database migrated (<driver>)`，终端里前面带 `✓`）。
 4. `ggboard version` / `GET /healthz` 确认版本。
 
+有新版本时管理后台会告诉你：**系统状态** 里会显示，侧边栏有红点，管理员还会收到 Telegram 消息（`update_check`，需要能访问
+`api.github.com`；见管理员指南）。升级后，仍开着旧版本页面的浏览器标签会提示“已有新版本”并带 **刷新** 按钮，下一次切换页面时也会自动加载新版本。
+
 迁移只增不删（AutoMigrate 不删除列）；回滚到旧二进制前请先恢复备份。
 
 从 2026-10-22 安全修复之前的版本升级时：配置的 `jwt.secret` 若是模板占位符（`change-me-to-a-long-random-string`）、

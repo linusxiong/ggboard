@@ -77,6 +77,10 @@
       "label": "向用户显示节点地址",
       "hint": "关闭后用户的节点列表不显示主机与端口。"
     },
+    "update_check": {
+      "label": "检查面板更新",
+      "hint": "每天向 GitHub 查询一次最新正式版，不发送站点信息；关闭后不再访问 GitHub。有新版本时在「系统状态」和侧边栏提示。"
+    },
     "stop_register": {
       "label": "开放注册",
       "hint": "关闭后新用户无法注册，已有账户不受影响。"
@@ -464,7 +468,8 @@
       "ticket_user_reply": "用户回复工单",
       "ticket_reply": "客服回复工单",
       "withdraw": "提现申请",
-      "subscription_leak": "订阅泄露"
+      "subscription_leak": "订阅泄露",
+      "panel_update": "面板新版本"
     },
     "subscribe_leak_action": {
       "notify": "通知（邮件给用户，Telegram 给管理员与已绑定用户）",
@@ -650,6 +655,9 @@
       },
       "privacy": {
         "title": "节点信息"
+      },
+      "updates": {
+        "title": "版本更新"
       }
     },
     "register": {

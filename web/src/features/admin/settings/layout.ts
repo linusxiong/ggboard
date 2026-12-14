@@ -59,6 +59,8 @@ export const GROUP_SECTIONS: Record<
     { id: 'identity', keys: ['app_name', 'app_description', 'logo', 'app_url', 'tos_url'] },
     { id: 'region', keys: ['default_locale', 'currency', 'currency_symbol'] },
     { id: 'privacy', keys: ['show_info_to_user'] },
+    // The result and 「立即检查」 are on /admin/system (UpdateCard).
+    { id: 'updates', keys: ['update_check'] },
   ],
   register: [
     {

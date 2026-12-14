@@ -77,6 +77,10 @@
       "label": "Show node addresses to users",
       "hint": "When off, the user node list hides hosts and ports."
     },
+    "update_check": {
+      "label": "Check for panel updates",
+      "hint": "Asks GitHub once a day for the newest stable release and sends nothing about this site; when off, the panel no longer contacts GitHub. A newer version is shown on System status and in the sidebar."
+    },
     "stop_register": {
       "label": "Allow sign-ups",
       "hint": "When off, new users can’t register. Existing accounts are unaffected."
@@ -464,7 +468,8 @@
       "ticket_user_reply": "User replied to a ticket",
       "ticket_reply": "Staff replied to a ticket",
       "withdraw": "Withdrawal request",
-      "subscription_leak": "Subscription leak"
+      "subscription_leak": "Subscription leak",
+      "panel_update": "Panel update"
     },
     "subscribe_leak_action": {
       "notify": "Notify (email the user; Telegram to admins and the bound user)",
@@ -650,6 +655,9 @@
       },
       "privacy": {
         "title": "Node details"
+      },
+      "updates": {
+        "title": "Updates"
       }
     },
     "register": {
