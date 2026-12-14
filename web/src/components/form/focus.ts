@@ -14,7 +14,8 @@ export function focusFirstInvalid(scope?: ParentNode | null) {
   requestAnimationFrame(() => {
     // One more task: React commits the error state after the store update that triggered this.
     window.setTimeout(() => {
-      if (document.activeElement !== before) return
+      // A test file can end in between: its jsdom is gone by the time this runs.
+      if (typeof document === 'undefined' || document.activeElement !== before) return
       const dialogs = document.querySelectorAll('[role="dialog"], [role="alertdialog"]')
       const root = scope ?? dialogs[dialogs.length - 1] ?? document
       const target = root.querySelector<HTMLElement>(INVALID)
