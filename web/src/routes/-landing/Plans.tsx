@@ -1,16 +1,22 @@
 /** Plans with one period switch for all of them. Real cards from the first render on: see usePlans.ts. */
 import { Link } from '@tanstack/react-router'
-import { type ReactNode, useRef, useState } from 'react'
-import { Money } from '@/components/Formatters'
+import { useRef, useState } from 'react'
 import { type Mount, useEnhance } from '@/components/effects/enhance'
 import { RollingNumber } from '@/components/effects/RollingNumber'
 import { useLocale, useT } from '@/i18n'
-import type { Plan, PlanPeriod } from '@/lib/api/types'
+import type { PlanPeriod } from '@/lib/api/types'
 import { buttonClass } from '@/lib/button'
-import { formatMoney } from '@/lib/format'
 import { Icon } from './icons'
 import { PeriodSwitch } from './PeriodSwitch'
-import { bestSaving, defaultPeriod, featuredPlan, offeredByAny, plainLines, priceFor } from './prices'
+import {
+  bestSaving,
+  type CardText,
+  cardText,
+  defaultPeriod,
+  featuredPlan,
+  offeredByAny,
+  type SiteMoney,
+} from './prices'
 import { Block } from './Block'
 import { usePlans } from './usePlans'
 
@@ -20,12 +26,12 @@ interface PlansProps {
   title: string
   subtitle: string
   signedIn: boolean
-  currency: string | undefined
-  symbol: string | undefined
+  site: SiteMoney
 }
 
-export function Plans({ title, subtitle, signedIn, currency, symbol }: PlansProps) {
+export function Plans({ title, subtitle, signedIn, site }: PlansProps) {
   const t = useT('landing')
+  const locale = useLocale()
   const { plans, retry } = usePlans()
   const [chosen, setChosen] = useState<PlanPeriod>()
   // A change made with the keyboard shows the new prices at once.
@@ -73,17 +79,14 @@ export function Plans({ title, subtitle, signedIn, currency, symbol }: PlansProp
           aria-label={plans === undefined ? t('plans.loading') : undefined}
         >
           {plans === undefined
-            ? [0, 1, 2].map((i) => <Placeholder key={`placeholder-${i}`} />)
+            ? [0, 1, 2].map((i) => <PlanCard key={`placeholder-${i}`} />)
             : plans.map((plan) => (
                 <PlanCard
                   key={plan.id}
-                  plan={plan}
-                  period={period}
+                  text={cardText(plan, period, site, locale, t)}
                   roll={roll}
                   featured={plan.id === featured}
-                  signedIn={signedIn}
-                  currency={currency}
-                  symbol={symbol}
+                  href={signedIn ? '/shop' : '/register'}
                 />
               ))}
         </ul>
@@ -92,106 +95,99 @@ export function Plans({ title, subtitle, signedIn, currency, symbol }: PlansProp
   )
 }
 
-interface PlanCardProps extends Pick<PlansProps, 'signedIn' | 'currency' | 'symbol'> {
-  plan: Plan
-  period: PlanPeriod | undefined
-  roll: boolean
-  featured: boolean
+interface PlanCardProps {
+  /** Omitted: a blank card, the placeholder. Same markup, so nothing moves when the texts arrive. */
+  text?: CardText
+  roll?: boolean
+  featured?: boolean
+  href?: '/shop' | '/register'
 }
 
-function PlanCard({ plan, period, roll, featured, signedIn, currency, symbol }: PlanCardProps) {
-  const t = useT('landing')
-  const locale = useLocale()
-  const price = priceFor(plan, period)
-  const money = (cents: number) =>
-    formatMoney(cents, currency, locale, { trimZeros: true, ...(symbol === undefined ? {} : { symbol }) })
-  const note = !price
-    ? null
-    : !price.selected
-      ? t('plans.only', { period: t(`period.${price.period}`) })
-      : price.monthly !== null
-        ? t(price.exact ? 'plans.perMonth' : 'plans.perMonthAbout', { price: money(price.monthly) })
-        : null
-
+/** `data-fill` names the parts for fillPlans.ts, which writes the plans into the snapshot before this code has loaded. */
+function PlanCard({ text = BLANK, roll = false, featured = false, href }: PlanCardProps) {
+  const choose = {
+    'data-fill': 'choose',
+    className: buttonClass({
+      fullWidth: true,
+      variant: featured ? 'primary' : 'secondary',
+      className: 'mt-auto',
+    }),
+  }
+  const blank = text === BLANK
   return (
-    <li className="lp-plan" data-reveal="">
-      <div className="lp-card" data-tilt="" data-featured={featured ? '' : undefined}>
+    <li className="lp-plan" data-reveal="" aria-hidden={blank || undefined}>
+      <div
+        className="lp-card"
+        data-tilt=""
+        data-featured={featured ? '' : undefined}
+        data-blank={blank ? '' : undefined}
+      >
         <span className="lp-shine" aria-hidden="true">
           <i data-glow="" />
         </span>
         <div className="flex items-start justify-between gap-2">
-          <h3 className="text-title3 text-label">{plan.name}</h3>
-          {plan.tags[0] ? <span className="lp-tag">{plan.tags[0]}</span> : null}
+          <h3 className="text-title3 text-label" data-fill="name">
+            {text.name}
+          </h3>
+          {text.tag || blank ? (
+            <span className="lp-tag" data-fill="tag">
+              {text.tag}
+            </span>
+          ) : null}
         </div>
-        {price ? (
-          <div>
-            <p className="lp-price">
-              <span className="sr-only">
-                <Money cents={price.cents} currency={currency} symbol={symbol} trimZeros />
+        <div>
+          <p className="lp-price">
+            <span className="sr-only" data-fill="amount">
+              {text.amount}
+            </span>
+            <RollingNumber text={text.amount} animate={roll} />
+            <span className="text-subhead text-label-secondary" data-fill="unit">
+              {text.unit}
+            </span>
+          </p>
+          <p className="lp-price-note">
+            <span data-fill="note">{text.note}</span>
+            {text.saving || blank ? (
+              <span className="lp-saving" data-fill="saving">
+                {text.saving}
               </span>
-              <RollingNumber text={money(price.cents)} animate={roll} />
-              <span className="text-subhead text-label-secondary">/ {t(`periodUnit.${price.period}`)}</span>
-            </p>
-            <p className="lp-price-note">
-              {note}
-              {price.selected && price.saving !== null ? (
-                <span className="lp-saving">{t('plans.save', { percent: price.saving })}</span>
-              ) : null}
-            </p>
-          </div>
-        ) : null}
-        <ul className="lp-limits">
-          <Limit>{t('plans.traffic', { gb: plan.transfer_enable })}</Limit>
-          <Limit>
-            {plan.device_limit
-              ? t('plans.devices', { count: plan.device_limit })
-              : t('plans.unlimitedDevices')}
-          </Limit>
-          {plan.conn_limit ? <Limit>{t('plans.connections', { count: plan.conn_limit })}</Limit> : null}
-          <Limit>
-            {plan.speed_limit ? t('plans.speed', { mbps: plan.speed_limit }) : t('plans.unlimitedSpeed')}
-          </Limit>
+            ) : null}
+          </p>
+        </div>
+        <ul className="lp-limits" data-fill="limits">
+          {text.limits.map((limit, i) => (
+            <li key={i}>
+              <Icon name="check" />
+              <span>{limit}</span>
+            </li>
+          ))}
         </ul>
-        {plan.content ? (
-          <div className="lp-plan-text">
-            {plainLines(plan.content).map((line, i) => (
-              <p key={i}>{line}</p>
-            ))}
-          </div>
-        ) : null}
-        <Link
-          to={signedIn ? '/shop' : '/register'}
-          className={buttonClass({
-            fullWidth: true,
-            variant: featured ? 'primary' : 'secondary',
-            className: 'mt-auto',
-          })}
-        >
-          {t('plans.choose', { name: plan.name })}
-        </Link>
+        <div className="lp-plan-text" data-fill="lines">
+          {text.lines.map((line, i) => (
+            <p key={i}>{line}</p>
+          ))}
+        </div>
+        {href ? (
+          <Link to={href} {...choose}>
+            {text.choose}
+          </Link>
+        ) : (
+          // Without a target it is no link yet, and cannot be focused.
+          <a {...choose}>{text.choose}</a>
+        )}
       </div>
     </li>
   )
 }
 
-function Limit({ children }: { children: ReactNode }) {
-  return (
-    <li>
-      <Icon name="check" />
-      <span>{children}</span>
-    </li>
-  )
-}
-
-/** The outline of a card with four limits, the same height as a real one. */
-function Placeholder() {
-  return (
-    <li className="lp-plan" aria-hidden="true">
-      <div className="lp-card lp-placeholder">
-        {[0, 1, 2, 3, 4, 5, 6].map((i) => (
-          <i key={i} />
-        ))}
-      </div>
-    </li>
-  )
+const BLANK: CardText = {
+  name: '',
+  tag: '',
+  amount: '',
+  unit: '',
+  note: '',
+  saving: '',
+  limits: ['', '', ''],
+  lines: [''],
+  choose: '',
 }

@@ -1,6 +1,10 @@
-/** Period and price arithmetic of the landing plans. Money is integer cents. */
+/**
+ * Periods, prices and texts of the landing plans. Money is integer cents. Shared by the page (Plans.tsx) and the script
+ * that fills the plans into the snapshot (fillPlans.ts), so it must stay free of React and stores.
+ */
 import { offeredPeriods, PERIOD_MONTHS, type PriceOffer, savingPercent } from '@/features/shop/pricing'
-import { PLAN_PERIODS, type Plan, type PlanPeriod } from '@/lib/api/types'
+import { type GuestConfig, type Locale, PLAN_PERIODS, type Plan, type PlanPeriod } from '@/lib/api/types'
+import { formatMoney } from '@/lib/format'
 
 type Priced = Pick<Plan, 'prices'>
 
@@ -90,4 +94,59 @@ export function plainLines(content: string, max = 5): string[] {
     )
     .filter((line) => line !== '' && !/^[-*_=|:\s]+$/.test(line))
     .slice(0, max)
+}
+
+/** Everything a plan card says; an empty string stands for a part the plan does not have. */
+export interface CardText {
+  name: string
+  tag: string
+  amount: string
+  unit: string
+  note: string
+  saving: string
+  limits: string[]
+  lines: string[]
+  choose: string
+}
+
+type Translate = (key: string, params?: Record<string, string | number>) => string
+export type SiteMoney = Partial<Pick<GuestConfig, 'currency' | 'currency_symbol'>> | null | undefined
+
+export function cardText(
+  plan: Plan,
+  period: PlanPeriod | undefined,
+  site: SiteMoney,
+  locale: Locale,
+  t: Translate,
+): CardText {
+  const price = priceFor(plan, period)
+  const symbol = site?.currency_symbol
+  const money = (cents: number) =>
+    formatMoney(cents, site?.currency, locale, {
+      trimZeros: true,
+      ...(symbol === undefined ? {} : { symbol }),
+    })
+  const note = !price
+    ? ''
+    : !price.selected
+      ? t('plans.only', { period: t(`period.${price.period}`) })
+      : price.monthly !== null
+        ? t(price.exact ? 'plans.perMonth' : 'plans.perMonthAbout', { price: money(price.monthly) })
+        : ''
+  return {
+    name: plan.name,
+    tag: plan.tags[0] ?? '',
+    amount: price ? money(price.cents) : '',
+    unit: price ? `/ ${t(`periodUnit.${price.period}`)}` : '',
+    note,
+    saving: price?.selected && price.saving !== null ? t('plans.save', { percent: price.saving }) : '',
+    limits: [
+      t('plans.traffic', { gb: plan.transfer_enable }),
+      plan.device_limit ? t('plans.devices', { count: plan.device_limit }) : t('plans.unlimitedDevices'),
+      ...(plan.conn_limit ? [t('plans.connections', { count: plan.conn_limit })] : []),
+      plan.speed_limit ? t('plans.speed', { mbps: plan.speed_limit }) : t('plans.unlimitedSpeed'),
+    ],
+    lines: plan.content ? plainLines(plan.content) : [],
+    choose: t('plans.choose', { name: plan.name }),
+  }
 }

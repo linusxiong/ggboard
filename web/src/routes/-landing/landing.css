@@ -20,6 +20,13 @@
   padding-block: clamp(4.5rem, 2.5rem + 7vw, 8.5rem);
   scroll-margin-top: 1rem;
 }
+/* The first paint of a snapshot is the hero alone: the boot script sets this until that frame is out
+   (scripts/prerender.mjs), and then everything below is laid out and painted. Never without that script, nor when the
+   page opens somewhere further down. */
+[data-first-frame] .lp-section {
+  content-visibility: hidden;
+  contain-intrinsic-block-size: 52rem;
+}
 .lp-raised {
   background-color: var(--bg-grouped-secondary);
 }
@@ -72,9 +79,7 @@
   height: 2.25rem;
   padding-inline: 0.75rem 0.9375rem;
   border-radius: 999px;
-  background-color: var(--glass-bg);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
+  background-color: var(--bg-grouped-secondary);
   box-shadow: 0 0 0 0.5px var(--hairline);
   color: var(--label);
   font-size: var(--text-footnote);
@@ -190,9 +195,7 @@
   font-weight: 600;
 }
 .lp-quiet {
-  background-color: var(--glass-bg);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
+  background-color: var(--bg-grouped-secondary);
   box-shadow: 0 0 0 0.5px var(--hairline);
 }
 .lp-hero-foot {
@@ -271,16 +274,30 @@
   width: var(--globe);
   aspect-ratio: 1;
   margin-left: calc(var(--globe) / -2);
-  border-radius: 50%;
-  background: radial-gradient(
-    circle at 50% -4%,
-    color-mix(in srgb, var(--tint) 16%, var(--bg-grouped)),
-    var(--bg-grouped) 42%
-  );
-  box-shadow:
-    0 -1px 0 color-mix(in srgb, var(--tint) 45%, transparent),
-    0 -10px 44px -12px color-mix(in srgb, var(--tint) 50%, transparent),
-    inset 0 20px 50px -26px color-mix(in srgb, var(--tint) 65%, transparent);
+}
+/* Halo, rim and surface as one gradient: a blurred shadow of this size takes long to paint on a phone. */
+.lp-globe::before {
+  --edge: calc(100% - 4rem);
+  content: '';
+  position: absolute;
+  inset: -4rem;
+  background:
+    radial-gradient(
+      closest-side,
+      transparent calc(var(--edge) - 3rem),
+      color-mix(in srgb, var(--tint) 24%, transparent) calc(var(--edge) - 1px),
+      transparent var(--edge)
+    ),
+    radial-gradient(circle at 50% 2%, color-mix(in srgb, var(--tint) 18%, transparent), transparent 42%)
+      content-box,
+    radial-gradient(
+      closest-side,
+      var(--bg-grouped) calc(var(--edge) - 1px),
+      color-mix(in srgb, var(--tint) 62%, var(--bg-grouped)) var(--edge),
+      color-mix(in srgb, var(--tint) 34%, transparent) calc(var(--edge) + 1.5px),
+      color-mix(in srgb, var(--tint) 14%, transparent) calc(var(--edge) + 1.25rem),
+      transparent
+    );
 }
 
 .lp-lattice {
@@ -409,6 +426,10 @@
   color: var(--hue);
   opacity: 0.13;
   pointer-events: none;
+}
+.lp-ghost > span {
+  position: absolute;
+  inset: 0;
 }
 .lp-ghost svg {
   position: absolute;
@@ -932,6 +953,9 @@ label.lp-tile:active {
   height: 1.125rem;
   color: var(--label-green);
 }
+.lp-plan-text:empty {
+  display: none;
+}
 .lp-plan-text {
   color: var(--label-secondary);
   font-size: var(--text-footnote);
@@ -942,34 +966,24 @@ label.lp-tile:active {
   display: grid;
   justify-items: center;
   gap: 1rem;
-  padding-block: 4rem;
   color: var(--label-secondary);
   text-align: center;
 }
-.lp-placeholder i {
-  height: 1rem;
-  width: 60%;
+/* A blank card: bars where the texts will be, on lines of the same height. */
+[data-blank] :is([data-fill='name'], .fx-roll, [data-fill='limits'] span, [data-fill='lines'] p) {
+  min-width: 55%;
+  min-height: 1lh;
   border-radius: 0.375rem;
   background-color: var(--fill-tertiary);
 }
-.lp-placeholder i:nth-child(1) {
-  width: 40%;
-  height: 1.5rem;
+[data-blank] .fx-roll {
+  display: inline-block;
 }
-.lp-placeholder i:nth-child(2) {
-  height: 3.25rem;
+[data-blank] :is([data-fill='tag'], [data-fill='saving'], svg) {
+  visibility: hidden;
 }
-.lp-placeholder i:nth-child(3) {
-  width: 75%;
-}
-.lp-placeholder i:nth-child(5) {
-  width: 50%;
-}
-.lp-placeholder i:last-child {
-  width: 100%;
-  height: 2.5rem;
-  margin-top: auto;
-  border-radius: var(--radius-button);
+[data-blank] [data-fill='choose']::before {
+  content: '\200b';
 }
 
 /* ------------------------------------------------------------------ steps */
@@ -1516,18 +1530,10 @@ label.lp-tile:active {
     animation-play-state: running;
   }
 
-  /* Icons draw themselves when their card comes in (`data-seen`, effects/reveal.ts)… */
-  [data-seen] :is(.lp-badge, .lp-ghost) path {
-    stroke-dasharray: 1;
-    animation: lp-draw 900ms var(--in-out) 120ms backwards;
-  }
-  [data-seen] .lp-ghost path {
-    animation-duration: 1600ms;
-  }
   .lp-ghost svg {
     transition: transform 600ms var(--out);
   }
-  /* …the wires, rules and exits of a picked route light up in the order a request meets them. */
+  /* The wires, rules and exits of a picked route light up in the order a request meets them. */
   .lp-live[data-on] {
     transition: clip-path 340ms var(--in-out);
   }

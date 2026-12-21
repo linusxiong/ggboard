@@ -19,7 +19,9 @@ export function FeatureCards({ title, items }: { title: string; items: LandingTe
                 <i data-glow="" />
               </span>
               <span className="lp-ghost" data-hue={i % 6} aria-hidden="true">
-                <Icon name={icon} />
+                <span data-depth="">
+                  <Icon name={icon} />
+                </span>
               </span>
               <span className="lp-badge" data-hue={i % 6} aria-hidden="true">
                 <Icon name={icon} />

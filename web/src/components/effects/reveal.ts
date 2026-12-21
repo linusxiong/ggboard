@@ -1,87 +1,74 @@
 /**
- * Entrance on scroll for every `[data-reveal]` inside an element: a short rise with a fade, once. Elements that share
- * a `[data-reveal-group]` follow each other.
+ * Entrance on scroll for every `[data-reveal]` inside an element: it settles over a short distance as it comes into
+ * view, once. Elements that share a `[data-reveal-group]` follow each other, and `[data-depth]` parts inside travel
+ * further than the element they belong to.
  *
- * Nothing is hidden by CSS. An element is made transparent only while it is still below the viewport, by an animation
- * this module holds at its first frame, so content is there without JavaScript, when this chunk does not load, for a
- * crawler and in print. What is already on screen when the effect starts is left alone.
+ * Nothing is ever hidden. Until an element comes into view it only sits a little lower than its place, so whatever way
+ * a visitor gets there (a link to a section, the End key, find in page, a restored scroll position, a fast fling), in
+ * print and in a capture of the whole page, the content is there, at worst while it still moves.
  */
 import type { Mount } from './enhance'
 
-const RISE = 22
-const DURATION = 620
+const RISE = 26
+const DEPTH = 54
+const DURATION = 700
 /** Delays within a group: gaps shrink, and a long list does not keep its last items waiting. */
 const DELAYS = [0, 70, 130, 180, 220, 250]
 
 export const mountReveal: Mount = (root) => {
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
-  const held = new Map<Element, Animation>()
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return () => undefined
+  const held = new Map<Element, Animation[]>()
 
   const hold = (el: Element) => {
     const group = el.closest('[data-reveal-group]')
     const order = group ? [...group.querySelectorAll('[data-reveal]')].indexOf(el) : 0
-    const animation = el.animate(
-      reduced
-        ? [{ opacity: 0 }, { opacity: 1 }]
-        : [
-            { opacity: 0, translate: `0 ${RISE}px` },
-            { opacity: 1, translate: '0 0' },
-          ],
-      {
-        duration: reduced ? 240 : DURATION,
-        delay: reduced ? 0 : (DELAYS[order] ?? DELAYS.at(-1)),
+    const from = (node: Element, distance: number) => {
+      const animation = node.animate([{ translate: `0 ${distance}px` }, { translate: '0 0' }], {
+        duration: DURATION,
+        delay: DELAYS[order] ?? DELAYS.at(-1)!,
         easing: 'cubic-bezier(0.23, 1, 0.32, 1)',
         fill: 'backwards',
-      },
-    )
-    animation.pause()
-    held.set(el, animation)
-    animation.finished.then(
-      () => held.delete(el),
-      () => held.delete(el),
-    )
+      })
+      animation.pause()
+      return animation
+    }
+    held.set(el, [from(el, RISE), ...[...el.querySelectorAll('[data-depth]')].map((n) => from(n, DEPTH))])
   }
-  const release = (el: Element) => {
+  const play = (el: Element) => {
     enter.unobserve(el)
-    held.get(el)?.play()
-    // For motion inside the element that belongs to its entrance (an icon drawing itself).
-    el.setAttribute('data-seen', '')
+    for (const animation of held.get(el) ?? []) animation.play()
+    held.delete(el)
+  }
+  /** Puts it in its place without a performance. */
+  const place = (el: Element) => {
+    enter.unobserve(el)
+    for (const animation of held.get(el) ?? []) animation.cancel()
+    held.delete(el)
   }
 
-  const enter = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        // Passed at speed (an anchor link, the End key): show it without a performance.
-        if (entry.isIntersecting) release(entry.target)
-        else if (entry.boundingClientRect.bottom < 0) show(entry.target)
-      }
-    },
-    { rootMargin: '0px 0px -8% 0px' },
+  const enter = new IntersectionObserver((entries) => {
+    for (const { isIntersecting, boundingClientRect, target } of entries) {
+      if (isIntersecting) play(target)
+      // Passed at speed: it is above the viewport now.
+      else if (boundingClientRect.bottom < 0) place(target)
+    }
+  })
+
+  const waiting = [...root.querySelectorAll('[data-reveal]')].filter(
+    (el) => el.getBoundingClientRect().top >= innerHeight,
   )
-  const show = (el: Element) => {
-    enter.unobserve(el)
-    held.get(el)?.cancel()
-  }
-
-  for (const el of root.querySelectorAll('[data-reveal]')) {
-    if (el.getBoundingClientRect().top < innerHeight) continue
+  for (const el of waiting) {
     hold(el)
     enter.observe(el)
   }
 
-  // Focus can reach an element before the scroll does, and paper has no scroll at all.
-  const onFocus = (e: FocusEvent) => {
-    for (const el of held.keys()) if (e.target instanceof Node && el.contains(e.target)) show(el)
+  const placeAll = () => {
+    for (const el of held.keys()) place(el)
   }
-  const showAll = () => {
-    for (const el of held.keys()) show(el)
-  }
-  root.addEventListener('focusin', onFocus)
-  addEventListener('beforeprint', showAll)
+  addEventListener('beforeprint', placeAll)
   return () => {
     enter.disconnect()
-    showAll()
-    root.removeEventListener('focusin', onFocus)
-    removeEventListener('beforeprint', showAll)
+    placeAll()
+    removeEventListener('beforeprint', placeAll)
   }
 }

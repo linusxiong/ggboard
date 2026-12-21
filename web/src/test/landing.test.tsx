@@ -1,6 +1,7 @@
 import { fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { forgetPublicData } from '@/lib/publicData'
+import { fillPlans } from '@/routes/-landing/fillPlans'
 import { makePlan } from '@/test/app'
 import { GUEST_CONFIG, mockApi, renderAt, resetStores, signIn } from './fe1-helpers'
 
@@ -68,6 +69,68 @@ describe('landing plans', () => {
     answer = [makePlan({ id: 1, name: 'Lite' })]
     fireEvent.click(retry)
     expect(await screen.findByRole('heading', { level: 3, name: 'Lite' })).toBeInTheDocument()
+  })
+})
+
+describe('landing snapshot', () => {
+  beforeEach(resetPage)
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    delete document.documentElement.dataset.session
+  })
+
+  it.each([
+    ['guest', [makePlan({ id: 1, name: 'Only', prices: { onetime: 9900 }, content: '**A**\n\nB' })]],
+    [
+      'member',
+      [
+        makePlan({ id: 1, name: '<Lite> & co', prices: { monthly: 1500, yearly: 15000 }, tags: ['入门'] }),
+        makePlan({ id: 2, name: 'Pro', prices: { yearly: 8888 }, conn_limit: 64, tags: ['推荐'] }),
+        makePlan({ id: 3, name: 'Max', prices: { yearly: 99900 }, device_limit: null, speed_limit: 500 }),
+        makePlan({ id: 4, name: 'Not for sale', prices: {} }),
+      ],
+    ],
+  ])('is filled with the cards the app renders (%s)', async (session, plans) => {
+    const config = { ...GUEST_CONFIG, currency: 'USD', currency_symbol: 'US$' }
+    mockApi({ 'GET /guest/config': config, 'GET /guest/plans': plans })
+    if (session === 'member') signIn()
+    const app = renderAt('/')
+    await screen.findByRole('heading', { level: 3, name: plans[0]!.name }, { timeout: 8000 })
+    // The digits are laid out one by one in the app and as one text in the snapshot.
+    const cards = () => {
+      const list = document.querySelector('.lp-plans')!.cloneNode(true) as HTMLElement
+      for (const roll of list.querySelectorAll('.fx-roll')) roll.textContent = String(roll.textContent)
+      return list.outerHTML
+    }
+    const rendered = cards()
+    app.unmount()
+
+    vi.stubGlobal('__GG_PRERENDER__', true)
+    const { container } = renderAt('/')
+    await screen.findByRole('heading', { level: 1 }, { timeout: 8000 })
+    expect(container.querySelectorAll('[data-blank]')).toHaveLength(3)
+    if (session === 'member') document.documentElement.dataset.session = 'member'
+    const block = document.createElement('script')
+    block.type = 'application/json'
+    block.id = 'gg-data'
+    block.textContent = JSON.stringify({ config, plans })
+    document.body.append(block)
+    fillPlans(document)
+    block.remove()
+    expect(cards()).toBe(rendered)
+    expect(container.querySelectorAll('.lp-switch-empty')).toHaveLength(session === 'member' ? 1 : 0)
+  })
+
+  it('keeps its blank cards when the server sent no plans', async () => {
+    mockApi({ 'GET /guest/config': GUEST_CONFIG, 'GET /guest/plans': [] })
+    vi.stubGlobal('__GG_PRERENDER__', true)
+    const { container } = renderAt('/')
+    await screen.findByRole('heading', { level: 1 }, { timeout: 8000 })
+    const before = container.innerHTML
+    fillPlans(document)
+    expect(container.innerHTML).toBe(before)
+    // Nothing in a blank card can be focused or read.
+    expect(container.querySelectorAll('.lp-plans [aria-hidden="true"] a[href]')).toHaveLength(0)
   })
 })
 

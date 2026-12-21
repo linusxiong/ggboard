@@ -11,6 +11,9 @@
  *     The untouched shell is kept as dist/spa.html: the Go server (internal/static) and `vite preview`
  *     serve it for every other path, so deep links (/dashboard, /admin/…) never show the landing snapshot.
  *
+ * The landing snapshot has blank plan cards. A deferred script (`buildFillPlans`) writes the plans from the page's
+ * `gg-data` block into them, so they are there before the app is.
+ *
  * Every page also gets a blocking script that puts a forced light/dark theme on <html> before the first paint
  * (`markTheme`): part of the boot script on snapshot pages, `assets/theme-*.js` in the shell. That step needs no
  * Chrome, so it also runs when prerendering is skipped.
@@ -112,6 +115,35 @@ function writeCompressed(file, html) {
 const THEME_TAG = /\s*<script src="\/assets\/theme-[\w-]+\.js"><\/script>/
 
 const contentHash = (source) => createHash('sha256').update(source).digest('base64url').slice(0, 8)
+
+/**
+ * `src/routes/-landing/fillPlans.ts` and what it uses as one classic script: it writes the plans in the page's `gg-data`
+ * into the landing snapshot right after its first paint, without waiting for the app. Returns its URL.
+ */
+async function buildFillPlans() {
+  const { build } = await import('vite')
+  const result = await build({
+    configFile: false,
+    root: ROOT,
+    logLevel: 'warn',
+    resolve: { alias: { '@': path.join(ROOT, 'src') } },
+    build: {
+      write: false,
+      target: ['chrome111', 'safari16.4', 'firefox114'],
+      lib: {
+        entry: path.join(ROOT, 'src/routes/-landing/fillPlans.ts'),
+        formats: ['iife'],
+        name: 'ggFillPlans',
+      },
+    },
+  })
+  const { code } = [result].flat()[0].output[0]
+  // After the first paint, which is the hero: the cards are below it, and the first currency format takes a while.
+  const source = `${code.trimEnd()}\nrequestAnimationFrame(() => setTimeout(() => ggFillPlans.fillPlans(document)))\n`
+  const name = `assets/fill-plans-${contentHash(source)}.js`
+  writeCompressed(path.join(DIST, name), source)
+  return `/${name}`
+}
 
 /**
  * The shell with a blocking script that applies a forced theme before the first paint. The entry is a module
@@ -250,6 +282,13 @@ async function main() {
 (() => {
   ;(${String(markSession)})()
   ;(${String(markTheme)})()
+  // A fresh visit starts with the hero: until that frame is out, the sections below it are not laid out (landing.css).
+  // A reload or a step back may restore a scroll position, and a link may lead to a section: those need all of it.
+  const root = document.documentElement
+  if (!location.hash && performance.getEntriesByType('navigation')[0]?.type === 'navigate') {
+    root.dataset.firstFrame = ''
+    requestAnimationFrame(() => setTimeout(() => delete root.dataset.firstFrame))
+  }
   document.addEventListener('DOMContentLoaded', () => {
     const preload = (document.querySelector('meta[name="gg-preload"]')?.content || '').split(' ').filter(Boolean)
     let started = false
@@ -284,6 +323,7 @@ async function main() {
   }, { once: true })
 })()
 `
+  const fillPlans = await buildFillPlans()
   const bootName = `assets/boot-${contentHash(bootSrc)}.js`
   writeCompressed(path.join(DIST, bootName), bootSrc)
 
@@ -296,6 +336,7 @@ async function main() {
         .map((h) => `<link rel="stylesheet" crossorigin href="${h}">`),
       `<meta name="gg-preload" content="${preload.join(' ')}">`,
       `<script src="/${bootName}"></script>`,
+      ...(route === '/' ? [`<script defer src="${fillPlans}"></script>`] : []),
     ].join('\n    ')
     // Inert snapshot forms: before the app takes over, Enter or a click must never submit natively (a GET
     // would put the password into the URL). Same markup otherwise, so the swap does not shift anything.

@@ -61,8 +61,7 @@ function LandingPage() {
         title={text('plans_title')}
         subtitle={text('plans_subtitle')}
         signedIn={signedIn}
-        currency={config?.currency}
-        symbol={config?.currency_symbol}
+        site={config}
       />
     ),
     steps: () => <Steps registerOpen={config?.register_enabled !== false} />,

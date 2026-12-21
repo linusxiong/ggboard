@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Plan } from '@/lib/api/types'
-import { readBootData } from '@/lib/publicData'
+import { readBootData } from '@/lib/bootData'
 import { footerLinks, sectionsOf } from '@/routes/-landing/content'
 import {
   bestSaving,
