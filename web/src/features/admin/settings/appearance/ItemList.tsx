@@ -9,6 +9,7 @@ import { GroupError } from './GroupLabel'
 import { moveItem } from './model'
 import { SortableList } from './SortableList'
 import { useItemKeys } from './useItemKeys'
+import { useStableCallback } from './useStableCallback'
 
 interface ItemListProps<T> {
   /** Accessible name of the list. */
@@ -26,11 +27,8 @@ interface ItemListProps<T> {
   empty?: ReactNode
   /** Problem of the list as a whole. */
   error?: string
-  children: (
-    item: T,
-    index: number,
-    set: <K extends keyof T & string>(field: K, value: T[K]) => void,
-  ) => ReactNode
+  /** `setPath('2.title', value)` replaces one field; the function never changes. */
+  children: (item: T, index: number, setPath: (path: string, value: string) => void) => ReactNode
 }
 
 export function ItemList<T extends object>({
@@ -51,6 +49,13 @@ export function ItemList<T extends object>({
   const { keys, move, remove } = useItemKeys(items.length)
   const row = (i: number) => rootRef.current?.querySelectorAll<HTMLElement>('.gg-item')[i]
 
+  const setPath = useStableCallback((path: string, value: string) => {
+    const [index, field] = path.split('.') as [string, string]
+    onChange(
+      items.map((item, j) => (j === Number(index) ? { ...item, [field]: value } : item)),
+      path,
+    )
+  })
   const add = () => {
     flushSync(() => onChange([...items, { ...blank }]))
     row(items.length)?.querySelector<HTMLElement>('input:not([type="hidden"]), textarea')?.focus()
@@ -100,12 +105,7 @@ export function ItemList<T extends object>({
                   <Trash2 className="size-4" aria-hidden />
                 </Button>
               </div>
-              {children(items[i]!, i, (field, value) =>
-                onChange(
-                  items.map((item, j) => (j === i ? { ...item, [field]: value } : item)),
-                  `${i}.${field}`,
-                ),
-              )}
+              {children(items[i]!, i, setPath)}
             </div>
           )}
         </SortableList>

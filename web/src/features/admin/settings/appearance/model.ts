@@ -66,12 +66,13 @@ export const FOOTER_TEXT_LIMIT = 300
 /** Messages by path below a setting (`zh-CN.features.0.icon`), as the server sends them. */
 export type NestedErrors = Readonly<Record<string, string>>
 
-/** The part of `errors` below `prefix`, with the prefix removed. */
+const NONE: NestedErrors = {}
+
+/** The part of `errors` below `prefix`, with the prefix removed. Without any it is always the same object. */
 export function errorsBelow(errors: NestedErrors, prefix: string): NestedErrors {
-  const out: Record<string, string> = {}
-  for (const [path, message] of Object.entries(errors))
-    if (path.startsWith(`${prefix}.`)) out[path.slice(prefix.length + 1)] = message
-  return out
+  const below = Object.entries(errors).filter(([path]) => path.startsWith(`${prefix}.`))
+  if (below.length === 0) return NONE
+  return Object.fromEntries(below.map(([path, message]) => [path.slice(prefix.length + 1), message]))
 }
 
 // ---------------------------------------------------------------- reading stored values
@@ -81,7 +82,8 @@ export type ContentByLocale = Partial<Record<Locale, LandingContent>>
 const isObject = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v)
 
-export const readContent = (value: unknown): ContentByLocale => (isObject(value) ? value : {})
+const NO_CONTENT: ContentByLocale = {}
+export const readContent = (value: unknown): ContentByLocale => (isObject(value) ? value : NO_CONTENT)
 export const readLinks = (value: unknown): FooterLink[] =>
   Array.isArray(value) ? value.filter((l): l is FooterLink => isObject(l)) : []
 

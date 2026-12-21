@@ -1,4 +1,4 @@
-import { useId, useState } from 'react'
+import { memo, useId, useState } from 'react'
 import { useT } from '@/i18n'
 import type { LandingSection } from '@/lib/api/types'
 import { SwitchInput } from '../inputs/Controlled'
@@ -19,7 +19,14 @@ interface SectionsEditorProps {
  * `landing_sections`: every section of the landing page in display order, each with a switch. A hidden section keeps
  * its place in the list while the page is open (the setting itself only holds the shown ones).
  */
-export function SectionsEditor({ name, label, description, value, onChange, error }: SectionsEditorProps) {
+export const SectionsEditor = memo(function SectionsEditor({
+  name,
+  label,
+  description,
+  value,
+  onChange,
+  error,
+}: SectionsEditorProps) {
   const t = useT('admin-settings')
   const id = useId()
   const [order, setOrder] = useState(() => orderSections(value))
@@ -70,4 +77,4 @@ export function SectionsEditor({ name, label, description, value, onChange, erro
       <GroupError>{error}</GroupError>
     </div>
   )
-}
+})

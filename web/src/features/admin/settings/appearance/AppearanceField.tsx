@@ -1,16 +1,15 @@
 /** The editors of the `appearance` settings (docs/BRANDING.md), by key. `null` for any other key. */
-import type { ReactNode } from 'react'
-import { useT } from '@/i18n'
-import type { FooterLink, LandingSection, Locale, LogoDisplay } from '@/lib/api/types'
+import { type ReactNode, useMemo } from 'react'
+import type { LandingSection, Locale } from '@/lib/api/types'
 import { TextInput } from '../inputs/Controlled'
 import './appearance.css'
-import { DraftLogo, DraftTab } from './BrandPieces'
 import { ContentEditor } from './ContentEditor'
 import { FooterLinksEditor } from './FooterLinksEditor'
 import { ImageField } from './ImageField'
 import { FOOTER_TEXT_LIMIT, isImageInput, type NestedErrors, readContent, readLinks } from './model'
 import { AccentPicker, HeroEffectPicker, LogoDisplayPicker } from './pickers'
 import { SectionsEditor } from './SectionsEditor'
+import { useStableCallback } from './useStableCallback'
 
 /** Keys edited here. */
 export const APPEARANCE_KEYS: ReadonlySet<string> = new Set([
@@ -47,9 +46,15 @@ interface AppearanceFieldProps {
 const text = (v: unknown) => (typeof v === 'string' ? v : '')
 const image = (v: unknown) => (isImageInput(text(v)) ? text(v).trim() : '')
 
+const NO_SECTIONS: readonly LandingSection[] = []
+
+/*
+ * Every change renders the whole settings page. The editors are memoized and get plain or unchanging props, so a key
+ * typed into one of them renders that one, not all ten (`useStableCallback`, `useMemo`).
+ */
 export function AppearanceField({
   value,
-  onChange,
+  onChange: onAnyChange,
   errors,
   unsaved,
   options,
@@ -58,43 +63,30 @@ export function AppearanceField({
   setContentLocale,
   ...common
 }: AppearanceFieldProps): ReactNode {
-  const t = useT('admin-settings')
+  const onChange = useStableCallback(onAnyChange)
+  const links = useMemo(() => readLinks(value), [value])
   const siteName = text(values.app_name) || 'GG Bond'
-  const display: LogoDisplay = values.logo_display === 'image' ? 'image' : 'icon_text'
-  const choices = {
-    ...common,
-    value: text(value),
-    onChange,
-    options: options.map((o) => ({ value: o, label: t(`enums.${common.name}.${o}`) })),
-  }
-  const picture = { ...common, value: text(value), onChange, unsaved }
+  const logo = image(values.logo)
+  const choices = { ...common, value: text(value), onChange, options }
   switch (common.name) {
     case 'logo':
-    case 'logo_dark': {
-      // The dark logo falls back to the light one.
-      const fallback = common.name === 'logo_dark' ? image(values.logo) : ''
+    case 'logo_dark':
+    case 'favicon':
       return (
         <ImageField
-          {...picture}
-          emptyLabel={t(fallback ? 'appearance.image.sameAsLogo' : 'appearance.image.builtIn')}
-          renderImage={(src, onError) => (
-            <DraftLogo src={src || fallback} name={siteName} display={display} onError={onError} />
-          )}
+          {...common}
+          value={text(value)}
+          onChange={onChange}
+          unsaved={unsaved}
+          inherited={common.name === 'logo' ? '' : logo}
+          siteName={siteName}
+          display={
+            common.name === 'favicon' ? 'tab' : values.logo_display === 'image' ? 'image' : 'icon_text'
+          }
         />
       )
-    }
-    case 'favicon': {
-      const fallback = image(values.logo)
-      return (
-        <ImageField
-          {...picture}
-          emptyLabel={t(fallback ? 'appearance.image.sameAsLogo' : 'appearance.image.builtIn')}
-          renderImage={(src, onError) => <DraftTab src={src || fallback} name={siteName} onError={onError} />}
-        />
-      )
-    }
     case 'logo_display':
-      return <LogoDisplayPicker {...choices} src={image(values.logo)} siteName={siteName} />
+      return <LogoDisplayPicker {...choices} src={logo} siteName={siteName} />
     case 'brand_accent':
       return <AccentPicker {...choices} />
     case 'landing_hero_effect':
@@ -103,7 +95,7 @@ export function AppearanceField({
       return (
         <SectionsEditor
           {...common}
-          value={(Array.isArray(value) ? value : []) as LandingSection[]}
+          value={Array.isArray(value) ? (value as LandingSection[]) : NO_SECTIONS}
           onChange={onChange}
           error={common.error ?? Object.values(errors)[0]}
         />
@@ -122,14 +114,7 @@ export function AppearanceField({
         />
       )
     case 'footer_links':
-      return (
-        <FooterLinksEditor
-          {...common}
-          value={readLinks(value) satisfies FooterLink[]}
-          onChange={onChange}
-          errors={errors}
-        />
-      )
+      return <FooterLinksEditor {...common} value={links} onChange={onChange} errors={errors} />
     case 'footer_text':
       return <TextInput {...common} value={text(value)} onChange={onChange} maxLength={FOOTER_TEXT_LIMIT} />
     default:

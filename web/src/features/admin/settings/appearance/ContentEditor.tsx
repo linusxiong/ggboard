@@ -4,16 +4,17 @@
  */
 import { Button } from '@heroui/react'
 import { ChevronDown } from 'lucide-react'
-import { type ReactNode, useState } from 'react'
+import { memo, type ReactNode, useState } from 'react'
 import { SegmentedTabs } from '@/components/SegmentedControl'
 import { useT } from '@/i18n'
 import { announce } from '@/lib/announce'
-import type { LandingContent, LandingFaq, LandingFeature, LandingIcon, Locale } from '@/lib/api/types'
+import type { LandingContent, LandingFaq, LandingFeature, Locale } from '@/lib/api/types'
 import { SelectInput, TextAreaInput, TextInput } from '../inputs/Controlled'
 import { type BuiltInContent, useBuiltInContent } from './builtIn'
 import { GroupError } from './GroupLabel'
 import { LANDING_ICON } from './icons'
 import { ItemList } from './ItemList'
+import { useStableCallback } from './useStableCallback'
 import {
   CONTENT_LOCALES,
   type ContentByLocale,
@@ -47,7 +48,7 @@ const SHOWN = new RegExp(
   `^(${CONTENT_LOCALES.join('|')})\\.(${Object.keys(TEXT_LIMITS).join('|')}|features(\\.\\d+(\\.(icon|title|body))?)?|faq(\\.\\d+(\\.[qa])?)?)$`,
 )
 
-export function ContentEditor({
+export const ContentEditor = memo(function ContentEditor({
   name,
   label,
   value,
@@ -104,17 +105,22 @@ export function ContentEditor({
       </SegmentedTabs>
     </div>
   )
-}
+})
+
+const NO_ITEMS: readonly never[] = []
 
 interface LocaleContentProps {
   name: string
   locale: Locale
   value: LandingContent
   errors: NestedErrors
-  onChange: <K extends keyof LandingContent>(field: K, value: LandingContent[K], path?: string) => void
+  onChange: (field: keyof LandingContent, value: LandingContent[keyof LandingContent], path?: string) => void
 }
 
-function LocaleContent({ name, locale, value, errors, onChange }: LocaleContentProps) {
+function LocaleContent({ name, locale, value, errors, onChange: onAnyChange }: LocaleContentProps) {
+  // Unchanging, so that a key typed into one text renders that text and not the cards and questions too.
+  const onChange = useStableCallback(onAnyChange)
+  const onText = useStableCallback((field: string, v: string) => onAnyChange(field as TextField, v))
   const t = useT('admin-settings')
   const builtIn = useBuiltInContent(locale)
   const text = (field: TextField) => (
@@ -123,7 +129,8 @@ function LocaleContent({ name, locale, value, errors, onChange }: LocaleContentP
       name={`${name}.${field}`}
       label={t(`appearance.content.fields.${field}`)}
       value={value[field] ?? ''}
-      onChange={(v) => onChange(field, v)}
+      path={field}
+      onChange={onText}
       max={TEXT_LIMITS[field]}
       long={LONG.has(field)}
       placeholder={builtIn.texts[field]}
@@ -168,7 +175,7 @@ function LocaleContent({ name, locale, value, errors, onChange }: LocaleContentP
           {text('features_title')}
           <Features
             name={name}
-            value={value.features ?? []}
+            value={value.features ?? NO_ITEMS}
             errors={errors}
             builtIn={builtIn}
             onChange={onChange}
@@ -186,7 +193,13 @@ function LocaleContent({ name, locale, value, errors, onChange }: LocaleContentP
       {group(
         'faq',
         ['faq'],
-        <Faq name={name} value={value.faq ?? []} errors={errors} builtIn={builtIn} onChange={onChange} />,
+        <Faq
+          name={name}
+          value={value.faq ?? NO_ITEMS}
+          errors={errors}
+          builtIn={builtIn}
+          onChange={onChange}
+        />,
       )}
       {group(
         'cta',
@@ -240,8 +253,9 @@ function Group({
 }
 
 /** A text field with its character limit; the count shows once four fifths are used. */
-function LimitedText({
+const LimitedText = memo(function LimitedText({
   name,
+  path,
   label,
   value,
   onChange,
@@ -253,7 +267,9 @@ function LimitedText({
   name: string
   label: string
   value: string
-  onChange: (value: string) => void
+  /** What `onChange` calls this text. */
+  path: string
+  onChange: (path: string, value: string) => void
   max: number
   long?: boolean
   placeholder?: string
@@ -269,7 +285,7 @@ function LimitedText({
     error,
     onChange: (next: string) => {
       if (next.length >= max && value.length < max) announce(t('appearance.content.limit', { max }))
-      onChange(next)
+      onChange(path, next)
     },
   }
   return (
@@ -282,7 +298,7 @@ function LimitedText({
       ) : null}
     </div>
   )
-}
+})
 
 interface ListProps<T> {
   name: string
@@ -292,7 +308,13 @@ interface ListProps<T> {
   onChange: LocaleContentProps['onChange']
 }
 
-function Features({ name, value, errors, builtIn, onChange }: ListProps<LandingFeature>) {
+const Features = memo(function Features({
+  name,
+  value,
+  errors,
+  builtIn,
+  onChange,
+}: ListProps<LandingFeature>) {
   const t = useT('admin-settings')
   const iconOptions = LANDING_ICONS.map((icon) => {
     const Icon = LANDING_ICON[icon]
@@ -326,14 +348,14 @@ function Features({ name, value, errors, builtIn, onChange }: ListProps<LandingF
       }
       error={errors.features}
     >
-      {(card, i, set) => (
+      {(card, i, setPath) => (
         <>
           <div className="gg-item__pair">
             <SelectInput
               name={`${name}.features.${i}.icon`}
               label={t('appearance.content.fields.icon')}
               value={card.icon}
-              onChange={(v) => v && set('icon', v as LandingIcon)}
+              onChange={(v) => v && setPath(`${i}.icon`, v)}
               options={iconOptions}
               error={errors[`features.${i}.icon`]}
             />
@@ -341,7 +363,8 @@ function Features({ name, value, errors, builtIn, onChange }: ListProps<LandingF
               name={`${name}.features.${i}.title`}
               label={t('appearance.content.fields.item_title')}
               value={card.title ?? ''}
-              onChange={(v) => set('title', v)}
+              path={`${i}.title`}
+              onChange={setPath}
               max={ITEM_LIMITS.title}
               error={errors[`features.${i}.title`] ?? errors[`features.${i}`]}
             />
@@ -350,7 +373,8 @@ function Features({ name, value, errors, builtIn, onChange }: ListProps<LandingF
             name={`${name}.features.${i}.body`}
             label={t('appearance.content.fields.item_body')}
             value={card.body ?? ''}
-            onChange={(v) => set('body', v)}
+            path={`${i}.body`}
+            onChange={setPath}
             max={ITEM_LIMITS.body}
             long
             error={errors[`features.${i}.body`]}
@@ -359,9 +383,9 @@ function Features({ name, value, errors, builtIn, onChange }: ListProps<LandingF
       )}
     </ItemList>
   )
-}
+})
 
-function Faq({ name, value, errors, builtIn, onChange }: ListProps<LandingFaq>) {
+const Faq = memo(function Faq({ name, value, errors, builtIn, onChange }: ListProps<LandingFaq>) {
   const t = useT('admin-settings')
   return (
     <ItemList<LandingFaq>
@@ -375,13 +399,14 @@ function Faq({ name, value, errors, builtIn, onChange }: ListProps<LandingFaq>) 
       empty={<BuiltInList count={builtIn.faq.length} onCopy={() => onChange('faq', builtIn.faq)} />}
       error={errors.faq}
     >
-      {(item, i, set) => (
+      {(item, i, setPath) => (
         <>
           <LimitedText
             name={`${name}.faq.${i}.q`}
             label={t('appearance.content.fields.q')}
             value={item.q ?? ''}
-            onChange={(v) => set('q', v)}
+            path={`${i}.q`}
+            onChange={setPath}
             max={ITEM_LIMITS.q}
             error={errors[`faq.${i}.q`] ?? errors[`faq.${i}`]}
           />
@@ -389,7 +414,8 @@ function Faq({ name, value, errors, builtIn, onChange }: ListProps<LandingFaq>) 
             name={`${name}.faq.${i}.a`}
             label={t('appearance.content.fields.a')}
             value={item.a ?? ''}
-            onChange={(v) => set('a', v)}
+            path={`${i}.a`}
+            onChange={setPath}
             max={ITEM_LIMITS.a}
             long
             error={errors[`faq.${i}.a`]}
@@ -398,7 +424,7 @@ function Faq({ name, value, errors, builtIn, onChange }: ListProps<LandingFaq>) 
       )}
     </ItemList>
   )
-}
+})
 
 /** Stands for an empty list: the site shows the built-in entries, which can be taken over and edited. */
 function BuiltInList({ count, onCopy }: { count: number; onCopy: () => void }) {

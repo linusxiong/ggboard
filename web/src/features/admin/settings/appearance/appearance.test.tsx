@@ -65,8 +65,8 @@ let uploads: Array<{ type: string | null; body: unknown }>
 
 beforeAll(async () => {
   // jsdom has no Web Animations; the tab list asks for them.
-  Element.prototype.getAnimations ??= () => []
-  Element.prototype.scrollIntoView ??= () => undefined
+  if (!('getAnimations' in Element.prototype))
+    Object.defineProperty(Element.prototype, 'getAnimations', { value: () => [], configurable: true })
   useUiStore.setState({ locale: 'en' })
   await loadNamespaces(['admin-settings', 'common', 'core'], 'en')
 })
@@ -539,7 +539,7 @@ describe('preview colours', () => {
       readFileSync(path.join(import.meta.dirname, file), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
     const block = (css: string, selector: string) => {
       const start = css.indexOf(`${selector} {`)
-      expect(start, selector).toBeGreaterThan(-1)
+      if (start < 0) throw new Error(`no rule for ${selector}`)
       const body = css.slice(css.indexOf('{', start) + 1, css.indexOf('}', start))
       return Object.fromEntries(
         [...body.matchAll(/(--[\w-]+):\s*([^;]+);/g)].map((m) => [m[1]!, m[2]!.trim()]),

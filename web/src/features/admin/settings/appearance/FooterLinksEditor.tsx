@@ -1,4 +1,4 @@
-import { useId } from 'react'
+import { memo, useId } from 'react'
 import { useT } from '@/i18n'
 import type { FooterLink } from '@/lib/api/types'
 import { TextInput } from '../inputs/Controlled'
@@ -18,7 +18,7 @@ interface FooterLinksEditorProps {
 }
 
 /** `footer_links`: up to eight `{label, url}` pairs in display order. */
-export function FooterLinksEditor({
+export const FooterLinksEditor = memo(function FooterLinksEditor({
   name,
   label,
   description,
@@ -42,13 +42,13 @@ export function FooterLinksEditor({
         addLabel={t('appearance.links.add')}
         error={error}
       >
-        {(link, i, set) => (
+        {(link, i, setPath) => (
           <div className="gg-item__pair" data-kind="link">
             <TextInput
               name={`${name}.${i}.label`}
               label={t('appearance.links.label')}
               value={link.label ?? ''}
-              onChange={(v) => set('label', v)}
+              onChange={(v) => setPath(`${i}.label`, v)}
               maxLength={ITEM_LIMITS.label}
               error={errors[`${i}.label`] ?? errors[i]}
             />
@@ -58,7 +58,7 @@ export function FooterLinksEditor({
               type="url"
               inputMode="url"
               value={link.url ?? ''}
-              onChange={(v) => set('url', v)}
+              onChange={(v) => setPath(`${i}.url`, v)}
               placeholder="https://"
               monospace
               error={errors[`${i}.url`]}
@@ -68,4 +68,4 @@ export function FooterLinksEditor({
       </ItemList>
     </div>
   )
-}
+})

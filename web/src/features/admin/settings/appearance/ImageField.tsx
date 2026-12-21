@@ -5,13 +5,15 @@
  */
 import { Button, Spinner } from '@heroui/react'
 import { ImageUp, Trash2 } from 'lucide-react'
-import { type DragEvent, type ReactNode, useEffect, useId, useRef, useState } from 'react'
+import { type DragEvent, memo, useEffect, useId, useRef, useState } from 'react'
 import { useLocale, useT } from '@/i18n'
 import { adminApi, isApiError } from '@/lib/api'
 import { errorMessage } from '@/lib/errors'
 import { formatBytes } from '@/lib/format'
 import { cx } from '@/lib/cn'
+import type { LogoDisplay } from '@/lib/api/types'
 import { TextInput } from '../inputs/Controlled'
+import { DraftLogo, DraftTab } from './BrandPieces'
 import { GroupError, GroupLabel } from './GroupLabel'
 import { IMAGE_ACCEPT, imageTypeOf, isImageInput, MAX_IMAGE_BYTES } from './model'
 
@@ -25,15 +27,16 @@ interface ImageFieldProps {
   error?: string
   /** The value is not saved yet. */
   unsaved: boolean
-  /** What the site shows while the field is empty ("Built-in mark", "Same as the logo"). */
-  emptyLabel: string
-  /** The image as the site shows it; `src` is `''` for the fallback. `onError`: it does not load. */
-  renderImage: (src: string, onError: () => void) => ReactNode
+  /** The image the site uses while this one is not set (the logo), `''` = the built-in mark. */
+  inherited: string
+  siteName: string
+  /** How the site shows it: beside the name, alone, or in a browser tab. */
+  display: LogoDisplay | 'tab'
 }
 
 const isFileDrag = (e: DragEvent) => e.dataTransfer.types.includes('Files')
 
-export function ImageField({
+export const ImageField = memo(function ImageField({
   name,
   label,
   description,
@@ -41,8 +44,9 @@ export function ImageField({
   onChange,
   error,
   unsaved,
-  emptyLabel,
-  renderImage,
+  inherited,
+  siteName,
+  display,
 }: ImageFieldProps) {
   const t = useT('admin-settings')
   const locale = useLocale()
@@ -59,6 +63,9 @@ export function ImageField({
   useEffect(() => () => request.current?.abort(), [])
 
   const src = isImageInput(value) ? value.trim() : ''
+  // The image that failed, own or inherited, is not tried again; the message below is for the own one.
+  const shown = [src, inherited].find((s) => s && s !== broken) ?? ''
+  const failed = () => setBroken(shown)
   const change = (next: string) => {
     setProblem('')
     onChange(next)
@@ -97,7 +104,7 @@ export function ImageField({
       ? t('appearance.image.uploaded')
       : value
         ? ''
-        : emptyLabel
+        : t(inherited ? 'appearance.image.sameAsLogo' : 'appearance.image.builtIn')
   const invalid = left && value.trim() !== '' && !src ? t('appearance.errors.image') : undefined
 
   return (
@@ -133,7 +140,11 @@ export function ImageField({
               className="gg-scheme gg-swatch"
               data-scheme={scheme}
             >
-              {renderImage(src && src !== broken ? src : '', () => setBroken(src))}
+              {display === 'tab' ? (
+                <DraftTab src={shown} name={siteName} onError={failed} />
+              ) : (
+                <DraftLogo src={shown} name={siteName} display={display} onError={failed} />
+              )}
             </div>
           ))}
         </div>
@@ -202,4 +213,4 @@ export function ImageField({
       </div>
     </div>
   )
-}
+})

@@ -1,8 +1,9 @@
 /** Visual choices of the appearance group: accent colour, logo display, hero background. */
 import { FieldError, Radio, RadioGroup } from '@heroui/react'
 import { Check } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { memo, type ReactNode } from 'react'
 import { FieldHint, FieldLabel } from '@/components/form/parts'
+import { useT } from '@/i18n'
 import type { HeroEffect, LogoDisplay } from '@/lib/api/types'
 import { cx } from '@/lib/cn'
 import { DraftLogo, EffectArt } from './BrandPieces'
@@ -14,7 +15,8 @@ interface PickerProps {
   error?: string
   value: string
   onChange: (value: string) => void
-  options: ReadonlyArray<{ value: string; label: string }>
+  /** Values; their names are `enums.<name>.<value>`. */
+  options: readonly string[]
 }
 
 const TILE = cx(
@@ -35,6 +37,7 @@ function Tiles({
   kind,
   renderArt,
 }: PickerProps & { kind: 'accent' | 'display' | 'effect'; renderArt: (value: string) => ReactNode }) {
+  const t = useT('admin-settings')
   return (
     <RadioGroup
       name={name}
@@ -49,15 +52,15 @@ function Tiles({
       <FieldLabel label={label} help={description} />
       <div className="gg-tiles" data-kind={kind}>
         {options.map((o) => (
-          <Radio key={o.value} value={o.value} className="group min-w-0">
+          <Radio key={o} value={o} className="group min-w-0">
             <Radio.Content className={TILE}>
-              {renderArt(o.value)}
+              {renderArt(o)}
               <span className="flex max-w-full items-center gap-1 text-caption text-label-secondary group-data-selected:font-semibold group-data-selected:text-label-blue-soft">
                 {/* The check, not only the colour, marks the choice; accents carry theirs on the swatch. */}
-                {kind !== 'accent' && o.value === value ? (
+                {kind !== 'accent' && o === value ? (
                   <Check className="size-3 shrink-0" aria-hidden="true" />
                 ) : null}
-                <span className="truncate">{o.label}</span>
+                <span className="truncate">{t(`enums.${name}.${o}`)}</span>
               </span>
             </Radio.Content>
           </Radio>
@@ -69,7 +72,7 @@ function Tiles({
   )
 }
 
-export function AccentPicker(props: PickerProps) {
+export const AccentPicker = memo(function AccentPicker(props: PickerProps) {
   return (
     <Tiles
       {...props}
@@ -81,9 +84,9 @@ export function AccentPicker(props: PickerProps) {
       )}
     />
   )
-}
+})
 
-export function LogoDisplayPicker({
+export const LogoDisplayPicker = memo(function LogoDisplayPicker({
   src,
   siteName,
   ...props
@@ -99,9 +102,9 @@ export function LogoDisplayPicker({
       )}
     />
   )
-}
+})
 
-export function HeroEffectPicker(props: PickerProps) {
+export const HeroEffectPicker = memo(function HeroEffectPicker(props: PickerProps) {
   return (
     <Tiles
       {...props}
@@ -113,4 +116,4 @@ export function HeroEffectPicker(props: PickerProps) {
       )}
     />
   )
-}
+})
