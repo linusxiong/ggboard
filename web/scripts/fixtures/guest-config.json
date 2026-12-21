@@ -34,5 +34,15 @@
   },
   "locales": ["zh-CN", "en"],
   "passkey_enabled": false,
-  "allow_user_rule_profile": true
+  "allow_user_rule_profile": true,
+  "logo_dark": "",
+  "logo_display": "icon_text",
+  "favicon": "",
+  "accent": "blue",
+  "landing": {
+    "hero_effect": "network",
+    "sections": ["features", "routing", "plans", "steps", "clients", "faq", "cta"],
+    "content": {}
+  },
+  "footer": { "text": "", "links": [], "powered_by": true }
 }
