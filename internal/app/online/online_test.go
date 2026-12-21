@@ -1,6 +1,8 @@
 package online
 
 import (
+	"fmt"
+	"math/rand/v2"
 	"testing"
 	"time"
 )
@@ -159,5 +161,59 @@ func TestNodeOnline(t *testing.T) {
 	}
 	if len(s.NodeOnline(99, w)) != 0 {
 		t.Fatal("unknown node")
+	}
+}
+
+// The counts of all users agree with those of each user, whatever the number of nodes and addresses.
+func TestAliveCountsAgree(t *testing.T) {
+	s := New(nil)
+	r := rand.New(rand.NewPCG(3, 4))
+	ip := func(max int) string {
+		if r.IntN(4) == 0 {
+			return fmt.Sprintf("2001:db8:0:%x::%x", r.IntN(3), r.IntN(max))
+		}
+		return fmt.Sprintf("192.0.%d.%d", r.IntN(3), r.IntN(max)%256)
+	}
+	for node := range uint64(12) {
+		alive := map[uint64][]string{}
+		for uid := range uint64(60) {
+			if r.IntN(3) == 0 {
+				continue
+			}
+			ips := make([]string, r.IntN([]int{3, 3, 12, 60}[uid%4]))
+			for i := range ips {
+				ips[i] = ip(5 + int(uid)*2)
+			}
+			alive[uid] = ips
+		}
+		if node%2 == 0 {
+			s.SetNodeAlive(node, alive)
+		} else {
+			s.MergeNodeAlive(node, alive)
+		}
+	}
+	for _, mode := range []int{0, 1} {
+		for range 3 { // map order differs between runs
+			counts := s.AliveCountsMode(mode)
+			for uid := range uint64(60) {
+				if want := s.AliveCountMode(uid, mode); counts[uid] != want {
+					t.Fatalf("mode %d, user %d: %d, want %d", mode, uid, counts[uid], want)
+				}
+			}
+		}
+	}
+	for uid := range uint64(60) { // the merge did not write into the stored entries
+		if got, want := s.AliveCount(uid), len(s.AliveIPs(uid)); got != want {
+			t.Fatalf("user %d: %d %d", uid, got, want)
+		}
+	}
+}
+
+func TestMergeNodeAliveKeepsOthers(t *testing.T) {
+	s := New(nil)
+	s.MergeNodeAlive(1, map[uint64][]string{1: {"192.0.2.1", "192.0.2.1", ""}, 2: {"192.0.2.2"}, 3: {"192.0.2.3"}})
+	s.MergeNodeAlive(1, map[uint64][]string{2: {}, 3: {"192.0.2.4", "192.0.2.5"}})
+	if s.AliveCount(1) != 1 || s.AliveCount(2) != 0 || s.AliveCount(3) != 2 {
+		t.Fatal(s.AliveCounts())
 	}
 }

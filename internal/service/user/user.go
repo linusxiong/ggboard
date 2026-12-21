@@ -370,30 +370,17 @@ func (s *Service) AvailableUsersForGroups(ctx context.Context, groupIDs []uint64
 	key := s.a.Cache.Key(NodeUsersNamespace, strings.Join(parts, ","))
 	lctx := context.WithoutCancel(ctx) // singleflight: the load is shared by concurrent callers, so it must not fail because the first caller went away
 	return cache.GetOrLoad(s.a.Cache, key, NodeUsersTTL, func() ([]NodeUser, error) {
-		var rows []model.User
-		err := s.a.DB.WithContext(lctx).
-			Select("id", "uuid", "speed_limit", "device_limit", "conn_limit").
+		out := []NodeUser{}
+		err := s.a.DB.WithContext(lctx).Model(&model.User{}).
+			Select("id", "uuid", "speed_limit", "device_limit", "conn_limit"). // NULL limits read as 0
 			Where("group_id IN ?", ids).
 			Where("banned = ?", false).
 			Where("expired_at IS NULL OR expired_at > ?", time.Now()).
 			Where("u >= 0 AND d >= 0 AND u < transfer_enable AND d < transfer_enable - u").
 			Order("id").
-			Find(&rows).Error
+			Find(&out).Error
 		if err != nil {
 			return nil, err
-		}
-		out := make([]NodeUser, len(rows))
-		for i, r := range rows {
-			out[i] = NodeUser{ID: r.ID, UUID: r.UUID}
-			if r.SpeedLimit != nil {
-				out[i].SpeedLimit = *r.SpeedLimit
-			}
-			if r.DeviceLimit != nil {
-				out[i].DeviceLimit = *r.DeviceLimit
-			}
-			if r.ConnLimit != nil {
-				out[i].ConnLimit = *r.ConnLimit
-			}
 		}
 		return out, nil
 	})

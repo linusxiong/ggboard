@@ -526,9 +526,7 @@ func (s *Service) RecordAlive(ctx context.Context, r *Resolved, rep AliveReport)
 	if err != nil {
 		return err
 	}
-	for uid, ips := range alive {
-		s.a.Online.SetAliveIPs(r.P.ID, uid, ips)
-	}
+	s.a.Online.MergeNodeAlive(r.P.ID, alive)
 	return nil
 }
 
