@@ -4,7 +4,7 @@
  * and the brand part of `/guest/config`. Uploads live in memory. Never part of the bundle.
  *
  *   uploading a file that is no PNG, JPEG, WebP, ICO or SVG by its bytes → 400
- *   uploading more than 512 KiB → 413
+ *   uploading more than 512 KiB → 413, a PNG over 4096 px a side → 400, a form or JSON body → 415
  */
 import { createHash } from 'node:crypto'
 import type { ServerResponse } from 'node:http'
@@ -17,15 +17,15 @@ const SECTIONS = ['features', 'routing', 'plans', 'steps', 'clients', 'faq', 'ct
 const ICONS = 'shield route devices bolt globe lock sparkles gauge server support wallet play'.split(' ')
 
 export const appearanceDefs = [
-  { key: 'logo', type: 'string', default: '' },
-  { key: 'logo_dark', type: 'string', default: '' },
+  { key: 'logo', type: 'string', default: '', image: true },
+  { key: 'logo_dark', type: 'string', default: '', image: true },
   { key: 'logo_display', type: 'string', default: 'icon_text', options: ['icon_text', 'image'] },
-  { key: 'favicon', type: 'string', default: '' },
+  { key: 'favicon', type: 'string', default: '', image: true },
   { key: 'brand_accent', type: 'string', default: 'blue', options: ACCENTS },
   { key: 'landing_hero_effect', type: 'string', default: 'network', options: EFFECTS },
-  { key: 'landing_sections', type: 'strings', default: SECTIONS, options: SECTIONS },
+  { key: 'landing_sections', type: 'strings', default: SECTIONS, options: SECTIONS, unique: true },
   { key: 'landing_content', type: 'json', default: {} },
-  { key: 'footer_text', type: 'string', default: '' },
+  { key: 'footer_text', type: 'string', default: '', max_len: 300, single_line: true },
   { key: 'footer_links', type: 'json', default: [] },
   { key: 'show_powered_by', type: 'bool', default: true },
 ]
@@ -44,7 +44,8 @@ const EXT: Record<string, string> = {
   'image/x-icon': 'ico',
   'image/svg+xml': 'svg',
 }
-export const MAX_ASSET = 512 * 1024
+const MAX_ASSET = 512 * 1024
+const MAX_SIDE = 4096
 
 function sniff(b: Buffer): string | null {
   if (b.subarray(0, 8).equals(Buffer.from('89504e470d0a1a0a', 'hex'))) return 'image/png'
@@ -55,22 +56,21 @@ function sniff(b: Buffer): string | null {
 }
 
 /** `POST /admin/site/assets` → the asset, or why not. */
-export function storeAsset(bytes: Buffer): { asset: Json } | { status: number; message: string } {
+export function storeAsset(
+  bytes: Buffer,
+  contentType: string,
+): { asset: Json } | { status: number; message: string } {
+  if (/^(application\/json|multipart\/|application\/x-www-form)/.test(contentType))
+    return { status: 415, message: 'send the image itself as the request body' }
   if (bytes.length > MAX_ASSET) return { status: 413, message: 'the image is larger than 512 KiB' }
   const type = sniff(bytes)
   if (!type) return { status: 400, message: 'not a PNG, JPEG, WebP, ICO or SVG image' }
+  const [width, height] = type === 'image/png' ? [bytes.readUInt32BE(16), bytes.readUInt32BE(20)] : [0, 0]
+  if (Math.max(width, height) > MAX_SIDE)
+    return { status: 400, message: `the image is larger than ${MAX_SIDE} px a side` }
   const url = `/brand/${createHash('sha256').update(bytes).digest('hex').slice(0, 32)}.${EXT[type]}`
   assets.set(url, { type, bytes })
-  const png = type === 'image/png'
-  return {
-    asset: {
-      url,
-      content_type: type,
-      size: bytes.length,
-      width: png ? bytes.readUInt32BE(16) : 0,
-      height: png ? bytes.readUInt32BE(20) : 0,
-    },
-  }
+  return { asset: { url, content_type: type, size: bytes.length, width, height } }
 }
 
 /** `GET /brand/<hash>.<ext>`; false when the path is not one. */
@@ -109,6 +109,8 @@ const TEXT: Record<string, number> = {
   cta_title: 80,
   cta_body: 300,
 }
+
+const isBlank = (v: unknown) => typeof v !== 'string' || v.trim() === ''
 
 /** A field that is absent, `""` or a string within its limit is fine. */
 function checkText(v: unknown, max: number, path: string, errors: Errors) {
@@ -153,7 +155,7 @@ export function validateAppearance(key: string, v: unknown): Errors {
     else checkText(v, 300, key, errors)
   } else if (key === 'footer_links') {
     checkItems(v, 8, { label: 40 }, key, errors, (item, at) => {
-      if (typeof item.label !== 'string' || item.label.trim() === '') errors[`${at}.label`] = ['required']
+      if (isBlank(item.label)) errors[`${at}.label`] = ['required']
       if (!/^(https?:\/\/[^\s/]+|mailto:[^\s@]+@[^\s@]+)/i.test(String(item.url)))
         errors[`${at}.url`] = ['must be an http(s) or mailto: link']
     })
@@ -170,9 +172,13 @@ export function validateAppearance(key: string, v: unknown): Errors {
         for (const [field, max] of Object.entries(TEXT))
           checkText(content[field], max, `${at}.${field}`, errors)
         checkItems(content.features, 6, { title: 80, body: 300 }, `${at}.features`, errors, (item, where) => {
-          if (!ICONS.includes(String(item.icon))) errors[`${where}.icon`] = ['unknown icon']
+          if (item.icon && !ICONS.some((icon) => icon === item.icon))
+            errors[`${where}.icon`] = ['unknown icon']
+          if (isBlank(item.title)) errors[`${where}.title`] = ['required']
         })
-        checkItems(content.faq, 12, { q: 120, a: 1000 }, `${at}.faq`, errors)
+        checkItems(content.faq, 12, { q: 120, a: 1000 }, `${at}.faq`, errors, (item, where) => {
+          for (const part of ['q', 'a']) if (isBlank(item[part])) errors[`${where}.${part}`] = ['required']
+        })
       }
     }
   }
@@ -181,18 +187,18 @@ export function validateAppearance(key: string, v: unknown): Errors {
 
 // ---------------------------------------------------------------- guest config
 
-/** The brand part of `GET /guest/config` for the current settings. */
+/** The brand part of `GET /guest/config` for the current settings. Without a logo its two companions do not count. */
 export const guestBrand = (s: Json): Json => ({
   app_name: s.app_name,
   logo: s.logo,
-  logo_dark: s.logo_dark,
-  logo_display: s.logo_display,
+  logo_dark: s.logo ? s.logo_dark : '',
+  logo_display: s.logo ? s.logo_display : 'icon_text',
   favicon: s.favicon,
   accent: s.brand_accent,
   landing: {
     hero_effect: s.landing_hero_effect,
     sections: s.landing_sections,
-    content: s.landing_content,
+    content: { 'zh-CN': {}, en: {}, ...(s.landing_content as Json) },
   },
   footer: { text: s.footer_text, links: s.footer_links, powered_by: s.show_powered_by },
 })

@@ -996,7 +996,7 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
     }
     case 'site': {
       if (m === 'POST' && seg[2] === 'assets') {
-        const stored = storeAsset(await rawBody(req))
+        const stored = storeAsset(await rawBody(req), String(req.headers['content-type'] ?? ''))
         return 'asset' in stored
           ? ok(res, stored.asset)
           : fail(res, stored.status, 'validation_failed', stored.message, { file: [stored.message] })
