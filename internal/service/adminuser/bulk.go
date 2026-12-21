@@ -17,6 +17,7 @@ import (
 	"gorm.io/gorm"
 
 	"github.com/linusxiong/ggboard/internal/auth"
+	dbx "github.com/linusxiong/ggboard/internal/db"
 	"github.com/linusxiong/ggboard/internal/httpx"
 	"github.com/linusxiong/ggboard/internal/mail"
 	"github.com/linusxiong/ggboard/internal/model"
@@ -150,7 +151,7 @@ func (s *Service) GenerateWithDB(db *gorm.DB, in GenerateInput, now time.Time) (
 		u.Email, u.UUID, u.Token = e, uuid.NewString(), usersvc.NewToken()
 		users[i] = u
 	}
-	err = db.CreateInBatches(&users, 100).Error
+	err = dbx.CreateBatched(db, &users).Error
 	if errors.Is(err, gorm.ErrDuplicatedKey) {
 		return nil, httpx.Conflict("an email in the batch is already registered").WithField("email_prefix", "is already registered")
 	}

@@ -24,6 +24,7 @@ import (
 
 	"github.com/linusxiong/ggboard/internal/app"
 	"github.com/linusxiong/ggboard/internal/config"
+	"github.com/linusxiong/ggboard/internal/db"
 	"github.com/linusxiong/ggboard/internal/model"
 )
 
@@ -33,7 +34,7 @@ const DefaultSourceTZ = "Asia/Shanghai"
 // DefaultStatsDays is the --stats-days default.
 const DefaultStatsDays = 90
 
-// batchSize is the maximum number of rows per INSERT (docs/BACKEND.md §9).
+// batchSize is how many rows are buffered before they are inserted (docs/BACKEND.md §9).
 const batchSize = 500
 
 // Options configures Run.
@@ -483,7 +484,7 @@ func (im *importer) tsPtr(scope string, v any) *time.Time {
 	return &t
 }
 
-// batcher buffers rows and inserts them with CreateInBatches (≤ batchSize per statement).
+// batcher buffers rows and inserts them with db.CreateBatched.
 type batcher[T any] struct {
 	tx  *gorm.DB
 	buf []T
@@ -504,7 +505,7 @@ func (b *batcher[T]) flush() error {
 	if len(b.buf) == 0 {
 		return nil
 	}
-	if err := b.tx.Omit(clause.Associations).CreateInBatches(&b.buf, batchSize).Error; err != nil {
+	if err := db.CreateBatched(b.tx.Omit(clause.Associations), &b.buf).Error; err != nil {
 		return err
 	}
 	b.n += len(b.buf)

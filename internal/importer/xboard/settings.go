@@ -11,6 +11,7 @@ import (
 
 	"gorm.io/gorm/clause"
 
+	"github.com/linusxiong/ggboard/internal/db"
 	"github.com/linusxiong/ggboard/internal/model"
 	"github.com/linusxiong/ggboard/internal/settings"
 )
@@ -175,10 +176,10 @@ func (im *importer) importSettings() error {
 	if len(rows) == 0 {
 		return nil
 	}
-	return im.tx.Clauses(clause.OnConflict{
+	return db.CreateBatched(im.tx.Clauses(clause.OnConflict{
 		Columns:   []clause.Column{{Name: "key"}},
 		DoUpdates: clause.AssignmentColumns([]string{"value", "updated_at"}),
-	}).CreateInBatches(&rows, batchSize).Error
+	}), &rows).Error
 }
 
 // serverTokenMinLen is the minimum server_token length the settings service accepts.
