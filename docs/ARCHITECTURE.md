@@ -63,7 +63,9 @@ batched DB writes.
    Feature packages keep further per-App singletons with `a.Component(name, build)`: the notification queue
    (`internal/notify`) is created on the first `notify.Emit` while a channel is configured; the IP location service
    (`internal/geoip`: the parsed 纯真 database behind an `atomic.Pointer`, lookups cached in `app.Cache` until the next
-   swap) on the first lookup, status request or start hook.
+   swap) on the first lookup, status request or start hook; `router.New` creates the
+   uploaded images (`internal/service/siteasset`) and the public plan list (`plansvc.GuestCache`), which read the database on
+   first use.
 4. `router.New(app)` (`internal/router`):
    - `httpx.NewEngine` sets the middleware chain below and `server.trusted_proxies` (an invalid list falls back to
      trusting none).
@@ -360,7 +362,8 @@ See `AGENTS.md` §7.
   `//go:embed all:dist`. `frontend.dir` serves a directory instead.
 - Files under `assets/` (content-hashed) get `Cache-Control: public, max-age=31536000, immutable`. Everything else,
   including `index.html` and `sw.js`, gets `no-cache` with a sha256 ETag.
-- `.br`/`.gz` siblings (emitted by `vite-plugin-compression2`) are served when `Accept-Encoding` allows.
+- `.br`/`.gz` siblings (emitted by `vite-plugin-compression2`) are served when `Accept-Encoding` allows (not for HTML and
+  the manifest, which are rewritten and compressed with gzip at run time).
 - Build id (`internal/static/build.go`, `web/vite.config.ts`): `pnpm build` writes
   `<meta name="ggboard-build" content="<12 hex>">` (sha256 of the bundle's sorted file names, which carry content hashes)
   into `index.html`, so `spa.html` and the snapshots carry it too. The handler reads it once when it is created and
@@ -374,13 +377,19 @@ See `AGENTS.md` §7.
   the snapshot with an identical tree in one commit (no hydration, see `web/src/main.tsx`). The boot script is a same-origin
   file, not inline, so the CSP stays `script-src 'self'`. Snapshots are taken signed out and carry both variants of
   session-dependent parts. Snapshot forms are inert until the swap and typed values are carried over.
-- Site brand (`brand.go`): the build carries the name `GG Bond` (`static.BuildBrand`) in every HTML brand slot (title,
-  `application-name`, `apple-mobile-web-app-title`, og tags, `<noscript>`, the snapshots' word marks and footer) and in
-  `manifest.webmanifest`. While `app_name`, `app_description` and `logo` differ from the build, HTML documents and the
-  manifest are served rewritten (cached per brand, gzip): the name in every slot, `app_description` as the meta and
-  og:description, and `logo` as `<meta name="gg-logo">` plus an `<img>` in place of each `data-brand-mark` svg of a
-  snapshot. The app reads its starting brand from those metas (`web/src/stores/site.ts`), so the first paint is already
-  the site's brand; `/guest/config` responses keep it current. With the build's brand the precompressed files are served.
+- Site look and boot payload (`site.go`, `html.go`; contract in docs/BRANDING.md §5): the build carries the name `GG Bond`
+  (`static.BuildBrand`) in every HTML brand slot (title, `application-name`, `apple-mobile-web-app-title`, og tags,
+  `<noscript>`, the snapshots' word marks and footer) and in `manifest.webmanifest`. HTML documents and the manifest are
+  served rewritten for the settings: the name in every slot, `app_description`, the logos (`<meta name="gg-logo…">` and an
+  `<img>` in place of each `data-brand-mark` svg), the favicon, the accent and hero effect on `<html>`, the hero texts, and
+  `<script type="application/json" id="gg-data">` with the public configuration and, in `index.html`, the plan list. The app
+  starts from those (`web/src/stores/site.ts`), so the first paint is already the site's and needs no request.
+- A rewritten document is kept with its gzip encoding and ETag next to its file and compared per request with
+  `settings.Service.Version()` and the plan list's slice; only a change builds it again, one request at a time. The functions
+  that supply the payload come from `internal/api/guest` through `Handler.SetBoot` (`internal/router`), so `internal/static`
+  does not import an API package.
+- `/brand/<hash>.<ext>` serves the images an administrator uploaded (`internal/service/siteasset`), from memory after the
+  first request; an unknown path is answered without a query.
 - Fallbacks:
   - `<path>/index.html` (prerendered) is served when present; other unknown GET/HEAD paths fall back to `spa.html`
     (the plain shell), else `index.html`.

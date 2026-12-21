@@ -303,6 +303,22 @@ and files nothing. NULL for messages written in the panel, and not imported.
 `key varchar(64) PK, value text (JSON-encoded), updated_at`. Defaults live in code (`internal/settings/defs.go`,
 `settings.Defaults`); the full key list is in docs/API.md "Settings keys". Use `internal/settings`, never this table.
 
+## site_assets
+
+Images an administrator uploaded for `logo`, `logo_dark` and `favicon` (`internal/service/siteasset`, docs/BRANDING.md §2),
+served as `/brand/<hash>.<ext>`.
+
+| column | type | notes |
+| --- | --- | --- |
+| hash | varchar(32) PK | hex of the first 16 bytes of the SHA-256 of `data`: the same file twice is one row |
+| ext | varchar(8) not null | `png`, `jpg`, `webp`, `ico`, `svg` |
+| content_type | varchar(64) not null | |
+| size | int | bytes, ≤ 512 KiB |
+| width, height | int | pixels; 0 = unknown |
+| data | blob not null | `BLOB` (SQLite), `bytea` (PostgreSQL), `LONGBLOB` (MySQL) |
+| created_at | time | |
+| used_at | time | last upload of the file, or last save of a setting that refers to it. An upload deletes the rows that no stored setting refers to and whose `used_at` is more than 24 h old |
+
 ## stat_users / stat_nodes / stats
 
 | table | columns | indexes |
@@ -440,5 +456,7 @@ Kept in `app.KV` (a TTL map that never evicts early) or `app.Online`:
   leak-detection markers "bucket already counted for this token" and "token already alerted" (24 h each).
 - Telegram: one-time binding codes (`/start <code>`, 10 min; a new code revokes the previous one). The bot username from
   `getMe` is cached in `app.Cache` for 1 h.
+- Uploaded images that were asked for (at most 8 MiB), the encoded answers of `GET /guest/config` and `GET /guest/plans`,
+  and the served HTML documents and manifest as rewritten for the site.
 - Pending notifications in the notification queue (at most 1024, plus 256 in the priority lane); on shutdown the queue drains for up to 10 s, the rest
   is lost.

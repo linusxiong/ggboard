@@ -16,7 +16,8 @@ Base path `/api/v1` (exceptions: `/healthz`, `/.well-known/*`, the short subscri
   the field names never change, so clients branch on those (`internal/httpx/i18n.go`).
 - Request bodies are JSON (`Content-Type: application/json`, or none); other types get 415 (table below).
 - Responses carry `Cache-Control: no-store` unless an endpoint documents its own caching (`GET /guest/rulesets/catalog`:
-  `public, max-age=300`; `/.well-known/passkey-endpoints`: `public, max-age=3600` while `app_url` is set). ETag revalidation (node endpoints,
+  `public, max-age=300`; `/.well-known/passkey-endpoints`: `public, max-age=3600` while `app_url` is set; `GET /guest/config` and
+  `GET /guest/plans`: `no-cache` with an `ETag`, 304 to a matching `If-None-Match`). ETag revalidation (node endpoints,
   subscriptions) is unaffected.
 - Every response (API, static files, `/healthz`) carries `X-GGBoard-Build: <id>` when the served frontend's `index.html`
   (embedded, or from `GGBOARD_FRONTEND_DIR`) has `<meta name="ggboard-build" content="<id>">`: 12 lowercase hex characters
@@ -43,8 +44,8 @@ Base path `/api/v1` (exceptions: `/healthz`, `/.well-known/*`, the short subscri
 | 404 | `not_found` | unknown route or resource (also a non-numeric or zero `:id`) |
 | 406 | `not_acceptable` | client subscription in a format that cannot be age-encrypted while the user's key is on and `subscribe_age_strict` is set |
 | 409 | `conflict` | state conflict or duplicate |
-| 413 | `payload_too_large` | body over 1 MiB (8 MiB for node report endpoints) |
-| 415 | `unsupported_media_type` | a JSON endpoint received a body whose `Content-Type` is not `application/json` (or `application/*+json`, or absent); answered before the body is read. Payment notifications (form or query parameters) and the node endpoints are not affected |
+| 413 | `payload_too_large` | body over 1 MiB (8 MiB for node report endpoints, 512 KiB for `POST /admin/site/assets`) |
+| 415 | `unsupported_media_type` | a JSON endpoint received a body whose `Content-Type` is not `application/json` (or `application/*+json`, or absent), or `POST /admin/site/assets` one that is not `image/*`; answered before the body is read. Payment notifications (form or query parameters) and the node endpoints are not affected |
 | 429 | `rate_limited` | always with `Retry-After: <seconds>` |
 | 500 | `internal` | unexpected error (logged with the request id, never detailed to the client) |
 | 502 | `telegram_unavailable` | the Telegram Bot API could not be reached or refused `getMe` (§Telegram) |
@@ -109,8 +110,8 @@ Passkey {"id":1,"name":"Laptop","created_at":"…","last_used_at":null,"backup_e
 
 | method | path | req | res |
 | --- | --- | --- | --- |
-| GET | `/guest/config` | — | `{app_name, app_description, app_url, logo, tos_url, currency, currency_symbol, register_enabled, email_verify, email_whitelist_suffix[], invite_force, captcha:{provider, site_key}, downloads:{windows:{url,version}, macos, android, ios}, locales:["zh-CN","en"], passkey_enabled, allow_user_rule_profile}` — `register_enabled` = `!stop_register`; `email_whitelist_suffix` is `[]` unless `email_whitelist_enable`; `captcha.provider` is one of `none`, `turnstile`, `recaptcha`, `hcaptcha` (the secret is never returned); `passkey_enabled` is true when a WebAuthn RP id can be derived (`passkey_rp_id` or the host of `app_url`) |
-| GET | `/guest/plans` | — | `[PublicPlan]` unpaginated: `show && sell` plans with capacity left, by `sort`, `id` (`sold_out`/`is_current` always false) |
+| GET | `/guest/config` | — | `{app_name, app_description, app_url, logo, logo_dark, logo_display, favicon, accent, landing:{hero_effect, sections[], content:{"zh-CN":{…}, en:{…}}}, footer:{text, links:[{label, url}], powered_by}, tos_url, currency, currency_symbol, register_enabled, email_verify, email_whitelist_suffix[], invite_force, captcha:{provider, site_key}, downloads:{windows:{url,version}, macos, android, ios}, locales:["zh-CN","en"], passkey_enabled, allow_user_rule_profile}` — `register_enabled` = `!stop_register`; `email_whitelist_suffix` is `[]` unless `email_whitelist_enable`; `captcha.provider` is one of `none`, `turnstile`, `recaptcha`, `hcaptcha` (the secret is never returned); `passkey_enabled` is true when a WebAuthn RP id can be derived (`passkey_rp_id` or the host of `app_url`); `logo` … `footer` are the `appearance` settings (`docs/BRANDING.md` §4): images are `""`, an absolute URL or a `/brand/…` path, `logo_dark` is `""` and `logo_display` `icon_text` without a `logo`, `landing.content` has both locales and only the texts an administrator set. `ETag`, 304 |
+| GET | `/guest/plans` | — | `[PublicPlan]` unpaginated: `show && sell` plans with capacity left, by `sort`, `id` (`sold_out`/`is_current` always false). Answered from memory: an admin write to a plan shows in the next request; seats taken or freed show after at most 15 s and one more request (5 min without any request: at once). Creating an order checks the capacity itself. `ETag`, 304 |
 | GET | `/guest/rulesets/catalog` | — | public catalog `{sources, categories, templates, mirrors, clients, preferred_sources, defaults, editable}`, categories with `source_clients` (no URL templates; `Cache-Control: public, max-age=300`; see `docs/SUBSCRIPTION.md`) |
 | ANY | `/guest/payment/notify/:gateway/:uuid` | gateway-specific | status, content type and body chosen by the gateway plugin (`docs/PAYMENTS.md`); 429 + `Retry-After` once the address used up its unverified-notification bucket (§Conventions) |
 | GET | `/guest/payment/return/:trade_no` | — | 302 → `<app_url>/orders/<trade_no>` (gateway query parameters dropped; a relative `/orders/<trade_no>` when `app_url` is empty) |
@@ -674,8 +675,9 @@ gateway's default (`epay` → `epay`, or `alipay` / `wechat` / `usdt` from its `
 
 | method | path | req | res |
 | --- | --- | --- | --- |
-| GET | `/admin/settings` | — | `{"<group>": {"<key>": value}, …, "groups": [{name, keys:[{key, group, type, default, secret?, options?, min?, max?, min_len?, url?}]}]}`: every visible key by group (secrets included) + UI metadata in display order (`site`, `register`, `subscribe`, `order`, `invite`, `server`, `email`, `app`, `security`, `telegram`); `url: true` = a non-empty value must be an absolute `http`/`https` URL with a host and without credentials (≤ 2048 bytes, trimmed) |
-| PUT | `/admin/settings` | `{"<key>": value, ...}` (`null` resets a key to its default) | `true`; unknown keys, invalid values and hidden keys (`rulesets_custom`, use `/admin/rulesets`) → 400 per key, nothing saved |
+| GET | `/admin/settings` | — | `{"<group>": {"<key>": value}, …, "groups": [{name, keys:[{key, group, type, default, secret?, options?, min?, max?, min_len?, max_len?, single_line?, unique?, url?, email?, image?}]}]}`: every visible key by group (secrets included) + UI metadata in display order (`site`, `appearance`, `register`, `subscribe`, `order`, `invite`, `server`, `email`, `app`, `security`, `telegram`); `url: true` = a non-empty value must be an absolute `http`/`https` URL with a host and without credentials (≤ 2048 bytes, trimmed); `email: true` = a bare e-mail address; `image: true` = such a URL or the path of an uploaded image; `max_len` counts characters; `single_line: true` = no line breaks; `unique: true` = repeated elements are dropped |
+| PUT | `/admin/settings` | `{"<key>": value, ...}` (`null` resets a key to its default) | `true`; unknown keys, invalid values and hidden keys (`rulesets_custom`, use `/admin/rulesets`) → 400 per key, nothing saved. Errors inside `landing_content` and `footer_links` name the place: `errors["landing_content.zh-CN.features.0.icon"]`, `errors["footer_links.1.url"]` |
+| POST | `/admin/site/assets` | the image file itself (`Content-Type: image/*`), ≤ 512 KiB | `{url, content_type, size, width, height}`: PNG, JPEG, WebP, ICO or SVG, told apart by the bytes, at most 4096 px a side; `url` is `/brand/<hash>.<ext>`, the value to save in `logo`, `logo_dark` or `favicon`; `width`/`height` 0 = unknown. No setting changes. Admin only (staff → 403). A file that is not such an image, is damaged, or is an SVG with scripts, event handlers, embedded pages, external references or a DOCTYPE → 400 on `file`; larger → 413; a form or JSON body → 415 (`docs/BRANDING.md` §2) |
 | POST | `/admin/settings/mail/test` | `{email*}` | `true`; sent synchronously (template `notify`) with the current mail settings; delivery error → 400 with the driver's message and `errors.email` |
 | POST | `/admin/settings/resend/webhook` | — | `{url, webhook_id, created}`: makes Resend deliver `email.received` to `url` = `<app_url>/api/v1/guest/mail/resend/webhook` and saves the webhook's signing secret as `resend_webhook_secret`. With the saved `resend_api_key` (full access) it lists the account's webhooks (`GET /webhooks`); one for `url` is reused (`created: false`; its secret read with `GET /webhooks/{id}`, and `PATCH`ed to `enabled` with `email.received` added when it was disabled or not subscribed), otherwise one is created (`POST /webhooks`, `created: true`). 400 with `errors` on `app_url` (unset or not http(s); or Resend refused the URL, with Resend's message) or `resend_api_key` (unset; or Resend answered 401/403, e.g. a sending-only key); 502 `resend_unavailable` when Resend cannot be reached or fails |
 | POST | `/admin/settings/telegram/webhook` | — | `{ok, description, error_code?, url}`: Telegram's answer to `setWebhook` with `url` = `<app_url>/api/v1/guest/telegram/webhook/<telegram_webhook_secret>` (§Telegram) |
@@ -858,18 +860,31 @@ comma/newline separated string; elements must be among the options when a key li
 an absolute `http`/`https` URL with a host and no credentials, trimmed, with `https://` added when the scheme is missing
 (relative paths, `javascript:`, `mailto:`, `tg:` … → 400; a stored value that does not pass is ignored on load). Secrets are returned to
 admins only and masked in logs; `server_token` and `telegram_webhook_secret` are generated (32 chars) on first boot when empty.
+`string (image)` is `""`, a URL as above or the path of an uploaded image (`/brand/<hash>.<ext>`, `POST /admin/site/assets`), which must exist when it is saved.
 
 | group | key | type | default | notes |
 | --- | --- | --- | --- | --- |
 | site | `app_name` | string | `"GG Bond"` | site name: page titles, header/sidebar, the served HTML and web app manifest (`internal/static`), e-mails, subscription file names |
 | site | `app_description` | string | `""` | meta and og:description of the served HTML, manifest description (`""` = built-in) |
 | site | `app_url` | string (URL) | `""` | public base URL: links, passkey RP id, payment return/notify fallback |
-| site | `logo` | string (URL) | `""` | replaces the built-in mark in the web UI (header, sidebar, sign-in pages; `<meta name="gg-logo">` in the served HTML) and is the image in the e-mail layout header |
 | site | `tos_url` | string (URL) | `""` | terms-of-service link on the landing and sign-up pages |
 | site | `currency` | string | `"CNY"` | |
 | site | `currency_symbol` | string | `"¥"` | |
 | site | `default_locale` | string | `"zh-CN"` | `zh-CN` or `en` |
 | site | `show_info_to_user` | bool | `true` | host/port in `/user/nodes` |
+| site | `update_check` | bool | `true` | look for new panel releases once a day ([Panel updates](#panel-updates)) |
+| site | `update_state` | json (hidden) | `{}` | result of the last check |
+| appearance | `logo` | string (image) | `""` | replaces the built-in mark in the web UI (header, sidebar, sign-in pages; `<meta name="gg-logo">` in the served HTML) and is the image in the e-mail layout header (an uploaded image with `app_url` in front; an uploaded SVG or a missing `app_url` leaves the site name, because Gmail and Outlook do not show SVG) |
+| appearance | `logo_dark` | string (image) | `""` | instead of `logo` in dark appearance; `""` = `logo` |
+| appearance | `logo_display` | string | `"icon_text"` | `icon_text` (28 px icon next to the site name) or `image` (a word mark alone, 28 px high) |
+| appearance | `favicon` | string (image) | `""` | icon of the browser tab, home screen and manifest; `""` = `logo`, else the built-in one |
+| appearance | `brand_accent` | string | `"blue"` | `blue`, `indigo`, `purple`, `pink`, `red`, `orange`, `green`, `teal` or `graphite` |
+| appearance | `landing_hero_effect` | string | `"network"` | `network`, `particles`, `aurora` or `none` |
+| appearance | `landing_sections` | strings | `["features","routing","plans","steps","clients","faq","cta"]` | sections under the landing hero in display order, each one of the default ones; repeats are dropped; `[]` = hero and footer only |
+| appearance | `landing_content` | json | `{}` | landing page texts per locale (`docs/BRANDING.md` §3) |
+| appearance | `footer_text` | string (one line, ≤ 300 characters) | `""` | plain text in the landing footer |
+| appearance | `footer_links` | json | `[]` | up to 8 `{label, url}`: `label` ≤ 40 characters, `url` http(s) (`https://` is added when the scheme is missing) or `mailto:`; a row with neither is dropped |
+| appearance | `show_powered_by` | bool | `true` | the open source line in the landing footer |
 | register | `stop_register` | bool | `false` | |
 | register | `email_verify` | bool | `false` | |
 | register | `email_whitelist_enable` | bool | `false` | |
@@ -949,7 +964,7 @@ admins only and masked in logs; `server_token` and `telegram_webhook_secret` are
 | security | `mfa_issuer` | string | `""` | TOTP issuer; empty → `app_name` |
 | telegram | `telegram_bot_token` | string (secret) | `""` | BotFather token; empty = Telegram off |
 | telegram | `telegram_admin_chat_ids` | strings | `[]` | chats receiving administrator events (numeric ids, `-100…` groups/channels or `@channel`) |
-| telegram | `telegram_events` | strings | `["order_paid","admin_login","ticket_new","ticket_user_reply","withdraw","subscription_leak"]` | administrator events; each element one of `order_new`, `order_paid`, `order_cancel`, `admin_login`, `ticket_new`, `ticket_user_reply`, `ticket_reply`, `withdraw`, `subscription_leak` (anything else → 400) |
+| telegram | `telegram_events` | strings | `["order_paid","admin_login","ticket_new","ticket_user_reply","withdraw","subscription_leak","panel_update"]` | administrator events; each element one of `order_new`, `order_paid`, `order_cancel`, `admin_login`, `ticket_new`, `ticket_user_reply`, `ticket_reply`, `withdraw`, `subscription_leak`, `panel_update` (anything else → 400) |
 | telegram | `telegram_user_notify` | bool | `true` | bound users get their own `order_paid`, `ticket_reply`, expiry and traffic reminders and `subscription_reset` |
 | telegram | `telegram_discuss_link` | string (URL) | `""` | community link shown to users (`/user/telegram`, bot help) |
 | telegram | `telegram_webhook_secret` | string (secret, ≥ 16) | generated | last path segment of the webhook URL and Telegram `secret_token`; generated (32 chars) on first boot; `null` regenerates it |
