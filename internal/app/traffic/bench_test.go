@@ -30,20 +30,25 @@ func BenchmarkFlush(b *testing.B) {
 				b.Fatal(err)
 			}
 			b.ReportAllocs()
+			var cpu time.Duration
 			b.ResetTimer()
 			for range b.N {
 				b.StopTimer()
 				fill()
 				b.StartTimer()
+				start := testutil.ProcessCPU()
 				if err := a.FlushTraffic(b.Context()); err != nil {
 					b.Fatal(err)
 				}
+				cpu += testutil.ProcessCPU() - start
 			}
+			b.ReportMetric(float64(cpu)/float64(b.N), "cpu-ns/op")
 		})
 		b.Run(fmt.Sprintf("insert/users=%d/nodes=%d", c.users, c.nodes), func(b *testing.B) {
 			a := testutil.NewTestApp(b)
 			users := testutil.SeedUsers(b, a, c.users, 1, "bench-")
 			b.ReportAllocs()
+			var cpu time.Duration
 			b.ResetTimer()
 			for range b.N {
 				b.StopTimer()
@@ -56,10 +61,13 @@ func BenchmarkFlush(b *testing.B) {
 					}
 				}
 				b.StartTimer()
+				start := testutil.ProcessCPU()
 				if err := a.FlushTraffic(b.Context()); err != nil {
 					b.Fatal(err)
 				}
+				cpu += testutil.ProcessCPU() - start
 			}
+			b.ReportMetric(float64(cpu)/float64(b.N), "cpu-ns/op")
 		})
 	}
 }

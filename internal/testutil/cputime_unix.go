@@ -8,7 +8,8 @@ import (
 	"time"
 )
 
-func processCPU() time.Duration {
+// ProcessCPU returns the CPU time this process has used, 0 where it is not available.
+func ProcessCPU() time.Duration {
 	var u syscall.Rusage
 	if syscall.Getrusage(syscall.RUSAGE_SELF, &u) != nil {
 		return 0
@@ -20,6 +21,6 @@ func processCPU() time.Duration {
 // one operation took. On a machine that also runs other work it says more than the elapsed time. Call it when the
 // timer starts and the returned function when the measured loop is over.
 func ReportCPU(b *testing.B) func() {
-	start := processCPU()
-	return func() { b.ReportMetric(float64(processCPU()-start)/float64(b.N), "cpu-ns/op") }
+	start := ProcessCPU()
+	return func() { b.ReportMetric(float64(ProcessCPU()-start)/float64(b.N), "cpu-ns/op") }
 }
