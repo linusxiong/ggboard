@@ -33,11 +33,20 @@
     align-items: start;
   }
 }
-/* Next to the form it stays in view, as long as the window has room for both appearances. */
-@media (min-width: 1280px) and (min-height: 860px) {
+/* Next to the form it stays in view. A window without room for both appearances holds it by its lower edge, above the
+   save bar: scrolling shows all of it, and from then on at least the lower one. */
+@media (min-width: 1280px) {
   .gg-preview {
     position: sticky;
+    bottom: 92px;
+    align-self: end;
+  }
+}
+@media (min-width: 1280px) and (min-height: 900px) {
+  .gg-preview {
     top: 88px;
+    bottom: auto;
+    align-self: start;
   }
 }
 
