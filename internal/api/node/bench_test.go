@@ -49,6 +49,7 @@ func BenchmarkPush(b *testing.B) {
 	var next atomic.Int64
 	b.ReportAllocs()
 	b.ResetTimer()
+	defer testutil.ReportCPU(b)()
 	b.RunParallel(func(pb *testing.PB) {
 		for pb.Next() {
 			n := next.Add(1)
@@ -91,6 +92,7 @@ func BenchmarkUserList(b *testing.B) {
 		b.Run(c.name, func(b *testing.B) {
 			var next atomic.Int64
 			b.ReportAllocs()
+			defer testutil.ReportCPU(b)()
 			b.RunParallel(func(pb *testing.PB) {
 				for pb.Next() {
 					if w := get(nodes[int(next.Add(1))%len(nodes)].ID, c.etag); w.status != c.want {
@@ -103,6 +105,7 @@ func BenchmarkUserList(b *testing.B) {
 	}
 	b.Run("rebuild", func(b *testing.B) {
 		b.ReportAllocs()
+		defer testutil.ReportCPU(b)()
 		for b.Loop() {
 			usersvc.New(a).InvalidateNodeUsers()
 			for i := range nodes {
@@ -127,6 +130,7 @@ func BenchmarkUserList(b *testing.B) {
 		}
 		b.ReportAllocs()
 		b.ResetTimer()
+		defer testutil.ReportCPU(b)()
 		for b.Loop() {
 			if _, err := svc.AliveList(b.Context(), res); err != nil {
 				b.Fatal(err)

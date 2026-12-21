@@ -48,6 +48,7 @@ func BenchmarkSubscribe(b *testing.B) {
 		b.Run(c.name, func(b *testing.B) {
 			var next atomic.Int64
 			b.ReportAllocs()
+			done := testutil.ReportCPU(b)
 			b.RunParallel(func(pb *testing.PB) {
 				for pb.Next() {
 					u := &users[int(next.Add(1))%len(users)]
@@ -63,6 +64,7 @@ func BenchmarkSubscribe(b *testing.B) {
 				}
 			})
 			b.StopTimer()
+			done()
 			_ = guard.FlushAccess(b.Context(), a)
 			b.StartTimer()
 		})
