@@ -447,16 +447,19 @@ func NodeProxies(u *model.User, nodes []AvailableNode, opt ProxyOptions) []Proxy
 		}
 		p = withUser(p, n.entry.secret, u)
 		p.Status = n.Status
-		p.Name = DisplayName(p.Name, false)
+		p.Name = n.entry.display
 		out = append(out, p)
 	}
-	if opt.Ops != nil {
+	changed := opt.StripEmoji
+	if opt.Ops != nil && !opt.Ops.IsZero() {
 		out = ApplyNodeOps(out, *opt.Ops)
+		changed = true
 	}
 	for i := range out {
 		p := &out[i]
-		// Again after the node operations: renames, prefixes and suffixes are user input.
-		p.Name = DisplayName(p.Name, opt.StripEmoji)
+		if changed { // again after the node operations: renames, prefixes and suffixes are user input
+			p.Name = DisplayName(p.Name, opt.StripEmoji)
+		}
 		if p.Name == "" {
 			p.Name = "node-" + strconv.FormatUint(p.NodeID, 10)
 		}

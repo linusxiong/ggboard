@@ -161,20 +161,24 @@ func Generate(ctx context.Context, a *app.App, u *model.User, req Request) (*Res
 			ShowProtocol: a.Settings.Bool("show_protocol_to_server_enable"),
 			Ops:          &profile.Nodes,
 		}
-		proxies = append(proxies, subscription.NodeProxies(u, nodes, opt)...)
+		if own := subscription.NodeProxies(u, nodes, opt); len(proxies) == 0 {
+			proxies = own
+		} else {
+			proxies = append(proxies, own...)
+		}
 	}
 
 	listOnly, listSet := queryBool(q, "list")
 	if _, ok := f.(subscription.NodeListClient); ok && !listSet && req.Format == "" { // the preview shows the whole configuration
 		listOnly = true
 	}
-	return Render(f, Input{
+	return render(f, Input{
 		User: u, Proxies: proxies, Nodes: nodeByID, Profile: profile, Catalog: cat,
 		Defaults: rulesets.DefaultsFrom(a.Settings), Settings: a.Settings,
 		AppName: a.Settings.String("app_name"), Locale: locale, SelfURL: req.SelfURL, Host: req.Host,
 		UserAgent: req.UserAgent, ListOnly: listOnly, UpdateHours: a.Settings.Int("subscribe_update_interval"),
 		Now: now, Location: loc,
-	})
+	}, proxies[:0]) // the list was made for this request: filter it in place
 }
 
 // Input is everything Render needs; Generate fills it from the database and settings.
@@ -213,7 +217,11 @@ func proxySupported(f subscription.Format, p *subscription.Proxy, userAgent stri
 // Render filters the proxies to what f supports, makes names unique, resolves groups and the rule plan and
 // renders f. It does no I/O.
 func Render(f subscription.Format, in Input) (*Result, error) {
-	kept := make([]subscription.Proxy, 0, len(in.Proxies))
+	return render(f, in, make([]subscription.Proxy, 0, len(in.Proxies)))
+}
+
+// render is Render with the space for the kept proxies: kept is empty, with a capacity of len(in.Proxies).
+func render(f subscription.Format, in Input, kept []subscription.Proxy) (*Result, error) {
 	for i := range in.Proxies {
 		if p := &in.Proxies[i]; proxySupported(f, p, in.UserAgent) {
 			kept = append(kept, *p)
