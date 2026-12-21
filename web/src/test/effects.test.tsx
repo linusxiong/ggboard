@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import CountUp from '@/components/effects/CountUp'
 import { type Mount, useEnhance } from '@/components/effects/enhance'
 import { isPaused, setPaused } from '@/components/effects/pause'
+import { mountReveal } from '@/components/effects/reveal'
 import { RollingNumber } from '@/components/effects/RollingNumber'
 
 /** IntersectionObserver that reports every observed element as visible at once. */
@@ -134,5 +135,71 @@ describe('RollingNumber', () => {
     expect(container.textContent).toBe('¥1,150')
     expect(frames).not.toHaveBeenCalled()
     expect(settled(container)).toBe(true)
+  })
+})
+
+describe('reveal', () => {
+  const original = Element.prototype.animate
+  let started: Array<{
+    el: Element
+    frames: Keyframe[]
+    animation: Record<'pause' | 'play' | 'cancel', () => void>
+  }>
+  let report: (el: Element, entry: Partial<IntersectionObserverEntry>) => void
+
+  beforeEach(() => {
+    started = []
+    Element.prototype.animate = function (this: Element, frames) {
+      const animation = { pause: vi.fn(), play: vi.fn(), cancel: vi.fn() }
+      started.push({ el: this, frames: frames as Keyframe[], animation })
+      return animation as unknown as Animation
+    }
+    vi.stubGlobal('matchMedia', () => ({ matches: false }))
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        constructor(cb: IntersectionObserverCallback) {
+          report = (target, entry) =>
+            cb([{ target, ...entry } as IntersectionObserverEntry], this as unknown as IntersectionObserver)
+        }
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+      },
+    )
+    document.body.innerHTML = '<div id="root"><p data-reveal="">Above</p><p data-reveal="">Below</p></div>'
+    const [above, below] = document.querySelectorAll('p')
+    vi.spyOn(above!, 'getBoundingClientRect').mockReturnValue({ top: 100 } as DOMRect)
+    vi.spyOn(below!, 'getBoundingClientRect').mockReturnValue({ top: innerHeight + 500 } as DOMRect)
+  })
+  afterEach(() => {
+    Element.prototype.animate = original
+    document.body.innerHTML = ''
+    vi.unstubAllGlobals()
+    vi.restoreAllMocks()
+  })
+
+  it('only moves what is still below the viewport and never hides it', () => {
+    mountReveal(document.querySelector('#root')!)
+    expect(started.map(({ el }) => el.textContent)).toEqual(['Below'])
+    const properties = new Set(started.flatMap(({ frames }) => frames.flatMap((frame) => Object.keys(frame))))
+    expect([...properties]).toEqual(['translate'])
+  })
+
+  it('plays on arrival, and is in place at once when passed by or printed', () => {
+    const below = document.querySelectorAll('p')[1]!
+    const stop = mountReveal(document.querySelector('#root')!)
+    report(below, { isIntersecting: true })
+    expect(started[0]!.animation.play).toHaveBeenCalledOnce()
+    stop()
+
+    const again = mountReveal(document.querySelector('#root')!)
+    report(below, { isIntersecting: false, boundingClientRect: { bottom: -10 } as DOMRect })
+    expect(started[1]!.animation.cancel).toHaveBeenCalledOnce()
+    again()
+
+    mountReveal(document.querySelector('#root')!)
+    dispatchEvent(new Event('beforeprint'))
+    expect(started[2]!.animation.cancel).toHaveBeenCalledOnce()
   })
 })

@@ -76,92 +76,94 @@ export function Routing({ customizable }: { customizable: boolean }) {
 
   return (
     <Block id="routing" title={t('routing.title')} subtitle={t('routing.subtitle')} raised>
-      <div className="lp-route-card" data-reveal="">
-        <div
-          ref={diagram}
-          className="lp-route"
-          data-pick={pick ?? ''}
-          style={{ '--step': pick ? RULES.indexOf(pick) : 0 } as CSSProperties}
-        >
-          <fieldset className="lp-tiles">
-            <legend className="sr-only">{t('routing.pick')}</legend>
-            {KINDS.map((kind) => (
-              <label key={kind} className="lp-tile" data-kind={kind} data-flow="in" data-on={on(kind)}>
-                <input
-                  type="radio"
-                  name="lp-kind"
-                  value={kind}
-                  checked={pick === kind}
-                  onChange={() => setPick(kind)}
-                />
-                <Icon name={ICON[kind]} />
-                <span className="lp-long">{t(`routing.${kind}.name`)}</span>
-                <span className="lp-short" aria-hidden="true">
-                  {t(`routing.${kind}.short`)}
-                </span>
-              </label>
-            ))}
-          </fieldset>
-          <Wires side="in" pick={pick} />
-          <div className="lp-rules">
-            <p className="lp-caption">{t('routing.rules')}</p>
-            <span className="lp-rail" data-flow="rail" aria-hidden="true">
-              <i data-kind={pick ?? undefined} data-on={pick ? '' : undefined} />
-            </span>
-            <ol>
-              {RULES.map((kind, i) => (
+      <div data-reveal="">
+        <div className="lp-route-card">
+          <div
+            ref={diagram}
+            className="lp-route"
+            data-pick={pick ?? ''}
+            style={{ '--step': pick ? RULES.indexOf(pick) : 0 } as CSSProperties}
+          >
+            <fieldset className="lp-tiles">
+              <legend className="sr-only">{t('routing.pick')}</legend>
+              {KINDS.map((kind) => (
+                <label key={kind} className="lp-tile" data-kind={kind} data-flow="in" data-on={on(kind)}>
+                  <input
+                    type="radio"
+                    name="lp-kind"
+                    value={kind}
+                    checked={pick === kind}
+                    onChange={() => setPick(kind)}
+                  />
+                  <Icon name={ICON[kind]} />
+                  <span className="lp-long">{t(`routing.${kind}.name`)}</span>
+                  <span className="lp-short" aria-hidden="true">
+                    {t(`routing.${kind}.short`)}
+                  </span>
+                </label>
+              ))}
+            </fieldset>
+            <Wires side="in" pick={pick} />
+            <div className="lp-rules">
+              <p className="lp-caption">{t('routing.rules')}</p>
+              <span className="lp-rail" data-flow="rail" aria-hidden="true">
+                <i data-kind={pick ?? undefined} data-on={pick ? '' : undefined} />
+              </span>
+              <ol>
+                {RULES.map((kind, i) => (
+                  <li
+                    key={kind}
+                    data-kind={kind}
+                    data-flow="rule"
+                    data-on={on(kind)}
+                    data-passed={pick && i < RULES.indexOf(pick) ? '' : undefined}
+                    style={{ '--i': i } as CSSProperties}
+                  >
+                    {t(`routing.${kind}.rule`)}
+                  </li>
+                ))}
+              </ol>
+            </div>
+            <Wires side="out" pick={pick} />
+            <ul className="lp-tiles" aria-label={t('routing.to')}>
+              {KINDS.map((kind) => (
                 <li
                   key={kind}
+                  className="lp-tile lp-exit"
                   data-kind={kind}
-                  data-flow="rule"
+                  data-flow="out"
                   data-on={on(kind)}
-                  data-passed={pick && i < RULES.indexOf(pick) ? '' : undefined}
-                  style={{ '--i': i } as CSSProperties}
+                  data-blocked={kind === 'ads' ? '' : undefined}
                 >
-                  {t(`routing.${kind}.rule`)}
+                  <Icon name={kind === 'ads' ? 'ads' : kind === 'domestic' ? 'right' : 'route'} />
+                  {t(`routing.${kind}.exit`)}
                 </li>
               ))}
-            </ol>
+            </ul>
+            <div className="lp-flow" data-flow-canvas="" aria-hidden="true" />
           </div>
-          <Wires side="out" pick={pick} />
-          <ul className="lp-tiles" aria-label={t('routing.to')}>
-            {KINDS.map((kind) => (
-              <li
-                key={kind}
-                className="lp-tile lp-exit"
-                data-kind={kind}
-                data-flow="out"
-                data-on={on(kind)}
-                data-blocked={kind === 'ads' ? '' : undefined}
-              >
-                <Icon name={kind === 'ads' ? 'ads' : kind === 'domestic' ? 'right' : 'route'} />
-                {t(`routing.${kind}.exit`)}
-              </li>
-            ))}
-          </ul>
-          <div className="lp-flow" data-flow-canvas="" aria-hidden="true" />
-        </div>
-        <div className="lp-route-foot">
-          <p role="status" className="lp-path">
-            {pick ? (
-              <>
-                <strong>{t(`routing.${pick}.name`)}</strong> {t(`routing.${pick}.path`)}
-              </>
-            ) : (
-              t('routing.hint')
-            )}
-          </p>
-          <div className="lp-route-tools">
-            {pick ? (
-              <button type="button" className="lp-pause" onClick={() => setPick(null)}>
-                {t('routing.all')}
-              </button>
-            ) : null}
-            {reduced ? null : <PauseButton />}
+          <div className="lp-route-foot">
+            <p role="status" className="lp-path">
+              {pick ? (
+                <>
+                  <strong>{t(`routing.${pick}.name`)}</strong> {t(`routing.${pick}.path`)}
+                </>
+              ) : (
+                t('routing.hint')
+              )}
+            </p>
+            <div className="lp-route-tools">
+              {pick ? (
+                <button type="button" className="lp-pause" onClick={() => setPick(null)}>
+                  {t('routing.all')}
+                </button>
+              ) : null}
+              {reduced ? null : <PauseButton />}
+            </div>
           </div>
         </div>
+        {customizable ? <p className="lp-note">{t('routing.note')}</p> : null}
       </div>
-      {customizable ? <p className="lp-note">{t('routing.note')}</p> : null}
     </Block>
   )
 }

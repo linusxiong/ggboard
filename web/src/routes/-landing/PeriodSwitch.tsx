@@ -43,8 +43,7 @@ export function PeriodSwitch({ periods, value, savings, onChange }: PeriodSwitch
           behavior: slide && !prefersReducedMotion() ? 'smooth' : 'auto',
         })
     }
-    // The first time, the observer does it: measuring here would lay out the page in the middle of its first commit,
-    // and a section that is still off screen has no layout yet (`content-visibility`, landing.css).
+    // The first time, the observer does it: measuring here would lay out the page in the middle of its first commit.
     let placed = root.dataset.measured !== undefined
     if (placed) place(pointer.current)
     if (typeof ResizeObserver === 'undefined') return

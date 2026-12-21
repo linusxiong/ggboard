@@ -22,6 +22,8 @@ export function Steps({ registerOpen }: { registerOpen: boolean }) {
   const [step, setStep] = useState(0)
   const [film, setFilm] = useState<'idle' | 'playing' | 'held' | 'ended'>('idle')
   const [visible, setVisible] = useState(false)
+  /** The scenes move from the first time the film is seen, or a step is picked. */
+  const [live, setLive] = useState(false)
   const box = useRef<HTMLDivElement>(null)
   const started = useRef(false)
   const keys = [registerOpen ? 'signup' : 'signin', 'choose', 'import'] as const
@@ -35,10 +37,11 @@ export function Steps({ registerOpen }: { registerOpen: boolean }) {
         setVisible(now)
         if (!now || started.current) return
         started.current = true
+        setLive(!paused)
         // Not for someone who has paused the page's motion: the play button is there for them.
         if (!paused) setFilm('playing')
       },
-      { threshold: 0.45 },
+      { threshold: 0.35 },
     )
     io.observe(el)
     return () => io.disconnect()
@@ -46,10 +49,12 @@ export function Steps({ registerOpen }: { registerOpen: boolean }) {
 
   const show = (next: number) => {
     started.current = true
+    setLive(true)
     setFilm('idle')
     setStep(next)
   }
   const toggle = () => {
+    setLive(true)
     if (film === 'ended') setStep(0)
     setFilm(film === 'playing' ? 'held' : 'playing')
   }
@@ -62,9 +67,9 @@ export function Steps({ registerOpen }: { registerOpen: boolean }) {
   return (
     <Block id="steps" title={t('steps.title')} raised>
       <div
-        ref={box}
         className="lp-steps"
         data-reveal=""
+        data-live={live ? '' : undefined}
         data-hold={film === 'held' || (film === 'playing' && !visible) ? '' : undefined}
       >
         <ol aria-label={t('steps.label')}>
@@ -85,7 +90,7 @@ export function Steps({ registerOpen }: { registerOpen: boolean }) {
             </li>
           ))}
         </ol>
-        <div className="lp-film">
+        <div ref={box} className="lp-film">
           <Scenes step={step} />
           {reduced ? null : (
             <button type="button" className="lp-pause" onClick={toggle}>

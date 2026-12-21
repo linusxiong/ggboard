@@ -7,11 +7,11 @@ import type { Mount } from './enhance'
 import { createStage } from './stage'
 
 /** Distance between dots and their radius: the same numbers as the CSS pattern. */
-export const PITCH = 28
-const DOT = 1.15
+export const PITCH = 24
+const DOT = 1.3
 /** Reach of the pointer in CSS pixels. */
-const REACH = 120
-const PUSH = 5200
+const REACH = 150
+const PUSH = 7600
 const STIFFNESS = 130
 /** Under-damped on purpose (critical would be 22.8): the dots swing back past their place once. */
 const DAMPING = 11
@@ -36,7 +36,7 @@ export const mountLattice: Mount = (host) => {
   const pointer = { x: 0, y: 0, active: false }
 
   function advance(dt: number): boolean {
-    let moving = pointer.active
+    let moving = false
     for (const wave of waves) wave.radius += WAVE_SPEED * dt
     while (waves[0] && waves[0].radius > reach) waves.shift()
     if (waves.length > 0) moving = true
@@ -73,7 +73,8 @@ export const mountLattice: Mount = (host) => {
       speed[iy]! += ay * dt
       offset[ix]! += speed[ix]! * dt
       offset[iy]! += speed[iy]! * dt
-      if (!moving && Math.abs(offset[ix]!) + Math.abs(offset[iy]!) > 0.05) moving = true
+      // Under a pointer that rests, the dots come to rest too.
+      if (!moving && Math.abs(speed[ix]!) + Math.abs(speed[iy]!) > 0.4) moving = true
     }
     return moving
   }
@@ -111,7 +112,7 @@ export const mountLattice: Mount = (host) => {
       }
       paths.forEach((path, i) => {
         ctx.fillStyle = (i ? colors.light : colors.dot) ?? ''
-        ctx.globalAlpha = i ? 0.2 + i * 0.2 : 1
+        ctx.globalAlpha = i ? 0.4 + i * 0.15 : 1
         ctx.fill(path)
       })
       ctx.globalAlpha = 1

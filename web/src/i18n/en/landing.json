@@ -121,7 +121,7 @@
     "perMonth": "{price} per month",
     "perMonthAbout": "About {price} per month",
     "save": "{percent}% less than monthly",
-    "only": "This plan is billed: {period}",
+    "only": "{period} price",
     "choose": "Choose {name}",
     "loading": "Loading plans…",
     "empty": "No plans are on sale right now.",

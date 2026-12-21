@@ -54,7 +54,12 @@
   line-height: 1.5;
   text-wrap: balance;
 }
-:where(.lp-lead, .lp-subtitle):where(:lang(zh)) {
+/* An operator's own text may be one long run without a place to wrap. */
+.lp-hero,
+.lp-section {
+  overflow-wrap: break-word;
+}
+:where(.lp-lead, .lp-subtitle, .lp-client p):where(:lang(zh)) {
   word-break: keep-all;
   overflow-wrap: anywhere;
 }
@@ -139,9 +144,9 @@
   line-height: 1.375rem;
 }
 .lp-headline {
-  max-width: 62rem;
+  max-width: min(62rem, 100%);
   color: var(--label);
-  font-size: clamp(2.75rem, 1.5rem + 5.3vw, 5.25rem);
+  font-size: clamp(2.5rem, 1.15rem + 5.75vw, 5.25rem);
   font-weight: 700;
   line-height: 1.07;
   letter-spacing: -0.03em;
@@ -275,37 +280,56 @@
   aspect-ratio: 1;
   margin-left: calc(var(--globe) / -2);
 }
-/* Halo, rim and surface as one gradient: a blurred shadow of this size takes long to paint on a phone. */
-.lp-globe::before {
-  --edge: calc(100% - 4rem);
+/* Halo, rim and surface as gradients: a blurred shadow of this size takes long to paint on a phone. */
+.lp-globe::before,
+.lp-globe::after {
   content: '';
   position: absolute;
+}
+.lp-globe::before {
+  --edge: calc(100% - 4rem);
   inset: -4rem;
-  background:
-    radial-gradient(
-      closest-side,
-      transparent calc(var(--edge) - 3rem),
-      color-mix(in srgb, var(--tint) 24%, transparent) calc(var(--edge) - 1px),
-      transparent var(--edge)
-    ),
-    radial-gradient(circle at 50% 2%, color-mix(in srgb, var(--tint) 18%, transparent), transparent 42%)
-      content-box,
-    radial-gradient(
-      closest-side,
-      var(--bg-grouped) calc(var(--edge) - 1px),
-      color-mix(in srgb, var(--tint) 62%, var(--bg-grouped)) var(--edge),
-      color-mix(in srgb, var(--tint) 34%, transparent) calc(var(--edge) + 1.5px),
-      color-mix(in srgb, var(--tint) 14%, transparent) calc(var(--edge) + 1.25rem),
-      transparent
-    );
+  background: radial-gradient(
+    closest-side,
+    var(--bg-grouped) calc(var(--edge) - 3rem),
+    color-mix(in srgb, var(--tint) 22%, var(--bg-grouped)) calc(var(--edge) - 1px),
+    color-mix(in srgb, var(--tint) 62%, var(--bg-grouped)) var(--edge),
+    color-mix(in srgb, var(--tint) 34%, transparent) calc(var(--edge) + 1.5px),
+    color-mix(in srgb, var(--tint) 13%, transparent) calc(var(--edge) + 1.25rem),
+    transparent
+  );
+}
+.lp-globe::after {
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 50% -2%,
+    color-mix(in srgb, var(--tint) 17%, transparent),
+    transparent 44%
+  );
 }
 
+/* Quieter behind the text, and a wash of the accent that the dots stand in. */
 .lp-lattice {
-  -webkit-mask-image: radial-gradient(ellipse 62% 48% at 50% 46%, rgb(0 0 0 / 0.22) 30%, #000 100%);
-  mask-image: radial-gradient(ellipse 62% 48% at 50% 46%, rgb(0 0 0 / 0.22) 30%, #000 100%);
+  background: radial-gradient(
+    ellipse 70% 60% at 50% 100%,
+    color-mix(in srgb, var(--tint) 26%, transparent),
+    transparent
+  );
+  -webkit-mask-image: radial-gradient(ellipse 56% 44% at 50% 46%, rgb(0 0 0 / 0.4) 30%, #000 100%);
+  mask-image: radial-gradient(ellipse 56% 44% at 50% 46%, rgb(0 0 0 / 0.4) 30%, #000 100%);
 }
-.lp-lattice:not([data-live]) {
-  background: radial-gradient(circle, var(--lattice-dot) 0.9px, transparent 1.5px) 0 0 / 28px 28px;
+@media (max-width: 47.99rem) {
+  .lp-lattice {
+    -webkit-mask-image: radial-gradient(ellipse 130% 40% at 50% 48%, rgb(0 0 0 / 0.3) 40%, #000 100%);
+    mask-image: radial-gradient(ellipse 130% 40% at 50% 48%, rgb(0 0 0 / 0.3) 40%, #000 100%);
+  }
+}
+.lp-lattice:not([data-live])::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, var(--lattice-dot) 1px, transparent 1.6px) 0 0 / 24px 24px;
 }
 
 .lp-aurora {
@@ -441,6 +465,14 @@
 }
 [data-theme='dark'] .lp-ghost {
   opacity: 0.22;
+}
+@media (max-width: 47.99rem) {
+  .lp-ghost svg {
+    right: -2.5rem;
+    bottom: -3.75rem;
+    width: 9rem;
+    height: 9rem;
+  }
 }
 .lp-features h3 {
   margin-top: 1.375rem;
@@ -776,6 +808,8 @@ label.lp-tile:active {
 /* ------------------------------------------------------------------ plans */
 .lp-switch {
   width: fit-content;
+  /* A fieldset is as wide as its content otherwise, and could not scroll. */
+  min-width: 0;
   max-width: 100%;
   margin: 0 auto 2.25rem;
   overflow-x: auto;
@@ -1324,6 +1358,9 @@ label.lp-tile:active {
   box-shadow: var(--card-shadow);
   text-align: center;
 }
+.lp-client p {
+  text-wrap: balance;
+}
 .lp-method {
   display: inline-flex;
   align-items: center;
@@ -1348,6 +1385,7 @@ label.lp-tile:active {
   /* One row: 12 tiles, with room for the ones that grow. */
   .lp-dock {
     max-width: none;
+    padding-inline: 2.25rem;
     background-color: var(--bg-grouped-secondary);
     box-shadow: var(--card-shadow);
   }
@@ -1416,14 +1454,10 @@ label.lp-tile:active {
   --globe-light: var(--tint-foreground);
   z-index: -1;
   display: block;
+  background: none;
 }
 .lp-cta .lp-title,
-.lp-cta .lp-lead,
-.lp-subtitle,
-.lp-features p {
-  white-space: pre-line;
-}
-.lp-lead {
+.lp-cta .lp-lead {
   color: inherit;
 }
 .lp-magnet {
@@ -1577,44 +1611,44 @@ label.lp-tile:active {
     transform: none;
     transition-delay: 0s;
   }
-  .lp-scene[data-on] .lp-field em {
+  [data-live] .lp-scene[data-on] .lp-field em {
     animation: lp-type 900ms steps(16) 350ms both;
   }
-  .lp-scene[data-on] .lp-field + .lp-field em {
+  [data-live] .lp-scene[data-on] .lp-field + .lp-field em {
     animation: lp-type 600ms steps(10) 1400ms both;
   }
-  .lp-scene[data-on] .lp-submit {
+  [data-live] .lp-scene[data-on] .lp-submit {
     animation: lp-press 320ms var(--out) 2300ms;
   }
-  .lp-scene[data-on] .lp-submit path {
+  [data-live] .lp-scene[data-on] .lp-submit path {
     stroke-dasharray: 1;
     animation: lp-draw 420ms var(--out) 2450ms backwards;
   }
-  .lp-scene-plans[data-on] > span:nth-child(2) {
+  [data-live] .lp-scene-plans[data-on] > span:nth-child(2) {
     animation: lp-choose 520ms var(--out) 900ms backwards;
   }
-  .lp-scene-plans[data-on] > span:nth-child(2) u {
+  [data-live] .lp-scene-plans[data-on] > span:nth-child(2) u {
     animation: lp-press 320ms var(--out) 2000ms;
   }
-  .lp-scene-import[data-on] .lp-orb {
+  [data-live] .lp-scene-import[data-on] .lp-orb {
     animation: lp-press 360ms var(--out) 400ms;
   }
-  .lp-scene-import[data-on] .lp-nodes > span {
+  [data-live] .lp-scene-import[data-on] .lp-nodes > span {
     animation: lp-arrive 520ms var(--out) both;
   }
-  .lp-scene-import[data-on] .lp-nodes > span:nth-child(1) {
+  [data-live] .lp-scene-import[data-on] .lp-nodes > span:nth-child(1) {
     animation-delay: 700ms;
   }
-  .lp-scene-import[data-on] .lp-nodes > span:nth-child(2) {
+  [data-live] .lp-scene-import[data-on] .lp-nodes > span:nth-child(2) {
     animation-delay: 790ms;
   }
-  .lp-scene-import[data-on] .lp-nodes > span:nth-child(3) {
+  [data-live] .lp-scene-import[data-on] .lp-nodes > span:nth-child(3) {
     animation-delay: 870ms;
   }
-  .lp-scene-import[data-on] .lp-nodes > span:nth-child(4) {
+  [data-live] .lp-scene-import[data-on] .lp-nodes > span:nth-child(4) {
     animation-delay: 940ms;
   }
-  .lp-scene-import[data-on] .lp-nodes u {
+  [data-live] .lp-scene-import[data-on] .lp-nodes u {
     animation: lp-pop 360ms var(--out) 1500ms backwards;
   }
 
