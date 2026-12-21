@@ -67,7 +67,7 @@ export function OrderTimeline({ order }: { order: Order }) {
             <span
               className={cx(
                 'absolute start-2.75 top-6 bottom-0 w-0.5 rounded-full',
-                step.state === 'done' ? 'bg-system-green' : 'bg-fill',
+                step.state === 'done' ? 'bg-system-green' : 'bg-fill-primary',
               )}
               aria-hidden="true"
             />

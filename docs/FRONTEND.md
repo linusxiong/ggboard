@@ -8,17 +8,17 @@ Versions below are the ones resolved in `web/pnpm-lock.yaml`.
 
 | package | version | package | version |
 | --- | --- | --- | --- |
-| `@heroui/react` / `@heroui/styles` | 3.2.8 / 3.2.8 | `@tanstack/react-table` | 9.3.1 |
+| `@heroui/react` / `@heroui/styles` | 3.2.9 / 3.2.9 | `@tanstack/react-table` | 9.3.1 |
 | `tailwindcss` / `@tailwindcss/vite` | 4.3.5 | `@tanstack/react-form` | 1.33.6 |
-| `vite` / `@vitejs/plugin-react` | 8.4.1 / 6.3.1 | `@tanstack/react-virtual` | 3.14.32 |
+| `vite` / `@vitejs/plugin-react` | 8.4.4 / 6.3.1 | `@tanstack/react-virtual` | 3.15.4 |
 | `react` / `react-dom` | 19.3.1 | `zustand` | 5.1.0 |
 | `@tanstack/react-router` / `router-plugin` | 1.171.0 / 1.170.1 | `motion` | 14.14.0 |
-| `@tanstack/react-query` | 5.108.5 | `lucide-react` | 1.88.0 |
-| `typescript` | 7.0.2 | `@simplewebauthn/browser` | 14.0.0 |
-| `vite-plugin-compression2` / `@lhci/cli` | 2.5.4 / 0.16.1 | `react-aria-components` / `react-aria` | 1.23.0 / 3.54.0 |
-| `marked` / `dompurify` | 18.4.0 / 3.5.1 | `qrcode` | 1.5.4 |
-| `vitest` / `jsdom` | 5.1.2 / 30.1.3 | `oxlint` / `oxlint-tsgolint` / `outtrue` / `oxfmt` | 1.96.0 / 7.0.2009 / 0.6.0 / 0.81.0 |
-| `puppeteer-core` (scripts only: prerender, screenshots, ui-smoke) | 25.19.0 | `tw-animate-css` | 1.4.0 |
+| `@tanstack/react-query` | 5.108.9 | `lucide-react` | 1.94.0 |
+| `typescript` | 7.1.2 | `@simplewebauthn/browser` | 14.2.0 |
+| `vite-plugin-compression2` / `@lhci/cli` | 2.5.4 / 0.18.0 | `react-aria-components` / `react-aria` | 1.23.0 / 3.54.0 |
+| `marked` / `dompurify` | 18.4.2 / 3.5.1 | `qrcode` | 1.5.4 |
+| `vitest` / `jsdom` | 5.1.2 / 30.1.3 | `oxlint` / `oxlint-tsgolint` / `outtrue` / `oxfmt` | 1.98.0 / 7.1.2000 / 0.8.1 / 0.83.0 |
+| `puppeteer-core` (scripts only: prerender, screenshots, ui-smoke) | 26.3.0 | `@testing-library/jest-dom` | 8.0.0 |
 
 There is **no schema library** (no Zod): search params and form fields are validated with plain functions
 (`validateSearch` functions, `@/lib/validators`).
@@ -57,8 +57,9 @@ Sources: <https://heroui.com/en/docs/react/getting-started/quick-start> · <http
 <https://tanstack.com/router/latest/docs/installation/with-vite> · <https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/> ·
 `npm view @heroui/react peerDependencies` · <https://oxc.rs/docs/guide/usage/linter/type-aware.html> · <https://oxc.rs/docs/guide/usage/linter/js-plugins.html> · Vite `react-ts` template `tsconfig.app.json`
 
-* HeroUI's peers (`react-aria`, `react-aria-components`, `@react-aria/ssr`, `@react-aria/utils`, `@internationalized/date`, `tailwindcss>=4`, `react>=19`)
-  have **no** `peerDependenciesMeta`. They are mandatory and must stay in `web/package.json`. `@internationalized/date` became a peer in 3.2.6.
+* HeroUI's peers (`react-aria`, `react-aria-components`, `@internationalized/date`, `tailwindcss>=4`, `react>=19`)
+  have **no** `peerDependenciesMeta`. They are mandatory and must stay in `web/package.json`. `@internationalized/date` became a peer in 3.2.6;
+  3.2.9 dropped `@react-aria/ssr` and `@react-aria/utils`.
 * **TS 7 ships no compiler API**, and `typescript-eslint@8.72` declares `typescript: >=4.8.4 <6.1.0`, so it cannot run on the project's
   compiler. Lint is **Oxlint** (`web/.oxlintrc.json`): its type-aware rules run on `oxlint-tsgolint`, which is built on the same TypeScript 7
   compiler as `tsc -b` (59 of typescript-eslint's 61 type-aware rules), and the React Compiler rules are native. The one ESLint plugin left is
@@ -120,7 +121,7 @@ maps all of these to Tailwind as `--color-*` (`bg-surface`, `text-muted`, `bg-ac
 
 **Mechanics** (all verified, and all used by `styles/index.css` + `theme.css`). HeroUI's full `@import "@heroui/styles"` is
 **not** used: it made the render-blocking CSS 457 KB (MISTAKES #25). `index.css` declares
-`@layer theme, base, components, gg-overrides, utilities;`, imports `tailwindcss` and `tw-animate-css`, then only HeroUI's
+`@layer theme, base, components, gg-overrides, utilities;`, imports `tailwindcss`, then only HeroUI's
 foundations (its base stylesheet in `layer(base)`, `themes/default`, `utilities`, `variants`), then `theme.css` and
 `utilities.css`; each component's own stylesheet is attached to the JS chunk that renders it (`scripts/heroui-css.ts`,
 `import 'heroui-css:button'` for native elements).
@@ -139,7 +140,7 @@ breaks:
   stylesheet defines; a variable set from JavaScript goes on that script's `RUNTIME` list.
 * **Overlay keyframes.** Since 3.2.7 `@heroui/styles/base` imports `base/overlay-motion.css`, the 19
   `heroui-overlay-*` keyframes that popovers, menus and dialogs animate with. No public page renders one, and the
-  entry stylesheet has about 100 B to spare before it needs a second round trip (`web/README.md` → Performance rules).
+  entry stylesheet has about 300 B to spare before it needs a second round trip (`web/README.md` → Performance rules).
   `index.css` imports `.heroui-css/_base.css`, a generated copy of the base stylesheet without that import, and the
   keyframes load with the components that use them (`import 'heroui-css:overlay-motion'` next to
   `import 'heroui-css:popover'` on a native element). The build stops when HeroUI changes what its base stylesheet
@@ -164,7 +165,7 @@ drawer and toggle a switch by hand (MISTAKES #313).
 
 Utilities provided today (`theme.css` tokens, `utilities.css`, `app.css`):
 
-* Backgrounds: `bg-canvas` (grouped bg), `bg-elevated`, `bg-elevated-secondary`, `bg-fill(-secondary|-tertiary|-quaternary)`, `bg-tint`, `bg-glass`.
+* Backgrounds: `bg-canvas` (grouped bg), `bg-elevated`, `bg-elevated-secondary`, `bg-fill-primary|secondary|tertiary|quaternary`, `bg-tint`, `bg-glass`.
 * Text: `text-label`, `text-label-secondary|tertiary|quaternary`, `text-label-blue|green|orange|red`.
 * Borders: `border-hairline(-opaque)`.
 * Raw system colors: `text-system-blue` … `text-system-gray-6` (icons only).
@@ -180,7 +181,7 @@ Do **not** set `--color-*: initial`, because it wipes HeroUI's bridge. **No hex 
 
 ---
 
-## 3. HeroUI v3 (`@heroui/react` 3.2.8)
+## 3. HeroUI v3 (`@heroui/react` 3.2.9)
 
 Sources: `https://heroui.com/en/docs/react/components/{button,text-field,input,number-field,text-area,select,checkbox,switch,radio-group,card,modal,
 drawer,alert-dialog,tabs,chip,badge,avatar,dropdown,table,tooltip,progress-bar,skeleton,toast,alert,form,link,breadcrumbs,pagination,accordion,popover,
@@ -737,7 +738,7 @@ Checklist of scored audit IDs:
    * There is no `HeroUIProvider`, and Button has no `color` prop (it has `variant`).
    * Use `isPending`, not `isLoading`, and `onPress`, not `onClick`.
    * Parts are compound (`Card.Header`, `Modal.Backdrop`), and `Text` was renamed `Typography` in v3.0.5.
-2. **HeroUI peers are mandatory** (`react-aria`, `react-aria-components`, `@react-aria/ssr`, `@react-aria/utils`, `@internationalized/date`, plus `react>=19` and `tailwindcss>=4`).
+2. **HeroUI peers are mandatory** (`react-aria`, `react-aria-components`, `@internationalized/date`, plus `react>=19` and `tailwindcss>=4`).
    CSS order is `@import "tailwindcss"` and **then** the HeroUI styles (here: only its foundations, component CSS per chunk, §2).
 3. **v3.2 breaking change** for Checkbox, Radio and Switch:
    * `X.Control` now sits **inside** `X.Content`.

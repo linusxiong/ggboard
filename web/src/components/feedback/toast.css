@@ -100,7 +100,7 @@
     width: 18px;
     height: 18px;
     border-radius: 999px;
-    border: 2px solid var(--fill);
+    border: 2px solid var(--fill-primary);
     border-top-color: var(--label-secondary);
     /* `--spin-duration` (theme.css) slows to 6 s with reduced motion: still visibly busy. */
     animation: gg-spin var(--spin-duration) linear infinite;
