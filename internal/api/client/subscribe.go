@@ -67,7 +67,7 @@ func subscribeWithGenerator(a *app.App, lim *limits, tokenOf func(*gin.Context) 
 			miss()
 			return
 		}
-		u, err := users.FindByToken(c.Request.Context(), token)
+		u, err := users.SubscriberByToken(c.Request.Context(), token)
 		if errors.Is(err, usersvc.ErrNotFound) {
 			miss()
 			return
@@ -116,7 +116,7 @@ func subscribeWithGenerator(a *app.App, lim *limits, tokenOf func(*gin.Context) 
 			}
 			ct = guard.ContentTypeAge
 		}
-		fresh, err := users.FindByID(c.Request.Context(), u.ID)
+		fresh, err := users.SubscriberByID(c.Request.Context(), u.ID)
 		if errors.Is(err, usersvc.ErrNotFound) || err == nil && !subscriptionSnapshotCurrent(u, fresh, token, wasAvailable, time.Now()) {
 			httpx.Fail(c, httpx.Forbidden("forbidden"))
 			return

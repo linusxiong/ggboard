@@ -268,7 +268,7 @@ Every service is cheap to build: call `New(a)` per request. Import aliases used 
     `model.DecodeSettings[model.VlessSettings](m)`, or `model.NewSettingsFor(type)`; plus `model.DecodeNetwork(network, m)`
   - `model.Day(t)` for every `date` column; `u.IsAvailable(now)`
 - **`service/user`** (`usersvc`):
-  - lookup: `FindByID/FindByEmail/FindByToken(ctx, …)` (`ErrNotFound`)
+  - lookup: `FindByID/FindByEmail/FindByToken(ctx, …)` (`ErrNotFound`); `SubscriberByToken/SubscriberByID` read only the columns a subscription request needs (`SubscriberColumns`)
   - `Create(ctx, email, pw, CreateOptions{…, PasswordHash})` (`ErrEmailTaken`)
   - `Authenticate(ctx, email, pw)` (`ErrInvalidCredentials`, `ErrBanned`; upgrades legacy hashes without bumping
     `password_version`)
