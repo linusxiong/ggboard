@@ -9,6 +9,7 @@ import type { AdminSettingsResponse, SettingDef, SettingGroupMeta } from '@/lib/
 /** Display order for groups the backend didn't order (or that are inferred). */
 export const GROUP_ORDER = [
   'site',
+  'appearance',
   'register',
   'subscribe',
   'order',
@@ -123,10 +124,13 @@ const jsonText = (v: unknown) => (typeof v === 'string' ? v : JSON.stringify(v ?
 /** Draft value of a JSON setting is its text; anything else is the typed value. */
 export type Edits = Record<string, unknown>
 
+/** Checks one changed value; problems by full path (`footer_links.1.url`). */
+export type ValueCheck = (key: string, value: unknown) => Record<string, string>
+
 export interface DirtyResult {
   /** Keys whose draft differs from the saved value → body of `PUT /admin/settings`. */
   patch: Record<string, unknown>
-  /** Client-side problems (JSON parse errors, missing numbers, out of range). */
+  /** Client-side problems (JSON parse errors, missing numbers, out of range, `check`), by key or path below it. */
   errors: Record<string, string>
 }
 
@@ -143,6 +147,7 @@ export function dirtyPatch(
   initial: Record<string, unknown>,
   edits: Edits,
   msg: ValidationMessages,
+  check?: ValueCheck,
 ): DirtyResult {
   const patch: Record<string, unknown> = {}
   const errors: Record<string, string> = {}
@@ -171,7 +176,10 @@ export function dirtyPatch(
         continue
       }
     }
-    if (!sameValue(value, initial[def.key])) patch[def.key] = value
+    if (sameValue(value, initial[def.key])) continue
+    const problems = check?.(def.key, value) ?? {}
+    if (Object.keys(problems).length) Object.assign(errors, problems)
+    else patch[def.key] = value
   }
   return { patch, errors }
 }

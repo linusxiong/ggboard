@@ -68,7 +68,7 @@ export function Logo({ withText = false, className }: LogoProps) {
 }
 
 /** The built-in mark; the settings preview shows it while no logo is set. */
-export function BuiltInMark({ size = SIZE }: { size?: number }) {
+export function BuiltInMark({ size = SIZE }: { size?: typeof SIZE | 16 }) {
   const gradient = useId()
   return (
     <svg
