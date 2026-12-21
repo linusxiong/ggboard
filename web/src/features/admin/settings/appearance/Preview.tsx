@@ -58,7 +58,8 @@ export function Preview({ values, locale }: PreviewProps) {
       </div>
       <div className="gg-preview__frames">
         {(['light', 'dark'] as const).map((scheme) => {
-          const src = (scheme === 'dark' && usable(values.logo_dark)) || logo
+          // Like the site: the dark logo and the word mark only count while there is a logo.
+          const src = (scheme === 'dark' && logo && usable(values.logo_dark)) || logo
           return (
             <div
               key={scheme}

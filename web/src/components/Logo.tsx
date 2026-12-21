@@ -19,8 +19,9 @@ interface LogoProps {
  * word mark that stands alone, up to 160 px wide, and the name is only announced. An image that fails to load falls
  * back: the dark one to the light one, the light one to the built-in mark and the name.
  *
- * Keep the `<img>` tags in step with `logoTag` in internal/static/brand.go: on prerendered pages the Go server swaps
- * every `data-brand-mark` svg for them, and the page must not change when the app takes over.
+ * Keep the markup in step with `logoTags` in internal/static/html.go: on prerendered pages the Go server swaps every
+ * `data-brand-mark` svg for these `<img>` tags, and the page must not change when the app takes over. For a word mark it
+ * gives the `<span>` right after the mark the class `sr-only`, so nothing may stand between the mark and the name.
  */
 export function Logo({ withText = false, className }: LogoProps) {
   const { name, logo, logoDark, display } = useSiteStore()

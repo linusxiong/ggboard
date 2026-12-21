@@ -82,7 +82,7 @@
     },
     "logo": {
       "label": "Logo",
-      "hint": "Replaces the built-in mark in the header, the sidebar, the sign-in pages and e-mails. PNG, JPEG, WebP, ICO or SVG, up to 512 KB. An upload takes effect once the settings are saved."
+      "hint": "Replaces the built-in mark in the header, the sidebar, the sign-in pages and e-mails. PNG, JPEG, WebP, ICO or SVG, up to 512 KB and 4096 px a side. An upload takes effect once the settings are saved. E-mails show the site name instead of an uploaded SVG (Gmail and Outlook do not display SVG): use a PNG if the logo should appear there."
     },
     "logo_dark": {
       "label": "Logo for dark appearance",
@@ -94,7 +94,7 @@
     },
     "favicon": {
       "label": "Site icon",
-      "hint": "The icon in browser tabs, on home screens and of the installed app; a square image works best. Leave empty to use the logo, or the built-in icon when there is no logo."
+      "hint": "The icon in browser tabs, on home screens and of the installed app. A square PNG works best (512 × 512, for example): iOS ignores SVG for home screens. Leave empty to use the logo, or the built-in icon when there is no logo."
     },
     "brand_accent": {
       "label": "Accent colour",

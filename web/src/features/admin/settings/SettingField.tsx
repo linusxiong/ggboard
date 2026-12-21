@@ -411,6 +411,7 @@ export function SettingField({
           }
           value={str(value)}
           onChange={onChange}
+          maxLength={def.max_len}
           monospace={MONO_KEYS.has(def.key)}
           placeholder={URL_KEYS.has(def.key) ? 'https://' : undefined}
         />
