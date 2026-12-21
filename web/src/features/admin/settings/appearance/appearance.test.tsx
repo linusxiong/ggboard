@@ -4,15 +4,18 @@ import userEvent, { type UserEvent } from '@testing-library/user-event'
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
-import { loadNamespaces } from '@/i18n'
+import { type Dict, loadNamespaces } from '@/i18n'
 import type { AdminSettingsResponse, SettingGroupMeta } from '@/lib/api/types'
 import { useSiteStore } from '@/stores/site'
 import { useUiStore } from '@/stores/ui'
 import { SettingsPage } from '../SettingsPage'
+import { readBuiltIn } from './builtIn'
 import {
   imageTypeOf,
   LANDING_SECTIONS,
+  MAX_FEATURES,
   orderSections,
+  TEXT_LIMITS,
   validateAppearance,
   withField,
   withoutBlankRows,
@@ -356,6 +359,34 @@ describe('home page texts', () => {
     await waitFor(() => expect(save(form)).toBeDisabled())
     await user.click(form.getByRole('tab', { name: 'English' }))
     expect(unfold(form, 'Features').getByRole('textbox', { name: 'Card title' })).toHaveValue('Fast')
+  })
+
+  it.each(['zh-CN', 'en'] as const)('finds every built-in text of the landing page in %s', async (locale) => {
+    const dict = (await (locale === 'en'
+      ? import('@/i18n/en/landing.json')
+      : import('@/i18n/zh-CN/landing.json'))) as unknown as { default: Dict }
+    const usual = readBuiltIn(dict.default)
+    expect(Object.keys(usual.texts).sort()).toEqual(Object.keys(TEXT_LIMITS).sort())
+    const tooLong = Object.entries(TEXT_LIMITS).filter(([field, max]) => {
+      return usual.texts[field as keyof typeof TEXT_LIMITS]!.length > max
+    })
+    expect(tooLong).toEqual([])
+    expect(usual.features).toHaveLength(MAX_FEATURES)
+    expect(usual.faq).toHaveLength(5)
+    // What the site does not offer is not in the list either, like on the page.
+    const other = readBuiltIn(dict.default, { allow_user_rule_profile: false, passkey_enabled: true })
+    expect(other.features).toHaveLength(MAX_FEATURES)
+    expect(other.features.filter((f, i) => f.body !== usual.features[i]!.body)).toHaveLength(2)
+    expect(other.faq).toHaveLength(4)
+    // A list to start from is one that can be saved.
+    for (const { features, faq } of [usual, other])
+      expect(
+        validateAppearance(
+          'landing_content',
+          { [locale]: { features, faq } },
+          { required: 'required', link: '', image: '' },
+        ),
+      ).toEqual({})
   })
 
   it('starts from the built-in cards, removes and reorders them', async () => {
