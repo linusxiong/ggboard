@@ -1,10 +1,10 @@
-import { render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
+import { useRef } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import BlurText from '@/components/effects/BlurText'
 import CountUp from '@/components/effects/CountUp'
-import GradientText from '@/components/effects/GradientText'
-import ShinyText from '@/components/effects/ShinyText'
-import SpotlightCard from '@/components/effects/SpotlightCard'
+import { type Mount, useEnhance } from '@/components/effects/enhance'
+import { isPaused, setPaused } from '@/components/effects/pause'
+import { RollingNumber } from '@/components/effects/RollingNumber'
 
 /** IntersectionObserver that reports every observed element as visible at once. */
 class VisibleIO {
@@ -34,54 +34,6 @@ describe('effects', () => {
     vi.restoreAllMocks()
   })
 
-  it('ShinyText renders its text with the colour variables', () => {
-    render(
-      <ShinyText
-        text="GG Bond"
-        color="var(--label)"
-        shineColor="var(--label-secondary)"
-        speed={2}
-        delay={1}
-      />,
-    )
-    const el = screen.getByText('GG Bond')
-    expect(el.className).toContain('gg-shine')
-    expect(el.style.getPropertyValue('--gg-speed')).toBe('2s')
-    expect(el.style.getPropertyValue('--gg-delay')).toBe('1s')
-    // One sweep by default, then it rests (WCAG 2.2.2: no pause control needed within 5 s).
-    expect(el.style.getPropertyValue('--gg-iterations')).toBe('1')
-  })
-
-  it('GradientText repeats the first stop for a seamless loop', () => {
-    render(<GradientText colors={['#f00', '#0f0']}>Hi</GradientText>)
-    const el = screen.getByText('Hi')
-    expect(el.getAttribute('style')).toMatch(
-      /#f00, #0f0, #f00|rgb\(255, 0, 0\), rgb\(0, 255, 0\), rgb\(255, 0, 0\)/,
-    )
-    // Half a cycle by default: it drifts across once and stops.
-    expect(el.style.getPropertyValue('--gg-iterations')).toBe('0.5')
-  })
-
-  it('BlurText splits into words with staggered delays', () => {
-    render(<BlurText text="fast simple panel" delay={50} />)
-    const items = document.querySelectorAll('.gg-reveal-item')
-    expect(items).toHaveLength(3)
-    expect((items[2] as HTMLElement).style.getPropertyValue('--gg-item-delay')).toBe('100ms')
-    expect(screen.getByText(/fast/)).toBeInTheDocument()
-  })
-
-  it('SpotlightCard renders children and forwards attributes', () => {
-    render(
-      <SpotlightCard data-testid="card" theme="dark" className="h-full">
-        <p>Body</p>
-      </SpotlightCard>,
-    )
-    const card = screen.getByTestId('card')
-    expect(card.className).toContain('gg-spotlight')
-    expect(card.className).toContain('h-full')
-    expect(screen.getByText('Body')).toBeInTheDocument()
-  })
-
   it('CountUp jumps to the final value when there is no duration and uses the formatter', async () => {
     render(<CountUp to={1234.5} duration={0} formatter={(v) => `¥${v.toFixed(1)}`} />)
     expect(await screen.findByText('¥1234.5')).toBeInTheDocument()
@@ -99,5 +51,88 @@ describe('effects', () => {
     )
     render(<CountUp to={42} duration={5} separator="" />)
     expect(await screen.findByText('42')).toBeInTheDocument()
+  })
+
+  it('useEnhance mounts an effect on its element and undoes it on unmount', async () => {
+    const undo = vi.fn<() => void>()
+    const mount = vi.fn<Mount>(() => undo)
+    const load = () => Promise.resolve(mount)
+    function Box() {
+      const ref = useRef<HTMLDivElement>(null)
+      useEnhance(ref, load)
+      return <div ref={ref}>content</div>
+    }
+    const { unmount } = render(<Box />)
+    await vi.waitFor(() => expect(mount).toHaveBeenCalledWith(screen.getByText('content')))
+    unmount()
+    expect(undo).toHaveBeenCalledOnce()
+  })
+
+  it('useEnhance leaves the content alone when the effect does not load', async () => {
+    const load = vi.fn<() => Promise<Mount>>(() => Promise.reject(new Error('offline')))
+    function Box() {
+      const ref = useRef<HTMLDivElement>(null)
+      useEnhance(ref, load)
+      return <div ref={ref}>content</div>
+    }
+    render(<Box />)
+    await vi.waitFor(() => expect(load).toHaveBeenCalled())
+    expect(screen.getByText('content')).toBeInTheDocument()
+  })
+
+  it('remembers that motion is paused', () => {
+    setPaused(true)
+    expect(isPaused()).toBe(true)
+    expect(localStorage.getItem('gg-motion')).toBe('paused')
+    setPaused(false)
+    expect(localStorage.getItem('gg-motion')).toBeNull()
+  })
+})
+
+describe('RollingNumber', () => {
+  const finish: (() => void)[] = []
+  const frames = vi.fn<(el: HTMLElement, keyframes: Keyframe[]) => void>()
+  beforeEach(() => {
+    finish.length = 0
+    frames.mockClear()
+    vi.stubGlobal('matchMedia', () => ({ matches: false }))
+    HTMLElement.prototype.animate = function animate(this: HTMLElement, keyframes) {
+      frames(this, keyframes as Keyframe[])
+      return { finished: new Promise<void>((resolve) => finish.push(resolve)) } as unknown as Animation
+    }
+  })
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    Reflect.deleteProperty(HTMLElement.prototype, 'animate')
+  })
+  const settled = (root: HTMLElement) =>
+    [...root.querySelectorAll<HTMLElement>('[data-cell]')].every((cell) => cell.style.visibility === '')
+
+  it('rolls only the digits that change and ends on the exact amount', async () => {
+    const { container, rerender } = render(<RollingNumber text="¥15.50" />)
+    expect(frames).not.toHaveBeenCalled()
+    rerender(<RollingNumber text="¥17.80" />)
+    // 5 → 7 and 5 → 8; the 1 and the 0 stay.
+    expect(frames).toHaveBeenCalledTimes(2)
+    expect(frames.mock.calls.map(([, k]) => k[1]?.transform)).toEqual([
+      'translateY(-70%)',
+      'translateY(-80%)',
+    ])
+    expect(settled(container)).toBe(false)
+    await act(async () => {
+      for (const done of finish) done()
+      await Promise.resolve()
+    })
+    expect(container.textContent).toBe('¥17.80')
+    expect(container.querySelector('.fx-strip')).toBeNull()
+    expect(settled(container)).toBe(true)
+  })
+
+  it('shows a longer amount and an unanimated one at once', () => {
+    const { container, rerender } = render(<RollingNumber text="¥15" />)
+    rerender(<RollingNumber text="¥1,150" animate={false} />)
+    expect(container.textContent).toBe('¥1,150')
+    expect(frames).not.toHaveBeenCalled()
+    expect(settled(container)).toBe(true)
   })
 })

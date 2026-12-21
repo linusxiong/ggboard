@@ -1,39 +1,116 @@
 {
   "nav": {
+    "label": "主导航",
     "login": "登录",
-    "register": "注册",
     "console": "进入控制台",
+    "features": "功能",
+    "routing": "分流",
     "plans": "套餐",
-    "label": "主导航"
+    "faq": "常见问题"
   },
-  "hero": {
+  "content": {
     "eyebrow": "简洁 · 美观 · 高性能",
     "title": "随时随地，",
     "highlight": "畅连世界。",
-    "subtitle": "稳定的全球节点、按需选择的分流规则，以及为每一台设备精心适配的订阅。",
-    "ctaPrimary": "立即开始",
-    "ctaSecondary": "已有账户登录"
+    "subtitle": "一个订阅，适配你的每台设备。AI、\u2060流媒体和国内网站，各走各的线路。",
+    "cta_primary": "立即开始",
+    "cta_secondary": "已有账户登录",
+    "features_title": "为速度与简洁而生",
+    "plans_title": "选择适合你的套餐",
+    "plans_subtitle": "流量、设备数和价格，一目了然。",
+    "cta_title": "准备好了吗？",
+    "cta_body": "创建账户，选好套餐，把订阅导入客户端就能用。"
+  },
+  "motion": {
+    "pause": "暂停动画",
+    "play": "播放动画"
+  },
+  "hero": {
+    "more": "向下查看更多"
   },
   "features": {
-    "title": "为速度与简洁而生",
-    "items": {
-      "protocols": {
-        "title": "全协议支持",
-        "body": "VMess、VLESS、Trojan、Shadowsocks、Hysteria 2、AnyTLS、Mieru 等主流协议一应俱全。"
-      },
-      "rules": {
-        "title": "自选分流规则",
-        "body": "基于知名开源规则集，自由组合 AI、流媒体、Telegram 等分流策略。"
-      },
-      "clients": {
-        "title": "全平台客户端",
-        "body": "Clash、sing-box、Surge、Shadowrocket、Quantumult X 一键导入。"
-      }
+    "protocols": {
+      "title": "主流协议都支持",
+      "body": "VMess、VLESS、Trojan、Shadowsocks、Hysteria 2、AnyTLS、Mieru，一份订阅全部写好。"
+    },
+    "rules": {
+      "title": "分流规则自己选",
+      "body": "基于知名开源规则集，自由组合 AI、流媒体、Telegram 等分流策略。"
+    },
+    "rulesFixed": {
+      "title": "分流规则已配好",
+      "body": "规则来自知名开源规则集，由站点统一维护，随订阅自动更新。"
+    },
+    "clients": {
+      "title": "常用客户端一键导入",
+      "body": "Clash、sing-box、Surge、Shadowrocket、Quantumult X，点一下就能导入。"
+    },
+    "security": {
+      "title": "账户多一道锁",
+      "body": "可以开启两步验证并保存备用码。只拿到密码，登录不了你的账户。"
+    },
+    "securityPasskey": {
+      "title": "账户多一道锁",
+      "body": "可以开启两步验证，也可以用通行密钥登录，不必再输入密码。"
+    },
+    "usage": {
+      "title": "用量一目了然",
+      "body": "仪表盘显示已用流量、重置时间和到期时间，近 7 天的用量有图可看。"
+    },
+    "rotate": {
+      "title": "订阅链接随时能换",
+      "body": "链接泄露了就换一条，旧链接立即失效；最近谁拉取过订阅，也查得到。"
+    }
+  },
+  "routing": {
+    "title": "每个请求，走对的路",
+    "subtitle": "选一种流量，看它经过哪条规则、从哪里出去。",
+    "from": "你的流量",
+    "rules": "规则，从上往下匹配",
+    "to": "去向",
+    "pick": "选择一种流量",
+    "all": "显示全部流量",
+    "hint": "规则从上往下逐条比对，命中第一条就停下，把请求交给对应的策略组。",
+    "note": "图中是「精细分流」模板的一部分，实际规则以你的订阅为准。",
+    "ai": {
+      "name": "AI 服务",
+      "short": "AI",
+      "rule": "OpenAI、Claude、Gemini",
+      "exit": "AI 策略组",
+      "path": "命中 AI 规则，交给 AI 策略组。这一组用哪个节点，在客户端里单独选。"
+    },
+    "streaming": {
+      "name": "流媒体",
+      "short": "流媒体",
+      "rule": "YouTube、Netflix、Spotify",
+      "exit": "流媒体策略组",
+      "path": "命中流媒体规则，交给流媒体策略组。看视频的节点和其他流量互不影响。"
+    },
+    "games": {
+      "name": "游戏平台",
+      "short": "游戏",
+      "rule": "Steam、Epic",
+      "exit": "游戏策略组",
+      "path": "命中游戏规则，交给游戏策略组。可以走节点，也可以改成直连。"
+    },
+    "domestic": {
+      "name": "国内网站",
+      "short": "国内",
+      "rule": "国内域名与 IP",
+      "exit": "直连",
+      "path": "命中国内规则，直接连接，不经过节点，也不占套餐流量。"
+    },
+    "ads": {
+      "name": "广告与跟踪",
+      "short": "广告",
+      "rule": "广告与跟踪域名",
+      "exit": "拦截",
+      "path": "命中广告规则，在你的设备上就被拦下，请求不会发出去。"
     }
   },
   "plans": {
-    "title": "选择适合你的套餐",
-    "subtitle": "随时升级或续费，按需付费。",
+    "period": "付费周期",
+    "upTo": "最多省 {percent}%",
     "traffic": "{gb} GB 流量",
     "devices": "{count} 台设备",
     "unlimitedDevices": "不限设备",
@@ -41,15 +118,85 @@
     "connections_other": "单节点 {count} 个连接",
     "speed": "限速 {mbps} Mbps",
     "unlimitedSpeed": "不限速",
-    "from": "起",
+    "perMonth": "相当于每月 {price}",
+    "perMonthAbout": "约合每月 {price}",
+    "save": "比月付省 {percent}%",
+    "only": "此套餐按{period}提供",
     "choose": "选择 {name}",
+    "loading": "正在加载套餐…",
     "empty": "暂无可购买的套餐。",
-    "error": "套餐加载失败。"
+    "error": "套餐加载失败。",
+    "retry": "重新加载"
+  },
+  "steps": {
+    "title": "三步开始使用",
+    "label": "使用步骤",
+    "play": "播放演示",
+    "pause": "暂停演示",
+    "replay": "再看一遍",
+    "signup": {
+      "title": "注册账户",
+      "body": "用邮箱和密码创建账户。"
+    },
+    "signin": {
+      "title": "登录账户",
+      "body": "本站暂未开放注册，请使用已有账户登录。"
+    },
+    "choose": {
+      "title": "选择套餐",
+      "body": "按流量、设备数和周期挑选，付款后自动开通。"
+    },
+    "import": {
+      "title": "导入客户端",
+      "body": "在订阅页点一下你的客户端，节点和分流规则就配好了。"
+    }
+  },
+  "clients": {
+    "title": "用你熟悉的客户端",
+    "subtitle": "点一个，看看它怎么导入。",
+    "pick": "选择客户端",
+    "oneTap": "一键导入",
+    "copy": "复制链接添加",
+    "oneTapHint": "在订阅页点「导入」，{name} 会自动打开并添加订阅。",
+    "copyHint": "在订阅页复制链接，再到 {name} 里添加订阅。"
+  },
+  "faq": {
+    "title": "常见问题",
+    "software": {
+      "q": "需要安装什么软件？",
+      "a": "需要一个支持订阅的客户端，例如 Clash Verge、sing-box、Shadowrocket 或 v2rayN。登录后打开订阅页，可以一键导入，也可以复制链接手动添加。"
+    },
+    "devices": {
+      "q": "可以在几台设备上使用？",
+      "a": "每个套餐都写明了设备数。同一个订阅可以导入多台设备，只要同时在线的设备不超过套餐的上限。"
+    },
+    "expiry": {
+      "q": "流量用完或套餐到期了怎么办？",
+      "a": "仪表盘会显示已用流量、重置时间和到期时间。套餐到期后，续费即可恢复使用，订阅链接不会变。"
+    },
+    "rules": {
+      "q": "分流规则可以自己改吗？",
+      "a": "可以。订阅页里能选择规则模板、增减分类，还能决定没有命中规则的流量怎么走，改完在客户端更新订阅即可。"
+    },
+    "leak": {
+      "q": "订阅链接被别人看到了怎么办？",
+      "a": "在订阅页更换链接，旧链接会立即失效，其他设置保持不变，只需要在各台设备上换成新链接。"
+    }
   },
   "footer": {
+    "links": "页脚链接",
     "rights": "© {year} {name}",
     "tos": "服务条款",
     "openSource": "基于 GPL-3.0 开源"
+  },
+  "period": {
+    "monthly": "月付",
+    "quarterly": "季付",
+    "half_yearly": "半年付",
+    "yearly": "年付",
+    "two_yearly": "两年付",
+    "three_yearly": "三年付",
+    "onetime": "一次性"
   },
   "periodUnit": {
     "monthly": "月",
@@ -58,7 +205,6 @@
     "yearly": "年",
     "two_yearly": "两年",
     "three_yearly": "三年",
-    "onetime": "次",
-    "reset_traffic": "次"
+    "onetime": "次"
   }
 }

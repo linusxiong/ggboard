@@ -1,11 +1,18 @@
-import { screen, within } from '@testing-library/react'
+import { fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { forgetPublicData } from '@/lib/publicData'
 import { makePlan } from '@/test/app'
 import { GUEST_CONFIG, mockApi, renderAt, resetStores, signIn } from './fe1-helpers'
 
+/** Config and plans are kept for the life of a page: every test here is a new one. */
+function resetPage() {
+  resetStores()
+  forgetPublicData()
+}
+
 describe('landing plans', () => {
   beforeEach(() => {
-    resetStores()
+    resetPage()
     mockApi({
       'GET /guest/config': GUEST_CONFIG,
       'GET /guest/plans': [
@@ -29,12 +36,131 @@ describe('landing plans', () => {
     expect((await card('Ultra')).queryByText(/个连接/)).not.toBeInTheDocument()
     expect((await card('Ultra')).getByText('不限设备')).toBeInTheDocument()
   })
+
+  it('shows the exact price of the chosen period on every plan', async () => {
+    mockApi({
+      'GET /guest/config': GUEST_CONFIG,
+      'GET /guest/plans': [
+        makePlan({ id: 1, name: 'Lite', prices: { monthly: 1500, yearly: 15000 } }),
+        makePlan({ id: 2, name: 'Pro', prices: { monthly: 3050 } }),
+      ],
+    })
+    renderAt('/')
+    const card = async (name: string) =>
+      (await screen.findByRole('heading', { level: 3, name }, { timeout: 8000 })).closest('li')!
+    const amount = (el: HTMLElement) => el.querySelector('.fx-roll')?.textContent
+    expect(amount(await card('Lite'))).toBe('¥15')
+    expect(screen.getByRole('radio', { name: '月付' })).toBeChecked()
+
+    fireEvent.click(screen.getByRole('radio', { name: /^年付/ }))
+    expect(amount(await card('Lite'))).toBe('¥150')
+    expect(within(await card('Lite')).getByText('比月付省 16%')).toBeInTheDocument()
+    // Not sold by the year: its own price stays, and the card says which period that is.
+    expect(amount(await card('Pro'))).toBe('¥30.50')
+    expect(within(await card('Pro')).getByText(/月付/)).toBeInTheDocument()
+  })
+
+  it('offers to try again when the plans cannot be loaded', async () => {
+    let answer: unknown = new Response('{}', { status: 500 })
+    mockApi({ 'GET /guest/config': GUEST_CONFIG, 'GET /guest/plans': () => answer })
+    renderAt('/')
+    const retry = await screen.findByRole('button', { name: '重新加载' }, { timeout: 8000 })
+    answer = [makePlan({ id: 1, name: 'Lite' })]
+    fireEvent.click(retry)
+    expect(await screen.findByRole('heading', { level: 3, name: 'Lite' })).toBeInTheDocument()
+  })
+})
+
+describe('landing appearance', () => {
+  beforeEach(resetPage)
+  afterEach(() => vi.unstubAllGlobals())
+
+  const site = (landing: object, footer: object = {}) => {
+    mockApi({
+      'GET /guest/config': {
+        ...GUEST_CONFIG,
+        landing: { ...GUEST_CONFIG.landing, ...landing },
+        footer: { ...GUEST_CONFIG.footer, ...footer },
+      },
+      'GET /guest/plans': [],
+    })
+    return renderAt('/')
+  }
+
+  it('shows the chosen sections in the chosen order', async () => {
+    const { container } = site({ sections: ['faq', 'features'] })
+    await screen.findByRole('heading', { level: 1 }, { timeout: 8000 })
+    expect([...container.querySelectorAll('main > section[id]')].map((s) => s.id)).toEqual([
+      'faq',
+      'features',
+    ])
+    const nav = screen.getByRole('navigation', { name: '主导航' })
+    expect([...nav.querySelectorAll('a[href^="#"]')].map((a) => a.getAttribute('href'))).toEqual([
+      '#features',
+      '#faq',
+    ])
+  })
+
+  it('prefers the texts of the site and falls back to the built-in ones', async () => {
+    site({
+      content: {
+        'zh-CN': { title: '你好', features: [{ icon: 'bolt', title: '<i>快</i>', body: '' }], faq: [] },
+      },
+    })
+    const title = await screen.findByRole('heading', { level: 1 }, { timeout: 8000 })
+    expect(title).toHaveTextContent(/^你好畅连世界。$/)
+    // Plain text, never markup; the list replaces the built-in one as a whole.
+    expect(screen.getByRole('heading', { level: 3, name: '<i>快</i>' })).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { level: 3, name: '主流协议都支持' })).not.toBeInTheDocument()
+    expect(screen.getByText('需要安装什么软件？')).toBeInTheDocument()
+  })
+
+  it('marks only bare text as replaceable by the server', async () => {
+    const { container } = site({})
+    await screen.findByRole('heading', { level: 1 }, { timeout: 8000 })
+    const slots = [...container.querySelectorAll('[data-slot]')]
+    expect(slots.map((el) => el.getAttribute('data-slot'))).toEqual([
+      'hero.eyebrow',
+      'hero.title',
+      'hero.highlight',
+      'hero.subtitle',
+      'hero.cta_primary',
+      'hero.cta_secondary',
+    ])
+    for (const el of slots) {
+      expect(el.childElementCount).toBe(0)
+      expect(el.attributes.item(el.attributes.length - 1)?.name).toBe('data-slot')
+    }
+  })
+
+  it('shows footer text and links, and hides the licence line on request', async () => {
+    site(
+      {},
+      { text: 'Example Ltd', links: [{ label: '状态', url: 'https://example.com' }], powered_by: false },
+    )
+    expect(await screen.findByText('Example Ltd', {}, { timeout: 8000 })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: '状态' })).toHaveAttribute('href', 'https://example.com')
+    expect(screen.queryByText(/GPL-3\.0/)).not.toBeInTheDocument()
+  })
+
+  it('explains the path of the traffic a visitor picks', async () => {
+    const { container } = site({})
+    fireEvent.click(await screen.findByRole('radio', { name: 'AI 服务' }, { timeout: 8000 }))
+    expect(container.querySelector('[data-flow="rule"][data-on]')).toHaveAttribute('data-kind', 'ai')
+    expect(container.querySelector('[data-flow="out"][data-on]')).toHaveAttribute('data-kind', 'ai')
+    // Ads are matched before AI services: the request passes that one rule.
+    expect(container.querySelectorAll('[data-passed]')).toHaveLength(1)
+    fireEvent.click(screen.getByRole('button', { name: '显示全部流量' }))
+    expect(container.querySelector('[data-flow][data-on]')).toBeNull()
+  })
 })
 
 describe('landing session', () => {
   beforeEach(() => {
-    resetStores()
-    mockApi({ 'GET /guest/config': GUEST_CONFIG, 'GET /guest/plans': [] })
+    resetPage()
+    // Without the closing panel, whose button repeats the first one.
+    const config = { ...GUEST_CONFIG, landing: { ...GUEST_CONFIG.landing, sections: ['plans'] } }
+    mockApi({ 'GET /guest/config': config, 'GET /guest/plans': [] })
   })
   afterEach(() => vi.unstubAllGlobals())
 
