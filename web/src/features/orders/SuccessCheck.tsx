@@ -36,8 +36,9 @@ export default function SuccessCheck({ size = 72, label }: { size?: number; labe
             strokeWidth="6"
             strokeLinecap="round"
             strokeLinejoin="round"
-            initial={reduced ? false : { pathLength: 0 }}
-            animate={{ pathLength: 1 }}
+            // The default gap (1 - pathLength) starts a new dash at the end of the path: a dot with round caps.
+            initial={reduced ? false : { pathLength: 0, pathSpacing: 1 }}
+            animate={{ pathLength: 1, pathSpacing: 1 }}
             transition={{ duration: 0.32, delay: reduced ? 0 : 0.22, ease: 'easeOut' }}
           />
         </svg>

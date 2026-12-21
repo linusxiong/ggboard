@@ -12,7 +12,7 @@ Versions below are the ones resolved in `web/pnpm-lock.yaml`.
 | `tailwindcss` / `@tailwindcss/vite` | 4.3.5 | `@tanstack/react-form` | 1.33.6 |
 | `vite` / `@vitejs/plugin-react` | 8.4.4 / 6.3.1 | `@tanstack/react-virtual` | 3.15.4 |
 | `react` / `react-dom` | 19.3.1 | `zustand` | 5.1.0 |
-| `@tanstack/react-router` / `router-plugin` | 1.171.0 / 1.170.1 | `motion` | 14.14.0 |
+| `@tanstack/react-router` / `router-plugin` | 1.171.0 / 1.170.1 | `motion` | 15.0.3 |
 | `@tanstack/react-query` | 5.108.9 | `lucide-react` | 1.94.0 |
 | `typescript` | 7.1.2 | `@simplewebauthn/browser` | 14.2.0 |
 | `vite-plugin-compression2` / `@lhci/cli` | 2.5.4 / 0.18.0 | `react-aria-components` / `react-aria` | 1.23.0 / 3.54.0 |
@@ -607,12 +607,13 @@ useAuthStore.getState().token                                                   
 
 ---
 
-## 10. motion 14
+## 10. motion 15
 
 Sources: <https://motion.dev/docs/react-upgrade-guide> · /react-lazy-motion · /react-reduce-bundle-size · /react-use-reduced-motion · /react-animate-presence ·
 /react-accessibility
 
 Import from **`motion/react`**, never `framer-motion`. Versions 12 through 14 have no React-facing breaking changes. v13 removed the optional `@emotion/is-prop-valid`.
+v15 changed the default `pathSpacing` to `1 - pathLength`: a path drawn with round line caps then shows a dot at its end while it draws, so set `pathSpacing: 1` next to `pathLength`.
 Sizes: `motion.*` is ~43 kB and can't be tree-shaken. `m` + `LazyMotion` is ~5 kB initially, `domAnimation` adds +24 kB (load it async), `domMax` +38 kB (drag/layout), and `useReducedMotion` ~1 kB.
 
 ```tsx
