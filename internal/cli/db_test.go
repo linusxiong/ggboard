@@ -27,7 +27,7 @@ func TestDBCopyCommand(t *testing.T) {
 		t.Fatalf("copy = %d %q", code, out)
 	}
 	for _, want := range []string{
-		"copied and verified 25 tables", "from sqlite to sqlite", "target    sqlite · " + target, "mode      committed",
+		"copied and verified 26 tables", "from sqlite to sqlite", "target    sqlite · " + target, "mode      committed",
 		"same tables, row counts and SHA-256 of every row", "users", "settings", "next: set database.driver",
 	} {
 		if !strings.Contains(out, want) {

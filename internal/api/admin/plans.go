@@ -257,6 +257,7 @@ func adminCreatePlan(a *app.App) gin.HandlerFunc {
 			httpx.Fail(c, err)
 			return
 		}
+		plansvc.InvalidateGuest(a)
 		httpx.Logger(c).Info("plan created", "plan_id", p.ID, "admin_id", auth.CurrentUser(c).ID)
 		httpx.Created(c, plansvc.AdminView{Plan: *p})
 	}
@@ -302,6 +303,7 @@ func adminUpdatePlan(a *app.App) gin.HandlerFunc {
 			httpx.Fail(c, err)
 			return
 		}
+		plansvc.InvalidateGuest(a)
 		if in.ForceUpdate {
 			usersvc.New(a).InvalidateNodeUsers()
 		}
@@ -342,6 +344,7 @@ func adminDeletePlan(a *app.App) gin.HandlerFunc {
 			httpx.Fail(c, err)
 			return
 		}
+		plansvc.InvalidateGuest(a)
 		httpx.Logger(c).Info("plan deleted", "plan_id", id, "admin_id", auth.CurrentUser(c).ID)
 		httpx.OK(c, true)
 	}
@@ -366,7 +369,8 @@ type commerceSortReq struct {
 	IDs []uint64 `json:"ids" binding:"required,min=1,max=1000,dive,gt=0"`
 }
 
-func commerceSort[T any](c *gin.Context, a *app.App) {
+// commerceSort saves the order and calls saved (nil = nothing) before it answers.
+func commerceSort[T any](c *gin.Context, a *app.App, saved func()) {
 	var in commerceSortReq
 	if err := httpx.Bind(c, &in); err != nil {
 		httpx.Fail(c, err)
@@ -384,9 +388,12 @@ func commerceSort[T any](c *gin.Context, a *app.App) {
 		httpx.Fail(c, err)
 		return
 	}
+	if saved != nil {
+		saved()
+	}
 	httpx.OK(c, true)
 }
 
 func adminSortPlans(a *app.App) gin.HandlerFunc {
-	return func(c *gin.Context) { commerceSort[model.Plan](c, a) }
+	return func(c *gin.Context) { commerceSort[model.Plan](c, a, func() { plansvc.InvalidateGuest(a) }) }
 }

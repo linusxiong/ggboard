@@ -34,5 +34,6 @@ func All() []any {
 		&SubscriptionKey{},
 		&SubscriptionAccess{},
 		&MailTemplate{},
+		&SiteAsset{},
 	}
 }
