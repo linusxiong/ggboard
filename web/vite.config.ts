@@ -123,11 +123,13 @@ export default defineConfig({
     proxy: {
       '/api': { target: API_TARGET, changeOrigin: true },
       '/s/': { target: API_TARGET, changeOrigin: true },
+      '/brand/': { target: API_TARGET, changeOrigin: true },
     },
   },
   preview: {
     proxy: {
       '/api': { target: API_TARGET, changeOrigin: true },
+      '/brand/': { target: API_TARGET, changeOrigin: true },
     },
   },
   build: {
