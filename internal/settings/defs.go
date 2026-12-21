@@ -26,6 +26,14 @@ type Def struct {
 	MinLen  *int     `json:"min_len,omitempty"` // minimum length of a non-empty string
 	URL     bool     `json:"url,omitempty"`     // a non-empty string must be an http(s) URL
 	Email   bool     `json:"email,omitempty"`   // a non-empty string must be a bare e-mail address
+
+	Image      bool `json:"image,omitempty"`       // a non-empty string must be an http(s) URL or the path of an uploaded image
+	MaxLen     *int `json:"max_len,omitempty"`     // maximum length of a string in characters
+	SingleLine bool `json:"single_line,omitempty"` // a string without line breaks
+	Unique     bool `json:"unique,omitempty"`      // repeated elements of a strings setting are dropped
+
+	// check validates a JSON setting that has a schema and returns its typed value (appearance.go).
+	check func(any) (any, error)
 }
 
 // Group is the admin-UI metadata of a settings group.
@@ -50,6 +58,12 @@ func withURL(d Def) Def { d.URL = true; return d }
 // withEmail requires a non-empty string to be a bare e-mail address (no display name).
 func withEmail(d Def) Def { d.Email = true; return d }
 
+// withImage requires a non-empty string to be an image value: an http(s) URL or the path of an uploaded image.
+func withImage(d Def) Def { d.Image = true; return d }
+
+// withLine requires a string of one line with at most n characters; it is trimmed.
+func withLine(d Def, n int) Def { d.MaxLen, d.SingleLine = ip(n), true; return d }
+
 // withOptions restricts every element of a strings setting to opts.
 func withOptions(d Def, opts ...string) Def { d.Options = opts; return d }
 
@@ -70,16 +84,17 @@ const maxInt = 1<<31 - 1
 
 // Group names in display order.
 const (
-	GroupSite      = "site"
-	GroupRegister  = "register"
-	GroupSubscribe = "subscribe"
-	GroupOrder     = "order"
-	GroupInvite    = "invite"
-	GroupServer    = "server"
-	GroupEmail     = "email"
-	GroupApp       = "app"
-	GroupSecurity  = "security"
-	GroupTelegram  = "telegram"
+	GroupSite       = "site"
+	GroupAppearance = "appearance"
+	GroupRegister   = "register"
+	GroupSubscribe  = "subscribe"
+	GroupOrder      = "order"
+	GroupInvite     = "invite"
+	GroupServer     = "server"
+	GroupEmail      = "email"
+	GroupApp        = "app"
+	GroupSecurity   = "security"
+	GroupTelegram   = "telegram"
 )
 
 // defs is the authoritative list of settings keys (docs/API.md "Settings keys").
@@ -87,7 +102,6 @@ var defs = []Def{
 	s(GroupSite, "app_name", "GG Bond"),
 	s(GroupSite, "app_description", ""),
 	withURL(s(GroupSite, "app_url", "")),
-	withURL(s(GroupSite, "logo", "")),
 	withURL(s(GroupSite, "tos_url", "")),
 	s(GroupSite, "currency", "CNY"),
 	s(GroupSite, "currency_symbol", "¥"),
@@ -97,6 +111,19 @@ var defs = []Def{
 	// result (and the last version announced with panel_update) is kept in the hidden update_state.
 	b(GroupSite, "update_check", true),
 	{Key: "update_state", Group: GroupSite, Type: TypeJSON, Default: map[string]any{}, Hidden: true},
+
+	// Look of the site and content of the landing page (docs/BRANDING.md; appearance.go).
+	withImage(s(GroupAppearance, "logo", "")),
+	withImage(s(GroupAppearance, "logo_dark", "")),
+	s(GroupAppearance, "logo_display", LogoIconText, LogoIconText, LogoImage),
+	withImage(s(GroupAppearance, "favicon", "")),
+	s(GroupAppearance, "brand_accent", DefaultAccent, "blue", "indigo", "purple", "pink", "red", "orange", "green", "teal", "graphite"),
+	s(GroupAppearance, "landing_hero_effect", "network", "network", "particles", "aurora", "none"),
+	{Key: "landing_sections", Group: GroupAppearance, Type: TypeStrings, Default: landingSections, Options: landingSections, Unique: true},
+	{Key: "landing_content", Group: GroupAppearance, Type: TypeJSON, Default: LandingContent{}, check: checkLandingContent},
+	withLine(s(GroupAppearance, "footer_text", ""), 300),
+	{Key: "footer_links", Group: GroupAppearance, Type: TypeJSON, Default: []FooterLink{}, check: checkFooterLinks},
+	b(GroupAppearance, "show_powered_by", true),
 
 	b(GroupRegister, "stop_register", false),
 	b(GroupRegister, "email_verify", false),
@@ -212,7 +239,7 @@ var defs = []Def{
 	withURL(s(GroupSubscribe, "geoip_version_url", "https://raw.githubusercontent.com/metowolf/qqwry.dat/main/version.json")),
 }
 
-var groupOrder = []string{GroupSite, GroupRegister, GroupSubscribe, GroupOrder, GroupInvite, GroupServer, GroupEmail, GroupApp, GroupSecurity, GroupTelegram}
+var groupOrder = []string{GroupSite, GroupAppearance, GroupRegister, GroupSubscribe, GroupOrder, GroupInvite, GroupServer, GroupEmail, GroupApp, GroupSecurity, GroupTelegram}
 
 var defIndex = func() map[string]Def {
 	m := make(map[string]Def, len(defs))
@@ -225,7 +252,7 @@ var defIndex = func() map[string]Def {
 	return m
 }()
 
-// Defaults maps every known key to its default value (string, int, bool, []string or map[string]any).
+// Defaults maps every known key to its default value (string, int, bool, []string, or the value of a JSON setting).
 var Defaults = func() map[string]any {
 	m := make(map[string]any, len(defs))
 	for _, d := range defs {

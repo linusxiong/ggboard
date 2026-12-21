@@ -101,6 +101,21 @@ var messagesZH = map[string]string{
 	"is required for tickets by e-mail":                       "开启邮件工单时必填",
 	"must be the whsec_ signing secret of the Resend webhook": "必须为 Resend Webhook 的 whsec_ 签名密钥",
 
+	// Appearance settings and uploaded images (internal/settings/appearance.go, internal/service/siteasset)
+	"unknown locale": "未知的语言",
+	"unknown field":  "未知的字段",
+	"must be an http(s) URL or an uploaded image":                            "必须为 http(s) 网址或已上传的图片",
+	"must be an http(s) or mailto: link":                                     "必须为 http(s) 或 mailto: 链接",
+	"the uploaded image does not exist, upload it again":                     "上传的图片不存在，请重新上传",
+	"must be a PNG, JPEG, WebP, ICO or SVG image":                            "必须为 PNG、JPEG、WebP、ICO 或 SVG 图片",
+	"is a damaged image":                                                     "图片文件已损坏",
+	"must be at most 4096 pixels wide and high":                              "宽和高都不能超过 4096 像素",
+	"is not a valid SVG document":                                            "不是有效的 SVG 文件",
+	"SVG must not contain a DOCTYPE or entities":                             "SVG 不能包含 DOCTYPE 或实体声明",
+	"SVG must not contain scripts, event handlers or embedded pages":         "SVG 不能包含脚本、事件处理或嵌入的网页",
+	"SVG must not refer to other files":                                      "SVG 不能引用其他文件",
+	"the request body must be the image file itself (Content-Type: image/*)": "请求内容必须是图片文件本身（Content-Type: image/*）",
+
 	// Resend webhook (tickets by e-mail)
 	"tickets by e-mail are off":            "邮件工单未开启",
 	"invalid webhook body":                 "Webhook 内容无效",
