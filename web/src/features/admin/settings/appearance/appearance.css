@@ -42,7 +42,7 @@
     align-self: end;
   }
 }
-@media (min-width: 1280px) and (min-height: 900px) {
+@media (min-width: 1280px) and (min-height: 1000px) {
   .gg-preview {
     top: 88px;
     bottom: auto;
