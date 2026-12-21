@@ -11,7 +11,7 @@ conventions), [MISTAKES.md](MISTAKES.md) (the mistake log) and the contract docs
 | --- | --- | --- |
 | Go | ≥ 1.27.5 | `go.mod` (CI uses `1.27.x`, the Dockerfile uses `golang:1.27-alpine`) |
 | Node.js | ≥ 22 (CI and the Dockerfile use 24) | `web/package.json` `engines`, `.github/workflows/web.yml` |
-| pnpm | 12 (the Dockerfile pins `pnpm@12.4.1`) | `web.yml`, `deploy/Dockerfile` |
+| pnpm | 12 (the Dockerfile pins `pnpm@12.30.1`) | `web.yml`, `deploy/Dockerfile` |
 | golangci-lint | v2 (optional) | `.golangci.yml`; without it, `make lint` falls back to `go vet` + `gofmt` |
 
 ```bash
