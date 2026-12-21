@@ -5,7 +5,9 @@ import (
 	"cmp"
 	"context"
 	"encoding/json"
+	"encoding/json/jsontext"
 	"errors"
+	"io"
 	"maps"
 	"math"
 	"net"
@@ -20,6 +22,7 @@ import (
 	"gorm.io/gorm"
 
 	"github.com/linusxiong/ggboard/internal/app/online"
+	"github.com/linusxiong/ggboard/internal/app/traffic"
 	"github.com/linusxiong/ggboard/internal/model"
 	usersvc "github.com/linusxiong/ggboard/internal/service/user"
 )
@@ -28,7 +31,7 @@ import (
 var ErrBadReport = errors.New("nodesvc: invalid report body")
 
 // Traffic is the raw upload/download of one user in one report.
-type Traffic struct{ Up, Down int64 }
+type Traffic = traffic.Usage
 
 // MaxReportCount is the largest value accepted for one counter in one report (1 PiB). Larger values cannot be
 // real traffic since the last push; accepting them lets a single report overflow the int64 usage counters.
@@ -81,74 +84,121 @@ func isEmptyArray(body []byte) bool {
 func isNull(body []byte) bool { return string(bytes.TrimSpace(body)) == "null" }
 
 // ParseUniProxyPush parses a UniProxy push body {"<uid>":[up,down]} (the literal [] is empty). Entries whose
-// key is not a uint64 > 0 or whose value is not a 2-element array of finite numbers ≥ 0 are dropped.
+// key is not a uint64 > 0 or whose value is not a 2-element array of finite numbers ≥ 0 are dropped; of several
+// entries for one user the last one counts. The body is read as a stream: a report has one entry per active user.
 func ParseUniProxyPush(body []byte) (map[uint64]Traffic, error) {
-	out := map[uint64]Traffic{}
 	if isEmptyArray(body) {
-		return out, nil
+		return map[uint64]Traffic{}, nil
 	}
 	if topLevel(body) != '{' {
 		return nil, ErrBadReport
 	}
-	var m map[string]json.RawMessage
-	if err := json.Unmarshal(body, &m); err != nil {
+	out := make(map[uint64]Traffic, len(body)/pushEntrySize)
+	d := jsontext.NewDecoder(bytes.NewBuffer(body), jsontext.AllowDuplicateNames(true), jsontext.AllowInvalidUTF8(true))
+	if _, err := d.ReadToken(); err != nil { // the '{' seen above
 		return nil, ErrBadReport
 	}
-	for k, v := range m {
-		uid, ok := ParseUserID(k)
-		if !ok {
-			continue
+	for d.PeekKind() != '}' {
+		name, err := d.ReadToken()
+		if err != nil {
+			return nil, ErrBadReport
 		}
-		var pair []json.RawMessage
-		if json.Unmarshal(v, &pair) != nil || len(pair) != 2 {
-			continue
+		uid, okID := ParseUserID(name.String())
+		t, ok, err := readPair(d)
+		if err != nil {
+			return nil, ErrBadReport
 		}
-		up, ok1 := parseCount(pair[0])
-		down, ok2 := parseCount(pair[1])
-		if !ok1 || !ok2 {
-			continue
+		switch {
+		case !okID:
+		case ok:
+			out[uid] = t
+		default:
+			delete(out, uid) // an invalid entry replaces an earlier one of the same user, too
 		}
-		out[uid] = Traffic{Up: up, Down: down}
+	}
+	if _, err := d.ReadToken(); err != nil { // the closing '}'
+		return nil, ErrBadReport
+	}
+	if _, err := d.ReadToken(); !errors.Is(err, io.EOF) { // nothing may follow
+		return nil, ErrBadReport
 	}
 	return out, nil
+}
+
+// pushEntrySize is about how long one entry of a push body is (`"12345":[123456789,1234567890],`).
+const pushEntrySize = 32
+
+// readPair reads the next value of d; ok reports whether it is [up,down]. err is a syntax error.
+func readPair(d *jsontext.Decoder) (t Traffic, ok bool, err error) {
+	if d.PeekKind() != '[' {
+		return t, false, d.SkipValue()
+	}
+	if _, err := d.ReadToken(); err != nil {
+		return t, false, err
+	}
+	n, ok := 0, true
+	for d.PeekKind() != ']' {
+		raw, err := d.ReadValue()
+		if err != nil {
+			return t, false, err
+		}
+		v, valid := parseCount(raw)
+		switch n++; n {
+		case 1:
+			t.Up = v
+		case 2:
+			t.Down = v
+		}
+		ok = ok && valid
+	}
+	_, err = d.ReadToken()
+	return t, ok && n == 2, err
+}
+
+// jsonCount is a counter field of a soga report: set when the field is present, ok when it is a valid counter.
+type jsonCount struct {
+	v       int64
+	set, ok bool
+}
+
+// UnmarshalJSON never fails: an invalid counter drops its entry, not the report.
+func (c *jsonCount) UnmarshalJSON(raw []byte) error {
+	c.v, c.ok = parseCount(raw)
+	c.set = true
+	return nil
+}
+
+// jsonID is an id field of a soga report (0 = missing or invalid).
+type jsonID uint64
+
+// UnmarshalJSON never fails: an invalid id drops its entry, not the report.
+func (id *jsonID) UnmarshalJSON(raw []byte) error {
+	v, _ := parseID(raw)
+	*id = jsonID(v)
+	return nil
 }
 
 // ParseSogaTraffic parses a soga traffic body [{"id":uid,"u":bytes,"d":bytes}] (null and [] are empty).
 // Entries with id ≤ 0 or invalid/negative values are dropped; duplicate ids are summed.
 func ParseSogaTraffic(body []byte) (map[uint64]Traffic, error) {
-	out := map[uint64]Traffic{}
-	items, err := sogaArray(body)
+	type item struct {
+		ID jsonID    `json:"id"`
+		U  jsonCount `json:"u"`
+		D  jsonCount `json:"d"`
+	}
+	items, err := sogaItems[item](body)
 	if err != nil {
 		return nil, err
 	}
-	for _, raw := range items {
-		var e struct {
-			ID json.RawMessage `json:"id"`
-			U  json.RawMessage `json:"u"`
-			D  json.RawMessage `json:"d"`
-		}
-		if json.Unmarshal(raw, &e) != nil {
+	out := make(map[uint64]Traffic, len(items))
+	for _, e := range items {
+		if e.ID == 0 || e.U.set && !e.U.ok || e.D.set && !e.D.ok {
 			continue
 		}
-		uid, ok := parseID(e.ID)
-		if !ok {
-			continue
-		}
-		up, down := int64(0), int64(0)
-		if e.U != nil {
-			if up, ok = parseCount(e.U); !ok {
-				continue
-			}
-		}
-		if e.D != nil {
-			if down, ok = parseCount(e.D); !ok {
-				continue
-			}
-		}
-		t := out[uid]
-		t.Up = satAdd(t.Up, up)
-		t.Down = satAdd(t.Down, down)
-		out[uid] = t
+		t := out[uint64(e.ID)]
+		t.Up = satAdd(t.Up, e.U.v)
+		t.Down = satAdd(t.Down, e.D.v)
+		out[uint64(e.ID)] = t
 	}
 	return out, nil
 }
@@ -170,6 +220,23 @@ func sogaArray(body []byte) ([]json.RawMessage, error) {
 	}
 	var items []json.RawMessage
 	if err := json.Unmarshal(body, &items); err != nil {
+		return nil, ErrBadReport
+	}
+	return items, nil
+}
+
+// sogaItems decodes a soga POST body like sogaArray, straight into a slice of T. An element that is not a JSON object
+// is left zero (encoding/json reports it and decodes the rest), so T's zero value must mean "drop".
+func sogaItems[T any](body []byte) ([]T, error) {
+	if isNull(body) {
+		return nil, nil
+	}
+	if topLevel(body) != '[' {
+		return nil, ErrBadReport
+	}
+	var items []T
+	var mismatch *json.UnmarshalTypeError
+	if err := json.Unmarshal(body, &items); err != nil && !errors.As(err, &mismatch) {
 		return nil, ErrBadReport
 	}
 	return items, nil
@@ -441,9 +508,7 @@ func (s *Service) RecordTraffic(ctx context.Context, r *Resolved, entries map[ui
 	if err != nil {
 		return err
 	}
-	for uid, t := range entries {
-		s.a.Traffic.Add(r.P.ID, uid, r.P.Rate, t.Up, t.Down)
-	}
+	s.a.Traffic.AddReport(r.P.ID, r.P.Rate, entries)
 	s.a.Online.TouchPush(r.P.ID)
 	s.a.Online.SetTrafficUsers(r.P.ID, slices.Collect(maps.Keys(entries)))
 	return nil
