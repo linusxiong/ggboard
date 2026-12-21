@@ -24,10 +24,10 @@ type Order struct {
 	RefundAmount      int64             `gorm:"not null;default:0" json:"refund_amount"`
 	BalanceAmount     int64             `gorm:"not null;default:0" json:"balance_amount"`
 	SurplusOrderIDs   JSONSlice[uint64] `json:"surplus_order_ids"`
-	Status            OrderStatus       `gorm:"index;not null;default:0" json:"status"`
-	CommissionStatus  CommissionStatus  `gorm:"index;not null;default:0" json:"commission_status"`
-	CommissionBalance int64             `gorm:"not null;default:0" json:"commission_balance"`
-	PaidAt            *time.Time        `gorm:"index" json:"paid_at"`
+	Status            OrderStatus       `gorm:"index;index:idx_orders_status_paid_at,priority:1;not null;default:0" json:"status"`
+	CommissionStatus  CommissionStatus  `gorm:"index;index:idx_orders_commission_due,priority:1;not null;default:0" json:"commission_status"`
+	CommissionBalance int64             `gorm:"index:idx_orders_commission_due,priority:2;not null;default:0" json:"commission_balance"`
+	PaidAt            *time.Time        `gorm:"index;index:idx_orders_status_paid_at,priority:2" json:"paid_at"`
 	CreatedAt         time.Time         `gorm:"index" json:"created_at"`
 	UpdatedAt         time.Time         `json:"updated_at"`
 }

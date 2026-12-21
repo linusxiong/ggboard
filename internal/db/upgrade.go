@@ -84,6 +84,30 @@ func afterAutoMigrate(db *gorm.DB) error {
 	return nil
 }
 
+// unusedIndexes were created by earlier releases and serve no query: every traffic flush paid for keeping them.
+// AutoMigrate adds the indexes of a model but never drops one whose tag is gone.
+var unusedIndexes = []struct {
+	model any
+	name  string
+}{
+	{&model.StatUser{}, "idx_stat_users_user_id"}, // uniq_stat_users_day starts with user_id
+	{&model.StatUser{}, "idx_stat_users_node_id"}, // rows are read by user or by day
+}
+
+// dropUnusedIndexes drops unusedIndexes where they exist. Dropping an index rewrites no row on any driver.
+func dropUnusedIndexes(db *gorm.DB) error {
+	m := db.Migrator()
+	for _, ix := range unusedIndexes {
+		if !m.HasIndex(ix.model, ix.name) {
+			continue
+		}
+		if err := m.DropIndex(ix.model, ix.name); err != nil {
+			return fmt.Errorf("db: migrate: drop index %s: %w", ix.name, err)
+		}
+	}
+	return nil
+}
+
 // addEmailVerifiedAt adds users.email_verified_at to an existing users table and stamps every existing row with
 // its created_at. Accounts created before the column existed cannot tell whether their address was verified;
 // treating them as unverified would make each one's first password reset delete its passkeys, TOTP and Telegram

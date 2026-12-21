@@ -68,6 +68,19 @@ func itDatabase(t *testing.T, driver string) string {
 	return cfg.FormatDSN()
 }
 
+func TestIntegrationUpgradeDropsUnusedIndexes(t *testing.T) {
+	for _, driver := range []string{config.DriverPostgres, config.DriverMySQL} {
+		t.Run(driver, func(t *testing.T) {
+			d, err := Open(config.DatabaseConfig{Driver: driver, DSN: itDatabase(t, driver)}, nil)
+			if err != nil {
+				t.Fatal(err)
+			}
+			t.Cleanup(func() { _ = Close(d) })
+			checkUnusedIndexes(t, d)
+		})
+	}
+}
+
 func TestIntegrationUpgradeRuleProfiles(t *testing.T) {
 	for _, driver := range []string{config.DriverPostgres, config.DriverMySQL} {
 		t.Run(driver, func(t *testing.T) {

@@ -99,6 +99,46 @@ func TestUpgradeRuleProfilesResumes(t *testing.T) {
 	checkUpgraded(t, d)
 }
 
+// checkUnusedIndexes creates the indexes of earlier releases again and expects the next start to drop them, leaving the
+// ones in use.
+func checkUnusedIndexes(t *testing.T, d *gorm.DB) {
+	t.Helper()
+	if err := Migrate(d); err != nil {
+		t.Fatal(err)
+	}
+	for _, q := range []string{
+		"CREATE INDEX idx_stat_users_user_id ON stat_users (user_id)",
+		"CREATE INDEX idx_stat_users_node_id ON stat_users (node_id)",
+	} {
+		if err := d.Exec(q).Error; err != nil {
+			t.Fatal(err)
+		}
+	}
+	for range 2 { // the second start finds nothing to do
+		if err := Migrate(d); err != nil {
+			t.Fatal(err)
+		}
+		m := d.Migrator()
+		for name, want := range map[string]bool{
+			"idx_stat_users_user_id": false, "idx_stat_users_node_id": false,
+			"idx_stat_users_record_at": true, "uniq_stat_users_day": true,
+		} {
+			if m.HasIndex(&model.StatUser{}, name) != want {
+				t.Fatalf("index %s: present = %v, want %v", name, !want, want)
+			}
+		}
+	}
+}
+
+func TestUpgradeDropsUnusedIndexes(t *testing.T) {
+	d, err := Open(config.DatabaseConfig{Driver: config.DriverSQLite, DSN: filepath.Join(t.TempDir(), "t.db")}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = Close(d) })
+	checkUnusedIndexes(t, d)
+}
+
 func TestUpgradeRefusesTwoCopies(t *testing.T) {
 	d, err := Open(config.DatabaseConfig{Driver: config.DriverSQLite, DSN: filepath.Join(t.TempDir(), "t.db")}, nil)
 	if err != nil {
