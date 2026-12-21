@@ -1,10 +1,11 @@
 import { Button } from '@heroui/react'
 import { RefreshCw } from 'lucide-react'
-import type { ReactNode } from 'react'
 import { confirm } from '@/components/feedback/confirm'
 import { ChipSelect } from '@/components/form/ChipSelect'
 import { useT } from '@/i18n'
-import type { RulesetCatalogFull, SettingDef } from '@/lib/api/types'
+import type { Locale, RulesetCatalogFull, SettingDef } from '@/lib/api/types'
+import { APPEARANCE_KEYS, AppearanceField } from './appearance/AppearanceField'
+import type { NestedErrors } from './appearance/model'
 import { ComboInput } from './inputs/ComboInput'
 import { NumberInput, SelectInput, SwitchInput, TextAreaInput, TextInput } from './inputs/Controlled'
 import { SecretInput } from './inputs/SecretInput'
@@ -21,19 +22,26 @@ export interface SettingFieldContext {
   values: Record<string, unknown>
   tokenRevealed: boolean
   setTokenRevealed: (v: boolean) => void
+  /** Language tab of the landing-page texts (the preview follows it). */
+  contentLocale: Locale
+  setContentLocale: (locale: Locale) => void
 }
 
 interface SettingFieldProps {
   def: SettingDef
   value: unknown
-  onChange: (value: unknown) => void
+  /** `path` names the changed part of a value with parts (`en.title`): only its errors are cleared. */
+  onChange: (value: unknown, path?: string) => void
   error?: string
+  /** Problems of the value's parts, by path below the key. */
+  nestedErrors?: NestedErrors
+  /** The value differs from the saved one. */
+  unsaved?: boolean
   ctx: SettingFieldContext
 }
 
 const URL_KEYS = new Set([
   'app_url',
-  'logo',
   'tos_url',
   'windows_download_url',
   'macos_download_url',
@@ -68,17 +76,45 @@ const localized = (text: Record<string, string> | undefined, locale: string, fal
   text?.[locale] ?? text?.en ?? fallback
 
 /** One setting rendered from its metadata, with key-specific editors where it helps. */
-export function SettingField({ def, value, onChange, error, ctx }: SettingFieldProps) {
+export function SettingField({
+  def,
+  value,
+  onChange,
+  error: ownError,
+  nestedErrors = {},
+  unsaved = false,
+  ctx,
+}: SettingFieldProps) {
   const t = useT('admin-settings')
   const labelKey = `keys.${def.key}.label`
   const hintKey = `keys.${def.key}.hint`
   const translatedLabel = t(labelKey)
-  const label: ReactNode = translatedLabel === labelKey ? def.key : translatedLabel
+  const label = translatedLabel === labelKey ? def.key : translatedLabel
   const translatedHint = t(hintKey)
-  const description: ReactNode =
+  const description =
     translatedHint === hintKey ? def.description || undefined : translatedHint || def.description || undefined
   const dependency = DEPENDS_ON[def.key]
   const isDisabled = dependency ? !dependency.when(ctx.values) : false
+  if (APPEARANCE_KEYS.has(def.key))
+    return (
+      <AppearanceField
+        name={def.key}
+        label={str(label)}
+        description={description}
+        value={value}
+        onChange={onChange}
+        error={ownError}
+        errors={nestedErrors}
+        unsaved={unsaved}
+        options={def.options ?? []}
+        values={ctx.values}
+        contentLocale={ctx.contentLocale}
+        setContentLocale={ctx.setContentLocale}
+      />
+    )
+  // A plain field has one place for messages: a problem of a part names the part.
+  const [part] = Object.entries(nestedErrors)
+  const error = ownError ?? (part ? `${part[0]}: ${part[1]}` : undefined)
   const common = { label, name: def.key, description, error, isDisabled }
   const unit = UNITS[def.key] ? t(`units.${UNITS[def.key]}`) : undefined
 
@@ -375,6 +411,7 @@ export function SettingField({ def, value, onChange, error, ctx }: SettingFieldP
           }
           value={str(value)}
           onChange={onChange}
+          maxLength={def.max_len}
           monospace={MONO_KEYS.has(def.key)}
           placeholder={URL_KEYS.has(def.key) ? 'https://' : undefined}
         />

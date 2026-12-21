@@ -1,0 +1,19 @@
+/*
+ * Tablets (768–1023 px): beside the app's sidebar and the group list, a 220 px column, the form would be 200 px wide.
+ * The group list becomes the strip above the form that phones have. (Rules here win over the utilities, which sit in
+ * a layer; as utilities they would grow the entry stylesheet.)
+ */
+@media (min-width: 768px) and (max-width: 1023.98px) {
+  .gg-settings {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+  .gg-settings > nav {
+    position: static;
+  }
+  .gg-settings > nav > ul {
+    flex-direction: row;
+    gap: 6px;
+    overflow-x: auto;
+  }
+}

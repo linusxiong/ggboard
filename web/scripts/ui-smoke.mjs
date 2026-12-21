@@ -8,6 +8,7 @@
  *   BASE=http://127.0.0.1:18090 node scripts/ui-smoke.mjs                 # report (exit 1 on findings)
  *   BASE=… USER_EMAIL=user@example.com node scripts/ui-smoke.mjs --quick  # zh-CN light desktop + phone only
  *   BASE=… node scripts/ui-smoke.mjs --shots=../docs/screenshots           # also write screenshots
+ *   BASE=… node scripts/ui-smoke.mjs --axe --only=admin --pages=settings   # accessibility of the settings pages
  *
  * Needs a Chrome binary (CHROME_PATH, default: macOS Google Chrome) — puppeteer-core does not download one.
  */
@@ -43,6 +44,8 @@ const axeSource = args.has('--axe')
     )
   : null
 const only = [...args].find((a) => a.startsWith('--only='))?.slice(7)
+// --pages=<text>: only the pages whose path contains it.
+const pagesWith = [...args].find((a) => a.startsWith('--pages='))?.slice(8) ?? ''
 
 async function api(method, p, body, token) {
   const res = await fetch(BASE + '/api/v1' + p, {
@@ -99,7 +102,7 @@ const pages = {
     '/admin/notices',
     '/admin/knowledge',
     '/admin/settings',
-    ...['register', 'subscribe', 'order', 'invite', 'server', 'email', 'app', 'security'].map(
+    ...['appearance', 'register', 'subscribe', 'order', 'invite', 'server', 'email', 'app', 'security'].map(
       (g) => `/admin/settings?group=${g}`,
     ),
     '/admin/mail-templates',
@@ -240,7 +243,7 @@ try {
         if (r.status() >= 400 && !(current === '/nope-404' && !u.includes('/api/')))
           add(`http ${r.status()}`, u.replace(BASE, ''))
       })
-      for (const p of list) {
+      for (const p of list.filter((path) => path.includes(pagesWith))) {
         current = p
         await page
           .goto(BASE + p, { waitUntil: 'networkidle0', timeout: 30000 })

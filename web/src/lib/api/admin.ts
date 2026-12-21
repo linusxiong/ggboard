@@ -319,6 +319,7 @@ import type {
   AdminTicketQuery,
   RulesetsCustom,
   SettingsPatch,
+  SiteAsset,
 } from './types'
 
 /** `GET /admin/tickets` with the `email` filter. */
@@ -338,6 +339,16 @@ export const settingsWithMeta = (signal?: AbortSignal) =>
   api.get<AdminSettingsResponse>('/admin/settings', undefined, o(signal))
 /** `PUT /admin/settings` — only the changed keys; 400 `errors` is keyed by setting key. */
 export const patchSettings = (values: SettingsPatch) => api.put<true>('/admin/settings', values)
+/**
+ * `POST /admin/site/assets` — uploads an image (the raw file is the body) and returns its `/brand/…` URL. No setting
+ * changes: save the URL with `patchSettings`. A 512 KiB file gets a minute, for slow uplinks.
+ */
+export const uploadSiteAsset = (file: Blob, contentType: string, signal?: AbortSignal) =>
+  api.post<SiteAsset>('/admin/site/assets', file, {
+    ...o(signal),
+    headers: { 'Content-Type': contentType },
+    timeout: 60_000,
+  })
 
 /** `GET /admin/rulesets` → `{builtin, custom, effective}` */
 export const rulesetsFull = (signal?: AbortSignal) =>

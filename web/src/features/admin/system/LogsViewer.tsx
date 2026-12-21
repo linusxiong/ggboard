@@ -20,7 +20,7 @@ const VIRTUAL_THRESHOLD = 60
 
 const LEVEL_CLASS: Record<string, string> = {
   debug: 'text-label-secondary',
-  info: 'text-label-blue',
+  info: 'gg-info-text',
   warn: 'text-label-orange',
   warning: 'text-label-orange',
   error: 'text-label-red',

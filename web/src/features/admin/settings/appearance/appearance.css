@@ -1,0 +1,436 @@
+/*
+ * The appearance group of the admin settings: drop zones, pickers, sortable lists, preview. Own classes in the
+ * settings page's own stylesheet: utilities would grow the entry stylesheet every visitor downloads.
+ */
+
+/* ------------------------------------------------------------------ page: form + preview */
+.gg-appearance {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
+}
+.gg-preview {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.gg-preview__frames {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+@container (min-width: 600px) {
+  .gg-preview__frames {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1280px) {
+  .gg-appearance {
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: 24px;
+    align-items: start;
+  }
+}
+/* Next to the form it stays in view. A window without room for both appearances holds it by its lower edge, above the
+   save bar: scrolling shows all of it, and from then on at least the lower one. */
+@media (min-width: 1280px) {
+  .gg-preview {
+    position: sticky;
+    bottom: 92px;
+    align-self: end;
+  }
+}
+@media (min-width: 1280px) and (min-height: 1000px) {
+  .gg-preview {
+    top: 88px;
+    bottom: auto;
+    align-self: start;
+  }
+}
+
+/* ------------------------------------------------------------------ a piece of the site in one appearance */
+/* The default accent. `styles/brand.css` leaves it out, because the site has no `data-accent` then; the tokens of both
+   schemes below repeat theme.css. `appearance.test.tsx` checks all of them against it. */
+[data-accent='blue'] {
+  --brand: #006ef8;
+  --brand-text: #0062cc;
+  --brand-soft: #0058b8;
+  --brand-dark: #076ef4;
+  --brand-text-dark: #409cff;
+  --brand-soft-dark: #5facff;
+}
+.gg-scheme[data-scheme='light'] {
+  color-scheme: light;
+  --label: #000000;
+  --label-secondary: rgb(60 60 67 / 0.8);
+  --bg-grouped: #f2f2f7;
+  --bg-grouped-secondary: #ffffff;
+  --fill-tertiary: rgb(118 118 128 / 0.12);
+  --hairline: rgb(60 60 67 / 0.29);
+}
+.gg-scheme[data-scheme='dark'] {
+  color-scheme: dark;
+  --label: #ffffff;
+  --label-secondary: rgb(235 235 245 / 0.65);
+  --bg-grouped: #000000;
+  --bg-grouped-secondary: #1c1c1e;
+  --fill-tertiary: rgb(118 118 128 / 0.24);
+  --hairline: rgb(84 84 88 / 0.65);
+}
+.gg-scheme[data-scheme='light'][data-accent] {
+  --tint: var(--brand);
+  --label-blue: var(--brand-text);
+}
+.gg-scheme[data-scheme='dark'][data-accent] {
+  --tint: var(--brand-dark);
+  --label-blue: var(--brand-text-dark);
+}
+.gg-scheme {
+  color: var(--label);
+}
+
+/* ------------------------------------------------------------------ image field */
+.gg-dropzone {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px;
+  border: 1px dashed var(--hairline);
+  border-radius: 14px;
+  transition:
+    background-color 150ms var(--ease-apple-out),
+    border-color 150ms var(--ease-apple-out);
+}
+.gg-dropzone[data-over] {
+  border-color: var(--tint);
+  background-color: var(--selection-tint);
+}
+.gg-swatches {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.gg-swatch {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 64px;
+  padding-inline: 12px;
+  overflow: hidden;
+  border-radius: 10px;
+  background-color: var(--bg-grouped-secondary);
+  box-shadow: inset 0 0 0 0.5px var(--hairline);
+}
+.gg-draft-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 160px;
+  height: 28px;
+  padding-inline: 10px;
+  border-radius: 8px 8px 0 0;
+  background-color: var(--bg-grouped-secondary);
+  color: var(--label);
+  font-size: 0.75rem;
+}
+.gg-swatch .gg-draft-tab {
+  border-radius: 8px;
+  background-color: var(--fill-tertiary);
+}
+
+/* ------------------------------------------------------------------ pickers */
+.gg-tiles-box {
+  container-type: inline-size;
+}
+.gg-tiles {
+  display: grid;
+  gap: 6px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.gg-tiles[data-kind='accent'] {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+@container (min-width: 380px) {
+  .gg-tiles[data-kind='effect'] {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@container (max-width: 279.98px) {
+  .gg-tiles[data-kind='accent'] {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@container (min-width: 560px) {
+  .gg-tiles[data-kind='accent'] {
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+  }
+}
+.gg-tile {
+  gap: 6px;
+  padding: 8px 4px 6px;
+  border-radius: 12px;
+}
+.gg-tiles:not([data-kind='accent']) .gg-tile {
+  padding: 6px;
+}
+.gg-tile__art {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 60px;
+  padding-inline: 8px;
+  overflow: hidden;
+  border-radius: 8px;
+  background-color: var(--fill-tertiary);
+}
+.gg-accent-dot {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background-color: var(--brand);
+  color: #ffffff;
+  /* The colour is the information, so high-contrast modes keep it. */
+  forced-color-adjust: none;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .gg-accent-dot {
+    background-color: var(--brand-dark);
+  }
+}
+:root[data-theme='dark'] .gg-accent-dot {
+  background-color: var(--brand-dark);
+}
+.gg-effect-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* ------------------------------------------------------------------ sortable list */
+.gg-sortable {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.gg-sortable > li {
+  position: relative;
+}
+/* Only while dragging: on release the new order is rendered and nothing may slide back. */
+.gg-sortable[data-sorting] {
+  cursor: grabbing;
+  user-select: none;
+}
+.gg-sortable[data-sorting] > li {
+  transition: transform 200ms var(--ease-apple-out);
+}
+.gg-sortable[data-sorting] > li[data-dragging] {
+  z-index: 1;
+  transition: none;
+}
+.gg-sortable__row,
+.gg-item {
+  border-radius: 12px;
+  background-color: var(--bg-grouped-tertiary);
+  transition: box-shadow 200ms var(--ease-apple-out);
+}
+li[data-dragging] > .gg-sortable__row,
+li[data-dragging] > .gg-item {
+  box-shadow: var(--float-shadow);
+}
+.gg-sortable__row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px 6px 4px;
+}
+.gg-item {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 8px 12px 14px;
+}
+/* Inside a folding group (grey) a row is a card. */
+details .gg-item {
+  background-color: var(--bg-grouped-secondary);
+}
+.gg-item__pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+  gap: 12px;
+}
+/* A name and an address: the address needs more room. */
+@container (min-width: 360px) {
+  .gg-item__pair[data-kind='link'] {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
+}
+.gg-sortable__grip {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 32px;
+  color: var(--label-secondary);
+  cursor: grab;
+  touch-action: none;
+}
+.gg-sortable[data-sorting] .gg-sortable__grip {
+  cursor: grabbing;
+}
+@media (pointer: coarse) {
+  .gg-sortable__grip::after {
+    content: '';
+    position: absolute;
+    inset: -6px -8px;
+  }
+}
+
+/* ------------------------------------------------------------------ text with a character limit */
+.gg-limited {
+  position: relative;
+  min-width: 0;
+}
+.gg-limited__count {
+  position: absolute;
+  top: 0;
+  inset-inline-end: 0;
+  color: var(--label-secondary);
+  font-size: 0.75rem;
+  line-height: 1.25rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ------------------------------------------------------------------ preview frame */
+.gg-frame {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 14px;
+  background-color: var(--bg-grouped);
+  box-shadow: 0 0 0 0.5px var(--hairline);
+  overflow-wrap: anywhere;
+}
+.gg-frame__tabs {
+  padding: 6px 8px 0;
+  background-color: var(--fill-tertiary);
+}
+.gg-frame__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  background-color: var(--bg-grouped-secondary);
+  box-shadow: 0 0.5px 0 var(--hairline);
+}
+.gg-frame__hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 24px 16px 20px;
+  text-align: center;
+}
+.gg-frame__hero > .gg-effect-art {
+  z-index: -1;
+  color: var(--tint);
+  opacity: 0.3;
+  mask-image: linear-gradient(#000 40%, transparent);
+}
+.gg-frame__eyebrow {
+  color: var(--label-secondary);
+  font-size: 0.6875rem;
+}
+.gg-frame__title {
+  font-size: 1.375rem;
+  line-height: 1.2;
+  font-weight: 700;
+  text-wrap: balance;
+}
+.gg-frame__accent {
+  color: var(--label-blue);
+}
+.gg-frame__text {
+  color: var(--label-secondary);
+  font-size: 0.75rem;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+.gg-frame__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+.gg-frame__button {
+  flex: none;
+  max-width: 100%;
+  padding: 7px 14px;
+  border-radius: 10px;
+  background-color: var(--tint);
+  color: #ffffff;
+  font-size: 0.8125rem;
+  line-height: 1.2;
+  font-weight: 600;
+}
+.gg-frame__button[data-kind='small'] {
+  padding: 5px 10px;
+  border-radius: 8px;
+  font-size: 0.75rem;
+}
+.gg-frame__button[data-kind='plain'] {
+  background-color: var(--fill-tertiary);
+  color: var(--label);
+}
+.gg-frame__sections {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 12px 14px;
+}
+.gg-frame__sections > span {
+  padding: 3px 8px;
+  border-radius: 6px;
+  background-color: var(--bg-grouped-secondary);
+  color: var(--label-secondary);
+  font-size: 0.6875rem;
+}
+.gg-frame__footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 12px 12px;
+  box-shadow: 0 -0.5px 0 var(--hairline);
+  color: var(--label-secondary);
+  font-size: 0.6875rem;
+  line-height: 1.4;
+  text-align: center;
+}
+.gg-frame__links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2px 10px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gg-sortable[data-sorting] > li {
+    transition: none;
+  }
+}

@@ -153,6 +153,7 @@ export function CategoriesView({ categories, customIds, locale }: CategoriesView
               size="sm"
               variant="soft"
               color={c.getValue() === 'REJECT' ? 'danger' : c.getValue() === 'DIRECT' ? 'success' : 'accent'}
+              className="gg-info"
             >
               {c.getValue()}
             </Chip>

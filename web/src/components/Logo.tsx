@@ -1,6 +1,8 @@
 import { useId, useState } from 'react'
 import { cx } from '@/lib/cn'
 import { useSiteStore } from '@/stores/site'
+// Accent presets and the light / dark logo switch: every page renders the logo, so every page has them.
+import '@/styles/brand.css'
 
 /** Pixel size of the mark. */
 const SIZE = 28
@@ -12,32 +14,52 @@ interface LogoProps {
 }
 
 /**
- * Site brand: the `logo` setting when there is one (an image that fails to load falls back to the built-in mark),
- * else the built-in mark (squircle + snout, the same artwork as `public/favicon.svg`), plus the site name.
+ * Site brand: the `logo` setting when there is one (`logo_dark` in dark appearance), else the built-in mark (squircle +
+ * snout, the same artwork as `public/favicon.svg`), plus the site name. With `logo_display: image` the logo is a
+ * word mark that stands alone, up to 160 px wide, and the name is only announced. An image that fails to load falls
+ * back: the dark one to the light one, the light one to the built-in mark and the name.
  *
- * Keep the custom-logo `<img>` in step with `logoTag` in internal/static/brand.go: on prerendered pages the Go
- * server swaps every `data-brand-mark` svg for that tag, and the page must not change when the app takes over.
+ * Keep the markup in step with `logoTags` in internal/static/html.go: on prerendered pages the Go server swaps every
+ * `data-brand-mark` svg for these `<img>` tags, and the page must not change when the app takes over. For a word mark it
+ * gives the `<span>` right after the mark the class `sr-only`, so nothing may stand between the mark and the name.
  */
 export function Logo({ withText = false, className }: LogoProps) {
-  const name = useSiteStore((s) => s.name)
-  const logo = useSiteStore((s) => s.logo)
-  const [broken, setBroken] = useState('')
+  const { name, logo, logoDark, display } = useSiteStore()
+  const [broken, setBroken] = useState<readonly string[]>([])
+  const light = broken.includes(logo) ? '' : logo
+  const dark = light && !broken.includes(logoDark) ? logoDark : ''
+  const alone = Boolean(light) && display === 'image'
+  const box = alone ? 'h-7 w-auto max-w-40 shrink-0 object-contain' : 'size-7 shrink-0 object-contain'
+  const width = alone ? undefined : SIZE
+  const failed = (src: string) => () => setBroken((list) => [...list, src])
   return (
     <span className={cx('inline-flex items-center gap-2', className)}>
-      {logo && logo !== broken ? (
+      {light ? (
         <img
-          src={logo}
-          width={SIZE}
+          src={light}
+          width={width}
           height={SIZE}
           alt=""
           decoding="async"
-          className="size-7 shrink-0 object-contain"
-          onError={() => setBroken(logo)}
+          className={cx(box, dark && 'brand-logo-light')}
+          onError={failed(light)}
         />
       ) : (
         <BuiltInMark />
       )}
-      {withText ? (
+      {dark ? (
+        <img
+          src={dark}
+          width={width}
+          height={SIZE}
+          alt=""
+          decoding="async"
+          loading="lazy"
+          className={cx(box, 'brand-logo-dark')}
+          onError={failed(dark)}
+        />
+      ) : null}
+      {withText && !alone ? (
         <span className="text-headline tracking-tight text-label">{name}</span>
       ) : (
         <span className="sr-only">{name}</span>
@@ -46,13 +68,14 @@ export function Logo({ withText = false, className }: LogoProps) {
   )
 }
 
-function BuiltInMark() {
+/** The built-in mark; the settings preview shows it while no logo is set. */
+export function BuiltInMark({ size = SIZE }: { size?: typeof SIZE | 16 }) {
   const gradient = useId()
   return (
     <svg
       data-brand-mark=""
-      width={SIZE}
-      height={SIZE}
+      width={size}
+      height={size}
       viewBox="0 0 64 64"
       aria-hidden="true"
       focusable="false"
