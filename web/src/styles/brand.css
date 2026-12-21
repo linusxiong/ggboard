@@ -1,0 +1,127 @@
+/*
+ * What an administrator changes about the look (docs/BRANDING.md): accent presets and the dark-appearance logo.
+ *
+ * Imported by `components/Logo.tsx`, not by `index.css`: it lands in the `chrome` stylesheet, which every page loads
+ * and which blocks the first paint of the prerendered ones (no flash), while the entry stylesheet stays inside its
+ * first round trip (web/README.md → Performance rules).
+ *
+ * `<html data-accent>` is written by the server and kept current by `stores/site.ts`; it is absent for blue, the
+ * values of theme.css. A preset has three colours per appearance:
+ *   --brand       fills with white text on them (buttons), 4.5:1
+ *   --brand-text  links and accent text on a page, a card or a light grey fill, 4.5:1
+ *   --brand-soft  accent text on a 12–20 % tint of the accent (selection, soft chips), 4.5:1
+ * They start from Apple's system colours and keep the hue; lightness gives the contrast (`styles/accents.test.ts`
+ * computes every pair). Pink starts from the macOS accent, because systemPink dark enough for white text is red, and
+ * orange sits between systemOrange and systemRed, because systemOrange that dark is brown.
+ */
+[data-accent='indigo'] {
+  --brand: #5856d6;
+  --brand-text: #5654d4;
+  --brand-soft: #4d48c7;
+  --brand-dark: #6463ee;
+  --brand-text-dark: #9b9fff;
+  --brand-soft-dark: #999dff;
+}
+[data-accent='purple'] {
+  --brand: #a749d5;
+  --brand-text: #9536c2;
+  --brand-soft: #8b2ab8;
+  --brand-dark: #aa44dc;
+  --brand-text-dark: #da8fff;
+  --brand-soft-dark: #da8fff;
+}
+[data-accent='pink'] {
+  --brand: #d62c83;
+  --brand-text: #c20c72;
+  --brand-soft: #af0166;
+  --brand-dark: #d62c83;
+  --brand-text-dark: #ff7cb5;
+  --brand-soft-dark: #ff78b3;
+}
+[data-accent='red'] {
+  --brand: #e71916;
+  --brand-text: #cd0207;
+  --brand-soft: #b30005;
+  --brand-dark: #e42420;
+  --brand-text-dark: #ff8278;
+  --brand-soft-dark: #ff7f76;
+}
+[data-accent='orange'] {
+  --brand: #c65102;
+  --brand-text: #ac4500;
+  --brand-soft: #9c3e01;
+  --brand-dark: #c65102;
+  --brand-text-dark: #ff9f0a;
+  --brand-soft-dark: #ff9f0a;
+}
+[data-accent='green'] {
+  --brand: #008832;
+  --brand-text: #00752a;
+  --brand-soft: #016a25;
+  --brand-dark: #008832;
+  --brand-text-dark: #30d158;
+  --brand-soft-dark: #30d158;
+}
+[data-accent='teal'] {
+  --brand: #028194;
+  --brand-text: #006f80;
+  --brand-soft: #026574;
+  --brand-dark: #028194;
+  --brand-text-dark: #40c8e0;
+  --brand-soft-dark: #40c8e0;
+}
+[data-accent='graphite'] {
+  --brand: #75757a;
+  --brand-text: #646469;
+  --brand-soft: #5d5d62;
+  --brand-dark: #75757a;
+  --brand-text-dark: #aeaeb2;
+  --brand-soft-dark: #aeaeb2;
+}
+
+/* The preset takes over theme.css' accent tokens (the names say blue because blue is the default). The attribute is
+   repeated for its weight: these rules win over theme.css whichever stylesheet the browser reads first. */
+:root[data-accent][data-accent] {
+  --tint: var(--brand);
+  --label-blue: var(--brand-text);
+  --label-blue-soft: var(--brand-soft);
+  --selection-tint: color-mix(in srgb, var(--brand) 12%, transparent);
+  --focus: var(--label-blue);
+}
+/* Same block twice, like theme.css: the OS preference, then the forced theme. Keep them in sync. */
+@media (prefers-color-scheme: dark) {
+  :root[data-accent][data-accent]:not([data-theme='light']) {
+    --tint: var(--brand-dark);
+    --label-blue: var(--brand-text-dark);
+    --label-blue-soft: var(--brand-soft-dark);
+    --selection-tint: color-mix(in srgb, var(--brand-dark) 20%, transparent);
+  }
+}
+:root[data-accent][data-accent][data-theme='dark'] {
+  --tint: var(--brand-dark);
+  --label-blue: var(--brand-text-dark);
+  --label-blue-soft: var(--brand-soft-dark);
+  --selection-tint: color-mix(in srgb, var(--brand-dark) 20%, transparent);
+}
+:root[data-accent] ::selection {
+  background-color: color-mix(in srgb, var(--tint) 28%, transparent);
+}
+
+/* `logo` / `logo_dark`: both images are in the page, one is shown. */
+.brand-logo-dark {
+  display: none;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .brand-logo-light {
+    display: none;
+  }
+  :root:not([data-theme='light']) .brand-logo-dark {
+    display: block;
+  }
+}
+:root[data-theme='dark'] .brand-logo-light {
+  display: none;
+}
+:root[data-theme='dark'] .brand-logo-dark {
+  display: block;
+}

@@ -108,7 +108,7 @@ export function TemplateList({ items, active, dirty, onSelect }: TemplateListPro
                     ) : null}
                     {anyCustom ? (
                       <span
-                        className="size-1.5 shrink-0 rounded-full bg-system-blue md:hidden"
+                        className="size-1.5 shrink-0 rounded-full bg-tint md:hidden"
                         role="img"
                         aria-label={t('mailTemplates.status.custom')}
                       />
@@ -122,7 +122,7 @@ export function TemplateList({ items, active, dirty, onSelect }: TemplateListPro
                           <span
                             className={cx(
                               'size-1.5 shrink-0 rounded-full',
-                              custom ? 'bg-system-blue' : 'bg-system-gray-3',
+                              custom ? 'bg-tint' : 'bg-system-gray-3',
                             )}
                             aria-hidden="true"
                           />

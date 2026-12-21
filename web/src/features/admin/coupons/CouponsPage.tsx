@@ -130,7 +130,7 @@ export function CouponsPage({ search, onSearchChange }: CouponsPageProps) {
             const v = validity(c.row.original.started_at, c.row.original.ended_at)
             return (
               <span className="flex flex-col items-start gap-1">
-                <Chip size="sm" variant="soft" color={VALIDITY_COLOR[v]}>
+                <Chip size="sm" variant="soft" color={VALIDITY_COLOR[v]} className="gg-info">
                   {t(`coupons.validity.${v}`)}
                 </Chip>
                 <span className="text-footnote text-label-secondary">
