@@ -113,9 +113,7 @@ export function TicketList({
                   )}
                 >
                   <span className="flex items-center gap-2">
-                    {awaiting ? (
-                      <span className="size-2 shrink-0 rounded-full bg-tint" aria-hidden />
-                    ) : null}
+                    {awaiting ? <span className="size-2 shrink-0 rounded-full bg-tint" aria-hidden /> : null}
                     <span
                       className={cx(
                         'min-w-0 flex-1 truncate text-subhead text-label',
