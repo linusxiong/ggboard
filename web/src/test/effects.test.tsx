@@ -139,7 +139,6 @@ describe('RollingNumber', () => {
 })
 
 describe('reveal', () => {
-  const original = Element.prototype.animate
   let started: Array<{
     el: Element
     frames: Keyframe[]
@@ -149,11 +148,15 @@ describe('reveal', () => {
 
   beforeEach(() => {
     started = []
-    Element.prototype.animate = function (this: Element, frames) {
-      const animation = { pause: vi.fn(), play: vi.fn(), cancel: vi.fn() }
-      started.push({ el: this, frames: frames as Keyframe[], animation })
-      return animation as unknown as Animation
-    }
+    // jsdom has no Web Animations.
+    Object.defineProperty(Element.prototype, 'animate', {
+      configurable: true,
+      value(this: Element, frames: Keyframe[]) {
+        const animation = { pause: vi.fn(), play: vi.fn(), cancel: vi.fn() }
+        started.push({ el: this, frames, animation })
+        return animation
+      },
+    })
     vi.stubGlobal('matchMedia', () => ({ matches: false }))
     vi.stubGlobal(
       'IntersectionObserver',
@@ -173,7 +176,7 @@ describe('reveal', () => {
     vi.spyOn(below!, 'getBoundingClientRect').mockReturnValue({ top: innerHeight + 500 } as DOMRect)
   })
   afterEach(() => {
-    Element.prototype.animate = original
+    Reflect.deleteProperty(Element.prototype, 'animate')
     document.body.innerHTML = ''
     vi.unstubAllGlobals()
     vi.restoreAllMocks()
