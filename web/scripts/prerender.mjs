@@ -203,7 +203,13 @@ async function main() {
       // route's JS so it downloads in parallel with the entry.
       const assets = await page.evaluate((at) => {
         const local = (u) => new URL(u, location.href).pathname
-        const loaded = performance.getEntriesByType('resource').filter((e) => e.startTime <= at)
+        // Not the shell's own theme script: snapshot pages have it in their boot script.
+        const classic = [...document.scripts]
+          .filter((el) => el.src && el.type !== 'module')
+          .map((el) => el.src)
+        const loaded = performance
+          .getEntriesByType('resource')
+          .filter((e) => e.startTime <= at && !classic.includes(e.name))
         return {
           css: loaded.map((e) => local(e.name)).filter((p) => p.startsWith('/assets/') && p.endsWith('.css')),
           js: loaded.map((e) => local(e.name)).filter((p) => p.startsWith('/assets/') && p.endsWith('.js')),
