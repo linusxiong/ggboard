@@ -321,5 +321,5 @@ func adminDeletePayment(a *app.App) gin.HandlerFunc {
 }
 
 func adminSortPayments(a *app.App) gin.HandlerFunc {
-	return func(c *gin.Context) { commerceSort[model.Payment](c, a) }
+	return func(c *gin.Context) { commerceSort[model.Payment](c, a, nil) }
 }

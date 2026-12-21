@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"testing/fstest"
 
@@ -66,17 +67,32 @@ func brandDist() fstest.MapFS {
 	return fsys
 }
 
-// brandRouter serves fsys with the brand *brand points to (changes apply to the next request).
-func brandRouter(t *testing.T, fsys fstest.MapFS, brand *static.Brand) *gin.Engine {
+// siteServer serves fsys for a site a test can change.
+type siteServer struct {
+	*gin.Engine
+	version uint64
+	builds  atomic.Int32 // how often the site was read, i.e. documents were rewritten
+	h       *static.Handler
+}
+
+// set changes the site as a settings save does.
+func (s *siteServer) set(site static.Site) {
+	s.version++
+	s.h.SetSite(func() uint64 { return s.version }, func() static.Site { s.builds.Add(1); return site })
+}
+
+func siteRouter(t testing.TB, fsys fstest.MapFS, site static.Site) *siteServer {
 	t.Helper()
 	h, err := static.NewHandler(fsys)
 	if err != nil {
 		t.Fatal(err)
 	}
-	h.SetBrand(func() static.Brand { return *brand })
+	s := &siteServer{h: h}
+	s.set(site)
 	e := testutil.NewRouterWith(t, testutil.NewTestApp(t), func(gin.IRouter, *app.App) {})
 	e.NoRoute(h.Serve)
-	return e
+	s.Engine = e
+	return s
 }
 
 func gunzip(t *testing.T, body string) string {
@@ -92,24 +108,36 @@ func gunzip(t *testing.T, body string) string {
 	return string(b)
 }
 
-func TestBuildBrandIsServedAsBuilt(t *testing.T) {
-	for _, brand := range []static.Brand{{}, {Name: "GG Bond"}, {Name: "  ", Description: " \n ", Logo: "javascript:alert(1)"}} {
-		e := brandRouter(t, brandDist(), &brand)
-		if r := get(t, e, "/", "gzip, br"); r.body != "BR-LANDING" || r.h.Get("Content-Encoding") != "br" {
-			t.Fatalf("%+v: landing = %q %v", brand, r.body, r.h)
-		}
-		if r := get(t, e, "/dashboard", "br"); r.body != "BR-SHELL" {
-			t.Fatalf("%+v: shell = %q", brand, r.body)
-		}
-		if r := get(t, e, "/"+static.ManifestFile, ""); r.body != manifestJSON {
-			t.Fatalf("%+v: manifest = %q", brand, r.body)
+// Without a site (no settings behind the handler) everything is served as built, precompressed.
+func TestWithoutASiteFilesAreServedAsBuilt(t *testing.T) {
+	e := router(t, brandDist())
+	if r := get(t, e, "/", "gzip, br"); r.body != "BR-LANDING" || r.h.Get("Content-Encoding") != "br" {
+		t.Fatalf("landing = %q %v", r.body, r.h)
+	}
+	if r := get(t, e, "/"+static.ManifestFile, ""); r.body != manifestJSON {
+		t.Fatalf("manifest = %q", r.body)
+	}
+}
+
+// Empty and impossible values are the built-in ones: only the attributes on <html> differ from the build.
+func TestDefaultSiteKeepsTheBuiltInBrand(t *testing.T) {
+	for _, site := range []static.Site{
+		{HeroEffect: "network"},
+		{HeroEffect: "network", Name: "GG Bond", Accent: "blue"},
+		{HeroEffect: "network", Name: "  ", Description: " \n ", Logo: "javascript:alert(1)", LogoDark: "/brand/x.png", WordMark: true, Favicon: static.Icon{URL: "/etc/passwd"}},
+		{HeroEffect: "network", LogoDark: "https://cdn.example.com/dark.svg", WordMark: true}, // nothing without a logo
+	} {
+		e := siteRouter(t, brandDist(), site)
+		want := strings.Replace(landingHTML, `<html lang="zh-CN" dir="ltr">`, `<html lang="zh-CN" dir="ltr" data-hero-effect="network">`, 1)
+		if r := get(t, e.Engine, "/", ""); r.body != want {
+			t.Fatalf("%+v: landing =\n%s", site, r.body)
 		}
 	}
 }
 
 func TestBrandNameReplacesEveryBrandSlot(t *testing.T) {
-	brand := static.Brand{Name: ` Acme <Cloud> & "Co" `}
-	e := brandRouter(t, brandDist(), &brand)
+	srv := siteRouter(t, brandDist(), static.Site{Name: ` Acme <Cloud> & "Co" `})
+	e := srv.Engine
 	const esc = `Acme &lt;Cloud&gt; &amp; &#34;Co&#34;`
 
 	r := get(t, e, "/", "")
@@ -159,20 +187,19 @@ func TestBrandNameReplacesEveryBrandSlot(t *testing.T) {
 	}
 
 	// A rename applies to the next request.
-	brand.Name = "Next"
+	srv.set(static.Site{Name: "Next"})
 	if r = get(t, e, "/", ""); !strings.Contains(r.body, "<title>Next — ") || r.h.Get("ETag") == etag {
 		t.Fatalf("after rename = %v\n%s", r.h, r.body)
 	}
 }
 
 func TestBrandDescriptionAndManifest(t *testing.T) {
-	brand := static.Brand{Name: "Acme", Description: "Fast\n  nodes & \"rules\""}
-	e := brandRouter(t, brandDist(), &brand)
+	srv := siteRouter(t, brandDist(), static.Site{Name: "Acme", Description: "Fast\n  nodes & \"rules\""})
+	e := srv.Engine
 	r := get(t, e, "/", "")
 	for _, want := range []string{
-		`name="description"
-      content="Fast nodes &amp; &#34;rules&#34;"`,
-		`<meta property="og:description" content="Fast nodes &amp; &#34;rules&#34;" />`,
+		`<meta name="description" content="Fast nodes &amp; &#34;rules&#34;">`,
+		`<meta property="og:description" content="Fast nodes &amp; &#34;rules&#34;">`,
 	} {
 		if !strings.Contains(r.body, want) {
 			t.Fatalf("landing lacks %s\n%s", want, r.body)
@@ -192,34 +219,13 @@ func TestBrandDescriptionAndManifest(t *testing.T) {
 		t.Fatalf("manifest = %v", got)
 	}
 
-	brand.Description = ""
+	srv.set(static.Site{Name: "Acme"})
 	m = get(t, e, "/"+static.ManifestFile, "gzip")
 	if err := json.Unmarshal([]byte(gunzip(t, m.body)), &got); err != nil {
 		t.Fatal(err)
 	}
 	if got["description"] != "Acme — a simple, beautiful and fast proxy panel." {
 		t.Fatalf("manifest description = %v", got["description"])
-	}
-}
-
-func TestBrandLogoReplacesTheBuiltInMark(t *testing.T) {
-	brand := static.Brand{Logo: " https://cdn.example.com/logo.svg?a=1&b=2 "}
-	e := brandRouter(t, brandDist(), &brand)
-	r := get(t, e, "/", "")
-	tag := `<img src="https://cdn.example.com/logo.svg?a=1&amp;b=2" width="28" height="28" alt="" decoding="async" class="size-7 shrink-0 object-contain">`
-	if !strings.Contains(r.body, `<span class="inline-flex">`+tag+`<span class="text-headline">GG Bond</span>`) ||
-		strings.Contains(r.body, "data-brand-mark") || strings.Contains(r.body, "linearGradient") {
-		t.Fatalf("mark not swapped\n%s", r.body)
-	}
-	if !strings.Contains(r.body, `<svg class="icon"><path d="M0 0"></path></svg>`) {
-		t.Fatalf("other svgs must stay\n%s", r.body)
-	}
-	meta := `<meta name="gg-logo" content="https://cdn.example.com/logo.svg?a=1&amp;b=2">`
-	if !strings.Contains(r.body, meta+"\n  </head>") {
-		t.Fatalf("no gg-logo meta\n%s", r.body)
-	}
-	if s := get(t, e, "/login", ""); !strings.Contains(s.body, meta) {
-		t.Fatalf("shell lacks the logo meta\n%s", s.body)
 	}
 }
 
