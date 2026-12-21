@@ -371,7 +371,7 @@ One row per user who created an age key (docs/SUBSCRIPTION.md "Encrypted subscri
 ## subscription_access
 
 Access log of successful subscription fetches (docs/SUBSCRIPTION.md "Access log and leak detection"). Written in batches
-every 10 s; `subscription_access_prune` keeps the newest 100 rows per user and nothing older than 30 days.
+every 10 s, sooner when 2 000 rows wait; `subscription_access_prune` keeps the newest 100 rows per user and nothing older than 30 days.
 
 | column | type | notes |
 | --- | --- | --- |
@@ -436,7 +436,7 @@ Kept in `app.KV` (a TTL map that never evicts early) or `app.Online`:
   `version` per effective node. This drives the three-state node status (docs/NODE_PROTOCOLS.md §5.1).
 - Alive IPs per user and node, with TTL `max(300 s, 2 × server_push_interval)` (docs/NODE_PROTOCOLS.md §5.2).
 - Buffered traffic (`app.Traffic`), flushed to `users`, `stat_users` and `stat_nodes` every 10 s and on shutdown.
-- Buffered subscription access rows (at most 10 000), flushed to `subscription_access` every 10 s (not on shutdown); the
+- Buffered subscription access rows (at most 10 000), flushed to `subscription_access` every 10 s and on shutdown; the
   leak-detection markers "bucket already counted for this token" and "token already alerted" (24 h each).
 - Telegram: one-time binding codes (`/start <code>`, 10 min; a new code revokes the previous one). The bot username from
   `getMe` is cached in `app.Cache` for 1 h.
