@@ -7,6 +7,7 @@ import { ExternalLink } from 'lucide-react'
 import { useState } from 'react'
 import { useT } from '@/i18n'
 import type { HeroEffect, LandingSection, Locale, LogoDisplay } from '@/lib/api/types'
+import { BUILD_BRAND } from '@/stores/site'
 import { DraftLogo, DraftTab, EffectArt } from './BrandPieces'
 import { useBuiltInContent } from './builtIn'
 import { isImageInput, LANDING_SECTIONS, readContent, readLinks } from './model'
@@ -28,7 +29,7 @@ export function Preview({ values, locale }: PreviewProps) {
   const usable = (v: unknown) => (broken.includes(image(v)) ? '' : image(v))
   const failed = (src: string) => () => setBroken((list) => (list.includes(src) ? list : [...list, src]))
 
-  const name = text(values.app_name) || 'GG Bond'
+  const name = text(values.app_name) || BUILD_BRAND
   const logo = usable(values.logo)
   const icon = usable(values.favicon) || logo
   const content = readContent(values.landing_content)[locale] ?? {}

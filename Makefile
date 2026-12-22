@@ -20,13 +20,14 @@ run: ## Run the server from source (data in ./data)
 test: ## Run Go tests with the race detector
 	$(GO) test ./... -race -count=1
 
-lint: ## golangci-lint when installed, else go vet + gofmt check
+lint: ## golangci-lint when installed, else go vet + gofmt check; then this project's own rules (cmd/gglint)
 	@if command -v golangci-lint >/dev/null 2>&1; then \
 		golangci-lint run ./...; \
 	else \
 		echo "golangci-lint not found; running go vet and gofmt"; \
 		$(GO) vet ./... && out="$$(gofmt -l cmd internal)" && test -z "$$out" || { echo "$$out"; exit 1; }; \
 	fi
+	$(GO) run ./cmd/gglint ./...
 
 web: ## Build the frontend and copy web/dist into internal/static/dist
 	$(PNPM) -C web install

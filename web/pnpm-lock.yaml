@@ -125,6 +125,9 @@ importers:
       oxlint-tsgolint:
         specifier: ^7.1.2000
         version: 7.1.2000
+      postcss:
+        specifier: ^8.5.35
+        version: 8.5.35
       puppeteer-core:
         specifier: ^26.3.0
         version: 26.3.0(proxy-agent@8.0.2(supports-color@7.2.0))(yauzl@2.10.0)

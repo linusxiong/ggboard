@@ -64,7 +64,10 @@ func TestAgeEncryptedSubscription(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	k, _ := guard.LoadKey(t.Context(), e.a, e.u.ID)
+	k, err := guard.LoadKey(t.Context(), e.a, e.u.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	rec = e.get(t, e.sub(""), meta)
 	testutil.ExpectStatus(t, rec, http.StatusOK)

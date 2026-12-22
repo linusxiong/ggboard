@@ -40,7 +40,7 @@ func TestReviewRuleProfileBounds(t *testing.T) {
 			map[string]any{"name": "Proxy", "type": "select", "include": `[\pL\pN]{1000}`}}}, "groups[0].include"},
 		"line separator in name": {map[string]any{"template": "minimal", "groups": []any{
 			map[string]any{"name": "Proxy", "type": "select", "include": "*"},
-			map[string]any{"name": "A B", "type": "select", "include": "*"}}}, "groups[1].name"},
+			map[string]any{"name": "A\u2028B", "type": "select", "include": "*"}}}, "groups[1].name"},
 		"http mirror": {map[string]any{"template": "minimal", "mirror": "http://mirror.example.com/"}, "mirror"},
 	} {
 		rec := testutil.Do(t, r, http.MethodPut, "/api/v1/user/rule-profile", tc.body, tok)

@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"log/slog"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -140,11 +141,7 @@ func sendCodeFrom(t *testing.T, r http.Handler, ip, email string) int {
 	body, _ := json.Marshal(map[string]any{"email": email})
 	req := httptest.NewRequestWithContext(context.Background(), http.MethodPost, base+"/email/send-code", bytes.NewReader(body))
 	req.Header.Set("Content-Type", "application/json")
-	if strings.Contains(ip, ":") {
-		req.RemoteAddr = "[" + ip + "]:40000"
-	} else {
-		req.RemoteAddr = ip + ":40000"
-	}
+	req.RemoteAddr = net.JoinHostPort(ip, "40000")
 	rec := httptest.NewRecorder()
 	r.ServeHTTP(rec, req)
 	return rec.Code

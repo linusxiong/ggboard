@@ -66,7 +66,8 @@ Sources: <https://heroui.com/en/docs/react/getting-started/quick-start> · <http
   `@tanstack/eslint-plugin-query`, loaded as an Oxlint JS plugin. JS plugins get no type information, so its `no-void-query-fn` rule cannot
   run. The plugin imports AST helpers from `@typescript-eslint/utils`; `web/pnpm-workspace.yaml` allows TypeScript 7 for that peer range,
   because nothing on that path calls the compiler. The design-system rules come from `outtrue`, a second JS plugin whose `all` config is on without `no-comments`;
-  `web/README.md` (Tooling notes) says how it is set up for this tree. Formatting is oxfmt (Prettier-compatible options in
+  `web/README.md` (Tooling notes) says how it is set up for this tree. The third JS plugin is ours: `web/lint/` (`ggboard/*`),
+  the entries of MISTAKES.md that can be recognised in the code. Formatting is oxfmt (Prettier-compatible options in
   `web/.oxfmtrc.json`), checked in CI.
 * TS 7 hard errors: `baseUrl`, `moduleResolution: node|node10|classic`, `target: es5`, `module: amd|umd|system|none`, `esModuleInterop:false`.
   New defaults: `strict: true`, `types: []` (so `"types": ["vite/client"]` is required for `import.meta.env`, `*.css` and `*.svg`), `rootDir: ./`,

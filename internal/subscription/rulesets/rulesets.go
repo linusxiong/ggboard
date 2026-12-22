@@ -144,6 +144,7 @@ func identity(v any) any {
 	}
 	rv := reflect.ValueOf(v)
 	if rv.Kind() == reflect.Map || rv.Kind() == reflect.Slice {
+		//gglint:ignore pointerkey -- current keeps the value next to its key, so the address is not reused
 		return rv.Pointer()
 	}
 	return nil

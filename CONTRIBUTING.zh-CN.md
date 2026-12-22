@@ -31,7 +31,7 @@ pnpm -C web install && pnpm -C web dev     # Vite 开发服务器，/api 与 /s/
 | `make build` | `CGO_ENABLED=0` 构建 `bin/ggboard`（内嵌 `internal/static/dist`，版本取 `git describe`） |
 | `make run` | 从源码运行 `serve` |
 | `make test` | `go test ./... -race -count=1` |
-| `make lint` | golangci-lint，或 `go vet` + `gofmt -l` |
+| `make lint` | golangci-lint，或 `go vet` + `gofmt -l`；再跑本项目自己的规则 `cmd/gglint` |
 | `make web` | `pnpm -C web install && build`，再把 `web/dist` 复制到 `internal/static/dist` |
 | `make e2e` | `scripts/e2e.sh`（编译、随机端口启动，检查 `/healthz`、`GET /api/v1/guest/config` 与首页），再跑 `scripts/e2e-full.sh`（API 全流程；设 `BASE=…` 可对运行中的实例执行并顺便灌入演示数据） |
 | `make tidy` | `go mod tidy`（**只由集成者执行**） |
@@ -40,7 +40,7 @@ pnpm -C web install && pnpm -C web dev     # Vite 开发服务器，/api 与 /s/
 ## 前端脚本
 
 `pnpm -C web <script>`：`dev`、`build`、`preview`、`preview:mock`（mock 数据预览，Lighthouse 用）、`typecheck`（`tsc -b`）、
-`lint`（Oxlint，带类型信息）、`format` / `format:check`（oxfmt；CI 发现未格式化的文件即失败）、`test` / `test:watch`（Vitest）、`lh`（构建后依次跑 `lh:desktop` 与
+`lint`（Oxlint，带类型信息，包含 `web/lint/` 里本项目自己的规则；再检查样式表）、`format` / `format:check`（oxfmt；CI 发现未格式化的文件即失败）、`test` / `test:watch`（Vitest）、`lh`（构建后依次跑 `lh:desktop` 与
 `lh:mobile` 两套 Lighthouse CI，要求四项 100）、`ui:smoke`（对运行中的实例用 puppeteer 逐页巡检：控制台错误、失败请求、
 漏翻的 i18n 键、横向溢出；`--axe` 加跑 axe-core）、`routes`。
 `typecheck`、`lint`、`test` 会先运行 `scripts/gen-routes.mjs` 生成 `src/routeTree.gen.ts`（已 gitignore）。
@@ -49,10 +49,11 @@ README 截图没有 pnpm 脚本：对运行中的实例执行 `node web/scripts/
 
 ## 提交前
 
-CI 分成两个工作流。`.github/workflows/ci.yml` 跑 `gofmt`、`go build ./...`、`go vet ./...`、`govulncheck`、
+CI 分成三个工作流。`.github/workflows/rules.yml` 对每次改动运行 `go run ./cmd/gglint ./...`。
+`.github/workflows/ci.yml` 跑 `gofmt`、`go build ./...`、`go vet ./...`、`govulncheck`、
 `go test ./... -race -count=1`。`.github/workflows/web.yml` 把前端检查拆成同时运行的几个任务：`audit` 和 `lint`、`typecheck`、`build`，
 以及分成三片的单测。PR 只运行改动能影响到的工作流：只改 `web/` 时跳过 Go 任务；前端任务需要改动落在 `web/` 或
-`internal/subscription/rulesets/`（前端测试会读这份目录）。推到 `main` 时两个都跑。推之前先在本地跑同样的检查
+`internal/subscription/rulesets/`（前端测试会读这份目录）。推到 `main` 时三个都跑。推之前先在本地跑同样的检查
 （手动触发的 `.github/workflows/docker.yml` 负责构建并推送多架构镜像，见 [docs/DEPLOY.zh-CN.md](docs/DEPLOY.zh-CN.md)）：
 
 ```bash
@@ -78,7 +79,7 @@ pnpm -C web typecheck && pnpm -C web lint && pnpm -C web test && pnpm -C web bui
   颜色只用 token，不加载 web 字体。
 - **提交信息**：Conventional Commits，如 `feat(api): ...`、`fix(web): ...`、`docs: ...`。
 - **错题本**：踩过的坑（反复的编译错误、误解契约、库 API 用错、破坏他人代码、性能回退、安全问题）都要追加到
-  [MISTAKES.md](MISTAKES.md)，格式为 现象 / 根因 / 修复 / 规则。
+  [MISTAKES.md](MISTAKES.md)，格式为 现象 / 根因 / 修复 / 规则。能静态检查的，再加一条 lint 规则（见下一节）。
 - **秘密**：仓库里不能出现真实域名、IP、邮箱、口令或 token。本地机密放 `.env`、`config.yaml`、`config.local.yaml`（已 gitignore）；
   测试数据用 `example.com` 和明显的假值。
 - **双语文档**：面向用户的文档成对存在：`X.md` 是英文版（默认版本，链接时排在前面），`X.zh-CN.md` 是简体中文版，
@@ -86,6 +87,21 @@ pnpm -C web typecheck && pnpm -C web lint && pnpm -C web test && pnpm -C web bui
   CONTRIBUTING、SECURITY、`docs/DEPLOY`、`docs/ADMIN_GUIDE`、`docs/USER_GUIDE`、`docs/MIGRATION_TERABIX`、`docs/perf/README`。
   发布说明取自 `CHANGELOG.md` 与 `CHANGELOG.zh-CN.md` 里的 `## [X.Y.Z]` 一节，缺了任何一个，发布工作流都会失败。
   契约与开发文档（`docs/API.md`、`docs/DATA_MODEL.md`、`docs/ARCHITECTURE.md` ……、`web/README.md`）只有英文版。
+
+## 项目自有的 lint 规则
+
+错题本里能静态检查的条目已经写成我们自己的规则：重犯时 `make lint`、`pnpm -C web lint` 和 CI 会失败，报错里带着条目编号。
+全部规则列在 [MISTAKES.md](MISTAKES.md) 开头的表里。
+
+| 检查对象 | 代码 | 运行方式 |
+| --- | --- | --- |
+| Go 代码，带类型信息（`go/analysis`） | `internal/lint/` | `go run ./cmd/gglint ./...` |
+| 文档、工作流、Dockerfile、shell 脚本和 MISTAKES.md 本身 | `internal/lint/repo/` | 同一条命令 |
+| 前端代码（Oxlint 插件）和样式表 | `web/lint/` | `pnpm -C web lint` |
+
+新增规则：写在同类规则旁边并注明条目编号；测试里给一个必须报错的例子和一个必须通过的例子；修好现有代码里查出来的问题；在表里加一行
+（没加之前 `gglint` 会失败）。确实需要例外时，在那一行写明原因：Go 用 `//gglint:ignore <规则> -- <原因>`，
+前端用 `// oxlint-disable-next-line ggboard/<规则> -- <原因>`。
 
 ## 测试
 

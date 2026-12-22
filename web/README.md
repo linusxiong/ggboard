@@ -487,7 +487,7 @@ No hex colors in components. Dark mode follows the OS; `useUiStore().setTheme('l
 
 ## Tests
 
-Vitest 5 + jsdom + Testing Library (`vite.config.ts` `test`: `src/**/*.test.{ts,tsx}`, setup `src/test/setup.ts` with
+Vitest 5 + jsdom + Testing Library (`vite.config.ts` `test`: `src/**/*.test.{ts,tsx}` and `lint/*.test.mjs`, setup `src/test/setup.ts` with
 `matchMedia` / `IntersectionObserver` / `ResizeObserver` stubs and storage cleanup). Unit tests sit next to the code
 (`lib/`, `components/`, `features/**`); `src/test/` holds cross-feature page tests. The i18n test checks that both
 locales have the same keys. Query by role + accessible name (several landmarks / labelled elements usually match,
@@ -504,6 +504,12 @@ MISTAKES #71); the single-select segmented control is a `radio` group.
   reason. Disable a finding with `// oxlint-disable-next-line <rule> -- reason`. The TanStack Query rules still come
   from `@tanstack/eslint-plugin-query`, loaded as an Oxlint JS plugin; JS plugins get no type information, so its
   `no-void-query-fn` rule is not available (see `docs/FRONTEND.md` §1).
+- `lint/` holds this project's own rules: mistakes of MISTAKES.md that must not come back. `lint/plugin.mjs` is an Oxlint
+  JS plugin (`ggboard/*`, switched on in `.oxlintrc.json`, off for the files a rule sends everybody to); `lint/css.mjs`
+  checks the stylesheets with PostCSS (`scripts/lint-css.mjs`, the second half of `pnpm lint`). Every rule has examples
+  that must fail and that must pass in `lint/*.test.mjs`. `ggboard/lean-routes` lists the modules a route option may
+  import statically, because they stay in the entry of every page. How to add a rule: CONTRIBUTING.md → Project lint
+  rules.
 - Formatting is oxfmt (`.oxfmtrc.json`, the same options the Prettier config had; migrated with
   `oxfmt --migrate=prettier`). A full check takes about 50 ms against about 3 s for Prettier, so CI runs
   `pnpm format:check` as its own job and an unformatted file fails it. oxfmt is still 0.x: a minor upgrade can move

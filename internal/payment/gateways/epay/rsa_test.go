@@ -85,7 +85,10 @@ func TestRSAPay(t *testing.T) {
 	if res.Type != payment.PayTypeURL || !strings.HasPrefix(res.Data, "https://pay.example.com/api/pay/submit?") {
 		t.Fatalf("result = %+v", res)
 	}
-	u, _ := url.Parse(res.Data)
+	u, err := url.Parse(res.Data)
+	if err != nil {
+		t.Fatal(err)
+	}
 	q := u.Query()
 	params := map[string]string{}
 	for k := range q {
@@ -111,8 +114,8 @@ func TestRSAPay(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if u, _ := url.Parse(res.Data); u.Query().Has("type") {
-		t.Fatalf("empty type sent: %s", res.Data)
+	if u, err := url.Parse(res.Data); err != nil || u.Query().Has("type") {
+		t.Fatalf("empty type sent: %s (%v)", res.Data, err)
 	}
 	c["merchant_private_key"] = "not a key"
 	if _, err := (&Gateway{}).Pay(context.Background(), c, payment.PayRequest{TradeNo: tradeNo, TotalAmount: 1, NotifyURL: notifyURL, ReturnURL: returnURL}); err == nil {

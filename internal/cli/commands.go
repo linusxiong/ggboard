@@ -78,7 +78,8 @@ func serve(ctx context.Context, a *app.App, out *console.Printer) error {
 	case <-ctx.Done():
 	}
 	a.Log.Info("shutting down")
-	shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	// ctx is done, which is what started the shutdown; open requests get their own deadline.
+	shutdownCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 10*time.Second)
 	defer cancel()
 	return srv.Shutdown(shutdownCtx)
 }

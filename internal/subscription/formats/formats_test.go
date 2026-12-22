@@ -511,7 +511,9 @@ func TestFinalPolicies(t *testing.T) {
 			t.Fatalf("missing trailing reject action:\n%s", res.Body)
 		}
 		cm, _ := subscription.GetFormat(subscription.FormatClashMeta)
-		res, _ = engine.Render(cm, in)
+		if res, err = engine.Render(cm, in); err != nil {
+			t.Fatal(err)
+		}
 		if !strings.Contains(string(res.Body), "  - MATCH,"+final+"\n") {
 			t.Fatal("clash final")
 		}

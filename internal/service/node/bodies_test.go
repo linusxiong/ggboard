@@ -135,7 +135,10 @@ func TestUserBodiesFollowInvalidation(t *testing.T) {
 		}
 		wg.Wait()
 	}
-	b, _ := svc.UniProxyUsers(ctx, nodes[0])
+	b, err := svc.UniProxyUsers(ctx, nodes[0])
+	if err != nil {
+		t.Fatal(err)
+	}
 	if n := bytes.Count(b.JSON, []byte(`"uuid"`)); n != 180 {
 		t.Fatalf("%d users left", n)
 	}

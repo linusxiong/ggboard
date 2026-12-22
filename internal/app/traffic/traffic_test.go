@@ -85,7 +85,10 @@ func TestFlushFailureRestores(t *testing.T) {
 	a := testutil.NewTestApp(t)
 	acc := traffic.New()
 	acc.Add(1, 1, 1, 10, 10)
-	sqlDB, _ := a.DB.DB()
+	sqlDB, err := a.DB.DB()
+	if err != nil {
+		t.Fatal(err)
+	}
 	broken, err := db.Open(a.Cfg.Database, nil)
 	if err != nil {
 		t.Fatal(err)

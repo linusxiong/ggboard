@@ -31,7 +31,10 @@ func TestPayVector(t *testing.T) {
 	if res.Type != payment.PayTypeURL || !strings.HasPrefix(res.Data, "https://pay.example.com/submit.php?") {
 		t.Fatalf("result = %+v", res)
 	}
-	u, _ := url.Parse(res.Data)
+	u, err := url.Parse(res.Data)
+	if err != nil {
+		t.Fatal(err)
+	}
 	q := u.Query()
 	if q.Get("sign") != "6964057e967af1328f0ec76ebbcb50e5" || q.Get("sign_type") != "MD5" || q.Get("money") != "12.34" {
 		t.Fatalf("query = %v", q)

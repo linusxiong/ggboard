@@ -475,6 +475,10 @@
   :where(.grid) > * {
     min-width: 0;
   }
+  /* The same for a fieldset: browsers make it at least as wide as its content, whatever its parent (MISTAKES #372). */
+  :where(fieldset) {
+    min-width: 0;
+  }
 
   /* Headings wrap into lines of similar length, so a title never leaves one word (or one 字) alone on its last
      line. Browsers without `text-wrap: balance` (before Chrome 114, Firefox 121, Safari 17.5) wrap as before.

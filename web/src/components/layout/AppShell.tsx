@@ -297,7 +297,8 @@ function UpdateDot({ className }: { className?: string }) {
       data-testid="update-dot"
       className={cx('pointer-events-none size-2 shrink-0 rounded-full bg-system-red', className)}
     >
-      <span className="sr-only"> {t('update.navBadge')}</span>
+      {' '}
+      <span className="sr-only">{t('update.navBadge')}</span>
     </span>
   )
 }

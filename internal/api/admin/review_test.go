@@ -76,7 +76,7 @@ func TestReviewNodeRejectsLineBreaks(t *testing.T) {
 		t.Fatalf("settings fields %v", f)
 	}
 	tags := nodesAdminVless("n", []uint64{g})
-	tags["tags"] = []string{"HK x"}
+	tags["tags"] = []string{"HK\u2028x"}
 	if f := nodesAdminFields(t, e.do(http.MethodPost, "/nodes", tags)); !nodesAdminHas(f, "tags") {
 		t.Fatalf("tag fields %v", f)
 	}

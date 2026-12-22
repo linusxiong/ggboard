@@ -270,7 +270,7 @@ try {
           for (const v of violations) add('axe', v)
         }
         // With mobile emulation, overflowing content widens the *layout* viewport (innerWidth > device width),
-        // so compare against the emulated width too (MISTAKES #124).
+        // so compare against the emulated width too (MISTAKES #142).
         const overflow = await page.evaluate(
           (w) => Math.max(document.documentElement.scrollWidth, window.innerWidth) - w,
           v.width,

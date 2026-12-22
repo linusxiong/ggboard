@@ -132,7 +132,8 @@ func Run(ctx context.Context, version string, args []string, stdout, stderr io.W
 	root.SetErr(stderr)
 	cmd, err := root.ExecuteContextC(ctx)
 	if a.Cfg != nil {
-		if cerr := a.Close(context.Background()); cerr != nil && !errors.Is(cerr, context.Canceled) {
+		// The context is done by now when a signal ended the command; closing still has to finish.
+		if cerr := a.Close(context.WithoutCancel(ctx)); cerr != nil && !errors.Is(cerr, context.Canceled) {
 			err = errors.Join(err, cerr)
 		}
 	}

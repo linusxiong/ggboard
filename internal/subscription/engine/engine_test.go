@@ -48,8 +48,8 @@ func TestStoredProfiles(t *testing.T) {
 	}
 	var n int64
 	a.DB.Model(&model.RuleProfile{}).Count(&n)
-	if p, _ := engine.StoredProfile(ctx, a, c, u.ID); n != 1 || p.Template != "minimal" {
-		t.Fatalf("upsert: rows=%d", n)
+	if p, err := engine.StoredProfile(ctx, a, c, u.ID); err != nil || n != 1 || p.Template != "minimal" {
+		t.Fatalf("upsert: rows=%d (%v)", n, err)
 	}
 	if err := a.DB.Model(&model.RuleProfile{}).Where("user_id = ?", u.ID).Update("data", `{"template":"nope"}`).Error; err != nil {
 		t.Fatal(err)

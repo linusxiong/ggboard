@@ -70,7 +70,14 @@ expect_any() {
 	call "$method" "$path" "${4:-}" "${5:-}"
 	[[ "$want" == *" $STATUS "* ]] || fail "$method $path → $STATUS (want one of$want)"
 }
-header() { grep -i "^$1:" "$WORK/headers" | head -n1 | cut -d' ' -f2- | tr -d '\r'; }
+header() { grep -i -m1 "^$1:" "$WORK/headers" | cut -d' ' -f2- | tr -d '\r'; }
+# line1 URL — the first line of a response. Not `curl | head -n1`: head stops reading, curl then fails on the closed
+# pipe and pipefail ends the script (MISTAKES #322).
+line1() {
+	local body
+	body="$(curl -sS "$1")"
+	printf '%s\n' "${body%%$'\n'*}"
+}
 
 # totp SECRET [STEP_OFFSET] — RFC 6238 code (SHA1, 6 digits, 30 s).
 totp() {
@@ -386,22 +393,23 @@ for flag in clash-meta clash stash singbox surge surfboard quantumultx shadowroc
 	code="$(curl -sS -o "$WORK/sub" -D "$WORK/headers" -w '%{http_code}' "$BASE/api/v1/client/subscribe?token=$SUB_TOKEN&flag=$flag")"
 	[[ "$code" == 200 ]] || fail "subscribe flag=$flag → $code"
 	[[ "$flag" == ssr ]] || [[ -s "$WORK/sub" ]] || fail "subscribe flag=$flag empty"
-	header subscription-userinfo | grep -q 'upload=' || fail "subscribe flag=$flag: no subscription-userinfo"
+	[[ "$(header subscription-userinfo)" == *upload=* ]] || fail "subscribe flag=$flag: no subscription-userinfo"
 done
 grep -q "Tokyo 01 REALITY" <(curl -sS "$BASE/api/v1/client/subscribe?token=$SUB_TOKEN&flag=clash-meta") || fail "clash-meta misses the vless node"
 grep -q '"type": *"hysteria2"' <(curl -sS "$BASE/api/v1/client/subscribe?token=$SUB_TOKEN&flag=singbox") || fail "singbox misses hysteria2"
-base64 -d <<<"$(curl -sS "$BASE/api/v1/client/subscribe?token=$SUB_TOKEN&flag=v2ray")" 2>/dev/null | grep -q '^vless://' || fail "v2ray base64 has no vless://"
+v2ray="$(base64 -d <<<"$(curl -sS "$BASE/api/v1/client/subscribe?token=$SUB_TOKEN&flag=v2ray")" 2>/dev/null)" || fail "v2ray is not base64"
+grep -q '^vless://' <<<"$v2ray" || fail "v2ray base64 has no vless://"
 # node-list resources (QX [server_remote], Loon node subscriptions) get proxy lines only with list=1;
 # Quantumult X gets them by default and the full config with list=0
 for flag in quantumultx loon surge; do
-	first="$(curl -sS "$BASE/api/v1/client/subscribe?token=$SUB_TOKEN&flag=$flag&list=1" | head -n1)"
+	first="$(line1 "$BASE/api/v1/client/subscribe?token=$SUB_TOKEN&flag=$flag&list=1")"
 	[[ -n "$first" && "$first" != \[* ]] || fail "flag=$flag&list=1 must be proxy lines, got: $first"
 	full="flag=$flag"
 	[[ "$flag" != quantumultx ]] || full="$full&list=0"
-	first="$(curl -sS "$BASE/api/v1/client/subscribe?token=$SUB_TOKEN&$full" | head -n1)"
+	first="$(line1 "$BASE/api/v1/client/subscribe?token=$SUB_TOKEN&$full")"
 	[[ "$first" == \[* || "$first" == \#* ]] || fail "$full must be a full config, got: $first"
 done
-first="$(curl -sS "$BASE/api/v1/client/subscribe?token=$SUB_TOKEN&flag=quantumultx" | head -n1)"
+first="$(line1 "$BASE/api/v1/client/subscribe?token=$SUB_TOKEN&flag=quantumultx")"
 [[ -n "$first" && "$first" != \[* ]] || fail "flag=quantumultx must default to proxy lines, got: $first"
 code="$(curl -sS -o /dev/null -w '%{http_code}' -A 'ClashMetaForAndroid/2.11' "$BASE/s/$SUB_TOKEN")"
 [[ "$code" == 200 ]] || fail "short link → $code"
@@ -417,7 +425,7 @@ ok "subscribe in 11 formats, short link, ETag 304, 403 bad token, 400 bad overri
 expect GET /api/v1/user/rule-profile 200 "" "$USER"
 check "'template' in d['data'] and 'effective' in d['data'] and d['data']['editable'] is True" "rule profile view"
 TEMPLATES="$(curl -sS "$BASE/api/v1/guest/rulesets/catalog" | python3 -I -c 'import json,sys; d=json.load(sys.stdin)["data"]; print(" ".join(t["id"] for t in d["templates"]))')"
-OTHER_TPL="$(tr ' ' '\n' <<<"$TEMPLATES" | grep -v '^standard$' | head -n1)"
+OTHER_TPL="$(tr ' ' '\n' <<<"$TEMPLATES" | awk '$0 != "standard" && !n++')"
 expect PUT /api/v1/user/rule-profile 200 "{\"template\":\"$OTHER_TPL\"}" "$USER"
 check "d['data']['template']=='$OTHER_TPL' and d['data']['customized'] is True" "rule profile saved"
 expect PUT /api/v1/user/rule-profile 400 '{"template":"__nope__"}' "$USER"
@@ -574,10 +582,12 @@ if grep -q 'name="gg-preload"' <<<"$login_html"; then
 	grep -q 'src="/assets/boot-' <<<"$login_html" || fail "/login has no boot module"
 	! grep -q 'rel="modulepreload"' <<<"$login_html" || fail "/login snapshot must not modulepreload the app"
 	for p in / /register /forgot; do
-		curl -sS "$BASE$p" | grep -q '<div id="root"><' || fail "$p is not prerendered"
+		page="$(curl -sS "$BASE$p")"
+		grep -q '<div id="root"><' <<<"$page" || fail "$p is not prerendered"
 	done
 	for p in /dashboard /admin/nodes /login/extra; do
-		curl -sS "$BASE$p" | grep -q '<div id="root"></div>' || fail "$p must get the plain shell (spa.html)"
+		page="$(curl -sS "$BASE$p")"
+		grep -q '<div id="root"></div>' <<<"$page" || fail "$p must get the plain shell (spa.html)"
 	done
 	ok "prerendered /, /login, /register, /forgot (inert forms, boot module); deep links get the plain shell"
 else

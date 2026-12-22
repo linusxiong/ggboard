@@ -139,8 +139,8 @@ func TestEmailOpensTicketAndRepliesJoinIt(t *testing.T) {
 	if res.Outcome != ticketsvc.InboundCreated || res.TicketID == tk.ID {
 		t.Fatalf("reply to a closed ticket = %+v", res)
 	}
-	if n, _ := svc.Get(t.Context(), res.TicketID, alice.ID); n.Subject != "Cannot connect" {
-		t.Fatalf("new ticket subject = %q", n.Subject)
+	if n, err := svc.Get(t.Context(), res.TicketID, alice.ID); err != nil || n.Subject != "Cannot connect" {
+		t.Fatalf("new ticket = %+v (%v)", n, err)
 	}
 }
 

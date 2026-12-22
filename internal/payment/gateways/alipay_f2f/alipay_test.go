@@ -212,7 +212,10 @@ func TestKeyParsing(t *testing.T) {
 			t.Fatalf("%s: %v", name, err)
 		}
 	}
-	small, _ := rsa.GenerateKey(rand.Reader, 1024)
+	small, err := rsa.GenerateKey(rand.Reader, 1024)
+	if err != nil {
+		t.Fatal(err)
+	}
 	if _, err := ParsePrivateKey(pemOf("RSA PRIVATE KEY", x509.MarshalPKCS1PrivateKey(small))); err == nil {
 		t.Fatal("1024-bit key must be rejected")
 	}

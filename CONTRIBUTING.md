@@ -31,7 +31,7 @@ Until you run `make web`, the binary only holds a placeholder page ("Frontend no
 | `make build` | Builds `bin/ggboard` with `CGO_ENABLED=0` (embeds `internal/static/dist`; the version comes from `git describe`) |
 | `make run` | Runs `serve` from source |
 | `make test` | `go test ./... -race -count=1` |
-| `make lint` | golangci-lint, or `go vet` + `gofmt -l` |
+| `make lint` | golangci-lint, or `go vet` + `gofmt -l`; then `cmd/gglint`, this project's own rules |
 | `make web` | `pnpm -C web install && build`, then copies `web/dist` into `internal/static/dist` |
 | `make e2e` | `scripts/e2e.sh` (builds, starts on a random port, checks `/healthz`, `GET /api/v1/guest/config` and the home page), then `scripts/e2e-full.sh` (the full API flow; set `BASE=…` to run it against a running instance and seed it with demo data at the same time) |
 | `make tidy` | `go mod tidy` (**run by the integrator only**) |
@@ -40,7 +40,7 @@ Until you run `make web`, the binary only holds a placeholder page ("Frontend no
 ## Frontend scripts
 
 `pnpm -C web <script>`: `dev`, `build`, `preview`, `preview:mock` (preview with mock data, used for Lighthouse),
-`typecheck` (`tsc -b`), `lint` (Oxlint, type-aware), `format` / `format:check` (oxfmt; CI fails on unformatted files), `test` / `test:watch` (Vitest), `lh`
+`typecheck` (`tsc -b`), `lint` (Oxlint, type-aware, with this project's own rules in `web/lint/`; then the stylesheet rules), `format` / `format:check` (oxfmt; CI fails on unformatted files), `test` / `test:watch` (Vitest), `lh`
 (builds, then runs the two Lighthouse CI suites `lh:desktop` and `lh:mobile` in turn; all four categories must score
 100), `ui:smoke` (walks every page of a running instance with puppeteer and checks for console errors, failed requests,
 untranslated i18n keys and horizontal overflow; `--axe` also runs axe-core), `routes`.
@@ -50,11 +50,12 @@ in the comment at the top of the script and in [web/README.md](web/README.md)).
 
 ## Before you open a PR
 
-CI is two workflows. `.github/workflows/ci.yml` runs `gofmt`, `go build ./...`, `go vet ./...`, `govulncheck` and
+CI is three workflows. `.github/workflows/rules.yml` runs `go run ./cmd/gglint ./...` for every change.
+`.github/workflows/ci.yml` runs `gofmt`, `go build ./...`, `go vet ./...`, `govulncheck` and
 `go test ./... -race -count=1`. `.github/workflows/web.yml` runs the frontend checks as separate jobs at the same time:
 `audit` and `lint`, `typecheck`, `build`, and the unit tests in three shards. A pull request runs a workflow only when
 its diff can reach it: a change under `web/` alone skips the Go job, and the frontend jobs need a change under `web/` or
-`internal/subscription/rulesets/` (the frontend tests read the catalog). Pushes to `main` run both. Run the same checks
+`internal/subscription/rulesets/` (the frontend tests read the catalog). Pushes to `main` run all three. Run the same checks
 locally first (the manually triggered `.github/workflows/docker.yml` builds and pushes the multi-arch image; see
 [docs/DEPLOY.md](docs/DEPLOY.md)):
 
@@ -87,7 +88,7 @@ Taken from [AGENTS.md](AGENTS.md) §3, §4, §8 and §9. Where they disagree, AG
 - **Commit messages**: Conventional Commits, e.g. `feat(api): ...`, `fix(web): ...`, `docs: ...`.
 - **Mistake log**: every pitfall you hit (repeated compile errors, a misread contract, a misused library API, breaking
   someone else's code, a performance regression, a security issue) gets appended to [MISTAKES.md](MISTAKES.md) as
-  symptom / root cause / fix / rule.
+  symptom / root cause / fix / rule. If a program can recognise it, add a lint rule as well (next section).
 - **Secrets**: no real domains, IPs, emails, passwords or tokens in the repository. Keep local secrets in `.env`,
   `config.yaml` and `config.local.yaml` (gitignored); test data uses `example.com` and obviously fake values.
 - **Bilingual docs**: user-facing docs come in pairs: `X.md` in English (the default, linked first) and `X.zh-CN.md` in
@@ -97,6 +98,23 @@ Taken from [AGENTS.md](AGENTS.md) §3, §4, §8 and §9. Where they disagree, AG
   the `## [X.Y.Z]` section of both `CHANGELOG.md` and `CHANGELOG.zh-CN.md`, and the release workflow fails if either is
   missing. The contract and developer docs (`docs/API.md`, `docs/DATA_MODEL.md`, `docs/ARCHITECTURE.md`, …,
   `web/README.md`) are English only.
+
+## Project lint rules
+
+Entries of MISTAKES.md that a program can recognise are rules of our own, so making the mistake again fails `make lint`,
+`pnpm -C web lint` and CI, with the number of the entry in the message. The table at the top of
+[MISTAKES.md](MISTAKES.md) lists them all.
+
+| Rules for | Code | Run by |
+| --- | --- | --- |
+| Go code, with type information (`go/analysis`) | `internal/lint/` | `go run ./cmd/gglint ./...` |
+| Documents, workflows, the Dockerfile, shell scripts, MISTAKES.md itself | `internal/lint/repo/` | the same command |
+| Frontend code (an Oxlint plugin) and stylesheets | `web/lint/` | `pnpm -C web lint` |
+
+To add a rule: write it next to the others with the entry's number, give the test one example that must fail and one that
+must pass, fix what it finds in today's code, and add a row to the table (`gglint` fails until it is there). For a justified
+exception, say why on the line: `//gglint:ignore <rule> -- <reason>` in Go,
+`// oxlint-disable-next-line ggboard/<rule> -- <reason>` in the frontend.
 
 ## Tests
 

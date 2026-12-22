@@ -72,7 +72,7 @@ func TestNodeOpsValidation(t *testing.T) {
 		{subscription.NodeOps{Types: many(17, "ss")}, []string{"nodes.types"}},
 		{subscription.NodeOps{Regions: []string{"HK", "XX"}}, []string{"nodes.regions[1]"}},
 		{subscription.NodeOps{Rename: rules(65)}, []string{"nodes.rename"}},
-		{subscription.NodeOps{Rename: []subscription.RenameRule{{Match: "(", Replace: "x"}, {Match: "a", Replace: strings.Repeat("x", 257)}, {Match: "a", Replace: " "}}},
+		{subscription.NodeOps{Rename: []subscription.RenameRule{{Match: "(", Replace: "x"}, {Match: "a", Replace: strings.Repeat("x", 257)}, {Match: "a", Replace: "\u2028"}}},
 			[]string{"nodes.rename[0].match", "nodes.rename[1].replace", "nodes.rename[2].replace"}},
 		{subscription.NodeOps{Prefix: strings.Repeat("前", 33), Suffix: "\x00"}, []string{"nodes.prefix", "nodes.suffix"}},
 		{subscription.NodeOps{Emoji: "flag", Sort: "random", Limit: 1001}, []string{"nodes.emoji", "nodes.sort", "nodes.limit"}},

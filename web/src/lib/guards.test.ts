@@ -39,7 +39,7 @@ describe('guards', () => {
     ['leading space', ' /dashboard'],
     ['no-break space', '/ /evil.example'],
     ['ideographic space', '/　/evil.example'],
-    ['line separator', '/ /evil.example'],
+    ['line separator', '/\u2028/evil.example'],
     ['dot segment → //', '/..//evil.example'],
     ['dot + backslash', '/./\\evil.example'],
     ['encoded slash → //', '/%2F/evil.example'],

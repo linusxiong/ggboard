@@ -66,8 +66,14 @@ func TestCheckRegexSameVerdictAsFullCompile(t *testing.T) {
 		case fullProgramTooComplex(expr) != errors.Is(err, errRegexTooComplex) || err != nil && !errors.Is(err, errRegexTooComplex):
 			t.Errorf("%q: checkRegex = %v, full check too complex = %v", expr, err, fullProgramTooComplex(expr))
 		}
-		re, _ := syntax.Parse(expr, syntax.Perl)
-		prog, _ := syntax.Compile(re.Simplify())
+		re, err := syntax.Parse(expr, syntax.Perl)
+		if err != nil {
+			t.Fatal(err)
+		}
+		prog, err := syntax.Compile(re.Simplify())
+		if err != nil {
+			t.Fatal(err)
+		}
 		runes := 0
 		for _, in := range prog.Inst {
 			runes += len(in.Rune)

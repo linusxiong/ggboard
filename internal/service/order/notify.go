@@ -128,7 +128,11 @@ func (s *Service) HandleNotifyVerified(ctx context.Context, gatewayParam, uuid s
 		// merchant account, so the verified payment counts, charged at p's own fee; the claiming update re-points the
 		// order to p. A fee that changed since that checkout fails the amount check below (alert, not fulfilled).
 		handling = HandlingAmount(&p, o.TotalAmount)
-		log.Warn("verified payment through an earlier checkout's payment method; charging it at that method's fee", "order_payment_id", o.PaymentID)
+		var current uint64 // 0: the order has no payment method
+		if o.PaymentID != nil {
+			current = *o.PaymentID
+		}
+		log.Warn("verified payment through an earlier checkout's payment method; charging it at that method's fee", "order_payment_id", current)
 	}
 	expected, validCharge := chargeAmount(o.TotalAmount, handling)
 	var amountErr error

@@ -13,7 +13,7 @@ export function downloadBlob(blob: Blob, filename: string) {
 
 export function downloadText(text: string, filename: string, type = 'text/csv;charset=utf-8') {
   // BOM so spreadsheet apps detect UTF-8 (Chinese e-mail remarks etc.).
-  downloadBlob(new Blob(['﻿', text], { type }), filename)
+  downloadBlob(new Blob(['\uFEFF', text], { type }), filename)
 }
 
 /** `users-20261022-1530.csv` */

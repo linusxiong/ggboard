@@ -1,6 +1,7 @@
 /** The editors of the `appearance` settings (docs/BRANDING.md), by key. `null` for any other key. */
 import { type ReactNode, useMemo } from 'react'
 import type { LandingSection, Locale } from '@/lib/api/types'
+import { BUILD_BRAND } from '@/stores/site'
 import { TextInput } from '../inputs/Controlled'
 import './appearance.css'
 import { ContentEditor } from './ContentEditor'
@@ -67,7 +68,7 @@ export function AppearanceField({
 }: AppearanceFieldProps): ReactNode {
   const onChange = useStableCallback(onAnyChange)
   const links = useMemo(() => readLinks(value), [value])
-  const siteName = text(values.app_name) || 'GG Bond'
+  const siteName = text(values.app_name) || BUILD_BRAND
   const logo = image(values.logo)
   const choices = { ...common, value: text(value), onChange, options }
   switch (common.name) {

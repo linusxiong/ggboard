@@ -373,6 +373,7 @@ func (e *encoded) pick(r *http.Request) (body []byte, etag, enc string) {
 func serveBytes(w http.ResponseWriter, r *http.Request, body []byte) {
 	for _, k := range [...]string{"Range", "If-None-Match", "If-Match", "If-Modified-Since", "If-Unmodified-Since"} {
 		if _, ok := r.Header[k]; ok {
+			//gglint:ignore servememory -- ranges and conditions need ServeContent; every other request takes the direct path below
 			http.ServeContent(w, r, "", time.Time{}, bytes.NewReader(body))
 			return
 		}

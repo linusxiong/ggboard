@@ -13,7 +13,8 @@
   // leaves out `@tanstack/query/no-void-query-fn` (it would silently check nothing). The design-system rules (outtrue, also
   // a JS plugin) come in through `extends`: every rule of its `all` config, set up for this tree under `settings` and in
   // `rules` below (README, Tooling notes).
-  "jsPlugins": ["@tanstack/eslint-plugin-query"],
+  // `ggboard` holds this project's own rules (lint/plugin.mjs): mistakes of MISTAKES.md that must not come back.
+  "jsPlugins": ["@tanstack/eslint-plugin-query", { "name": "ggboard", "specifier": "./lint/plugin.mjs" }],
   "categories": {
     "correctness": "error",
     "suspicious": "error",
@@ -118,6 +119,103 @@
     "vitest/require-to-throw-message": "off"
   },
   "overrides": [
+    {
+      // This project's own rules, for what is shipped to a browser and its tests.
+      "files": ["src/**/*.{ts,tsx}"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "@heroui/react",
+                "importNames": ["Tabs"],
+                "message": "Without panels its tabs name an id that does not exist: use SegmentedControl, or SegmentedTabs with panels (MISTAKES #149)."
+              }
+            ],
+            "patterns": [
+              {
+                "group": ["*.css?raw"],
+                "message": "Vitest returns an empty string for it: read the file with readFileSync (MISTAKES #363)."
+              }
+            ]
+          }
+        ],
+        "ggboard/brand-name": "error",
+        "ggboard/finite-animation": "error",
+        "ggboard/guarded-pointer-capture": "error",
+        "ggboard/known-top-layer": "error",
+        "ggboard/no-empty-key": "error",
+        "ggboard/no-instanceof-domexception": "error",
+        "ggboard/no-iso-day": "error",
+        "ggboard/no-query-client-clear": "error",
+        "ggboard/no-spinner-label": "error",
+        "ggboard/no-sr-only-space": "error",
+        "ggboard/no-sr-only-table": "error",
+        "ggboard/no-t-probe": "error",
+        "ggboard/overlay-outside-collection": "error",
+        "ggboard/overlay-presence": "error",
+        "ggboard/scoped-alert": "error",
+        "ggboard/transition-with-duration": "error",
+        "ggboard/visitor-storage": "error"
+      }
+    },
+    {
+      "files": ["src/routes/**/*.tsx"],
+      "rules": {
+        // The modules a route option may import statically: core that every page loads anyway, and parsers without
+        // dependencies. They stay in the entry, so check its size before adding one.
+        "ggboard/lean-routes": [
+          "error",
+          {
+            "modules": [
+              "@tanstack/react-router",
+              "@/i18n",
+              "@/lib/guards",
+              "@/lib/publicData",
+              "@/stores/auth",
+              "@/features/admin/content/knowledge",
+              "@/features/admin/coupons/search",
+              "@/features/admin/mail-templates/search",
+              "@/features/admin/nodes/search",
+              "@/features/admin/orders/search",
+              "@/features/admin/rulesets/tabs",
+              "@/features/admin/tickets/search",
+              "@/features/admin/users/filters",
+              "@/features/orders/status",
+              "@/features/tickets/meta"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/**/*.test.{ts,tsx}", "src/test/**"],
+      "rules": {
+        "ggboard/brand-name": "off",
+        "ggboard/known-top-layer": "off",
+        "ggboard/no-query-client-clear": "off",
+        "ggboard/overlay-presence": "off",
+        "ggboard/visitor-storage": "off"
+      }
+    },
+    // The places these rules send everything else to.
+    { "files": ["src/stores/site.ts"], "rules": { "ggboard/brand-name": "off" } },
+    { "files": ["src/components/SegmentedControl.tsx"], "rules": { "no-restricted-imports": "off" } },
+    {
+      "files": ["src/components/feedback/Toast{Host,Mount}.tsx", "src/lib/passwordManagers.ts"],
+      "rules": { "ggboard/known-top-layer": "off" }
+    },
+    {
+      // The two values besides the stores' do not change what a prerendered page shows: the motion of the home page's
+      // effects, which start after the first paint, and the version of a dismissed update in the admin console.
+      "files": [
+        "src/stores/storage.ts",
+        "src/components/effects/pause.ts",
+        "src/features/admin/system/updates.ts"
+      ],
+      "rules": { "ggboard/visitor-storage": "off" }
+    },
     {
       // Type-aware rules the typescript-eslint preset had on. JavaScript files are left out: untyped values would trip
       // the no-unsafe-* family on every line.

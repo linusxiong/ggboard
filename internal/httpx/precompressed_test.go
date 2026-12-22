@@ -62,7 +62,10 @@ func TestDataPrecompressed(t *testing.T) {
 	// A valid gzip stream that the middleware would never produce (header name, best compression): seeing these
 	// exact bytes proves the response passed through instead of being compressed again.
 	var marked bytes.Buffer
-	zw, _ := gzip.NewWriterLevel(&marked, gzip.BestCompression)
+	zw, err := gzip.NewWriterLevel(&marked, gzip.BestCompression)
+	if err != nil {
+		t.Fatal(err)
+	}
 	zw.Name = "precompressed"
 	_, _ = zw.Write(body)
 	_ = zw.Close()

@@ -379,9 +379,12 @@ func TestBuildPlan(t *testing.T) {
 	if s := setByTag(p, "facebook-2-domain"); s.Target != "Proxy" {
 		t.Fatalf("missing group routes to final: %+v", s)
 	}
-	custom, _ := Parse([]byte(`{"sources":{"corp":{"name":"Corp","order":1,"urls":{"singbox":"https://rules.example.com/{name}.srs"},
+	custom, err := Parse([]byte(`{"sources":{"corp":{"name":"Corp","order":1,"urls":{"singbox":"https://rules.example.com/{name}.srs"},
 		"url_meta":{"singbox":{"field":"geosite","behavior":"domain","format":"binary"}}}},
 		"categories":[{"id":"corp","default_target":"DIRECT","order":1,"rules":{"corp":{"geosite":"corp","formats":["singbox"]}}}]}`))
+	if err != nil {
+		t.Fatal(err)
+	}
 	mc := Merge(c, custom)
 	cp := std
 	cp.Categories = subscription.CategoryTargets{"corp": "DIRECT"}

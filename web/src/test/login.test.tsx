@@ -58,7 +58,10 @@ describe('login page (smoke)', () => {
     await user.type(email, 'a@example.com')
     await user.type(password, 'wrong-password')
     await user.click(screen.getByRole('button', { name: '登录' }))
-    expect(await screen.findByRole('alert', undefined, { timeout: 4000 })).toHaveTextContent('邮箱或密码错误')
+    expect(await screen.findByText(/邮箱或密码错误/, undefined, { timeout: 4000 })).toHaveAttribute(
+      'role',
+      'alert',
+    )
     await waitFor(() => expect(useAuthStore.getState().token).toBeNull())
   })
 })

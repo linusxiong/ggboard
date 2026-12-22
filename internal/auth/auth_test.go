@@ -138,7 +138,10 @@ func TestCurrentUserIsACopy(t *testing.T) {
 		t.Fatal(err)
 	}
 	first.Balance = 999
-	second, _ := auth.LoadUser(a, u.ID)
+	second, err := auth.LoadUser(a, u.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
 	if second.Balance != 0 {
 		t.Fatal("cached user must not be shared between callers")
 	}

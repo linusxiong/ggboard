@@ -21,10 +21,7 @@ const gzipMinSize = 1024
 // times a second, half of the writers were built anew. gzipPool takes the excess.
 var (
 	gzipFree = make(chan *gzip.Writer, runtime.GOMAXPROCS(0))
-	gzipPool = sync.Pool{New: func() any {
-		w, _ := gzip.NewWriterLevel(nil, gzip.DefaultCompression)
-		return w
-	}}
+	gzipPool = sync.Pool{New: func() any { return gzip.NewWriter(nil) }}
 )
 
 func getGzip(w io.Writer) *gzip.Writer {

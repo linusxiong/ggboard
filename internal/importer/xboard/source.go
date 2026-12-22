@@ -137,14 +137,18 @@ func (s *source) loadColumns(ctx context.Context) error {
 	return nil
 }
 
-func (s *source) probeColumns(ctx context.Context, table string) ([]string, error) {
-	// Names read from source metadata are identifiers, never SQL expressions.
+// quoteName quotes a table name for the source's driver: names read from source metadata are identifiers, never SQL
+// expressions.
+func (s *source) quoteName(name string) string {
 	quote := `"`
 	if s.dsn.Driver == DriverMySQL {
 		quote = "`"
 	}
-	name := quote + strings.ReplaceAll(table, quote, quote+quote) + quote
-	rows, err := s.conn().WithContext(ctx).Raw("SELECT * FROM " + name + " WHERE 1 = 0").Rows()
+	return quote + strings.ReplaceAll(name, quote, quote+quote) + quote
+}
+
+func (s *source) probeColumns(ctx context.Context, table string) ([]string, error) {
+	rows, err := s.conn().WithContext(ctx).Raw("SELECT * FROM " + s.quoteName(table) + " WHERE 1 = 0").Rows()
 	if err != nil {
 		return nil, err
 	}
@@ -239,7 +243,7 @@ func (s *source) query(ctx context.Context, q string, args []any, fn func(row) e
 // countRows returns SELECT COUNT(*) of a table.
 func (s *source) countRows(ctx context.Context, table string) (int64, error) {
 	var n int64
-	if err := s.conn().WithContext(ctx).Raw("SELECT COUNT(*) FROM " + table).Scan(&n).Error; err != nil {
+	if err := s.conn().WithContext(ctx).Raw("SELECT COUNT(*) FROM " + s.quoteName(table)).Scan(&n).Error; err != nil {
 		return 0, fmt.Errorf("count %s: %w", table, err)
 	}
 	return n, nil

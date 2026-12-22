@@ -131,7 +131,10 @@ func TestBodyGzipCachedWithBody(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	b2, _ := svc.UniProxyUsers(ctx, r)
+	b2, err := svc.UniProxyUsers(ctx, r)
+	if err != nil {
+		t.Fatal(err)
+	}
 	z1, z2 := b1.Gzip(), b2.Gzip()
 	if b1 != b2 || len(z1) == 0 || &z1[0] != &z2[0] {
 		t.Fatal("the cached body must carry one shared encoding")
@@ -146,7 +149,10 @@ func TestBodyGzipCachedWithBody(t *testing.T) {
 
 	e.user("three@example.com", "", g, nil, nil)
 	usersvc.New(e.a).InvalidateNodeUsers()
-	b3, _ := svc.UniProxyUsers(ctx, r)
+	b3, err := svc.UniProxyUsers(ctx, r)
+	if err != nil {
+		t.Fatal(err)
+	}
 	if b3 == b1 || b3.ETag == b1.ETag || &b3.Gzip()[0] == &z1[0] {
 		t.Fatal("a changed user list must not reuse the old body or encoding")
 	}

@@ -89,6 +89,7 @@ GG Bond（猪猪侠谐音）是一个 **简洁、美观、高性能** 的代理�
 ## 3. 仓库结构与所有权（并行开发的冲突防线）
 
 ```text
+cmd/gglint/             运行项目自有的 lint 规则（internal/lint）
 cmd/ggboard/            main.go + 插件汇总导入（plugins_payment.go、plugins_notify.go、jobs_maintenance.go、
                         import.go）+ wire_leak.go（订阅泄露钩子接 Telegram）
 internal/
@@ -117,6 +118,7 @@ internal/
                         engine/（生成与多套订阅配置）、guard/（age 加密、访问日志、泄露检测）、节点处理与地区识别
   importer/xboard/      Xboard 导入器
   geoip/                IP 归属地（纯真 qqwry.dat 解析、每日更新任务）；geoiptest/ 生成测试用的合成数据库
+  lint/                 项目自有的 lint 规则：Go 代码（go/analysis）；repo/ 检查文档、CI、脚本和错题本
   static/               嵌入前端产物并提供服务
   testutil/             测试用 App、路由与请求助手
 web/                    前端（见 web/README.md、docs/FRONTEND.md）
@@ -148,7 +150,8 @@ scripts/                e2e.sh（冒烟）、e2e-full.sh（API 全流程，也�
   流量上报批量写入（事务 + 批量 upsert）；N+1 查询禁止。
 - **金额**：整数“分”，货币从设置读取。**流量**：字节（int64）。**时间**：DB 用 datetime，
   API 用 RFC3339 字符串，可空字段用 `null`。
-- **代码风格**：`gofmt`/`go vet` 必须干净；前端 `oxlint`（`pnpm -C web lint`，带类型信息）+ `oxfmt`（`pnpm -C web format:check`，CI 检查）+ `tsc -b`（`pnpm -C web typecheck`）必须干净。
+- **代码风格**：`gofmt`/`go vet` 必须干净；前端 `oxlint`（`pnpm -C web lint`，带类型信息）+ `oxfmt`（`pnpm -C web format:check`，CI 检查）+ `tsc -b`（`pnpm -C web typecheck`）必须干净；
+  项目自有规则（`go run ./cmd/gglint ./...`，含在 `make lint` 里；前端的在 `web/lint/`，含在 `pnpm -C web lint` 里）必须干净。
 - **测试命令**：`make test`（Go）、`pnpm -C web test`（前端单元）、`make e2e`（启动服务跑冒烟）。
 - **提交**：Conventional Commits（`feat: ...`、`fix: ...`、`docs: ...`）。
 - **文档中英两版**：面向用户的文档每篇两个文件，`X.md` 英文（GitHub 默认显示）、`X.zh-CN.md` 简体中文，顶部互相链接，
@@ -222,6 +225,8 @@ scripts/                e2e.sh（冒烟）、e2e-full.sh（API 全流程，也�
 
 - 任何 agent 在工作中犯错（编译错误反复、误解契约、库 API 用错、破坏他人代码、性能回退、安全问题），
   都要在 **`MISTAKES.md`** 追加一条：日期 / 现象 / 根因 / 修复 / 以后怎么避免。
+- 能静态检查的错误，同时加一条 lint 规则（`internal/lint/`、`internal/lint/repo/` 或 `web/lint/`），带正反两个测试例子，
+  并写进 `MISTAKES.md` 的“已由 lint 固定的条目”。例外要在代码里写明原因，不要为了通过而放宽规则。
 - 开工前先读错题本，避免重蹈覆辙。
 
 ---

@@ -6,6 +6,14 @@ Notable changes to GG Bond (ggboard), per version. The format follows [Keep a Ch
 
 ## [Unreleased]
 
+### Changed
+
+- For contributors: 56 recurring mistakes from the project's log are now lint rules (`cmd/gglint` for Go code, documents and workflows, `web/lint/` for the frontend), checked by `make lint`, `pnpm lint` and CI.
+
+### Fixed
+
+- With `log.format: text`, the log line about a payment made through an earlier checkout showed a memory address instead of the number of the order's payment method.
+
 ## [1.3.0] - 2026-12-22
 
 A new home page with motion, the look of the site under the administrators' control, plans that are there as soon as the home page opens, and a server that needs much less CPU for subscriptions, traffic and the dashboard.

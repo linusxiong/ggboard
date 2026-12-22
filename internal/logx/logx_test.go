@@ -51,7 +51,10 @@ func TestRingCapturesRecords(t *testing.T) {
 	}
 
 	ring2 := NewRing(0)
-	log2, _ := New("debug", "text", &bytes.Buffer{}, ring2)
+	log2, err := New("debug", "text", &bytes.Buffer{}, ring2)
+	if err != nil {
+		t.Fatal(err)
+	}
 	log2.With("component", "mail").WithGroup("req").Info("msg", "id", 7, "err", errors.New("boom"))
 	e := ring2.Entries(slog.LevelDebug, 0)[0]
 	if e.Attrs["component"] != "mail" || e.Attrs["req.id"] != int64(7) || e.Attrs["req.err"] != "boom" || e.Level != "info" {

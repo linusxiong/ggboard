@@ -415,14 +415,15 @@ tok := testutil.Login(t, a, admin)                               // JWT for Do(.
   (no database); flow tests `PUT /api/v1/admin/mail-templates/:name` (or insert a `model.MailTemplate` row and call
   `a.Mailer.ReloadTemplates(ctx)`) and then read `testutil.Mails`.
 - Run `make test` (`go test ./... -race -count=1`) and `make lint`. `make lint` uses golangci-lint v2 with
-  `.golangci.yml` when installed, otherwise `go vet` + a gofmt check.
+  `.golangci.yml` when installed, otherwise `go vet` + a gofmt check, and then runs `cmd/gglint`: this project's own
+  rules, which keep entries of MISTAKES.md from coming back (`internal/lint/`, see CONTRIBUTING.md → Project lint rules).
 
 | make target | what |
 | --- | --- |
 | `make build` | static binary `bin/ggboard` (`CGO_ENABLED=0`, version from `git describe`) embedding `internal/static/dist` |
 | `make run` | `go run ./cmd/ggboard serve` |
 | `make test` | Go tests with the race detector |
-| `make lint` | golangci-lint, or `go vet` + gofmt |
+| `make lint` | golangci-lint, or `go vet` + gofmt; then `go run ./cmd/gglint ./...` |
 | `make web` | `pnpm -C web install && pnpm -C web build`, then copy `web/dist` into `internal/static/dist` |
 | `make e2e` | `scripts/e2e.sh` (build, start on a random port, smoke-test `/healthz`, `/api/v1/guest/config` and `/`), then `scripts/e2e-full.sh` (the main API flows end to end; `BASE=…` runs it against a running server) |
 | `make tidy` / `make clean` | `go mod tidy` / remove `bin` and the copied frontend |

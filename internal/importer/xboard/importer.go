@@ -424,6 +424,7 @@ func (im *importer) resetSequences() error {
 		return nil
 	}
 	for _, t := range keptIDTables {
+		//gglint:ignore rawsql -- keptIDTables is a fixed list of our own tables, and pg_get_serial_sequence takes the name as text
 		q := "SELECT setval(pg_get_serial_sequence('" + t + "', 'id'), COALESCE((SELECT MAX(id) FROM " + t + "), 0) + 1, false)"
 		if err := im.tx.Exec(q).Error; err != nil {
 			return fmt.Errorf("reset sequence of %s: %w", t, err)

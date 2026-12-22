@@ -54,31 +54,29 @@ export function AccessLogList({
                   className="min-w-0 max-w-full truncate text-footnote text-label-secondary"
                   title={entry.location}
                 >
-                  {labels.location ? <span className="sr-only">{labels.location}: </span> : null}
+                  {labels.location ? <span className="sr-only">{labels.location}:</span> : null}{' '}
                   {entry.location}
                 </span>
               ) : null}
             </span>
             <span className="truncate text-caption text-label-secondary" title={entry.client}>
-              <span className="sr-only">{labels.client}: </span>
+              <span className="sr-only">{labels.client}:</span>{' '}
               {clientLabel(entry.client) || labels.unknownClient}
             </span>
           </div>
           <div className="flex shrink-0 items-center gap-2">
             {entry.token_tag && labels.tokenTag ? (
               <span className="font-mono text-caption text-label-secondary" title={labels.tokenTag}>
-                <span className="sr-only">{labels.tokenTag}: </span>#{entry.token_tag}
+                <span className="sr-only">{labels.tokenTag}:</span> #{entry.token_tag}
               </span>
             ) : null}
             {entry.format ? (
               <Chip size="sm" variant="soft">
-                <span className="sr-only">{labels.format}: </span>
-                {entry.format}
+                <span className="sr-only">{labels.format}:</span> {entry.format}
               </Chip>
             ) : null}
             <span className="text-caption text-label-secondary">
-              <span className="sr-only">{labels.time}: </span>
-              <DateTime value={entry.at} format="datetime" />
+              <span className="sr-only">{labels.time}:</span> <DateTime value={entry.at} format="datetime" />
             </span>
           </div>
         </li>

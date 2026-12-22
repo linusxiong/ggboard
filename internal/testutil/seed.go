@@ -10,6 +10,7 @@ import (
 	"github.com/google/uuid"
 
 	"github.com/linusxiong/ggboard/internal/app"
+	"github.com/linusxiong/ggboard/internal/db"
 	"github.com/linusxiong/ggboard/internal/logx"
 	"github.com/linusxiong/ggboard/internal/model"
 	usersvc "github.com/linusxiong/ggboard/internal/service/user"
@@ -30,7 +31,7 @@ func SeedUsers(t testing.TB, a *app.App, n int, gid uint64, prefix string) []mod
 			GroupID: &gid, TransferEnable: 200 << 30, U: int64(i) << 10, D: int64(i) << 14, ExpiredAt: &exp, DeviceLimit: Ptr(3),
 		}
 	}
-	if err := a.DB.CreateInBatches(&users, 500).Error; err != nil {
+	if err := db.CreateBatched(a.DB, &users).Error; err != nil {
 		t.Fatalf("testutil: seed users: %v", err)
 	}
 	usersvc.New(a).InvalidateNodeUsers()
@@ -78,7 +79,7 @@ func SeedNodes(t testing.TB, a *app.App, n int, gid uint64) []model.Node {
 		}
 		nodes[i] = nd
 	}
-	if err := a.DB.CreateInBatches(&nodes, 100).Error; err != nil {
+	if err := db.CreateBatched(a.DB, &nodes).Error; err != nil {
 		t.Fatalf("testutil: seed nodes: %v", err)
 	}
 	return nodes

@@ -414,7 +414,9 @@ func TestLoginToken(t *testing.T) {
 		t.Fatalf("expired = %v", err)
 	}
 	// Token bound to password_version.
-	ch, _ = s.Challenge(ctx, u)
+	if ch, err = s.Challenge(ctx, u); err != nil {
+		t.Fatal(err)
+	}
 	if err := a.DB.Model(&model.User{}).Where("id = ?", u.ID).Update("password_version", u.PasswordVersion+1).Error; err != nil {
 		t.Fatal(err)
 	}

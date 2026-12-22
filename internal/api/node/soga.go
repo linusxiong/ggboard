@@ -19,7 +19,7 @@ func sogaFail(c *gin.Context, status int, msg string) {
 func sogaError(c *gin.Context, err error) {
 	e := httpx.AsError(err)
 	if e.Status >= http.StatusInternalServerError {
-		httpx.Logger(c).Error("node request failed", "path", c.Request.URL.Path, "err", err)
+		httpx.Logger(c).Error("node request failed", "path", httpx.LogPath(c), "err", err)
 	}
 	sogaFail(c, e.Status, e.Message)
 }
