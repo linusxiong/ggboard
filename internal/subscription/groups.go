@@ -1,9 +1,12 @@
 package subscription
 
 import (
+	"maps"
 	"regexp"
+	"slices"
 	"strings"
 	"sync"
+	"sync/atomic"
 )
 
 // Policy group types.
@@ -77,6 +80,7 @@ func ResolveGroups(groups []PolicyGroup, proxies []Proxy) []ResolvedGroup {
 		}
 	}
 	out := make([]ResolvedGroup, 0, len(groups))
+	seen := map[string]bool{}
 	for i, g := range groups {
 		if index[g.Name] != i {
 			continue // duplicate name: first wins
@@ -93,14 +97,20 @@ func ResolveGroups(groups []PolicyGroup, proxies []Proxy) []ResolvedGroup {
 				rg.Interval = DefaultTestInterval
 			}
 		}
-		seen := map[string]bool{}
+		tokens := SplitInclude(g.Include)
+		size := len(tokens)
+		if slices.Contains(tokens, "*") {
+			size += len(proxies)
+		}
+		rg.Members = make([]Member, 0, size)
+		clear(seen)
 		add := func(m Member) {
 			if !seen[m.Name] {
 				seen[m.Name] = true
 				rg.Members = append(rg.Members, m)
 			}
 		}
-		for _, tok := range SplitInclude(g.Include) {
+		for _, tok := range tokens {
 			switch tok {
 			case g.Name:
 			case PolicyDirect:
@@ -119,12 +129,7 @@ func ResolveGroups(groups []PolicyGroup, proxies []Proxy) []ResolvedGroup {
 					add(Member{Name: tok, Kind: MemberGroup})
 					continue
 				}
-				re := includeRegexp(tok)
-				for j := range proxies {
-					if !proxies[j].Info && re.MatchString(proxies[j].Name) {
-						add(Member{Name: proxies[j].Name})
-					}
-				}
+				includeMatcher(tok).each(proxies, func(p *Proxy) { add(Member{Name: p.Name}) })
 			}
 		}
 		out = append(out, rg)
@@ -134,35 +139,106 @@ func ResolveGroups(groups []PolicyGroup, proxies []Proxy) []ResolvedGroup {
 	return out
 }
 
-// includeRegexps caches compiled include tokens: every subscription render resolves every group, and the
+// matcher is a compiled include token that remembers which names it matched: the groups of every subscription are
+// resolved against the same node names, and a map lookup costs a tenth of running the expression.
+type matcher struct {
+	re    *regexp.Regexp
+	known atomic.Pointer[map[string]bool] // immutable: readers share it without a lock
+}
+
+// Bounds of what the matchers remember. A matcher that is full, or all of them together, stop learning and run the
+// expression for new names, so profiles with arbitrary renames cost neither memory nor time.
+const (
+	matcherNames     = 512
+	matcherNamesAll  = 32 << 10
+	matcherNameBytes = 128
+)
+
+// each calls fn for the node entries of proxies whose name matches.
+func (m *matcher) each(proxies []Proxy, fn func(p *Proxy)) {
+	var known map[string]bool
+	if k := m.known.Load(); k != nil {
+		known = *k
+	}
+	var learned map[string]bool
+	for i := range proxies {
+		p := &proxies[i]
+		if p.Info {
+			continue
+		}
+		ok, hit := known[p.Name]
+		if !hit {
+			ok = m.re.MatchString(p.Name)
+			if len(known)+len(learned) < matcherNames && len(p.Name) <= matcherNameBytes {
+				if learned == nil {
+					learned = make(map[string]bool, len(proxies)-i)
+				}
+				learned[strings.Clone(p.Name)] = ok
+			}
+		}
+		if ok {
+			fn(p)
+		}
+	}
+	if learned != nil {
+		m.learn(learned)
+	}
+}
+
+func (m *matcher) learn(names map[string]bool) {
+	includeMatchers.Lock()
+	defer includeMatchers.Unlock()
+	if includeMatchers.names+len(names) > matcherNamesAll {
+		return
+	}
+	before := 0
+	if k := m.known.Load(); k != nil { // maybe more than each saw
+		before = len(*k)
+		if before+len(names) > matcherNames {
+			return
+		}
+		maps.Copy(names, *k)
+	}
+	includeMatchers.names += len(names) - before
+	m.known.Store(&names)
+}
+
+// includeMatchers caches compiled include tokens: every subscription render resolves every group, and the
 // tokens of the default template and of saved profiles repeat across users. Bounded by clearing when full.
-var includeRegexps struct {
-	sync.Mutex
-	m map[string]*regexp.Regexp
+var includeMatchers struct {
+	sync.RWMutex
+	m     map[string]*matcher
+	names int // remembered by all matchers
 }
 
 const includeRegexpCacheSize = 4096
 
-// includeRegexp compiles tok as an unanchored RE2 expression (literally when it is not valid), cached.
-func includeRegexp(tok string) *regexp.Regexp {
-	includeRegexps.Lock()
-	re, ok := includeRegexps.m[tok]
-	includeRegexps.Unlock()
+// includeMatcher compiles tok as an unanchored RE2 expression (literally when it is not valid), cached.
+func includeMatcher(tok string) *matcher {
+	includeMatchers.RLock()
+	m, ok := includeMatchers.m[tok]
+	includeMatchers.RUnlock()
 	if ok {
-		return re
+		return m
 	}
 	re, err := regexp.Compile(tok)
 	if err != nil {
 		re = regexp.MustCompile(regexp.QuoteMeta(tok))
 	}
-	includeRegexps.Lock()
-	if includeRegexps.m == nil || len(includeRegexps.m) >= includeRegexpCacheSize {
-		includeRegexps.m = make(map[string]*regexp.Regexp, 64)
+	includeMatchers.Lock()
+	defer includeMatchers.Unlock()
+	if m, ok := includeMatchers.m[tok]; ok {
+		return m
 	}
-	includeRegexps.m[tok] = re
-	includeRegexps.Unlock()
-	return re
+	if includeMatchers.m == nil || len(includeMatchers.m) >= includeRegexpCacheSize {
+		includeMatchers.m, includeMatchers.names = make(map[string]*matcher, 64), 0
+	}
+	m = &matcher{re: re}
+	includeMatchers.m[tok] = m
+	return m
 }
+
+func includeRegexp(tok string) *regexp.Regexp { return includeMatcher(tok).re }
 
 // reaches reports whether group from reaches group to through group members.
 func reaches(groups []ResolvedGroup, byName map[string]int, from, to string) bool {

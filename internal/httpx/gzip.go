@@ -3,8 +3,10 @@ package httpx
 import (
 	"bytes"
 	"compress/gzip"
+	"io"
 	"mime"
 	"net/http"
+	"runtime"
 	"strings"
 	"sync"
 
@@ -14,10 +16,36 @@ import (
 // gzipMinSize is the smallest body worth compressing.
 const gzipMinSize = 1024
 
-var gzipPool = sync.Pool{New: func() any {
-	w, _ := gzip.NewWriterLevel(nil, gzip.DefaultCompression)
-	return w
-}}
+// gzipFree keeps idle gzip writers (hundreds of KiB each, mostly the match tables) for the next response, one per
+// CPU: a sync.Pool alone is emptied by every garbage collection or two, and under load, when a collection runs many
+// times a second, half of the writers were built anew. gzipPool takes the excess.
+var (
+	gzipFree = make(chan *gzip.Writer, runtime.GOMAXPROCS(0))
+	gzipPool = sync.Pool{New: func() any {
+		w, _ := gzip.NewWriterLevel(nil, gzip.DefaultCompression)
+		return w
+	}}
+)
+
+func getGzip(w io.Writer) *gzip.Writer {
+	var gz *gzip.Writer
+	select {
+	case gz = <-gzipFree:
+	default:
+		gz = gzipPool.Get().(*gzip.Writer)
+	}
+	gz.Reset(w)
+	return gz
+}
+
+func putGzip(gz *gzip.Writer) {
+	gz.Reset(nil)
+	select {
+	case gzipFree <- gz:
+	default:
+		gzipPool.Put(gz)
+	}
+}
 
 // Gzip compresses compressible responses (JSON, text, JS, CSS, SVG, XML, YAML) of at least 1 KiB when the
 // client accepts gzip. It never touches responses that already set Content-Encoding (precompressed static
@@ -108,6 +136,12 @@ func (g *gzipWriter) WriteHeaderNow() {
 
 func (g *gzipWriter) Write(p []byte) (int, error) {
 	if !g.decided {
+		if len(g.buf) == 0 && len(p) >= gzipMinSize { // a whole body in one write (c.Data, c.JSON): no copy
+			if err := g.decideOn(p, false); err != nil {
+				return 0, err
+			}
+			return len(p), nil
+		}
 		g.buf = append(g.buf, p...)
 		if len(g.buf) >= gzipMinSize {
 			if err := g.decide(false); err != nil {
@@ -164,36 +198,38 @@ func markGzip(h http.Header) {
 
 // decide picks compression based on headers and the buffered prefix, then writes the header and buffer.
 func (g *gzipWriter) decide(final bool) error {
+	buf := g.buf
+	g.buf = nil
+	return g.decideOn(buf, final)
+}
+
+// decideOn is decide for a prefix that is not in the buffer.
+func (g *gzipWriter) decideOn(prefix []byte, final bool) error {
 	g.decided = true
 	h := g.Header()
 	status := g.status
 	if status == 0 {
 		status = http.StatusOK
 	}
-	if h.Get("Content-Type") == "" && len(g.buf) > 0 {
-		h.Set("Content-Type", http.DetectContentType(g.buf))
+	if h.Get("Content-Type") == "" && len(prefix) > 0 {
+		h.Set("Content-Type", http.DetectContentType(prefix))
 	}
-	compress := compresses(status, h, len(g.buf), final)
+	compress := compresses(status, h, len(prefix), final)
 	varies(h)
 	if !compress {
-		if g.status != 0 || len(g.buf) > 0 {
+		if g.status != 0 || len(prefix) > 0 {
 			g.ResponseWriter.WriteHeader(status)
 		}
-		buf := g.buf
-		g.buf = nil
-		if len(buf) > 0 {
-			_, err := g.ResponseWriter.Write(buf)
+		if len(prefix) > 0 {
+			_, err := g.ResponseWriter.Write(prefix)
 			return err
 		}
 		return nil
 	}
 	markGzip(h)
 	g.ResponseWriter.WriteHeader(status)
-	g.gz = gzipPool.Get().(*gzip.Writer)
-	g.gz.Reset(g.ResponseWriter)
-	buf := g.buf
-	g.buf = nil
-	_, err := g.gz.Write(buf)
+	g.gz = getGzip(g.ResponseWriter)
+	_, err := g.gz.Write(prefix)
 	return err
 }
 
@@ -203,8 +239,7 @@ func (g *gzipWriter) finish() {
 	}
 	if g.gz != nil {
 		_ = g.gz.Close()
-		g.gz.Reset(nil)
-		gzipPool.Put(g.gz)
+		putGzip(g.gz)
 		g.gz = nil
 	}
 }
@@ -213,14 +248,12 @@ func (g *gzipWriter) finish() {
 // a body that is cached together with its encoding and sent with DataPrecompressed.
 func GzipBytes(b []byte) ([]byte, error) {
 	var buf bytes.Buffer
-	zw := gzipPool.Get().(*gzip.Writer)
-	zw.Reset(&buf)
+	zw := getGzip(&buf)
 	_, err := zw.Write(b)
 	if cerr := zw.Close(); err == nil {
 		err = cerr
 	}
-	zw.Reset(nil)
-	gzipPool.Put(zw)
+	putGzip(zw)
 	if err != nil {
 		return nil, err
 	}

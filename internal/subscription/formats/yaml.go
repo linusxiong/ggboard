@@ -1,6 +1,7 @@
 package formats
 
 import (
+	"bytes"
 	"strconv"
 	"strings"
 	"unicode/utf8"
@@ -37,16 +38,19 @@ func (m *ymap) setTrue(k string, v bool) {
 	}
 }
 
-func writeYAML(b *strings.Builder, m ymap) { m.write(b, 0, false) }
+func writeYAML(b *bytes.Buffer, m ymap) { m.write(b, 0, false) }
 
-func pad(b *strings.Builder, n int) {
-	for range n {
-		b.WriteByte(' ')
+const spaces = "                                "
+
+func pad(b *bytes.Buffer, n int) {
+	for ; n > len(spaces); n -= len(spaces) {
+		b.WriteString(spaces)
 	}
+	b.WriteString(spaces[:n])
 }
 
 // write emits the mapping at indent; when inline is true the first key continues the current line (list item).
-func (m ymap) write(b *strings.Builder, indent int, inline bool) {
+func (m ymap) write(b *bytes.Buffer, indent int, inline bool) {
 	first := true
 	for _, e := range m {
 		if e.v == nil {
@@ -56,7 +60,7 @@ func (m ymap) write(b *strings.Builder, indent int, inline bool) {
 			pad(b, indent)
 		}
 		first = false
-		b.WriteString(yamlScalar(e.k))
+		writeString(b, e.k)
 		b.WriteByte(':')
 		writeAfterKey(b, e.v, indent)
 	}
@@ -65,7 +69,7 @@ func (m ymap) write(b *strings.Builder, indent int, inline bool) {
 	}
 }
 
-func writeAfterKey(b *strings.Builder, v any, indent int) {
+func writeAfterKey(b *bytes.Buffer, v any, indent int) {
 	switch x := v.(type) {
 	case ymap:
 		if len(x) == 0 {
@@ -90,7 +94,7 @@ func writeAfterKey(b *strings.Builder, v any, indent int) {
 		for _, s := range x {
 			pad(b, indent+2)
 			b.WriteString("- ")
-			b.WriteString(yamlScalar(s))
+			writeString(b, s)
 			b.WriteByte('\n')
 		}
 	default:
@@ -100,7 +104,7 @@ func writeAfterKey(b *strings.Builder, v any, indent int) {
 	}
 }
 
-func (l ylist) write(b *strings.Builder, indent int) {
+func (l ylist) write(b *bytes.Buffer, indent int) {
 	for _, it := range l {
 		pad(b, indent)
 		b.WriteString("- ")
@@ -114,14 +118,14 @@ func (l ylist) write(b *strings.Builder, indent int) {
 	}
 }
 
-func writeScalar(b *strings.Builder, v any) {
+func writeScalar(b *bytes.Buffer, v any) {
 	switch x := v.(type) {
 	case string:
-		b.WriteString(yamlScalar(x))
+		writeString(b, x)
 	case int:
-		b.WriteString(strconv.Itoa(x))
+		writeInt(b, int64(x))
 	case int64:
-		b.WriteString(strconv.FormatInt(x, 10))
+		writeInt(b, x)
 	case bool:
 		b.WriteString(strconv.FormatBool(x))
 	default:
@@ -129,20 +133,30 @@ func writeScalar(b *strings.Builder, v any) {
 	}
 }
 
-// yamlScalar returns s as a plain scalar when that is unambiguous in block context, otherwise double-quoted.
-func yamlScalar(s string) string {
-	if yamlPlainSafe(s) {
-		return s
-	}
-	return dquote(s)
+func writeInt(b *bytes.Buffer, n int64) {
+	var buf [20]byte
+	b.Write(strconv.AppendInt(buf[:0], n, 10))
 }
+
+// writeString writes s as a plain scalar when that is unambiguous in block context, otherwise double-quoted.
+func writeString(b *bytes.Buffer, s string) {
+	if yamlPlainSafe(s) {
+		b.WriteString(s)
+		return
+	}
+	writeQuoted(b, s)
+}
+
+// plainByte marks the bytes a plain scalar may contain; it must start with a letter, "_" or "/".
+var plainByte = func() (t [256]bool) {
+	for c := range t {
+		t[c] = c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9' || strings.IndexByte("_./-,+", byte(c)) >= 0
+	}
+	return t
+}()
 
 func yamlPlainSafe(s string) bool {
 	if s == "" {
-		return false
-	}
-	switch strings.ToLower(s) {
-	case "true", "false", "yes", "no", "on", "off", "null", "y", "n", "~":
 		return false
 	}
 	c := s[0]
@@ -150,46 +164,54 @@ func yamlPlainSafe(s string) bool {
 		return false
 	}
 	for i := 0; i < len(s); i++ {
-		c := s[i]
-		switch {
-		case c >= 'a' && c <= 'z', c >= 'A' && c <= 'Z', c >= '0' && c <= '9':
-		case c == '_', c == '.', c == '/', c == '-', c == ',', c == '+':
-		default:
+		if !plainByte[s[i]] {
+			return false
+		}
+	}
+	if len(s) <= len("false") {
+		switch strings.ToLower(s) {
+		case "true", "false", "yes", "no", "on", "off", "null", "y", "n":
 			return false
 		}
 	}
 	return true
 }
 
-// dquote returns s as a double-quoted YAML (and JSON-compatible) string.
-func dquote(s string) string {
-	var b strings.Builder
-	b.Grow(len(s) + 2)
+// writeQuoted writes s as a double-quoted YAML (and JSON-compatible) string.
+func writeQuoted(b *bytes.Buffer, s string) {
 	b.WriteByte('"')
+	start := 0 // s[start:i] needs no escape
 	for i := 0; i < len(s); {
+		if c := s[i]; c >= 0x20 && c < 0x7f && c != '"' && c != '\\' {
+			i++
+			continue
+		}
 		r, size := utf8.DecodeRuneInString(s[i:])
+		if r >= 0xa0 && r != 0x2028 && r != 0x2029 && r != 0xfeff && r != 0xfffe && r != 0xffff && r != utf8.RuneError {
+			i += size
+			continue
+		}
+		b.WriteString(s[start:i])
 		i += size
-		switch {
-		case r == '"':
+		start = i
+		switch r {
+		case '"':
 			b.WriteString(`\"`)
-		case r == '\\':
+		case '\\':
 			b.WriteString(`\\`)
-		case r == '\n':
+		case '\n':
 			b.WriteString(`\n`)
-		case r == '\r':
+		case '\r':
 			b.WriteString(`\r`)
-		case r == '\t':
+		case '\t':
 			b.WriteString(`\t`)
-		case r < 0x20 || r == 0x7f || (r >= 0x80 && r <= 0x9f) || r == 0x2028 || r == 0x2029 || r == 0xfeff ||
-			r == 0xfffe || r == 0xffff || r == utf8.RuneError: // outside YAML's printable set: escape
+		default: // outside YAML's printable set
 			b.WriteString(`\u`)
 			h := strconv.FormatInt(int64(r), 16)
-			b.WriteString(strings.Repeat("0", 4-len(h)))
+			b.WriteString("0000"[len(h):])
 			b.WriteString(h)
-		default:
-			b.WriteRune(r)
 		}
 	}
+	b.WriteString(s[start:])
 	b.WriteByte('"')
-	return b.String()
 }

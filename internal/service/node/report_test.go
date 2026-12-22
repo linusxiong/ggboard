@@ -17,7 +17,7 @@ func TestParseUniProxyPush(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := map[uint64]Traffic{1: {1024, 4096}, 2: {0, 512}, 6: {1, 2}, 7: {1000, 0}}
+	want := map[uint64]Traffic{1: {Up: 1024, Down: 4096}, 2: {Up: 0, Down: 512}, 6: {Up: 1, Down: 2}, 7: {Up: 1000, Down: 0}}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("got %v, want %v", got, want)
 	}
@@ -38,7 +38,7 @@ func TestParseSogaTraffic(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := map[uint64]Traffic{1: {1025, 4097}, 4: {0, 7}}
+	want := map[uint64]Traffic{1: {Up: 1025, Down: 4097}, 4: {Up: 0, Down: 7}}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("got %v, want %v", got, want)
 	}

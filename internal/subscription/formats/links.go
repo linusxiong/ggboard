@@ -81,7 +81,7 @@ func vmessLink(p *subscription.Proxy) string {
 		o.setStr("fp", p.Fingerprint())
 	}
 	var buf bytes.Buffer
-	_ = o.encode(&buf) // values are plain strings: cannot fail
+	_ = writeJSON(&buf, o, compact) // values are plain strings: cannot fail
 	return "vmess://" + b64(buf.String())
 }
 

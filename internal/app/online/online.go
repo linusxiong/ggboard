@@ -8,6 +8,7 @@ package online
 
 import (
 	"net/netip"
+	"slices"
 	"sort"
 	"sync"
 	"time"
@@ -181,12 +182,12 @@ func (s *Store) TouchPush(nodeID uint64) {
 
 // SetTrafficUsers replaces the users of the node's latest traffic report.
 func (s *Store) SetTrafficUsers(nodeID uint64, userIDs []uint64) {
-	s.mu.Lock()
-	defer s.mu.Unlock()
 	set := make(map[uint64]struct{}, len(userIDs))
 	for _, uid := range userIDs {
 		set[uid] = struct{}{}
 	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	s.node(nodeID).traffic = set
 }
 
@@ -206,15 +207,28 @@ func (s *Store) SetVersion(nodeID uint64, version string) {
 
 // SetAliveIPs replaces the alive IPs of userID on nodeID (an empty list removes the entry).
 func (s *Store) SetAliveIPs(nodeID, userID uint64, ips []string) {
+	s.MergeNodeAlive(nodeID, map[uint64][]string{userID: ips})
+}
+
+// MergeNodeAlive is SetAliveIPs for every user of alive (userID -> IPs), in one step; the other users of the node
+// keep their entries.
+func (s *Store) MergeNodeAlive(nodeID uint64, alive map[uint64][]string) {
+	distinct := make(map[uint64][]string, len(alive))
+	for uid, ips := range alive {
+		distinct[uid] = dedupe(ips)
+	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	n := s.node(nodeID)
-	if len(ips) == 0 {
-		delete(n.alive, userID)
-		return
-	}
 	now := s.now()
-	n.alive[userID] = aliveEntry{ips: dedupe(ips), seen: now, expires: now.Add(s.aliveTTL())}
+	exp := now.Add(s.aliveTTL())
+	for uid, ips := range distinct {
+		if len(alive[uid]) == 0 {
+			delete(n.alive, uid)
+			continue
+		}
+		n.alive[uid] = aliveEntry{ips: ips, seen: now, expires: exp}
+	}
 }
 
 // SetNodeAlive replaces every alive entry of nodeID with alive (userID -> IPs).
@@ -261,28 +275,53 @@ func (s *Store) AliveCountMode(userID uint64, mode int) int {
 	return CountIPs(s.AliveIPs(userID), mode == 1)
 }
 
+// AliveCounts returns userID -> distinct live IP count for every user with live IPs (UniProxy alivelist).
+func (s *Store) AliveCounts() map[uint64]int { return s.AliveCountsMode(0) }
+
 // AliveCountsMode is AliveCounts honoring device_limit_mode (see AliveCountMode).
 func (s *Store) AliveCountsMode(mode int) map[uint64]int {
-	if mode != 1 {
-		return s.AliveCounts()
+	type userIPs struct {
+		ips  []string // the store's own slice, clipped, until another node adds an address
+		dups bool     // ips may hold an address twice
 	}
+	users := map[uint64]userIPs{}
 	s.mu.RLock()
-	defer s.mu.RUnlock()
 	now := s.now()
-	sets := map[uint64][]string{}
 	for _, n := range s.nodes {
 		for uid, e := range n.alive {
-			if now.Before(e.expires) {
-				sets[uid] = append(sets[uid], e.ips...)
+			if !now.Before(e.expires) {
+				continue
 			}
+			u, ok := users[uid]
+			switch {
+			case !ok:
+				u.ips = slices.Clip(e.ips) // appending copies it
+			case len(u.ips)+len(e.ips) <= smallSet:
+				for _, ip := range e.ips {
+					if !slices.Contains(u.ips, ip) {
+						u.ips = append(u.ips, ip)
+					}
+				}
+			default:
+				u.ips, u.dups = append(u.ips, e.ips...), true
+			}
+			users[uid] = u
 		}
 	}
-	out := make(map[uint64]int, len(sets))
-	for uid, ips := range sets {
-		out[uid] = CountIPs(ips, true)
+	s.mu.RUnlock()
+	out := make(map[uint64]int, len(users))
+	for uid, u := range users {
+		if u.dups || mode == 1 {
+			out[uid] = CountIPs(u.ips, mode == 1)
+		} else {
+			out[uid] = len(u.ips)
+		}
 	}
 	return out
 }
+
+// smallSet is up to how many addresses comparing them is cheaper than building a set (users have a few devices).
+const smallSet = 16
 
 // CountIPs counts distinct IPs; when relaxed, IPv4 addresses are collapsed to /24 and IPv6 to /64.
 // Node reports store only canonical IP addresses (nodesvc.AliveIP); anything else is counted verbatim.
@@ -304,32 +343,6 @@ func CountIPs(ips []string, relaxed bool) int {
 		set[key] = struct{}{}
 	}
 	return len(set)
-}
-
-// AliveCounts returns userID -> distinct live IP count for every user with live IPs (UniProxy alivelist).
-func (s *Store) AliveCounts() map[uint64]int {
-	s.mu.RLock()
-	defer s.mu.RUnlock()
-	now := s.now()
-	sets := map[uint64]map[string]struct{}{}
-	for _, n := range s.nodes {
-		for uid, e := range n.alive {
-			if !now.Before(e.expires) {
-				continue
-			}
-			if sets[uid] == nil {
-				sets[uid] = map[string]struct{}{}
-			}
-			for _, ip := range e.ips {
-				sets[uid][ip] = struct{}{}
-			}
-		}
-	}
-	out := make(map[uint64]int, len(sets))
-	for uid, set := range sets {
-		out[uid] = len(set)
-	}
-	return out
 }
 
 // OnlineUserCount returns the number of distinct users online (NodeOnline) on any node within w.
@@ -423,9 +436,18 @@ func (s *Store) Purge() int {
 	return removed
 }
 
+// dedupe returns the distinct non-empty strings of ips in a new slice, in order.
 func dedupe(ips []string) []string {
-	seen := make(map[string]struct{}, len(ips))
 	out := make([]string, 0, len(ips))
+	if len(ips) <= smallSet {
+		for _, ip := range ips {
+			if ip != "" && !slices.Contains(out, ip) {
+				out = append(out, ip)
+			}
+		}
+		return out
+	}
+	seen := make(map[string]struct{}, len(ips))
 	for _, ip := range ips {
 		if ip == "" {
 			continue

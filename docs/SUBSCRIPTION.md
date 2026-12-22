@@ -485,11 +485,12 @@ mihomo v1.19.27, v1.19.33 and v1.19.35 source `component/age/age.go`, `adapter/p
   (`c.ClientIP()`, IPv4-mapped addresses as IPv4), `ip_bucket` (the IPv4 address, or the IPv6 /64), `token_tag` (first 8
   hex digits of SHA-256 of the token used), `client` (first product token of the User-Agent, ≤ 64 printable ASCII
   bytes, `unknown` when empty), the format and the time. Requests never wait for the database: rows are buffered in
-  memory (at most 10 000; more are dropped and counted in a WARN line) and written in batches of 500 by the
-  `subscription_access_flush` job every 10 s (and before the access-log endpoints answer). All batches of one flush are
+  memory (at most 10 000; more are dropped and counted in a WARN line) and written in batches by the
+  `subscription_access_flush` job every 10 s, as soon as 2 000 rows wait (so thousands of fetches a second do not fill the
+  buffer) and before the access-log endpoints answer. One flush runs at a time, and all batches of it are
   written in one transaction; when it fails (a database error, or the request context of an access-log read going away)
   the rows go back to the front of the buffer for the next flush (still bounded by 10 000, the newest beyond it dropped
-  and counted). Rows still buffered at shutdown are lost (≤ 10 s).
+  and counted). Rows still buffered at shutdown are written then, without leak detection.
 - `subscription_access_prune` (daily 04:37) deletes rows older than 30 days and keeps the newest 100 per user.
 - `GET /user/subscription/access-log`: newest 50, IP masked (`203.0.113.*`, `2001:db8:1:2:*`).
   `GET /admin/users/:id/subscription/access-log`: newest 100, unmasked, with `ip_bucket` and `token_tag`.

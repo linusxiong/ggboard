@@ -158,7 +158,7 @@ Middleware chain: request id (`X-Request-ID`, reused when sane) → access log �
 | settings | `settings.Service` snapshot | swapped after every successful `Set`; reads never hit the DB |
 | session user | `auth.LoadUser` | 30 s; `auth.InvalidateUser` after password/ban/role/uuid changes |
 | available users per group set | `usersvc.AvailableUsersForGroups` | 60 s; `InvalidateNodeUsers()` |
-| node config / user list / audit rules bodies (each with its gzip encoding, `Body.Gzip`, made on the first gzip response), resolved nodes | `nodesvc` namespace | 60 s; `nodesvc.Invalidate()` after node, route or group writes; a user body (and its encoding) is rebuilt when the per-group-set list changes |
+| node config / user list / audit rules bodies (each with its gzip encoding, `Body.Gzip`, made on the first gzip response), resolved nodes | `nodesvc` namespace | 60 s; `nodesvc.Invalidate()` after node, route or group writes; a user body (and its encoding) is shared by the nodes that serve the same groups in the same shape, and rebuilt when the per-group-set list changes |
 | subscription node list | `subscription.AvailableNodes` | 5 s per group; `subscription.InvalidateNodes(a)` |
 | a user's rule profiles | `engine.LoadProfiles` (`LoadStoredProfile` reads the default one) | 1 min (`engine.ProfileTTL`); per-user namespace dropped on every profile write |
 | age key | `guard.LoadKey` | 1 min; dropped on every key write |
@@ -186,8 +186,11 @@ and has three states (docs/NODE_PROTOCOLS.md §5.1):
 `is_online` means status ≥ 1. Alive IPs per user expire after `max(300 s, 2 × server_push_interval)` and are counted by
 `device_limit_mode`. Everything is in memory, so after a restart nodes show offline until their next poll.
 
-Traffic reports go to `app.Traffic`, aggregated per (node, user). They are flushed every 10 s and on shutdown, in one
-transaction: `users.u/d += bytes × rate`, plus daily upserts of `stat_users` (× rate) and `stat_nodes` (raw).
+Traffic reports go to `app.Traffic`, aggregated per (node, user). They are flushed every 10 s and on shutdown:
+`users.u/d += bytes × rate`, plus daily upserts of `stat_users` (× rate) and `stat_nodes` (raw). A flush writes the window
+ordered by user, in transactions of about 10 000 (node, user) pairs that never split a user, so a large window does not hold
+SQLite's write lock for its whole duration. Each transaction is complete in itself; when one fails, its pairs and the ones
+after it go back into the buffer, and the committed ones do not.
 
 ## Scheduler jobs
 
@@ -346,7 +349,7 @@ Every plugin point is a Go interface plus a registry built on `plugin.NewRegistr
 | mail driver | `mail.FromSettings` (`email_driver`) | smtp, resend, log (memory in tests) | `internal/mail` |
 | notification channel | `notify.Register(name, factory)` | telegram (`notifytest` "record" in tests) | `cmd/ggboard/plugins_notify.go` → `internal/notify/telegram` (also imported by the API packages) |
 | jobs | `app.RegisterJob(name, spec, fn)` | see above | `cmd/ggboard/jobs_maintenance.go`; `service/order`, `subscription/guard` and `geoip` through the API packages |
-| start hooks | `app.RegisterStartHook(name, fn)` | `geoip` (load / first download) | `geoip` through `subscription/guard` and the admin API |
+| start hooks | `app.RegisterStartHook(name, fn)` | `geoip` (load / first download), `subscription/guard` (access-log flusher) | `geoip` through `subscription/guard` and the admin API |
 | CLI subcommands | `cli.Register(factory)` | `import xboard` | `cmd/ggboard/import.go` |
 
 One hook is wired by assignment instead of a registry: `subscription.LeakHook` (called once per token and 24 h when the leak

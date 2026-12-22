@@ -12,6 +12,7 @@ import (
 
 	"github.com/linusxiong/ggboard/internal/app"
 	"github.com/linusxiong/ggboard/internal/auth"
+	"github.com/linusxiong/ggboard/internal/db"
 	"github.com/linusxiong/ggboard/internal/httpx"
 	"github.com/linusxiong/ggboard/internal/model"
 	ordersvc "github.com/linusxiong/ggboard/internal/service/order"
@@ -256,7 +257,7 @@ func adminCreateCoupons(a *app.App) gin.HandlerFunc {
 			if dup > 0 {
 				return httpx.Conflict("coupon code already exists").WithField("code", "already exists")
 			}
-			if err := tx.CreateInBatches(&coupons, 100).Error; err != nil {
+			if err := db.CreateBatched(tx, &coupons).Error; err != nil {
 				return err
 			}
 			views, err = adminCouponViews(c, tx, coupons)

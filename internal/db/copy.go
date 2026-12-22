@@ -987,7 +987,21 @@ func scannedValue(dest any) any {
 	return nil
 }
 
+// insertRows inserts rows. On SQLite it takes several statements (BatchRows).
 func insertRows(ctx context.Context, db *gorm.DB, t *copyTable, rows [][]any) error {
+	if db.Dialector.Name() != config.DriverSQLite {
+		return insertRowSet(ctx, db, t, rows)
+	}
+	for part := range slices.Chunk(rows, BatchRows(db, len(t.cols))) {
+		if err := insertRowSet(ctx, db, t, part); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// insertRowSet inserts rows with one statement.
+func insertRowSet(ctx context.Context, db *gorm.DB, t *copyTable, rows [][]any) error {
 	var b strings.Builder
 	b.WriteString("INSERT INTO ")
 	b.WriteString(quote(db, t.name))

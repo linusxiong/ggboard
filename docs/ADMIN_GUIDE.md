@@ -780,7 +780,7 @@ subscription token is fetched from more than N distinct IPs (IPv6 counted per /6
   is on, whatever **Events** says; that message does not contain the new link.
 
 Set the threshold to the normal number of IPs of a household or multi-device user (for example 10–20); a threshold that
-is too low gives false alarms. Access records are written in batches every 10 seconds; the latest 100 per user are kept,
+is too low gives false alarms. Access records are written in batches at least every 10 seconds; the latest 100 per user are kept,
 for at most 30 days. Counting is per token, so the new link after a rotation or reset starts counting from zero.
 
 **Looking at one user**: the **Users → User details → Subscription** tab shows:

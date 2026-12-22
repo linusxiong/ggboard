@@ -2,7 +2,12 @@ package nodesvc
 
 import (
 	"context"
+	"fmt"
 	"strconv"
+	"strings"
+	"unsafe"
+
+	"golang.org/x/sync/singleflight"
 
 	"github.com/linusxiong/ggboard/internal/cache"
 	"github.com/linusxiong/ggboard/internal/model"
@@ -73,16 +78,44 @@ func sameUsers(a, b []usersvc.NodeUser) bool {
 	return len(a) == len(b) && (len(a) == 0 || &a[0] == &b[0])
 }
 
-func (s *Service) usersBody(k string, users []usersvc.NodeUser, render func() any) (*Body, error) {
-	if c, ok := cache.GetAs[*usersBody](s.a.Cache, k); ok && sameUsers(c.src, users) {
-		return c.body, nil
+// userBodies makes concurrent requests for one missing body wait for a single encoding. After an invalidation every
+// node of a group asks for the same list at about the same time.
+var userBodies singleflight.Group
+
+// usersBody returns the encoding of users (the list of r's groups) in shape, which names everything besides the list
+// that render depends on: the body, with its gzip form, is shared by every node that serves these users in this shape.
+func (s *Service) usersBody(r *Resolved, shape string, users []usersvc.NodeUser, render func() any) (*Body, error) {
+	groups := make([]string, len(r.Groups))
+	for i, g := range r.Groups {
+		groups[i] = u64(g)
 	}
-	b, err := NewBody(render())
+	k := s.key("users", shape, strings.Join(groups, ","))
+	cached := func() *Body {
+		if c, ok := cache.GetAs[*usersBody](s.a.Cache, k); ok && sameUsers(c.src, users) {
+			return c.body
+		}
+		return nil
+	}
+	if b := cached(); b != nil {
+		return b, nil
+	}
+	// The list is part of the flight's key: a request that already has a newer list must not get the older body.
+	flight := fmt.Sprintf("%p %d %s", unsafe.SliceData(users), len(users), k)
+	v, err, _ := userBodies.Do(flight, func() (any, error) {
+		if b := cached(); b != nil {
+			return b, nil
+		}
+		b, err := NewBody(render())
+		if err != nil {
+			return nil, err
+		}
+		s.a.Cache.Set(k, &usersBody{src: users, body: b}, CacheTTL)
+		return b, nil
+	})
 	if err != nil {
 		return nil, err
 	}
-	s.a.Cache.Set(k, &usersBody{src: users, body: b}, CacheTTL)
-	return b, nil
+	return v.(*Body), nil
 }
 
 // AvailableUsers returns the users P serves: available users in groups(P) ∪ groups(children of P), by id.
@@ -97,7 +130,7 @@ func (s *Service) UniProxyUsers(ctx context.Context, r *Resolved) (*Body, error)
 	if err != nil {
 		return nil, err
 	}
-	return s.usersBody(s.key("users_uni", u64(r.P.ID)), users, func() any {
+	return s.usersBody(r, "uniproxy", users, func() any {
 		return struct {
 			Users []usersvc.NodeUser `json:"users"`
 		}{Users: users}
@@ -115,26 +148,41 @@ type SogaUser struct {
 	TCPLimit    int    `json:"tcp_limit"` // users.conn_limit
 }
 
-// SogaUserList converts node users to the soga shape for node p (docs/NODE_PROTOCOLS.md §3.2).
-func SogaUserList(p *model.Node, users []usersvc.NodeUser) []SogaUser {
-	out := make([]SogaUser, 0, len(users))
-	for _, nu := range users {
-		su := SogaUser{ID: nu.ID, SpeedLimit: nu.SpeedLimit, DeviceLimit: nu.DeviceLimit, TCPLimit: nu.ConnLimit}
-		creds := model.UserCredentials(&model.User{ID: nu.ID, UUID: nu.UUID}, p)
-		switch p.Type {
-		case model.NodeVmess, model.NodeVless:
-			su.UUID = creds.UUID
-		case model.NodeMieru:
-			su.Username, su.Password = creds.MieruUser, creds.MieruPass
-		case model.NodeShadowsocks:
-			su.Password = creds.UUID
-			if creds.SS2022Key != "" {
-				su.Password = creds.SS2022Key
-			}
-		default:
-			su.Password = creds.Password
+// sogaCredentials says how a soga user element of node p carries the credential: which of the three shapes, and the
+// cipher the shadowsocks-2022 user key is derived for ("" otherwise). It is all of p that the list depends on.
+func sogaCredentials(p *model.Node) (shape, cipher string) {
+	switch p.Type {
+	case model.NodeVmess, model.NodeVless:
+		return "uuid", ""
+	case model.NodeMieru:
+		return "username", ""
+	case model.NodeShadowsocks:
+		var ss model.ShadowsocksSettings
+		if err := ss.Decode(p.ProtocolSettings); err == nil && ss.Is2022() {
+			return "password", ss.Cipher
 		}
-		out = append(out, su)
+	}
+	return "password", ""
+}
+
+// SogaUserList converts node users to the soga shape for node p (docs/NODE_PROTOCOLS.md §3.2). The credentials are
+// those of model.UserCredentials; the protocol settings are decoded once instead of once per user.
+func SogaUserList(p *model.Node, users []usersvc.NodeUser) []SogaUser {
+	shape, cipher := sogaCredentials(p)
+	out := make([]SogaUser, len(users))
+	for i, nu := range users {
+		su := SogaUser{ID: nu.ID, SpeedLimit: nu.SpeedLimit, DeviceLimit: nu.DeviceLimit, TCPLimit: nu.ConnLimit}
+		switch {
+		case shape == "uuid":
+			su.UUID = nu.UUID
+		case shape == "username":
+			su.Username, su.Password = nu.UUID, nu.UUID
+		case cipher != "":
+			su.Password = model.SS2022UserKey(nu.UUID, cipher)
+		default:
+			su.Password = nu.UUID
+		}
+		out[i] = su
 	}
 	return out
 }
@@ -145,7 +193,8 @@ func (s *Service) SogaUsers(ctx context.Context, r *Resolved) (*Body, error) {
 	if err != nil {
 		return nil, err
 	}
-	return s.usersBody(s.key("users_soga", u64(r.P.ID), pver(r.P)), users, func() any { return SogaUserList(r.P, users) })
+	shape, cipher := sogaCredentials(r.P)
+	return s.usersBody(r, "soga:"+shape+":"+cipher, users, func() any { return SogaUserList(r.P, users) })
 }
 
 // AliveList returns uid → alive device count for users eligible on P with device_limit > 0 and count > 0

@@ -89,6 +89,41 @@ func (s *Service) FindByToken(ctx context.Context, token string) (*model.User, e
 	return u, err
 }
 
+// SubscriberColumns are the columns of the users SubscriberByToken and SubscriberByID return: all that a subscription
+// request reads (its checks, the engine and the formats). Reading a third of the row halves the cost of the two
+// lookups every request makes. TestSubscriberColumns (internal/api/client) fails when a format reads another one.
+var SubscriberColumns = []string{"id", "email", "uuid", "token", "password_version", "banned", "plan_id", "group_id",
+	"u", "d", "transfer_enable", "expired_at", "next_reset_at"}
+
+// SubscriberByToken is FindByToken with SubscriberColumns only. Never save the returned user.
+func (s *Service) SubscriberByToken(ctx context.Context, token string) (*model.User, error) {
+	if token == "" {
+		return nil, ErrNotFound
+	}
+	u, err := s.subscriber(ctx, "token = ?", token)
+	if err == nil && u.Token != token { // MySQL compares case-insensitively
+		return nil, ErrNotFound
+	}
+	return u, err
+}
+
+// SubscriberByID is FindByID with SubscriberColumns only. Never save the returned user.
+func (s *Service) SubscriberByID(ctx context.Context, id uint64) (*model.User, error) {
+	return s.subscriber(ctx, "id = ?", id)
+}
+
+func (s *Service) subscriber(ctx context.Context, query string, arg any) (*model.User, error) {
+	var u model.User
+	err := s.a.DB.WithContext(ctx).Select(SubscriberColumns).Where(query, arg).Take(&u).Error
+	if errors.Is(err, gorm.ErrRecordNotFound) {
+		return nil, ErrNotFound
+	}
+	if err != nil {
+		return nil, err
+	}
+	return &u, nil
+}
+
 func (s *Service) first(ctx context.Context, query string, arg any) (*model.User, error) {
 	var u model.User
 	err := s.a.DB.WithContext(ctx).Where(query, arg).First(&u).Error
@@ -370,30 +405,17 @@ func (s *Service) AvailableUsersForGroups(ctx context.Context, groupIDs []uint64
 	key := s.a.Cache.Key(NodeUsersNamespace, strings.Join(parts, ","))
 	lctx := context.WithoutCancel(ctx) // singleflight: the load is shared by concurrent callers, so it must not fail because the first caller went away
 	return cache.GetOrLoad(s.a.Cache, key, NodeUsersTTL, func() ([]NodeUser, error) {
-		var rows []model.User
-		err := s.a.DB.WithContext(lctx).
-			Select("id", "uuid", "speed_limit", "device_limit", "conn_limit").
+		out := []NodeUser{}
+		err := s.a.DB.WithContext(lctx).Model(&model.User{}).
+			Select("id", "uuid", "speed_limit", "device_limit", "conn_limit"). // NULL limits read as 0
 			Where("group_id IN ?", ids).
 			Where("banned = ?", false).
 			Where("expired_at IS NULL OR expired_at > ?", time.Now()).
 			Where("u >= 0 AND d >= 0 AND u < transfer_enable AND d < transfer_enable - u").
 			Order("id").
-			Find(&rows).Error
+			Find(&out).Error
 		if err != nil {
 			return nil, err
-		}
-		out := make([]NodeUser, len(rows))
-		for i, r := range rows {
-			out[i] = NodeUser{ID: r.ID, UUID: r.UUID}
-			if r.SpeedLimit != nil {
-				out[i].SpeedLimit = *r.SpeedLimit
-			}
-			if r.DeviceLimit != nil {
-				out[i].DeviceLimit = *r.DeviceLimit
-			}
-			if r.ConnLimit != nil {
-				out[i].ConnLimit = *r.ConnLimit
-			}
 		}
 		return out, nil
 	})
