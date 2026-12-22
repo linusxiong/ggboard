@@ -7,7 +7,7 @@
  * holds nothing but the text (docs/BRANDING.md §5).
  */
 import { Link } from '@tanstack/react-router'
-import { type CSSProperties, useEffect, useRef, useState } from 'react'
+import { type CSSProperties, type MouseEventHandler, useEffect, useRef, useState } from 'react'
 import { type Mount, useEnhance } from '@/components/effects/enhance'
 import { usePaused } from '@/components/effects/pause'
 import { useT } from '@/i18n'
@@ -40,9 +40,11 @@ interface HeroProps {
   signedIn: boolean
   /** Anchor of the section below, for the arrow at the bottom edge. */
   next: string | undefined
+  /** Makes a click on a link inside the page scroll instead of jump. */
+  glide: MouseEventHandler
 }
 
-export function Hero({ text, effect, signedIn, next }: HeroProps) {
+export function Hero({ text, effect, signedIn, next, glide }: HeroProps) {
   const t = useT('landing')
   const idle = useIdle()
   const paused = usePaused()
@@ -119,7 +121,7 @@ export function Hero({ text, effect, signedIn, next }: HeroProps) {
 
       <div className="lp-hero-foot">
         {next ? (
-          <a href={`#${next}`} className="lp-more" aria-label={t('hero.more')}>
+          <a href={`#${next}`} onClick={glide} className="lp-more" aria-label={t('hero.more')}>
             <Icon name="down" />
           </a>
         ) : null}

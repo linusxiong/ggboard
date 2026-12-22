@@ -109,7 +109,13 @@ function LandingPage() {
       </header>
 
       <main id="main" ref={main} className="flex-1">
-        <Hero text={text} effect={heroEffectOf(config)} signedIn={signedIn} next={sections[0]} />
+        <Hero
+          text={text}
+          effect={heroEffectOf(config)}
+          signedIn={signedIn}
+          next={sections[0]}
+          glide={glide}
+        />
         {sections.map((id) => (
           <Fragment key={id}>{render[id]()}</Fragment>
         ))}
@@ -128,8 +134,9 @@ function glide(event: MouseEvent) {
   const reset = () => {
     root.style.scrollBehavior = ''
   }
-  if ('onscrollend' in window) addEventListener('scrollend', reset, { once: true })
-  else setTimeout(reset, 1200)
+  // The timer for browsers without the event, and for a link to where the page already is: nothing scrolls then.
+  addEventListener('scrollend', reset, { once: true })
+  setTimeout(reset, 1200)
 }
 
 function Footer({ config }: { config: Config }) {
