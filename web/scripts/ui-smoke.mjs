@@ -3,7 +3,7 @@
  * UI smoke crawl against a running ggboard (the Go binary serving dist/, seeded by scripts/e2e-full.sh):
  * visits every public, user and admin page in both locales, light + dark, desktop + phone width, and
  * reports console errors/warnings, page errors, failed requests, leaked i18n keys / placeholders, text lines a
- * clipping box cuts through and horizontal overflow. Optional screenshots.
+ * clipping box cuts through, horizontal overflow and pages that scroll past their end. Optional screenshots.
  *
  *   BASE=http://127.0.0.1:18090 node scripts/ui-smoke.mjs                 # report (exit 1 on findings)
  *   BASE=… USER_EMAIL=user@example.com node scripts/ui-smoke.mjs --quick  # zh-CN light desktop + phone only
@@ -275,6 +275,14 @@ try {
           v.width,
         )
         if (overflow > 1) add('overflow-x', `${overflow}px`)
+        // Scrolls on after the end of the page: something out of the flow is taller than it looks (a `sr-only` table,
+        // MISTAKES #380), and the sticky sidebar slides away with it.
+        const past = await page.evaluate(() => {
+          const shell = document.querySelector('#root > *')
+          const end = Math.max(innerHeight, (shell?.getBoundingClientRect().bottom ?? 0) + scrollY)
+          return Math.round(document.documentElement.scrollHeight - end)
+        })
+        if (past > 1) add('overflow-y', `${past}px below the page`)
         const title = await page.title()
         if (!title || (title === 'GG Bond' && p !== '/')) add('title', JSON.stringify(title))
         if (shotsDir) {

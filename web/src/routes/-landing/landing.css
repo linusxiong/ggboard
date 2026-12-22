@@ -139,16 +139,25 @@
   font-weight: 600;
   line-height: 1.375rem;
 }
+/* One line where both parts fit side by side, else each part starts a line. */
 .lp-headline {
-  max-width: min(62rem, 100%);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: 0.24em;
+  max-width: min(84rem, 100%);
   color: var(--label);
   font-size: clamp(2.5rem, 1.15rem + 5.75vw, 5.25rem);
   font-weight: 700;
   line-height: 1.07;
   letter-spacing: -0.03em;
 }
+/* A full-width comma brings its own space. */
+.lp-headline:lang(zh) {
+  column-gap: 0.1em;
+}
 .lp-line {
-  display: block;
+  max-width: min(62rem, 100%);
 }
 .lp-highlight {
   /* Descenders of the clipped background. */
@@ -1310,17 +1319,20 @@
 }
 .lp-dock label {
   position: relative;
-  display: grid;
-  place-items: center;
   width: 3.5rem;
   height: 3.5rem;
   border-radius: 1rem;
-  background-color: color-mix(in srgb, var(--hue) 15%, var(--bg-grouped-secondary));
-  box-shadow: var(--card-shadow);
-  color: color-mix(in oklab, var(--hue) 45%, var(--label));
-  font-size: var(--text-headline);
-  font-weight: 700;
   transform-origin: 50% 100%;
+}
+/* The logos are full squares on their own light plate, in dark mode too, as on a home screen. */
+.lp-dock img {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background-color: var(--fill-tertiary);
+  box-shadow:
+    0 0 0 0.5px var(--hairline),
+    var(--card-shadow);
 }
 .lp-dock label::after {
   content: '';
@@ -1571,13 +1583,13 @@
   .lp-pause,
   .lp-more,
   label.lp-tile,
-  .lp-dock label > span {
+  .lp-dock img {
     transition: scale 160ms var(--out);
   }
   :is(.lp-pause, .lp-more, label.lp-tile):active {
     scale: 0.97;
   }
-  .lp-dock label:active > span {
+  .lp-dock label:active img {
     scale: 0.92;
   }
 

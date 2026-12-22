@@ -1,4 +1,6 @@
 import { act, fireEvent, screen, within } from '@testing-library/react'
+import { readdirSync, readFileSync } from 'node:fs'
+import path from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { setPaused } from '@/components/effects/pause'
 import { forgetPublicData } from '@/lib/publicData'
@@ -320,5 +322,31 @@ describe('landing session', () => {
       ['进入控制台', '/dashboard'],
       ['立即开始', '/dashboard'],
     ])
+  })
+})
+
+describe('client logos', () => {
+  const dir = path.resolve(import.meta.dirname, '../assets/clients')
+
+  it('shows one for every client', async () => {
+    resetPage()
+    mockApi({ 'GET /guest/config': GUEST_CONFIG, 'GET /guest/plans': [] })
+    renderAt('/')
+    const dock = await screen.findByRole('group', { name: '选择客户端' }, { timeout: 8000 })
+    const logos = [...dock.querySelectorAll('img')].map((img) => img.getAttribute('src') ?? '')
+    expect(within(dock).getAllByRole('radio')).toHaveLength(logos.length)
+    const files = readdirSync(dir).filter((f) => f.endsWith('.svg'))
+    expect(logos.map((src) => /([\w-]+\.svg)/.exec(src)?.[1]).sort()).toEqual(files.sort())
+    vi.unstubAllGlobals()
+  })
+
+  it('are plain drawings', () => {
+    const drawings = readdirSync(dir)
+      .filter((f) => f.endsWith('.svg'))
+      .map((f) => [f, readFileSync(path.join(dir, f), 'utf8')] as const)
+    const start = '<svg xmlns="http://www.w3.org/2000/svg" viewBox='
+    expect(drawings.filter(([, svg]) => !svg.startsWith(start)).map(([f]) => f)).toEqual([])
+    const active = /<script|<filter|<image|<style|\son\w+=|href=/
+    expect(drawings.filter(([, svg]) => active.test(svg)).map(([f]) => f)).toEqual([])
   })
 })

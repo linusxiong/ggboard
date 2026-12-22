@@ -1,5 +1,5 @@
 /**
- * Clients the subscription works with, as a dock. Monograms, not the projects' logos. How each one imports is what the
+ * Clients the subscription works with, as a dock of their logos (assets/clients/README.md). How each one imports is what the
  * subscription page offers for it (features/subscription/importLinks.ts, docs/USER_GUIDE.md §3.1).
  */
 import { useRef, useState } from 'react'
@@ -10,20 +10,27 @@ import { Block } from './Block'
 
 const loadDock = (): Promise<Mount> => import('@/components/effects/pointer').then((m) => m.mountDock)
 
-/** `[name, monogram, platforms, opens from an import link]` */
+/** Files of their own even when small: none of them is needed before the visitor gets here. */
+const LOGOS = import.meta.glob<string>('../../assets/clients/*.svg', {
+  eager: true,
+  query: '?no-inline',
+  import: 'default',
+})
+
+/** `[name, logo file, platforms, opens from an import link]` */
 const CLIENTS: readonly (readonly [string, string, string, boolean])[] = [
-  ['Clash Verge', 'CV', 'Windows · macOS · Linux', true],
-  ['FlClash', 'Fl', 'Android · Windows · macOS · Linux', true],
-  ['sing-box', 'sb', 'iOS · Android · macOS', true],
-  ['Hiddify', 'Hi', 'iOS · Android · Windows · macOS · Linux', true],
-  ['Shadowrocket', 'Sr', 'iOS', true],
-  ['Stash', 'St', 'iOS · macOS', true],
-  ['Surge', 'Su', 'iOS · macOS', true],
-  ['Quantumult X', 'QX', 'iOS', true],
-  ['Loon', 'Lo', 'iOS', true],
-  ['v2rayN', 'vN', 'Windows · macOS · Linux', false],
-  ['v2rayNG', 'NG', 'Android', false],
-  ['NekoBox', 'Nb', 'Android', false],
+  ['Clash Verge', 'clash-verge', 'Windows · macOS · Linux', true],
+  ['FlClash', 'flclash', 'Android · Windows · macOS · Linux', true],
+  ['sing-box', 'sing-box', 'iOS · Android · macOS', true],
+  ['Hiddify', 'hiddify', 'iOS · Android · Windows · macOS · Linux', true],
+  ['Shadowrocket', 'shadowrocket', 'iOS', true],
+  ['Stash', 'stash', 'iOS · macOS', true],
+  ['Surge', 'surge', 'iOS · macOS', true],
+  ['Quantumult X', 'quantumult-x', 'iOS', true],
+  ['Loon', 'loon', 'iOS', true],
+  ['v2rayN', 'v2rayn', 'Windows · macOS · Linux', false],
+  ['v2rayNG', 'v2rayng', 'Android', false],
+  ['NekoBox', 'nekobox', 'Android', false],
 ]
 
 export function Clients() {
@@ -40,8 +47,8 @@ export function Clients() {
       <div className="lp-clients" data-reveal="" data-moves={moves ? '' : undefined}>
         <fieldset ref={dock} className="lp-dock">
           <legend className="sr-only">{t('clients.pick')}</legend>
-          {CLIENTS.map(([client, mono], i) => (
-            <label key={client} data-dock="" data-hue={i % 6}>
+          {CLIENTS.map(([client, logo], i) => (
+            <label key={client} data-dock="">
               <input
                 type="radio"
                 name="lp-client"
@@ -52,7 +59,15 @@ export function Clients() {
                   setMoves(byPointer(e))
                 }}
               />
-              <span aria-hidden="true">{mono}</span>
+              <img
+                src={LOGOS[`../../assets/clients/${logo}.svg`]}
+                alt=""
+                width="56"
+                height="56"
+                loading="lazy"
+                decoding="async"
+                draggable={false}
+              />
               <span className="sr-only">{client}</span>
             </label>
           ))}
@@ -66,7 +81,10 @@ export function Clients() {
               {t(oneTap ? 'clients.oneTap' : 'clients.copy')}
             </p>
             <p className="text-subhead text-label-secondary">
-              {t(oneTap ? 'clients.oneTapHint' : 'clients.copyHint', { name })}
+              {t(oneTap ? 'clients.oneTapHint' : 'clients.copyHint', {
+                // The name stays on one line.
+                name: name.replaceAll(' ', '\u00a0'),
+              })}
             </p>
           </div>
         </div>
