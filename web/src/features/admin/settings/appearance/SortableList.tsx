@@ -17,6 +17,7 @@ import { flushSync } from 'react-dom'
 import { useT } from '@/i18n'
 import { announce } from '@/lib/announce'
 import { cx } from '@/lib/cn'
+import { capturePointer } from '@/lib/pointer'
 
 interface SortableControls {
   /** The drag handle (hidden from assistive technology). */
@@ -78,8 +79,7 @@ export function SortableList({
     const grip = down.currentTarget
     const all = rows()
     const row = all[from]
-    if (!row) return
-    grip.setPointerCapture?.(down.pointerId)
+    if (!row || !capturePointer(grip, down.pointerId)) return
     listRef.current?.setAttribute('data-sorting', '')
     row.setAttribute('data-dragging', '')
 

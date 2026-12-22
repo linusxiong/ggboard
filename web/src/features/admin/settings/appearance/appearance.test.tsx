@@ -309,10 +309,18 @@ describe('home page sections', () => {
 
     // Escape puts it back.
     const first = list.children[0]!.querySelector('.gg-sortable__grip')!
-    fireEvent.pointerDown(first, { pointerId: 2, isPrimary: true, button: 0, clientY: 20 })
-    fireEvent.pointerMove(window, { pointerId: 2, clientY: 200 })
+    fireEvent.pointerDown(first, { pointerId: 1, isPrimary: true, button: 0, clientY: 20 })
+    fireEvent.pointerMove(window, { pointerId: 1, clientY: 200 })
+    expect(list.children[0]).toHaveStyle({ transform: 'translateY(180px)' })
     fireEvent.keyDown(window, { key: 'Escape' })
     expect(sectionNames(form)[0]).toBe('Features')
+    expect(list.querySelector('[style*="translate"]')).toBeNull()
+
+    // A pointer that is already gone (jsdom knows only pointer 1) starts no drag that nothing would end.
+    fireEvent.pointerDown(first, { pointerId: 2, isPrimary: true, button: 0, clientY: 20 })
+    fireEvent.pointerMove(window, { pointerId: 2, clientY: 200 })
+    expect(list).not.toHaveAttribute('data-sorting')
+    expect(list.querySelector('[style*="translate"]')).toBeNull()
     box.mockRestore()
   })
 })

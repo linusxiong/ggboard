@@ -301,11 +301,15 @@ export const mountGlobe: Mount = (host) => {
     if (e.pointerType !== 'mouse' || e.button !== 0) return
     if (!(e.target instanceof Element) || e.target.closest('a, button, h1, p')) return
     e.preventDefault()
+    try {
+      area.setPointerCapture(e.pointerId)
+    } catch {
+      return // the pointer is already gone: no pointerup would end the drag
+    }
     grabbed = e.pointerId
     lastX = e.clientX
     lastAt = e.timeStamp
     spin = 0
-    area.setPointerCapture(e.pointerId)
     area.dataset.grabbed = ''
   }
   const onUp = (e: PointerEvent) => {
