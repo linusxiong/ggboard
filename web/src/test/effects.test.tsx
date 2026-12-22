@@ -143,8 +143,11 @@ describe('reveal', () => {
     el: Element
     frames: Keyframe[]
     animation: Record<'pause' | 'play' | 'cancel', () => void>
+    delay: number
   }>
-  let report: (el: Element, entry: Partial<IntersectionObserverEntry>) => void
+  let arrive: (entries: Partial<IntersectionObserverEntry>[]) => void
+  const report = (target: Element, entry: Partial<IntersectionObserverEntry>) =>
+    arrive([{ target, ...entry }])
 
   beforeEach(() => {
     started = []
@@ -153,8 +156,12 @@ describe('reveal', () => {
       configurable: true,
       value(this: Element, frames: Keyframe[]) {
         const animation = { pause: vi.fn(), play: vi.fn(), cancel: vi.fn() }
-        started.push({ el: this, frames, animation })
-        return animation
+        const start = { el: this, frames, animation, delay: 0 }
+        started.push(start)
+        const updateTiming = ({ delay }: OptionalEffectTiming) => {
+          start.delay = delay ?? 0
+        }
+        return { ...animation, effect: { updateTiming } }
       },
     })
     vi.stubGlobal('matchMedia', () => ({ matches: false }))
@@ -162,8 +169,8 @@ describe('reveal', () => {
       'IntersectionObserver',
       class {
         constructor(cb: IntersectionObserverCallback) {
-          report = (target, entry) =>
-            cb([{ target, ...entry } as IntersectionObserverEntry], this as unknown as IntersectionObserver)
+          arrive = (entries) =>
+            cb(entries as IntersectionObserverEntry[], this as unknown as IntersectionObserver)
         }
         observe() {}
         unobserve() {}
@@ -205,5 +212,21 @@ describe('reveal', () => {
     mountReveal(document.querySelector('#root')!)
     dispatchEvent(new Event('beforeprint'))
     expect(started[2]!.animation.cancel).toHaveBeenCalledOnce()
+  })
+
+  it('lets only those wait that arrive together', () => {
+    const root = document.querySelector<HTMLElement>('#root')!
+    root.innerHTML = `<ul data-reveal-group="">${'<li data-reveal=""></li>'.repeat(4)}</ul>`
+    const rows = [...root.querySelectorAll('li')]
+    for (const row of rows)
+      vi.spyOn(row, 'getBoundingClientRect').mockReturnValue({ top: innerHeight + 9 } as DOMRect)
+    mountReveal(root)
+    arrive(rows.slice(0, 3).map((target) => ({ target, isIntersecting: true })))
+    arrive([{ target: rows[3]!, isIntersecting: true }])
+    const [first, second, third, alone] = started.map(({ delay }) => delay)
+    expect(first).toBe(0)
+    expect(second).toBeGreaterThan(0)
+    expect(third).toBeGreaterThan(second!)
+    expect(alone).toBe(0)
   })
 })

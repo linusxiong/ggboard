@@ -153,9 +153,19 @@ export const mountLattice: Mount = (host) => {
   area.addEventListener('pointerleave', onLeave)
   area.addEventListener('pointercancel', onLeave)
   area.addEventListener('pointerup', onUp)
-  wave(host.offsetWidth / 2, host.offsetHeight * 0.45, 2200)
+  // Once half of it can be seen: the wave is over within a second.
+  const seen = new IntersectionObserver(
+    (entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return
+      seen.disconnect()
+      wave(host.offsetWidth / 2, host.offsetHeight * 0.45, 2200)
+    },
+    { threshold: 0.5 },
+  )
+  seen.observe(host)
 
   return () => {
+    seen.disconnect()
     stage.destroy()
     delete host.dataset.live
     area.removeEventListener('pointermove', onMove)

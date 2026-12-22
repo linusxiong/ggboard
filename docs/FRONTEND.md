@@ -652,7 +652,7 @@ viewport. So no effect is in a route's first chunk, and one that fails to load l
 | Module | What it does |
 |---|---|
 | `globe.ts` | hero `network`: dotted globe with light on arcs between places; follows a mouse |
-| `lattice.ts` | hero `particles` and the closing panel: dots that scatter from the pointer and spring back; one wave at the start |
+| `lattice.ts` | hero `particles` and the closing panel: dots that scatter from the pointer and spring back; one wave once half of it is in view |
 | `flow.ts` | lights that travel through the routing diagram |
 | `reveal.ts` | entrance on scroll for `[data-reveal]`, in groups `[data-reveal-group]`, with parts that travel further `[data-depth]` |
 | `pointer.ts` | `mountTilt`, `mountDock`, `mountMagnet`; mouse only (`(hover: hover) and (pointer: fine)`) |
@@ -661,9 +661,10 @@ viewport. So no effect is in a route's first chunk, and one that fails to load l
 
 Rules (`src/test/effects.test.tsx` covers the checkable ones):
 
-* **An entrance never hides.** `reveal.ts` moves an element that is still below the viewport by a few pixels and leaves its
+* **An entrance never hides.** `reveal.ts` holds an element that is still below the viewport 40 px lower and leaves its
   opacity alone. A link to a section, End, find in page, a restored scroll position, a fling, print and a capture of the
-  whole page therefore always show the content.
+  whole page therefore always show the content. It starts when the element's top is 80 px inside the viewport: at the edge
+  itself the movement is over before there is anything to see. Only elements that arrive together wait for each other.
 * **A canvas takes over from CSS.** Each hero background is drawn by CSS in the first paint (`landing.css`, chosen by
   `<html data-hero-effect>`); the live version draws the same picture at the same place and adds the moving parts.
 * **Loops end.** `stage.ts` stops off screen, in a hidden tab, while paused, and when `draw` reports that nothing moves. It
