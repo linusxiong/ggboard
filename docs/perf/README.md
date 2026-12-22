@@ -85,7 +85,8 @@ for findings 1 and 2) are in this file's git history and in “Findings” below
    after the peak (observed on this macOS machine; the runtime does not return memory right away when idle). On machines
    with little memory, set `auth.argon2_concurrency` to 1–2, then set `GOMEMLIMIT` as needed; see
    [docs/DEPLOY.md](../DEPLOY.md), section 4, “Memory”.
-3. **The subscription access log drops rows under sustained high-frequency access.** Access log rows first go into an
+3. **The subscription access log drops rows under sustained high-frequency access — fixed later (`08c1690`, see
+   “Changes since that run”).** In this run: access log rows first go into an
    in-memory buffer (at most 10,000 rows) and are written to the database in batches every 10 s; when the buffer is full,
    rows are dropped (requests are never blocked), so sustained traffic above about 1,000 requests per second loses rows:
    this run dropped 220,002 rows (3 WARNs). Leak detection counts IPs from these rows, so under such a flood it
@@ -95,9 +96,12 @@ for findings 1 and 2) are in this file's git history and in “Findings” below
    step every request goes through, not in generating the body. In a separate 3 s profile taken during the previous run
    (`9e613b5`), 56 % of the server thread samples were waiting; of the on-CPU part, the Go runtime (allocation / GC) took
    33 %, gzip 13 %, SQLite 8 %, regex 6 %, with no single hot spot. It may be the per-request lookup by token (a pool of
-   8 connections) or the serialized log writes; it has not been pinned down and **is not a confirmed problem**. It has no
+   8 connections) or the serialized log writes; it has not been pinned down and **is not a confirmed problem** (looked
+   into later: more connections did not raise the throughput, and the log handler writes about ten times the lines this
+   load needs; the work per request itself was the cost, and that is what was reduced). It has no
    effect on real load (10,000 users refreshing their subscriptions a few times a day).
-5. **A flush that writes 500,000 traffic pairs at once holds the SQLite write lock for 3.9 s.** Other writes queue
+5. **A flush that writes 500,000 traffic pairs at once holds the SQLite write lock for 3.9 s — fixed later (`3763a83`).**
+   In this run: other writes queue
    during that time (`busy_timeout` is 5 s). At the normal reporting pace the window is much smaller; with an order of
    magnitude more nodes and users, all reporting at the same time, watch the flush duration approaching `busy_timeout`
    and the 10 s scheduling interval.
@@ -107,6 +111,79 @@ from separate runs on the same day on the same machine (`./scripts/bench/run.sh 
 after the peak was read with `ps -o rss=` at intervals after the login scenario ended). The `sample` profiles were taken
 before the fix, with a build without `-s -w`, and profiling itself slows the server down, so the throughput of those runs
 is not used as a result.
+
+## Changes since that run (2026-12-21)
+
+The numbers in this section come from **another, very busy machine** (below). They compare two builds with each other;
+do not compare them with the table above, which still shows the run of 2026-10-23.
+
+**Go benchmarks**, base `08e9fe0` against `cab6c6c`. Six rounds, base and new alternating, compared with `benchstat`
+(median; p ≤ 0.026 for the CPU of every row). CPU is the processor time of the whole process per operation, garbage collection
+included. Elapsed time is not listed, because other work kept the load average between 72 and 126 on 20 threads.
+
+| Benchmark | CPU per operation | | Allocations | |
+| --- | ---: | ---: | ---: | ---: |
+| Subscription · v2ray (50 nodes) | 1.44 → 1.16 ms | −19 % | 2,006 → 1,361 | −32 % |
+| Subscription · mihomo + standard rules | 1.63 → 1.12 ms | −31 % | 2,718 → 1,544 | −43 % |
+| Subscription · sing-box | 2.59 → 1.19 ms | −54 % | 5,674 → 2,781 | −51 % |
+| Subscription · Surge | 1.20 → 0.83 ms | −31 % | 1,278 → 1,018 | −20 % |
+| Node API · traffic push (1,000 users per report) | 3.10 → 0.96 ms | −69 % | 7,848 → 261 | −97 % |
+| Node API · user list of 10,000, all 50 nodes after a change | 926 → 64 ms | −93 % | 116 k → 114 k (140 → 10 MiB) | −93 % bytes |
+| Node API · `alivelist` | 15.0 → 10.8 ms | −28 % | 30,100 → 10,100 | −66 % |
+| Traffic flush · 1,000 pairs, rows exist | 85 → 24 ms | −72 % | 107 k → 18 k | −84 % |
+| Traffic flush · 100,000 pairs, rows exist | 2.71 → 1.36 s | −50 % | 2.36 M → 1.16 M | −51 % |
+| Traffic flush · 100,000 pairs, first of the day | 3.09 → 1.25 s | −60 % | 2.36 M → 1.16 M | −51 % |
+| Access log flush · 10,000 rows, known addresses | 351 → 179 ms | −49 % | 203 k → 138 k | −32 % |
+| Access log flush · 10,000 rows, new addresses | 967 → 347 ms | −64 % | 335 k → 145 k | −57 % |
+| Dashboard · 100,000 orders, 20,000 users | 164 → 28 ms | −83 % | 808 → 805 | |
+| Admin · generate 500 users | 67 → 43 ms | −37 % | 22.4 k → 25.3 k | +13 % |
+
+Unchanged: a user list answered from the cache, 304 or full (17.8–22.3 µs before and 19.7–22.4 µs after for the 304,
+one thread).
+
+**`make bench` scenarios**, three runs of each build, alternating, `-d 10s`, load average 128–184 at the start. The server
+got one to two cores, so the requests per second say more about the machine than about the panel; the server's CPU time
+per request (median of three) does not depend on that as much:
+
+| Scenario | CPU per request | |
+| --- | ---: | ---: |
+| `sub_v2ray` | 1.64 → 1.14 ms | −30 % |
+| `sub_clash_rules` | 1.76 → 1.14 ms | −35 % |
+| `node_push` | 2.70 → 0.90 ms | −67 % |
+| `node_users_304`, `node_users_full`, `login`, `static_index`, `static_asset` | | within the spread of the runs |
+
+The flush of 500,000 pairs took 27.6–32.7 s before and 16.2–21.1 s after on this overloaded machine (3.9 s in the table
+above, on an idle one), now without holding the write lock all the time. In two of the three runs of the old build
+another job could not save its state in the database, and one run dropped 1,618 access-log rows; the new build logged
+neither.
+
+What changed, by commit:
+
+- `3763a83`: a flush writes its window in transactions of about 10,000 pairs and updates `users` with one statement per
+  batch. While 500,000 pairs were being flushed, a writer that updates one row every 5 ms waited 0.06 ms (median), 79 ms
+  (p99) and at most 104 ms; before, it failed with `database is locked` once `busy_timeout` had passed (one run each).
+- `ed9abae`: traffic reports are parsed as a stream, without a `map[string]json.RawMessage` in between.
+- `47be967`: nodes that serve the same groups share one encoded user list, built once.
+- `e4922b0`, `f4ab6d0`, `b67d978`: idle gzip writers survive a garbage collection; a pattern remembers which node names
+  it matched; YAML and JSON are written straight into the buffer; the two user lookups of a request read 13 columns
+  instead of the whole row.
+- `08c1690`: the access log is flushed as soon as 2,000 rows wait and once more at shutdown; the addresses of 400 users
+  are counted with one query.
+- `70f22de`: the SQLite driver searches the parameter list for every parameter it binds, so a statement costs the square
+  of its parameter count. Inserting 1,000 users took 453 ms of CPU with 500 rows per statement and 60 ms with 25. Bulk
+  inserts now carry about 600 parameters each.
+- `f6a67f9`: indexes on `orders(status, paid_at)` and `orders(commission_status, commission_balance)` (0.1 s each to
+  build for 100,000 orders); two indexes of `stat_users` that no query used are dropped.
+
+| Item | Value |
+| --- | --- |
+| Machine | Intel Core i5-13600KF, 20 threads, Linux 6.18 under WSL2, go1.27.5; other builds, tests and databases were running |
+| Reproduce | `go test ./internal/<package> -run '^$' -bench . -benchmem`: `BenchmarkSubscribe` (`api/client`), `BenchmarkPush` and `BenchmarkUserList` (`api/node`), `BenchmarkFlush` and `BenchmarkWriterDuringFlush` (`app/traffic`), `BenchmarkFlushAccess` (`subscription/guard`), `BenchmarkOverview` (`service/stat`), `BenchmarkGenerate` (`service/adminuser`) |
+
+Tried and not kept, because the gain was missing or too small for its cost: literals or `json_each` instead of bound
+parameters, a larger SQLite page cache, 20 or 40 connections instead of 8, a higher `GOGC` (3–10 % for more memory).
+Not built, because the profile left too little to gain: asynchronous log writing (under 3 % of a request, and a crash
+would lose the last lines), a cached rule plan (3 % of a request).
 
 ## Reproduce
 
@@ -139,11 +216,11 @@ nodes.
 
 | id | Request | Code path |
 | --- | --- | --- |
-| `sub_v2ray` | `GET /api/v1/client/subscribe?token=…&flag=v2ray` | token check → user lookup by token (SQLite, one indexed query per request) → per-token rate-limit bucket → node list cache (5 s / group) → generate 50 share links and base64 them → subscription access log (in-memory buffer, written to the database in batches every 10 s) → gzip |
+| `sub_v2ray` | `GET /api/v1/client/subscribe?token=…&flag=v2ray` | token check → user lookup by token (SQLite, one indexed query per request) → per-token rate-limit bucket → node list cache (5 s / group) → generate 50 share links and base64 them → subscription access log (in-memory buffer, written to the database in batches every 10 s, sooner under load) → gzip |
 | `sub_clash_rules` | same, `flag=clash-meta&profile=standard` | same, but generates the full mihomo YAML: 50 proxies, policy groups, the `standard` template's rule sets (rule-providers) and rules; the user's rule configuration is cached for 1 min |
 | `node_users_304` | `GET /api/v1/server/UniProxy/user` + `If-None-Match` | constant-time node token comparison → node lookup (cached) → user list body cache (60 s) → ETag hit, 304 with an empty body. This is the normal case for every XrayR / V2bX pull cycle |
 | `node_users_full` | same, without `If-None-Match` | same, but sends the full 10,000-user JSON every time: the cached body with its cached gzip encoding (each body version is compressed only once, `httpx.DataPrecompressed`). Nodes pull like this only on first start or after users change |
-| `node_push` | `POST /api/v1/server/UniProxy/push`, traffic for 1,000 users per request | parse the JSON → add to the in-memory accumulator (aggregated by (node, user)); the database writes are done in batch, in one transaction, by `traffic_flush` every 10 s |
+| `node_push` | `POST /api/v1/server/UniProxy/push`, traffic for 1,000 users per request | parse the JSON → add to the in-memory accumulator (aggregated by (node, user)); the database writes are done in batch, in transactions of about 10,000 pairs, by `traffic_flush` every 10 s |
 | `login` | `POST /api/v1/passport/login` | per-IP rate limit → user lookup by email → argon2id verification (64 MiB, 3 passes, 4 threads, at most `auth.argon2_concurrency` at once, default min(GOMAXPROCS, 4) = 4) → write `last_login_*` → issue the JWT |
 | `static_index` | `GET /` (`Accept-Encoding: br, gzip`) | the embedded `index.html.br`, prerendered and precompressed at build time, `Cache-Control: no-cache` |
 | `static_asset` | `GET /assets/<name>-<hash>.js` | the precompressed `.br` of the largest JS chunk the home page references, cached `immutable` for one year |
