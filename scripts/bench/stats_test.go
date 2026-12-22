@@ -134,6 +134,28 @@ func TestSummarizeLog(t *testing.T) {
 	}
 }
 
+func TestMachineLine(t *testing.T) {
+	for release, want := range map[string]string{
+		"6.18.58.1-microsoft-standard-WSL2\n": "Linux 6.18.58 (WSL2)",
+		"6.8.0-45-generic":                    "Linux 6.8.0",
+		"6.12.9":                              "Linux 6.12.9",
+		"":                                    "Linux",
+	} {
+		if got := linuxName(release); got != want {
+			t.Errorf("linuxName(%q) = %q, want %q", release, got, want)
+		}
+	}
+	// Threads are not cores: a host that only reports threads must not claim cores.
+	if got, want := machineLine(Machine{CPU: "Test CPU", Threads: 20, MemoryBytes: 48 << 30, OS: "Linux 6.8.0"}),
+		"Test CPU · 20 threads · 48 GB RAM · Linux 6.8.0"; got != want {
+		t.Errorf("machineLine = %q, want %q", got, want)
+	}
+	if got, want := machineLine(Machine{CPU: "Test CPU", Cores: 18, CoreLayout: "6 Super + 12 Performance", OS: "macOS 27"}),
+		"Test CPU · 18 cores (6 Super + 12 Performance) · macOS 27"; got != want {
+		t.Errorf("machineLine = %q, want %q", got, want)
+	}
+}
+
 func TestParseCPUTime(t *testing.T) {
 	for in, want := range map[string]time.Duration{
 		"0:03.21":     3210 * time.Millisecond,

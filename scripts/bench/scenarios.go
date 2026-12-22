@@ -375,10 +375,10 @@ func (e *env) scenarios() ([]*scenario, error) {
 			},
 		},
 		{
-			ID: "static_index", Group: groupStatic, Title: "index.html (prerendered, brotli)", Request: "GET /",
+			ID: "static_index", Group: groupStatic, Title: "index.html", Request: "GET /",
 			Detail: "GET / · no-cache HTML", Conc: e.conc, Expect: []int{200},
 			Make: func(*rand.Rand, int64) (*http.Request, error) { return e.get("/", browser) },
-			Probe: func(context.Context, *scenario) error {
+			Probe: func(_ context.Context, scn *scenario) error {
 				req, err := e.get("/", map[string]string{"User-Agent": browser["User-Agent"]})
 				if err != nil {
 					return err
@@ -397,16 +397,30 @@ func (e *env) scenarios() ([]*scenario, error) {
 				}
 				code, h, _, err := e.rawProbe(req)
 				if err != nil {
-					return fmt.Errorf("GET / with br: %w", err)
+					return fmt.Errorf("GET / as a browser: %w", err)
 				}
-				if code != 200 || h.Get("Content-Encoding") != "br" {
-					return fmt.Errorf("GET / with br: %d Content-Encoding=%q", code, h.Get("Content-Encoding"))
+				enc := h.Get("Content-Encoding")
+				if code != 200 || (enc != "br" && enc != "gzip") {
+					return fmt.Errorf("GET / as a browser: %d Content-Encoding=%q", code, enc)
 				}
+				scn.Title = indexTitle(page, enc)
 				return nil
 			},
 		},
 		assetScn,
 	}, nil
+}
+
+// indexTitle names the static_index scenario after what the server sent: a frontend built without Chrome has no
+// prerendered markup, and the page, which carries the site's settings, is compressed at run time and not at build time.
+func indexTitle(page []byte, encoding string) string {
+	if encoding == "br" {
+		encoding = "brotli"
+	}
+	if bytes.Contains(page, []byte(`<div id="root"></div>`)) {
+		return "index.html (" + encoding + ")"
+	}
+	return "index.html (prerendered, " + encoding + ")"
 }
 
 // assetName strips the directory, the extension and Vite's "-<8 character hash>" from an asset path; the hash
@@ -548,7 +562,7 @@ func (e *env) measureFlush(push func(benchNode, []byte) (*http.Request, error)) 
 			}
 			e.flush, e.flushPairs = st.LastDuration, pairs
 			res.Note = fmt.Sprintf("one flush window of %s (node, user) pairs (%d nodes × %s users) was written by the "+
-				"next traffic_flush (users.u/d updates plus stat_users and stat_nodes upserts in one transaction) in %s",
+				"next traffic_flush (users.u/d updates plus stat_users and stat_nodes upserts) in %s",
 				groupThousands(pairs), len(nodes), groupThousands(int64(len(users))), st.LastDuration)
 			return nil
 		}

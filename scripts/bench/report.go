@@ -22,8 +22,9 @@ type Results struct {
 // Machine is the host the run happened on (server and load generator share it).
 type Machine struct {
 	CPU         string `json:"cpu"`
-	Cores       int    `json:"cores"`
+	Cores       int    `json:"cores,omitempty"`
 	CoreLayout  string `json:"core_layout,omitempty"`
+	Threads     int    `json:"threads,omitempty"` // logical CPUs, where the number of cores is not known (Linux, virtual machines)
 	MemoryBytes uint64 `json:"memory_bytes"`
 	OS          string `json:"os"`
 	Arch        string `json:"arch"`
@@ -141,6 +142,9 @@ func machineLine(m Machine) string {
 			c += " (" + m.CoreLayout + ")"
 		}
 		parts = append(parts, c)
+	}
+	if m.Threads > 0 {
+		parts = append(parts, fmt.Sprintf("%d threads", m.Threads))
 	}
 	if m.MemoryBytes > 0 {
 		parts = append(parts, fmt.Sprintf("%d GB RAM", m.MemoryBytes>>30))

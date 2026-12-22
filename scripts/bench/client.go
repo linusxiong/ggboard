@@ -198,6 +198,20 @@ func freePort() (int, error) {
 	return 0, errors.New("no free port found")
 }
 
+// linuxName names a Linux host by its kernel release, without the distribution's build suffix:
+// "6.18.58.1-microsoft-standard-WSL2" → "Linux 6.18.58 (WSL2)".
+func linuxName(release string) string {
+	version, suffix, _ := strings.Cut(strings.TrimSpace(release), "-")
+	if p := strings.Split(version, "."); len(p) > 3 {
+		version = strings.Join(p[:3], ".")
+	}
+	name := strings.TrimSpace("Linux " + version)
+	if strings.HasSuffix(suffix, "WSL2") {
+		name += " (WSL2)"
+	}
+	return name
+}
+
 // machineInfo describes the host (best effort: sysctl on macOS, /proc on Linux).
 func machineInfo() Machine {
 	m := Machine{CPU: runtime.GOARCH, Cores: runtime.NumCPU(), OS: runtime.GOOS, Arch: runtime.GOARCH}
@@ -233,10 +247,12 @@ func machineInfo() Machine {
 		}
 		m.LoadAverage = strings.Trim(sysctl("vm.loadavg"), "{} ")
 	case "linux":
+		// NumCPU counts hardware threads, and a virtual machine hides how many cores they belong to.
+		m.Cores, m.Threads = 0, runtime.NumCPU()
 		if b, err := os.ReadFile("/proc/cpuinfo"); err == nil {
 			for _, line := range strings.Split(string(b), "\n") {
 				if k, v, ok := strings.Cut(line, ":"); ok && strings.TrimSpace(k) == "model name" {
-					m.CPU = strings.TrimSpace(v)
+					m.CPU = strings.NewReplacer("(R)", "", "(TM)", "").Replace(strings.TrimSpace(v))
 					break
 				}
 			}
@@ -250,7 +266,8 @@ func machineInfo() Machine {
 				}
 			}
 		}
-		m.OS = "Linux"
+		release, _ := os.ReadFile("/proc/sys/kernel/osrelease")
+		m.OS = linuxName(string(release))
 		if b, err := os.ReadFile("/proc/loadavg"); err == nil {
 			if f := strings.Fields(string(b)); len(f) >= 3 {
 				m.LoadAverage = strings.Join(f[:3], " ")

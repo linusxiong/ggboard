@@ -94,6 +94,23 @@ func TestRenderSVG(t *testing.T) {
 	}
 }
 
+func TestIndexTitle(t *testing.T) {
+	shell, snapshot := []byte(`<body><div id="root"></div></body>`), []byte(`<body><div id="root"><main>GG Bond</main></div></body>`)
+	for _, c := range []struct {
+		page     []byte
+		encoding string
+		want     string
+	}{
+		{snapshot, "gzip", "index.html (prerendered, gzip)"},
+		{snapshot, "br", "index.html (prerendered, brotli)"},
+		{shell, "gzip", "index.html (gzip)"},
+	} {
+		if got := indexTitle(c.page, c.encoding); got != c.want {
+			t.Errorf("indexTitle(%q, %q) = %q, want %q", c.page, c.encoding, got, c.want)
+		}
+	}
+}
+
 func TestAssetName(t *testing.T) {
 	for in, want := range map[string]string{
 		"/assets/react-B--GpZa_.js":            "react",
