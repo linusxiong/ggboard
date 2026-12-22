@@ -17,7 +17,7 @@ Versions below are the ones resolved in `web/pnpm-lock.yaml`.
 | `typescript` | 7.1.2 | `@simplewebauthn/browser` | 14.2.0 |
 | `vite-plugin-compression2` / `@lhci/cli` | 2.5.4 / 0.18.0 | `react-aria-components` / `react-aria` | 1.23.0 / 3.54.0 |
 | `marked` / `dompurify` | 18.4.2 / 3.5.1 | `qrcode` | 1.5.4 |
-| `vitest` / `jsdom` | 5.1.2 / 30.1.3 | `oxlint` / `oxlint-tsgolint` / `outtrue` / `oxfmt` | 1.98.0 / 7.1.2000 / 0.8.1 / 0.83.0 |
+| `vitest` / `jsdom` | 5.1.2 / 31.3.0 | `oxlint` / `oxlint-tsgolint` / `outtrue` / `oxfmt` | 1.98.0 / 7.1.2000 / 0.8.1 / 0.83.0 |
 | `puppeteer-core` (scripts only: prerender, screenshots, ui-smoke) | 26.3.0 | `@testing-library/jest-dom` | 8.0.0 |
 
 There is **no schema library** (no Zod): search params and form fields are validated with plain functions
