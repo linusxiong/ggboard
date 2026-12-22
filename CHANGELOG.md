@@ -6,7 +6,11 @@ Notable changes to GG Bond (ggboard), per version. The format follows [Keep a Ch
 
 ## [Unreleased]
 
-One new table (`site_assets`, uploaded images), two new indexes on `orders` and two unused ones dropped from `stat_users`; the upgrade does this by itself at the first start. Going back to 1.2.4: the site starts and shows the built-in mark in place of an uploaded logo, which returns after upgrading again as long as **Settings → Site** was not saved in between; 1.2.4's `ggboard db copy` refuses the database because of the table it does not know; and it creates the two dropped indexes again.
+## [1.3.0] - 2026-12-22
+
+A new home page with motion, the look of the site under the administrators' control, plans that are there as soon as the home page opens, and a server that needs much less CPU for subscriptions, traffic and the dashboard.
+
+**Upgrading** changes the database: one new table (`site_assets`, uploaded images), two new indexes on `orders` and two unused ones dropped from `stat_users`; the upgrade does this by itself at the first start. Going back to 1.2.4: the site starts and shows the built-in mark in place of an uploaded logo, which returns after upgrading again as long as **Settings → Site** was not saved in between; 1.2.4's `ggboard db copy` refuses the database because of the table it does not know; and it creates the two dropped indexes again.
 
 ### Added
 
@@ -380,7 +384,8 @@ The first stable release: a single Go binary with the React frontend, scheduled 
 - Scheduled jobs: order timeout, commission settlement, traffic reset, expiry and traffic reminders, daily statistics; `GET /healthz` for liveness probes.
 - `make bench`: a reproducible load test (10,000 users, 50 nodes); results in `docs/perf/`.
 
-[Unreleased]: https://github.com/linusxiong/ggboard/compare/v1.2.4...HEAD
+[Unreleased]: https://github.com/linusxiong/ggboard/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/linusxiong/ggboard/releases/tag/v1.3.0
 [1.2.4]: https://github.com/linusxiong/ggboard/releases/tag/v1.2.4
 [1.2.3]: https://github.com/linusxiong/ggboard/releases/tag/v1.2.3
 [1.2.2]: https://github.com/linusxiong/ggboard/releases/tag/v1.2.2

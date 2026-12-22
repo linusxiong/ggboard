@@ -116,7 +116,7 @@ With Docker, no clone and no build:
 mkdir ggboard && cd ggboard
 curl -fsSLO https://raw.githubusercontent.com/linusxiong/ggboard/main/deploy/docker-compose.prebuilt.yml
 curl -fsSL https://raw.githubusercontent.com/linusxiong/ggboard/main/.env.example -o .env
-echo 'GGBOARD_VERSION=1.2.4' >> .env       # image tag: pin a release; main is a rolling build of the main branch
+echo 'GGBOARD_VERSION=1.3.0' >> .env       # image tag: pin a release; main is a rolling build of the main branch
 docker compose -f docker-compose.prebuilt.yml up -d
 docker compose -f docker-compose.prebuilt.yml exec ggboard ggboard admin create --email admin@example.com
 ```

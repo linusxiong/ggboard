@@ -6,7 +6,11 @@
 
 ## [Unreleased]
 
-新增一张表（`site_assets`，存放上传的图片），`orders` 增加两个索引，`stat_users` 删除两个用不到的索引；升级后首次启动时自动完成。退回 1.2.4 时：站点能正常启动，上传的 Logo 会显示为内置图标，再次升级后恢复，前提是期间没有保存过 **系统设置 → 站点**；1.2.4 的 `ggboard db copy` 会因为不认识新表而拒绝复制；它还会重新建立那两个已删除的索引。
+## [1.3.0] - 2026-12-22
+
+全新的动态首页；站点外观可以在后台自行设置；打开首页就能看到套餐；生成订阅、处理流量和后台概览的服务器开销大幅降低。
+
+**升级**会改动数据库：新增一张表（`site_assets`，存放上传的图片），`orders` 增加两个索引，`stat_users` 删除两个用不到的索引；升级后首次启动时自动完成。退回 1.2.4 时：站点能正常启动，上传的 Logo 会显示为内置图标，再次升级后恢复，前提是期间没有保存过 **系统设置 → 站点**；1.2.4 的 `ggboard db copy` 会因为不认识新表而拒绝复制；它还会重新建立那两个已删除的索引。
 
 ### 新增
 
@@ -380,7 +384,8 @@
 - 定时任务：订单超时、佣金结算、流量重置、到期与流量提醒、每日统计；`GET /healthz` 用于存活探针。
 - `make bench`：可复现的压测（10,000 个用户、50 个节点），结果见 `docs/perf/`。
 
-[Unreleased]: https://github.com/linusxiong/ggboard/compare/v1.2.4...HEAD
+[Unreleased]: https://github.com/linusxiong/ggboard/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/linusxiong/ggboard/releases/tag/v1.3.0
 [1.2.4]: https://github.com/linusxiong/ggboard/releases/tag/v1.2.4
 [1.2.3]: https://github.com/linusxiong/ggboard/releases/tag/v1.2.3
 [1.2.2]: https://github.com/linusxiong/ggboard/releases/tag/v1.2.2
