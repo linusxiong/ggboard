@@ -1347,12 +1347,18 @@ label.lp-tile:active {
 }
 .lp-client {
   width: min(100%, 27rem);
-  min-height: 11rem;
+  /* As tall as the longest text makes it, or the sections below would jump with every pick. */
+  min-height: 11.75rem;
   padding: 1.5rem;
   border-radius: var(--radius-card-lg);
   background-color: var(--bg-grouped-secondary);
   box-shadow: var(--card-shadow);
   text-align: center;
+}
+@media (max-width: 47.99rem) {
+  .lp-client {
+    min-height: 13rem;
+  }
 }
 .lp-client p {
   text-wrap: balance;
