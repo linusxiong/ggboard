@@ -456,7 +456,7 @@ No hex colors in components. Dark mode follows the OS; `useUiStore().setTheme('l
   must be in the route chunk (a lazily revealed block becomes a later LCP candidate).
   The first paint of `/` is the hero alone: on a fresh visit the boot script sets `data-first-frame` until the first
   contentful paint is reported, then lets the sections below follow, one per frame (`landing.css`), or all at once on a
-  scroll. Not after a reload, a step back or with a `#section` in the URL, which may start further down. The hold is
+  key, pointer press, wheel or scroll. Not after a reload, a step back or with a `#section` in the URL, which may start further down. The hold is
   `display: none`: Chrome counts the end of `content-visibility: hidden` as a layout shift of the whole viewport.
   A snapshot without a form is replaced in a transition (`main.tsx`), so the render is split into short tasks; one with
   a form is replaced at once, because keystrokes typed in between would be lost.

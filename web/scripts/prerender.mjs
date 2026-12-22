@@ -319,7 +319,8 @@ async function main() {
   if (!location.hash && performance.getEntriesByType('navigation')[0]?.type === 'navigate') {
     root.dataset.firstFrame = ''
     const release = () => delete root.dataset.firstFrame
-    // One section per frame, so their layout is not one long task; all of them as soon as somebody scrolls.
+    // One section per frame, so their layout is not one long task. All of them as soon as somebody touches a key, the
+    // pointer or the wheel: these events come before the jump they may lead to.
     const next = () => {
       const section = document.querySelector('.lp-section:not([data-laid-out])')
       if (!section || root.dataset.firstFrame === undefined) return release()
@@ -328,7 +329,8 @@ async function main() {
     }
     // A task later than fillPlans.ts, so the plans section is laid out once, with the plans in it.
     ;(${String(afterFirstPaint)})(() => setTimeout(next))
-    document.addEventListener('scroll', release, { once: true })
+    for (const type of ['keydown', 'pointerdown', 'wheel', 'scroll'])
+      document.addEventListener(type, release, { once: true, capture: true, passive: true })
   }
   document.addEventListener('DOMContentLoaded', () => {
     const preload = (document.querySelector('meta[name="gg-preload"]')?.content || '').split(' ').filter(Boolean)
