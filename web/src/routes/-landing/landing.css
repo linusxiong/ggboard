@@ -559,7 +559,6 @@ label.lp-tile:active {
   border-radius: inherit;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 180ms ease;
 }
 .lp-tile[data-on]::after {
   opacity: 1;
@@ -647,8 +646,9 @@ label.lp-tile:active {
 .lp-rules li + li {
   border-top: 0.5px solid var(--hairline);
 }
-/* Row light, and the dot on the rail. */
-.lp-rules li::before {
+/* Row light, the same for a rule a request only passes, and the dot on the rail. */
+.lp-rules li::before,
+.lp-rules li > i {
   content: '';
   position: absolute;
   inset: 0;
@@ -693,12 +693,9 @@ label.lp-tile:active {
 .lp-rail i {
   position: absolute;
   inset: 0;
-  background-color: var(--kind, transparent);
-  transform: scaleY(0);
-  transform-origin: top;
-}
-.lp-rail i[data-on] {
+  background-color: var(--kind);
   transform: scaleY(calc(var(--step, 0) / 4));
+  transform-origin: top;
 }
 .lp-flow {
   position: absolute;
@@ -1581,22 +1578,25 @@ label.lp-tile:active {
     transition: transform 420ms var(--out);
   }
   /* The wires, rules and exits of a picked route light up in the order a request meets them. */
-  .lp-live[data-on] {
+  [data-moves] .lp-live[data-on] {
     transition: clip-path 340ms var(--in-out);
   }
-  .lp-rules ~ .lp-wires .lp-live[data-on] {
+  [data-moves] .lp-rules ~ .lp-wires .lp-live[data-on] {
     transition-delay: calc(var(--match) + 60ms);
   }
-  .lp-rail i[data-on] {
-    transition: transform calc(var(--step, 0) * 80ms) linear 260ms;
+  [data-moves] .lp-rail i {
+    animation: lp-grow calc(var(--step, 0) * 80ms) linear 260ms backwards;
   }
-  .lp-rules li[data-on]::before {
+  [data-moves] .lp-rules li[data-on]::before {
     transition: opacity 180ms ease var(--match);
   }
-  .lp-rules li[data-passed]::before {
+  [data-moves] .lp-rules li > i {
     animation: lp-scan 360ms ease-out calc(240ms + var(--i, 0) * 80ms);
   }
-  .lp-exit[data-on]::after {
+  [data-moves] .lp-tile::after {
+    transition: opacity 180ms ease;
+  }
+  [data-moves] .lp-exit[data-on]::after {
     transition-delay: calc(var(--match) + 340ms);
   }
 
@@ -1788,6 +1788,11 @@ label.lp-tile:active {
   }
   to {
     stroke-dashoffset: 0;
+  }
+}
+@keyframes lp-grow {
+  from {
+    transform: scaleY(0);
   }
 }
 @keyframes lp-scan {

@@ -212,7 +212,7 @@ describe('landing appearance', () => {
     expect(container.querySelector('[data-flow="rule"][data-on]')).toHaveAttribute('data-kind', 'ai')
     expect(container.querySelector('[data-flow="out"][data-on]')).toHaveAttribute('data-kind', 'ai')
     // Ads are matched before AI services: the request passes that one rule.
-    expect(container.querySelectorAll('[data-passed]')).toHaveLength(1)
+    expect(container.querySelectorAll('[data-flow="rule"] > i')).toHaveLength(1)
     fireEvent.click(screen.getByRole('button', { name: '显示全部流量' }))
     expect(container.querySelector('[data-flow][data-on]')).toBeNull()
   })
