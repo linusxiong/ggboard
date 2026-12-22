@@ -117,6 +117,29 @@ const THEME_TAG = /\s*<script src="\/assets\/theme-[\w-]+\.js"><\/script>/
 const contentHash = (source) => createHash('sha256').update(source).digest('base64url').slice(0, 8)
 
 /**
+ * Runs `then` once the first content is on the screen (browser code, inlined into the scripts below). The first animation
+ * frame does not tell: on a slow line it may come before the hero has arrived. A hidden tab paints nothing: after 3 s.
+ */
+function afterFirstPaint(then) {
+  let done = false
+  const run = () => {
+    if (done) return
+    done = true
+    then()
+  }
+  try {
+    new PerformanceObserver((list, observer) => {
+      if (!list.getEntriesByName('first-contentful-paint').length) return
+      observer.disconnect()
+      run()
+    }).observe({ type: 'paint', buffered: true })
+  } catch {
+    run()
+  }
+  setTimeout(run, 3000)
+}
+
+/**
  * `src/routes/-landing/fillPlans.ts` and what it uses as one classic script: it writes the plans in the page's `gg-data`
  * into the landing snapshot right after its first paint, without waiting for the app. Returns its URL.
  */
@@ -139,7 +162,15 @@ async function buildFillPlans() {
   })
   const { code } = [result].flat()[0].output[0]
   // After the first paint, which is the hero: the cards are below it, and the first currency format takes a while.
-  const source = `${code.trimEnd()}\nrequestAnimationFrame(() => setTimeout(() => ggFillPlans.fillPlans(document)))\n`
+  // When the page may open further down (the boot script holds nothing back then) at once: filling them later would move
+  // what the visitor sees.
+  const source = `${code.trimEnd()}
+;(() => {
+  const fill = () => ggFillPlans.fillPlans(document)
+  if (document.documentElement.dataset.firstFrame === undefined) fill()
+  else (${String(afterFirstPaint)})(fill)
+})()
+`
   const name = `assets/fill-plans-${contentHash(source)}.js`
   writeCompressed(path.join(DIST, name), source)
   return `/${name}`
@@ -282,12 +313,15 @@ async function main() {
 (() => {
   ;(${String(markSession)})()
   ;(${String(markTheme)})()
-  // A fresh visit starts with the hero: until that frame is out, the sections below it are not laid out (landing.css).
+  // A fresh visit starts with the hero: until it is painted, the sections below it are not laid out (landing.css).
   // A reload or a step back may restore a scroll position, and a link may lead to a section: those need all of it.
   const root = document.documentElement
   if (!location.hash && performance.getEntriesByType('navigation')[0]?.type === 'navigate') {
     root.dataset.firstFrame = ''
-    requestAnimationFrame(() => setTimeout(() => delete root.dataset.firstFrame))
+    const release = () => delete root.dataset.firstFrame
+    // One task later than fillPlans.ts, so the sections are laid out once, with the plans in them.
+    ;(${String(afterFirstPaint)})(() => setTimeout(release))
+    document.addEventListener('scroll', release, { once: true })
   }
   document.addEventListener('DOMContentLoaded', () => {
     const preload = (document.querySelector('meta[name="gg-preload"]')?.content || '').split(' ').filter(Boolean)
