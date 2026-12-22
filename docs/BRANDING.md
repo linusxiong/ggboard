@@ -61,6 +61,13 @@ text (rendered as text, never as HTML or Markdown), trimmed. Limits: titles and 
 line breaks. A feature needs a `title`, a question an answer and the other way round; rows without any text are dropped. Unknown locales, fields and icons are
 field errors (`landing_content.zh-CN.features.0.icon`). A save replaces the whole value; empty texts are not stored, so `GET` returns only what is set.
 
+Two admin pages edit parts of this value, so each builds what it sends from the settings on the server at that moment and changes only its own part:
+
+- `/admin/faq` (administrators, not staff) edits `faq` of both locales and whether `landing_sections` contains `faq`. It shows the built-in questions as
+  ordinary rows. A list that equals the built-in one is not stored (`faq` is left out), so later versions can still improve the built-in texts. Switched
+  on again, the section goes after everything it follows in the default order.
+- Settings → Appearance edits every other text and keeps the stored `faq` as it is.
+
 ## 4. `GET /guest/config` additions
 
 ```json

@@ -57,7 +57,7 @@ src/
                            /notices /profile (?tab=account|security|subscription)
     _admin.tsx             pathless layout (is_admin || is_staff) for /admin/* (/admin → dashboard or tickets)
     _admin/admin/*.tsx     dashboard users plans groups nodes routes orders coupons payments tickets notices
-                           knowledge settings (?group=) mail-templates (?name=&locale=) rulesets system
+                           knowledge faq settings (?group=) mail-templates (?name=&locale=) rulesets system
                            (staff: users, tickets, notices, knowledge)
   features/<area>/         page bodies, dialogs and helpers per area (route files stay thin):
     dashboard/ shop/ orders/ invite/ tickets/ content/
@@ -229,6 +229,11 @@ subject + `MarkdownEditor` whose `snippets` are the template's `{{variables}}` (
 so), a debounced (400 ms) server preview (`POST …/preview`) in a `sandbox=""` `srcdoc` iframe with unknown / missing
 placeholder chips, `SaveBar`, reset (`confirm()` + DELETE) and a lazy test-mail dialog. One draft at a time: switching
 template / locale or leaving with unsaved edits asks first.
+
+Home page questions (`features/admin/faq`, `/admin/faq`, administrators only): a part of `landing_content` plus the `faq`
+entry of `landing_sections` (`docs/BRANDING.md` §3). Shares the list, text field and language tabs of the appearance
+editors. Saving reads the settings again and changes only the edited questions in them; a list equal to the built-in one is
+not stored.
 
 Public auth pages use `NativeField` / `NativeButton` + `useLiteForm` instead (HeroUI's CSS classes on native elements, no
 React Aria JS) — see "Performance".

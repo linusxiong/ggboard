@@ -1,19 +1,20 @@
 /**
  * `landing_content`: the landing page's texts, one tab per language. An empty field shows the built-in text as its
- * placeholder and is left out of the saved value; cards and questions replace the built-in lists as a whole.
+ * placeholder and is left out of the saved value; cards replace the built-in ones as a whole. The questions are part of
+ * the same value and have a page of their own (`features/admin/faq`).
  */
 import { Button } from '@heroui/react'
 import { ChevronDown } from 'lucide-react'
 import { memo, type ReactNode, useState } from 'react'
-import { SegmentedTabs } from '@/components/SegmentedControl'
 import { useT } from '@/i18n'
-import { announce } from '@/lib/announce'
-import type { LandingContent, LandingFaq, LandingFeature, Locale } from '@/lib/api/types'
-import { SelectInput, TextAreaInput, TextInput } from '../inputs/Controlled'
+import type { LandingContent, LandingFeature, Locale } from '@/lib/api/types'
+import { SelectInput } from '../inputs/Controlled'
 import { type BuiltInContent, useBuiltInContent } from './builtIn'
 import { GroupError } from './GroupLabel'
 import { LANDING_ICON } from './icons'
 import { ItemList } from './ItemList'
+import { LimitedText } from './LimitedText'
+import { LocaleTabs } from './LocaleTabs'
 import { useStableCallback } from './useStableCallback'
 import {
   CONTENT_LOCALES,
@@ -21,7 +22,6 @@ import {
   errorsBelow,
   ITEM_LIMITS,
   LANDING_ICONS,
-  MAX_FAQ,
   MAX_FEATURES,
   type NestedErrors,
   TEXT_LIMITS,
@@ -40,12 +40,14 @@ interface ContentEditorProps {
   /** The language being edited; the preview shows the same one. */
   locale: Locale
   onLocaleChange: (locale: Locale) => void
+  /** Link to the questions, in the place they have on the page. */
+  faqLink?: ReactNode
 }
 
 const LONG: ReadonlySet<TextField> = new Set(['subtitle', 'plans_subtitle', 'cta_body'])
 /** Paths with an input of their own; any other problem is listed above the tabs. */
 const SHOWN = new RegExp(
-  `^(${CONTENT_LOCALES.join('|')})\\.(${Object.keys(TEXT_LIMITS).join('|')}|features(\\.\\d+(\\.(icon|title|body))?)?|faq(\\.\\d+(\\.[qa])?)?)$`,
+  `^(${CONTENT_LOCALES.join('|')})\\.(${Object.keys(TEXT_LIMITS).join('|')}|features(\\.\\d+(\\.(icon|title|body))?)?)$`,
 )
 
 export const ContentEditor = memo(function ContentEditor({
@@ -57,8 +59,8 @@ export const ContentEditor = memo(function ContentEditor({
   errors,
   locale,
   onLocaleChange,
+  faqLink,
 }: ContentEditorProps) {
-  const t = useT('admin-settings')
   const elsewhere = Object.entries(errors).filter(([path]) => !SHOWN.test(path))
   return (
     <div id={name} className="flex flex-col gap-4">
@@ -72,37 +74,20 @@ export const ContentEditor = memo(function ContentEditor({
           ))}
         </ul>
       ) : null}
-      <SegmentedTabs value={locale} onChange={onLocaleChange} className="flex flex-col gap-4">
-        <SegmentedTabs.List
-          aria-label={label}
-          size="sm"
-          items={CONTENT_LOCALES.map((l) => {
-            const text = t(`enums.default_locale.${l}`)
-            const broken = Object.keys(errorsBelow(errors, l)).length > 0
-            return {
-              id: l,
-              label: text,
-              textValue: broken ? t('appearance.content.tabWithErrors', { name: text }) : text,
-              adornment: broken ? (
-                <span className="size-2 rounded-full bg-system-red" aria-hidden="true" />
-              ) : undefined,
+      <LocaleTabs label={label} value={locale} onChange={onLocaleChange} errors={errors}>
+        {(l) => (
+          <LocaleContent
+            name={`${name}.${l}`}
+            locale={l}
+            value={value[l] ?? {}}
+            errors={errorsBelow(errors, l)}
+            onChange={(field, next, path = field) =>
+              onChange(withField(value, l, field, next), `${l}.${path}`)
             }
-          })}
-        />
-        {CONTENT_LOCALES.map((l) => (
-          <SegmentedTabs.Panel key={l} id={l}>
-            <LocaleContent
-              name={`${name}.${l}`}
-              locale={l}
-              value={value[l] ?? {}}
-              errors={errorsBelow(errors, l)}
-              onChange={(field, next, path = field) =>
-                onChange(withField(value, l, field, next), `${l}.${path}`)
-              }
-            />
-          </SegmentedTabs.Panel>
-        ))}
-      </SegmentedTabs>
+            faqLink={faqLink}
+          />
+        )}
+      </LocaleTabs>
     </div>
   )
 })
@@ -115,10 +100,11 @@ interface LocaleContentProps {
   value: LandingContent
   errors: NestedErrors
   onChange: (field: keyof LandingContent, value: LandingContent[keyof LandingContent], path?: string) => void
+  faqLink?: ReactNode
 }
 
-function LocaleContent({ name, locale, value, errors, onChange: onAnyChange }: LocaleContentProps) {
-  // Unchanging, so that a key typed into one text renders that text and not the cards and questions too.
+function LocaleContent({ name, locale, value, errors, onChange: onAnyChange, faqLink }: LocaleContentProps) {
+  // Unchanging, so that a key typed into one text renders that text and not the cards too.
   const onChange = useStableCallback(onAnyChange)
   const onText = useStableCallback((field: string, v: string) => onAnyChange(field as TextField, v))
   const t = useT('admin-settings')
@@ -132,6 +118,7 @@ function LocaleContent({ name, locale, value, errors, onChange: onAnyChange }: L
       path={field}
       onChange={onText}
       max={TEXT_LIMITS[field]}
+      lang={locale}
       long={LONG.has(field)}
       placeholder={builtIn.texts[field]}
       error={errors[field]}
@@ -150,7 +137,7 @@ function LocaleContent({ name, locale, value, errors, onChange: onAnyChange }: L
     </Group>
   )
   return (
-    <div className="flex flex-col gap-3" lang={locale}>
+    <div className="flex flex-col gap-3">
       {group(
         'hero',
         ['eyebrow', 'title', 'highlight', 'subtitle', 'cta_primary', 'cta_secondary'],
@@ -175,6 +162,7 @@ function LocaleContent({ name, locale, value, errors, onChange: onAnyChange }: L
           {text('features_title')}
           <Features
             name={name}
+            locale={locale}
             value={value.features ?? NO_ITEMS}
             errors={errors}
             builtIn={builtIn}
@@ -190,17 +178,7 @@ function LocaleContent({ name, locale, value, errors, onChange: onAnyChange }: L
           {text('plans_subtitle')}
         </>,
       )}
-      {group(
-        'faq',
-        ['faq'],
-        <Faq
-          name={name}
-          value={value.faq ?? NO_ITEMS}
-          errors={errors}
-          builtIn={builtIn}
-          onChange={onChange}
-        />,
-      )}
+      {faqLink}
       {group(
         'cta',
         ['cta_title', 'cta_body'],
@@ -254,69 +232,16 @@ function Group({
   )
 }
 
-/** A text field with its character limit; the count shows once four fifths are used. */
-const LimitedText = memo(function LimitedText({
-  name,
-  path,
-  label,
-  value,
-  onChange,
-  max,
-  long,
-  placeholder,
-  error,
-}: {
+interface FeaturesProps {
   name: string
-  label: string
-  value: string
-  /** What `onChange` calls this text. */
-  path: string
-  onChange: (path: string, value: string) => void
-  max: number
-  long?: boolean
-  placeholder?: string
-  error?: string
-}) {
-  const t = useT('admin-settings')
-  const field = {
-    name,
-    label,
-    value,
-    maxLength: max,
-    placeholder,
-    error,
-    onChange: (next: string) => {
-      if (next.length >= max && value.length < max) announce(t('appearance.content.limit', { max }))
-      onChange(path, next)
-    },
-  }
-  return (
-    <div className="gg-limited">
-      {long ? <TextAreaInput {...field} rows={3} /> : <TextInput {...field} />}
-      {value.length >= max * 0.8 ? (
-        <span className="gg-limited__count" aria-hidden="true">
-          {value.length}/{max}
-        </span>
-      ) : null}
-    </div>
-  )
-})
-
-interface ListProps<T> {
-  name: string
-  value: readonly T[]
+  locale: Locale
+  value: readonly LandingFeature[]
   errors: NestedErrors
   builtIn: BuiltInContent
   onChange: LocaleContentProps['onChange']
 }
 
-const Features = memo(function Features({
-  name,
-  value,
-  errors,
-  builtIn,
-  onChange,
-}: ListProps<LandingFeature>) {
+const Features = memo(function Features({ name, locale, value, errors, builtIn, onChange }: FeaturesProps) {
   const t = useT('admin-settings')
   const iconOptions = LANDING_ICONS.map((icon) => {
     const Icon = LANDING_ICON[icon]
@@ -368,6 +293,7 @@ const Features = memo(function Features({
               path={`${i}.title`}
               onChange={setPath}
               max={ITEM_LIMITS.title}
+              lang={locale}
               error={errors[`features.${i}.title`] ?? errors[`features.${i}`]}
             />
           </div>
@@ -378,49 +304,9 @@ const Features = memo(function Features({
             path={`${i}.body`}
             onChange={setPath}
             max={ITEM_LIMITS.body}
+            lang={locale}
             long
             error={errors[`features.${i}.body`]}
-          />
-        </>
-      )}
-    </ItemList>
-  )
-})
-
-const Faq = memo(function Faq({ name, value, errors, builtIn, onChange }: ListProps<LandingFaq>) {
-  const t = useT('admin-settings')
-  return (
-    <ItemList<LandingFaq>
-      label={t('appearance.content.groups.faq')}
-      items={value}
-      max={MAX_FAQ}
-      blank={{ q: '', a: '' }}
-      onChange={(next, path) => onChange('faq', next, path ? `faq.${path}` : 'faq')}
-      itemTitle={(n) => t('appearance.content.question', { n })}
-      addLabel={t('appearance.content.addQuestion')}
-      empty={<BuiltInList count={builtIn.faq.length} onCopy={() => onChange('faq', builtIn.faq)} />}
-      error={errors.faq}
-    >
-      {(item, i, setPath) => (
-        <>
-          <LimitedText
-            name={`${name}.faq.${i}.q`}
-            label={t('appearance.content.fields.q')}
-            value={item.q ?? ''}
-            path={`${i}.q`}
-            onChange={setPath}
-            max={ITEM_LIMITS.q}
-            error={errors[`faq.${i}.q`] ?? errors[`faq.${i}`]}
-          />
-          <LimitedText
-            name={`${name}.faq.${i}.a`}
-            label={t('appearance.content.fields.a')}
-            value={item.a ?? ''}
-            path={`${i}.a`}
-            onChange={setPath}
-            max={ITEM_LIMITS.a}
-            long
-            error={errors[`faq.${i}.a`]}
           />
         </>
       )}

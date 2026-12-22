@@ -9,13 +9,20 @@ import { SaveBar } from '@/components/form/SaveBar'
 import { PageShell } from '@/components/PageShell'
 import { useLocale, useT } from '@/i18n'
 import { adminApi, isApiError } from '@/lib/api'
-import { adminPlansQuery, guestConfigQuery, qk } from '@/lib/api/queries'
+import { adminPlansQuery, qk } from '@/lib/api/queries'
 import type { AdminSettingsResponse, Locale, SettingDef, SettingGroupMeta } from '@/lib/api/types'
 import { cx } from '@/lib/cn'
 import { errorMessage } from '@/lib/errors'
 import { toast } from '@/lib/toast'
 import { RULESETS_FULL_KEY } from '@/features/admin/rulesets/catalog'
-import { CONTENT_LOCALES, errorsBelow, validateAppearance, withoutBlankRows } from './appearance/model'
+import {
+  CONTENT_LOCALES,
+  errorsBelow,
+  readContent,
+  validateAppearance,
+  withoutBlankRows,
+  withQuestionsOf,
+} from './appearance/model'
 import { Preview } from './appearance/Preview'
 import { GeoIPDatabase } from './GeoIPDatabase'
 import {
@@ -32,10 +39,10 @@ import { ServerSnippets } from './ServerSnippets'
 import { SettingField, type SettingFieldContext } from './SettingField'
 import { buildGroups, dirtyPatch, type Edits, flattenValues, isGroupDirty, sameValue } from './settingsMeta'
 import './settings.css'
+import { refreshSettings, settingsQuery } from './settingsQuery'
 import { TelegramActions } from './TelegramActions'
 import { TestMailDialog } from './TestMailDialog'
 
-const SETTINGS_KEY = [...qk.admin.settings(), 'meta'] as const
 const asText = (v: unknown) => (typeof v === 'string' ? v : '')
 
 interface SettingsPageProps {
@@ -48,6 +55,8 @@ interface SettingsPageProps {
   rulesetsLink?: ReactNode
   /** Link to the e-mail templates shown in the email group (a router `<Link>`). */
   mailTemplatesLink?: ReactNode
+  /** Link to the questions of the home page, shown among its texts (a router `<Link>`). */
+  faqLink?: ReactNode
 }
 
 /** Phones and tablets: the group list is a horizontal strip — keep the selected chip in view (no page scroll). */
@@ -87,15 +96,13 @@ export function SettingsPage({
   renderGuard,
   rulesetsLink,
   mailTemplatesLink,
+  faqLink,
 }: SettingsPageProps) {
   const t = useT(['admin-settings', 'common'])
   const locale = useLocale()
   const qc = useQueryClient()
   const formRef = useRef<HTMLFormElement>(null)
-  const settings = useQuery({
-    queryKey: SETTINGS_KEY,
-    queryFn: ({ signal }) => adminApi.settingsWithMeta(signal),
-  })
+  const settings = useQuery(settingsQuery())
   const rulesets = useQuery({
     queryKey: RULESETS_FULL_KEY,
     queryFn: ({ signal }) => adminApi.rulesetsFull(signal),
@@ -134,6 +141,7 @@ export function SettingsPage({
     setTokenRevealed,
     contentLocale,
     setContentLocale,
+    faqLink,
   }
 
   /** Errors are keyed by setting, or by a path below it (`landing_content.en.title`). */
@@ -199,21 +207,23 @@ export function SettingsPage({
     }
     setSaving(g.name)
     try {
+      if ('landing_content' in patch) {
+        // The value is saved as a whole, but the questions in it belong to a page of their own (/admin/faq): the ones
+        // stored now stay, also when they were saved there after this page was opened.
+        const { appearance } = await adminApi.settingsWithMeta()
+        const now = readContent((appearance as Record<string, unknown> | undefined)?.landing_content)
+        patch.landing_content = withQuestionsOf(readContent(patch.landing_content), now)
+      }
       await adminApi.patchSettings(patch)
-      qc.setQueryData<AdminSettingsResponse>(SETTINGS_KEY, (old) =>
-        old ? applyPatch(old, groups, patch) : old,
-      )
+      qc.setQueryData(settingsQuery().queryKey, (old) => (old ? applyPatch(old, groups, patch) : old))
       // What was sent is saved. An edit made since then, or an upload that finished since then, stays unsaved.
       setEdits((e) =>
         Object.fromEntries(Object.entries(e).filter(([k, v]) => !own.has(k) || !sameValue(v, drafts[k]))),
       )
       toast.success(t('save.saved', { group: groupTitle(g.name) }))
-      // Public settings (site name, logo, accent, currency…) reach this very window through /guest/config. It is
-      // asked for, not only marked stale: no component may be reading it, as the document brought the brand along.
       // `update_check` switches the sidebar's update dot.
       await Promise.all([
-        qc.invalidateQueries({ queryKey: qk.admin.settings() }),
-        qc.query({ ...guestConfigQuery(), staleTime: 0 }).catch(() => undefined),
+        refreshSettings(qc),
         'update_check' in patch ? qc.invalidateQueries({ queryKey: qk.admin.update() }) : undefined,
       ])
     } catch (e) {

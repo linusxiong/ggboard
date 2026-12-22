@@ -83,7 +83,7 @@ and in dark, so you see a change before you save it. **Open the site** opens the
 | `brand_accent` (Accent colour) | `blue` | The colour of buttons, links, selections and focus rings, on the user pages and in the admin. One of `blue` `indigo` `purple` `pink` `red` `orange` `green` `teal` `graphite`, each with its own light and dark values so that text keeps its contrast |
 | `landing_hero_effect` (Hero background) | `network` | The effect at the top of the home page: `network`, `particles`, `aurora` or `none` |
 | `landing_sections` (Home page sections) | all | Which sections follow the top of the home page, and in what order: drag the handle on the left or use the ↑ ↓ buttons (they work from the keyboard); the switch shows or hides a section. With all of them off, the page is just the top and the footer |
-| `landing_content` (Home page texts) | `{}` | The texts of the top of the page, the feature cards, the plans, the questions and the call to action, separately for Simplified Chinese and English. Plain text only; an empty field uses the built-in text (the grey text in the input). At most 6 cards and 12 questions; they replace the whole built-in list once you add one. All texts together take at most 60 KiB (a Chinese character is 3 bytes). **Start from the built-in content** fills in the built-in list for you to edit |
+| `landing_content` (Home page texts) | `{}` | The texts of the top of the page, the feature cards, the plans and the call to action, separately for Simplified Chinese and English. Plain text only; an empty field uses the built-in text (the grey text in the input). At most 6 cards; they replace all built-in cards once you add one, and **Start from the built-in content** fills in the built-in ones for you to edit. The questions are stored here too, but have a page of their own (**FAQ**, §6), linked in their place. All texts together take at most 60 KiB (a Chinese character is 3 bytes) |
 | `footer_text` (Footer text) | empty | One line in the home page footer, such as a company name or registration number, at most 300 characters |
 | `footer_links` (Footer links) | `[]` | Links in the home page footer, at most 8, each with a name and an address that starts with `http(s)://` or `mailto:` |
 | `show_powered_by` (Show the open-source note) | `true` | The line "Open source under GPL-3.0" in the home page footer |
@@ -602,6 +602,13 @@ The catalog and template formats are in [RULESETS.md](RULESETS.md), the subscrip
   each reader's own subscription URL (including the token), so **only admins can write them**: when staff save a new
   body containing them, it is refused (403), but staff can still change the title, category and visibility of an
   admin's article.
+- **FAQ** (`/admin/faq`): the questions and answers on the home page, separately for Simplified Chinese and English, as
+  plain text: at most 12 per language, up to 120 characters for a question and 1000 for an answer. Drag the handle or use
+  the ↑ ↓ buttons to change the order. The rows are what visitors see now: until you change them they are the built-in
+  questions, which new versions may improve. Once you save your own, the home page shows only your list; **Restore
+  built-in** goes back, and so does saving an empty list. **Show on the home page** shows or hides the whole
+  section and keeps the questions; its place among the sections is set under Settings → Appearance (§2). Administrators
+  only: staff do not see this page.
 - **Withdrawal requests** arrive as high-priority tickets (subject "[Withdrawal Request] This ticket was opened by the
   system") stating the method, the account and the commission balance at the time of the request; nothing is deducted.
   While the ticket is open the user cannot move commission to their balance, so it cannot be spent while you pay it

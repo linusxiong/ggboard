@@ -3,8 +3,8 @@
  * point for cards and questions. Read as data, not through `t`: a text the landing page does not have (any more) is
  * simply not offered.
  */
-import { useQuery } from '@tanstack/react-query'
-import { useEffect, useMemo, useState } from 'react'
+import { queryOptions, useQuery } from '@tanstack/react-query'
+import { useMemo } from 'react'
 import type { Dict } from '@/i18n'
 import { guestConfigQuery } from '@/lib/api/queries'
 import type { GuestConfig, LandingFaq, LandingFeature, LandingIcon, Locale } from '@/lib/api/types'
@@ -68,28 +68,24 @@ const LOADERS: Readonly<Record<Locale, () => Promise<{ default: unknown }>>> = {
   'zh-CN': () => import('@/i18n/zh-CN/landing.json'),
   en: () => import('@/i18n/en/landing.json'),
 }
-const loaded = new Map<Locale, Dict>()
+const landingTextsQuery = (locale: Locale) =>
+  queryOptions({
+    queryKey: ['landing-texts', locale] as const,
+    queryFn: async () => (await LOADERS[locale]()).default as Dict,
+    staleTime: Number.POSITIVE_INFINITY,
+  })
 const NO_TEXTS: Dict = {}
 
-/** Built-in texts of `locale`; empty until its dictionary is there (a few kB, loaded once). */
-export function useBuiltInContent(locale: Locale): BuiltInContent {
-  const { data: site } = useQuery(guestConfigQuery())
-  const [, setCount] = useState(0)
-  useEffect(() => {
-    if (loaded.has(locale)) return
-    let live = true
-    LOADERS[locale]().then(
-      (module) => {
-        loaded.set(locale, module.default as Dict)
-        if (live) setCount((n) => n + 1)
-      },
-      // No placeholders then: the editor works without them.
-      () => undefined,
-    )
-    return () => {
-      live = false
-    }
-  }, [locale])
-  const dict = loaded.get(locale) ?? NO_TEXTS
-  return useMemo(() => readBuiltIn(dict, site), [dict, site])
+/**
+ * Built-in texts of `locale`; empty until its dictionary is there (a few kB, loaded once). They are final once
+ * `ready`: which questions there are also depends on the site's config.
+ */
+export function useBuiltInContent(locale: Locale): BuiltInContent & { ready: boolean; error: Error | null } {
+  const site = useQuery(guestConfigQuery())
+  const { data: dict, error } = useQuery(landingTextsQuery(locale))
+  const ready = dict !== undefined && !site.isPending
+  return useMemo(
+    () => ({ ...readBuiltIn(dict ?? NO_TEXTS, site.data), ready, error }),
+    [dict, site.data, ready, error],
+  )
 }

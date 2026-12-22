@@ -272,6 +272,21 @@ details .gg-item {
     grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
   }
 }
+/* A question and its answer: one above the other until there is room for lines of a readable length. */
+.gg-item__pair[data-kind='qa'] {
+  grid-template-columns: minmax(0, 1fr);
+}
+/* An answer is read here too, not only written: as tall as its text, within reason. */
+.gg-item__pair[data-kind='qa'] textarea {
+  field-sizing: content;
+  min-height: 5.5rem;
+  max-height: 20rem;
+}
+@container (min-width: 600px) {
+  .gg-item__pair[data-kind='qa'] {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
+}
 .gg-sortable__grip {
   position: relative;
   display: inline-flex;

@@ -120,11 +120,15 @@ export function withField<K extends keyof LandingContent>(
   return Object.keys(texts).length ? { ...others, [locale]: texts } : others
 }
 
+/** `content` with the questions of `from`, which are edited on a page of their own. */
+export const withQuestionsOf = (content: ContentByLocale, from: ContentByLocale): ContentByLocale =>
+  CONTENT_LOCALES.reduce((all, locale) => withField(all, locale, 'faq', from[locale]?.faq), content)
+
 // ---------------------------------------------------------------- saving
 
 const blank = (v: string | undefined) => !v?.trim()
 const isBlankFeature = (f: LandingFeature) => blank(f.title) && blank(f.body)
-const isBlankFaq = (f: LandingFaq) => blank(f.q) && blank(f.a)
+export const isBlankFaq = (f: LandingFaq) => blank(f.q) && blank(f.a)
 const isBlankLink = (l: FooterLink) => blank(l.label) && blank(l.url)
 
 /** Drops the rows an administrator added and left empty, so rows and saved items keep the same numbers. */

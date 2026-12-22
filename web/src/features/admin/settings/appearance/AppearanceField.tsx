@@ -41,6 +41,7 @@ interface AppearanceFieldProps {
   values: Record<string, unknown>
   contentLocale: Locale
   setContentLocale: (locale: Locale) => void
+  faqLink?: ReactNode
 }
 
 const text = (v: unknown) => (typeof v === 'string' ? v : '')
@@ -61,6 +62,7 @@ export function AppearanceField({
   values,
   contentLocale,
   setContentLocale,
+  faqLink,
   ...common
 }: AppearanceFieldProps): ReactNode {
   const onChange = useStableCallback(onAnyChange)
@@ -111,6 +113,7 @@ export function AppearanceField({
           errors={errors}
           locale={contentLocale}
           onLocaleChange={setContentLocale}
+          faqLink={faqLink}
         />
       )
     case 'footer_links':

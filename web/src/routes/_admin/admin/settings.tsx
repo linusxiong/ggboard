@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useBlocker, useNavigate } from '@tanstack/react-router'
-import { FileText, Link2 } from 'lucide-react'
+import { ChevronRight, FileText, Link2 } from 'lucide-react'
 import { useCallback } from 'react'
 import { confirm } from '@/components/feedback/confirm'
 import { optString } from '@/features/admin/orders/search'
@@ -59,6 +59,15 @@ function AdminSettingsRoute() {
         <Link to="/admin/mail-templates" className={buttonClass({ variant: 'secondary', size: 'sm' })}>
           <FileText className="size-4" aria-hidden />
           {tr('email.templates')}
+        </Link>
+      }
+      faqLink={
+        <Link
+          to="/admin/faq"
+          className="flex items-center justify-between gap-2 rounded-xl bg-fill-quaternary px-4 py-3 text-subhead font-medium text-label"
+        >
+          {tr('faq.title')}
+          <ChevronRight className="size-4 shrink-0" aria-hidden />
         </Link>
       }
     />

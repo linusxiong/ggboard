@@ -101,6 +101,7 @@ const pages = {
     '/admin/tickets',
     '/admin/notices',
     '/admin/knowledge',
+    '/admin/faq',
     '/admin/settings',
     ...['appearance', 'register', 'subscribe', 'order', 'invite', 'server', 'email', 'app', 'security'].map(
       (g) => `/admin/settings?group=${g}`,

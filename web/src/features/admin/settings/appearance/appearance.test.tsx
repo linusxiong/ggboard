@@ -120,7 +120,11 @@ async function openPage() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   render(
     <QueryClientProvider client={client}>
-      <SettingsPage group="appearance" onGroupChange={() => undefined} />
+      <SettingsPage
+        group="appearance"
+        onGroupChange={() => undefined}
+        faqLink={<a href="/admin/faq">FAQ</a>}
+      />
     </QueryClientProvider>,
   )
   const form = within(await screen.findByRole('form', { name: 'Appearance' }))
@@ -382,7 +386,8 @@ describe('home page sections', () => {
 })
 
 describe('home page texts', () => {
-  it('writes texts, cards and questions per language and leaves out what is empty', async () => {
+  it('writes texts and cards per language and leaves out what is empty', async () => {
+    const faq = [{ q: 'Why?', a: 'Because.' }]
     stored.landing_content = { 'zh-CN': { title: '你好' }, en: { subtitle: 'Old subtitle' } }
     const { form, user } = await openPage()
     // The tab of the administrator's own language is open; the built-in text is the placeholder.
@@ -393,6 +398,8 @@ describe('home page texts', () => {
     await user.clear(form.getByRole('textbox', { name: 'Subtitle' }))
     expect(form.getAllByRole('img', { name: /^Light preview/ })[0]).toHaveTextContent('Hello')
 
+    expect(form.getByRole('link', { name: 'FAQ' })).toHaveAttribute('href', '/admin/faq')
+
     const features = unfold(form, 'Features')
     await user.click(features.getByRole('button', { name: 'Add card' }))
     await fill(user, features.getByRole('textbox', { name: 'Card title' }), 'Fast')
@@ -400,11 +407,8 @@ describe('home page texts', () => {
     await user.click(features.getByRole('button', { name: /Icon$/ }))
     await user.click(await screen.findByRole('option', { name: 'Gauge' }))
     await user.click(features.getByRole('button', { name: 'Add card' })) // left empty
-    const faq = unfold(form, 'Questions')
-    await user.click(faq.getByRole('button', { name: 'Add question' }))
-    expect(faq.getByRole('textbox', { name: 'Question' })).toHaveFocus()
-    await user.paste('Why?')
-    await fill(user, faq.getByRole('textbox', { name: 'Answer' }), 'Because.')
+    // The questions have a page of their own. What was saved there after this page was opened stays.
+    stored.landing_content = { 'zh-CN': { title: '你好' }, en: { subtitle: 'Old subtitle', faq } }
 
     await user.click(form.getByRole('tab', { name: '简体中文' }))
     expect(form.getByRole('textbox', { name: 'Headline' })).toHaveValue('你好')
@@ -415,7 +419,7 @@ describe('home page texts', () => {
       en: {
         title: 'Hello',
         features: [{ icon: 'gauge', title: 'Fast', body: 'Really.' }],
-        faq: [{ q: 'Why?', a: 'Because.' }],
+        faq,
       },
     }
     await waitFor(() => expect(puts).toEqual([{ landing_content: content }]))

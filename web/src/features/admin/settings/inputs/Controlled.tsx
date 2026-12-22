@@ -42,6 +42,8 @@ export interface TextInputProps extends BaseProps {
   maxLength?: number
   autoFocus?: boolean
   isReadOnly?: boolean
+  /** Language of the value when it is not the interface's (spelling, screen readers). */
+  lang?: string
 }
 
 export function TextInput({
@@ -64,6 +66,7 @@ export function TextInput({
   maxLength,
   autoFocus,
   isReadOnly,
+  lang,
 }: TextInputProps) {
   const inputProps = {
     type,
@@ -71,6 +74,7 @@ export function TextInput({
     inputMode,
     autoComplete,
     maxLength,
+    lang,
     className: cx('w-full', monospace && 'font-mono'),
     // Monospace fields hold identifiers (URLs, ids, patterns), not prose.
     ...(monospace ? { autoCapitalize: 'none', autoCorrect: 'off', spellCheck: false } : {}),
@@ -113,6 +117,8 @@ export interface TextAreaInputProps extends BaseProps {
   placeholder?: string
   monospace?: boolean
   maxLength?: number
+  /** Language of the value when it is not the interface's (spelling, screen readers). */
+  lang?: string
 }
 
 export function TextAreaInput({
@@ -129,6 +135,7 @@ export function TextAreaInput({
   placeholder,
   monospace,
   maxLength,
+  lang,
 }: TextAreaInputProps) {
   return (
     <TextField
@@ -148,6 +155,7 @@ export function TextAreaInput({
         rows={rows}
         placeholder={placeholder}
         maxLength={maxLength}
+        lang={lang}
         spellCheck={monospace ? false : undefined}
         className={cx('w-full', monospace && 'font-mono text-footnote')}
       />
