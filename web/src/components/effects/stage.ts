@@ -1,6 +1,7 @@
 /**
  * A canvas that fills an element and draws only while someone can see it: the loop stops off screen, in a hidden tab,
- * while the page's motion is paused (`ambient` stages) and whenever `draw` reports that nothing moves any more.
+ * while the page's motion is paused and with reduced motion (`ambient` stages), and whenever `draw` reports that nothing
+ * moves any more. A stopped stage still shows one frame, and draws it again for a new size or theme.
  */
 import { isPaused, onPausedChange } from './pause'
 
@@ -13,8 +14,12 @@ const SLOW_FRAME = 7
 const FULL_RATE = 13
 const HALF_RATE = 29
 
+const REDUCED = '(prefers-reduced-motion: reduce)'
+/** Whether motion that runs by itself has to stand still: paused by the visitor, or reduced in the system settings. */
+export const isStill = (): boolean => isPaused() || matchMedia(REDUCED).matches
+
 export interface StageOptions {
-  /** Moves by itself: obeys the pause switch. */
+  /** Moves by itself: obeys the pause switch and reduced motion. */
   ambient?: boolean
   /** Drifts so slowly that 30 frames a second are enough on a phone. */
   calm?: boolean
@@ -77,7 +82,7 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage | n
     else last = 0
   }
 
-  const running = () => visible && !document.hidden && !(options.ambient && isPaused())
+  const running = () => visible && !document.hidden && !(options.ambient && isStill())
   const wake = () => {
     if (!frame && width && running()) frame = requestAnimationFrame(tick)
   }
@@ -126,6 +131,8 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage | n
   scheme.addEventListener('change', recolor)
   document.addEventListener('visibilitychange', update)
   const offPause = options.ambient ? onPausedChange(update) : undefined
+  const reduced = matchMedia(REDUCED)
+  reduced.addEventListener('change', update)
 
   return {
     canvas,
@@ -139,6 +146,7 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage | n
       scheme.removeEventListener('change', recolor)
       document.removeEventListener('visibilitychange', update)
       offPause?.()
+      reduced.removeEventListener('change', update)
       canvas.remove()
     },
   }

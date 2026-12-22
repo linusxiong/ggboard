@@ -230,3 +230,27 @@ describe('reveal', () => {
     expect(alone).toBe(0)
   })
 })
+
+describe('pointer effects', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    vi.resetModules()
+  })
+
+  it.each([
+    ['a mouse', true, 1],
+    ['a mouse and reduced motion', false, 0],
+  ])('cards lean with %s: %s', async (_, welcome, listeners) => {
+    // Only the query that asks for all three (hover, fine pointer, motion welcome) decides.
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: query.includes('prefers-reduced-motion: no-preference') ? welcome : true,
+    }))
+    vi.resetModules()
+    const { mountTilt } = await import('@/components/effects/pointer')
+    const root = document.createElement('div')
+    const listen = vi.spyOn(root, 'addEventListener')
+    const undo = mountTilt(root)
+    expect(listen.mock.calls.filter(([type]) => type === 'pointermove')).toHaveLength(listeners)
+    undo()
+  })
+})

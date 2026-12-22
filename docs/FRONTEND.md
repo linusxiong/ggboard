@@ -655,7 +655,7 @@ viewport. So no effect is in a route's first chunk, and one that fails to load l
 | `lattice.ts` | hero `particles` and the closing panel: dots that scatter from the pointer and spring back; one wave once half of it is in view |
 | `flow.ts` | lights that travel through the routing diagram |
 | `reveal.ts` | entrance on scroll for `[data-reveal]`, in groups `[data-reveal-group]`, with parts that travel further `[data-depth]` |
-| `pointer.ts` | `mountTilt`, `mountDock`, `mountMagnet`; mouse only (`(hover: hover) and (pointer: fine)`) |
+| `pointer.ts` | `mountTilt`, `mountDock`, `mountMagnet`; mouse only (`(hover: hover) and (pointer: fine)`), and not with reduced motion |
 | `RollingNumber.tsx`, `CountUp.tsx` | digits that roll to a new amount; a number that counts up (`StatCard`) |
 | `stage.ts`, `spring.ts`, `pause.ts` | canvas that fills an element, spring step, the visitor's pause switch |
 
@@ -667,7 +667,8 @@ Rules (`src/test/effects.test.tsx` covers the checkable ones):
   itself the movement is over before there is anything to see. Only elements that arrive together wait for each other.
 * **A canvas takes over from CSS.** Each hero background is drawn by CSS in the first paint (`landing.css`, chosen by
   `<html data-hero-effect>`); the live version draws the same picture at the same place and adds the moving parts.
-* **Loops end.** `stage.ts` stops off screen, in a hidden tab, while paused, and when `draw` reports that nothing moves. It
+* **Loops end.** `stage.ts` stops off screen, in a hidden tab, and when `draw` reports that nothing moves. An `ambient` stage
+  (one that moves by itself) also stops while paused or with reduced motion, on a finished still picture (`isStill()`). It
   limits the backing store to 2x and 3.6 million pixels, and halves the frame rate on a machine that needs long for a frame.
 * **Colours are custom properties**, read again when theme or accent change.
 * **Motion that starts by itself** and runs past 5 s next to other content needs a pause control (WCAG 2.2.2): use
