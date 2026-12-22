@@ -240,10 +240,12 @@ function Group({
       <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-subhead font-medium text-label [&::-webkit-details-marker]:hidden">
         <span className="flex items-center gap-2">
           {title}
-          {problems ? <span className="size-2 rounded-full bg-system-red" aria-hidden="true" /> : null}
+          {problems ? (
+            <span className="size-2 shrink-0 rounded-full bg-system-red" aria-hidden="true" />
+          ) : null}
         </span>
         <ChevronDown
-          className="size-4 group-open:rotate-180 motion-safe:transition-transform"
+          className="size-4 shrink-0 group-open:rotate-180 motion-safe:transition-transform"
           aria-hidden="true"
         />
       </summary>
