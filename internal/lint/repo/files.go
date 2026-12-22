@@ -156,6 +156,8 @@ func toolVersions(c *check) {
 			}},
 		{"govulncheck", 338, []*regexp.Regexp{regexp.MustCompile(`govulncheck@(v[\d.]+\d)`)},
 			func(f string) bool { return strings.HasPrefix(f, workflows) || strings.HasPrefix(f, "CONTRIBUTING") }},
+		{"golangci-lint", 338, []*regexp.Regexp{regexp.MustCompile(`golangci-lint@(v[\d.]+\d)`), regexp.MustCompile(`^\s+version: (v\d+\.\d+\.\d+)$`)},
+			func(f string) bool { return f == ".github/workflows/ci.yml" || strings.HasPrefix(f, "CONTRIBUTING") }},
 	} {
 		type place struct {
 			file string

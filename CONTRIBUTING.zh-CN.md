@@ -12,7 +12,7 @@
 | Go | ≥ 1.27.5 | `go.mod`（CI 用 `1.27.x`，Dockerfile 用 `golang:1.27-alpine`） |
 | Node.js | ≥ 22（CI 与 Dockerfile 用 24） | `web/package.json` `engines`、`.github/workflows/web.yml` |
 | pnpm | 12（Dockerfile 固定 `pnpm@12.30.1`） | `web.yml`、`deploy/Dockerfile` |
-| golangci-lint | v2（可选） | `.golangci.yml`；没装时 `make lint` 退回 `go vet` + `gofmt` |
+| golangci-lint | v2.16.0（`go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.16.0`） | `.golangci.yml`、`ci.yml`；CI 会运行它。没装时 `make lint` 退回 `go vet` + `gofmt`，可能漏掉会让 CI 失败的问题 |
 
 ```bash
 make run                                   # go run ./cmd/ggboard serve，数据在 ./data
@@ -50,7 +50,7 @@ README 截图没有 pnpm 脚本：对运行中的实例执行 `node web/scripts/
 ## 提交前
 
 CI 分成三个工作流。`.github/workflows/rules.yml` 对每次改动运行 `go run ./cmd/gglint ./...`。
-`.github/workflows/ci.yml` 跑 `gofmt`、`go build ./...`、`go vet ./...`、`govulncheck`、
+`.github/workflows/ci.yml` 用一个任务跑 golangci-lint，另一个任务跑 `gofmt`、`go build ./...`、`go vet ./...`、`govulncheck`、
 `go test ./... -race -count=1`。`.github/workflows/web.yml` 把前端检查拆成同时运行的几个任务：`audit` 和 `lint`、`typecheck`、`build`，
 以及分成三片的单测。PR 只运行改动能影响到的工作流：只改 `web/` 时跳过 Go 任务；前端任务需要改动落在 `web/` 或
 `internal/subscription/rulesets/`（前端测试会读这份目录）。推到 `main` 时三个都跑。推之前先在本地跑同样的检查
@@ -75,7 +75,7 @@ pnpm -C web typecheck && pnpm -C web lint && pnpm -C web test && pnpm -C web bui
 - **路由**：每个 API 包在自己的 `Register` 里挂路由，由 `internal/router/router.go` 统一调用。
 - **所有权**：只改分配给你的目录。共享文件（`go.mod`、`internal/model/*`、路由总表、`web/package.json`、导航、i18n 公共词条）只做追加；
   不要跑 `go mod tidy`；不要为了让自己的代码通过而修改别人的测试。
-- **风格**：`gofmt` / `go vet` 干净；前端 Oxlint、oxfmt 与 `tsc` 干净。界面遵循 Apple HIG（AGENTS.md §5）与性能预算（§6），
+- **风格**：`gofmt` / `go vet` / golangci-lint 干净（`//nolint:<linter>` 要写原因）；前端 Oxlint、oxfmt 与 `tsc` 干净。界面遵循 Apple HIG（AGENTS.md §5）与性能预算（§6），
   颜色只用 token，不加载 web 字体。
 - **提交信息**：Conventional Commits，如 `feat(api): ...`、`fix(web): ...`、`docs: ...`。
 - **错题本**：踩过的坑（反复的编译错误、误解契约、库 API 用错、破坏他人代码、性能回退、安全问题）都要追加到

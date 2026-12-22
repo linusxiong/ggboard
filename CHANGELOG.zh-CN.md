@@ -8,7 +8,7 @@
 
 ### 变更
 
-- 面向贡献者：错题本里 56 类会重犯的错误写成了 lint 规则（`cmd/gglint` 检查 Go 代码、文档和工作流，`web/lint/` 检查前端），由 `make lint`、`pnpm lint` 和 CI 运行。
+- 面向贡献者：错题本里 56 类会重犯的错误写成了 lint 规则（`cmd/gglint` 检查 Go 代码、文档和工作流，`web/lint/` 检查前端），由 `make lint`、`pnpm lint` 和 CI 运行。CI 也开始运行 golangci-lint。
 
 ### 修复
 

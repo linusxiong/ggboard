@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"strconv"
 	"strings"
-	"unsafe"
 
 	"golang.org/x/sync/singleflight"
 
@@ -101,7 +100,7 @@ func (s *Service) usersBody(r *Resolved, shape string, users []usersvc.NodeUser,
 	}
 	// The list is part of the flight's key: a request that already has a newer list must not get the older body.
 	//gglint:ignore pointerkey -- the flight's function holds users, so the address is not reused while the key is in use
-	flight := fmt.Sprintf("%p %d %s", unsafe.SliceData(users), len(users), k)
+	flight := fmt.Sprintf("%p %d %s", users, len(users), k) // %p of a slice is the address of its first element
 	v, err, _ := userBodies.Do(flight, func() (any, error) {
 		if b := cached(); b != nil {
 			return b, nil

@@ -106,10 +106,10 @@ updates:
 		{"toolversions", "one place is behind", map[string]string{
 			"go.mod":                    "module x\n\ngo 1.27.5\n",
 			"deploy/Dockerfile":         "FROM golang:1.26-alpine AS build\nRUN npm install -g pnpm@12.30.1\n",
-			".github/workflows/ci.yml":  "          go-version: \"1.27.x\"\n        run: go run golang.org/x/vuln/cmd/govulncheck@v1.9.0 ./...\n",
+			".github/workflows/ci.yml":  "          go-version: \"1.27.x\"\n        run: go run golang.org/x/vuln/cmd/govulncheck@v1.9.0 ./...\n          version: v2.16.0\n",
 			".github/workflows/web.yml": "          version: 12\n",
-			"CONTRIBUTING.md":           "go run golang.org/x/vuln/cmd/govulncheck@v1.9.0 ./...\n",
-		}, []string{"deploy/Dockerfile:1"}},
+			"CONTRIBUTING.md":           "go run golang.org/x/vuln/cmd/govulncheck@v1.9.0 ./...\ngo install …/golangci-lint@v2.15.0\ngo install …/golangci-lint@v2.16.0\n",
+		}, []string{"CONTRIBUTING.md:2", "deploy/Dockerfile:1"}},
 
 		{"workflowref", "caller and input", map[string]string{
 			".github/workflows/docker.yml": "on:\n  workflow_call:\nenv:\n  A: ${{ github.ref }}\n  B: ${{ inputs.ref || github.ref }}\n  # github.ref\n",

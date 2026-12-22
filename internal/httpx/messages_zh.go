@@ -3,6 +3,8 @@ package httpx
 // messagesZH translates API error messages into Simplified Chinese (key syntax: i18n.go). The wording follows the
 // panel's zh-CN dictionaries (web/src/i18n/zh-CN): 套餐, 权限组 (server group), 路由规则, 订阅配置 (rule profile),
 // 客服 (staff), 通行密钥 (passkey), 两步验证, 节点密钥 / 通讯密钥.
+//
+//nolint:gosec // G101: UI strings; "password" and "token" are words in messages, not credentials
 var messagesZH = map[string]string{
 	// Generic (httpx)
 	"validation failed":        "请检查填写的内容",

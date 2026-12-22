@@ -415,7 +415,7 @@ tok := testutil.Login(t, a, admin)                               // JWT for Do(.
   (no database); flow tests `PUT /api/v1/admin/mail-templates/:name` (or insert a `model.MailTemplate` row and call
   `a.Mailer.ReloadTemplates(ctx)`) and then read `testutil.Mails`.
 - Run `make test` (`go test ./... -race -count=1`) and `make lint`. `make lint` uses golangci-lint v2 with
-  `.golangci.yml` when installed, otherwise `go vet` + a gofmt check, and then runs `cmd/gglint`: this project's own
+  `.golangci.yml` when installed (CI always runs it), otherwise `go vet` + a gofmt check, and then runs `cmd/gglint`: this project's own
   rules, which keep entries of MISTAKES.md from coming back (`internal/lint/`, see CONTRIBUTING.md → Project lint rules).
 
 | make target | what |

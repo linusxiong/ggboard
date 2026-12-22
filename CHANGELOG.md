@@ -8,7 +8,7 @@ Notable changes to GG Bond (ggboard), per version. The format follows [Keep a Ch
 
 ### Changed
 
-- For contributors: 56 recurring mistakes from the project's log are now lint rules (`cmd/gglint` for Go code, documents and workflows, `web/lint/` for the frontend), checked by `make lint`, `pnpm lint` and CI.
+- For contributors: 56 recurring mistakes from the project's log are now lint rules (`cmd/gglint` for Go code, documents and workflows, `web/lint/` for the frontend), checked by `make lint`, `pnpm lint` and CI. CI runs golangci-lint as well.
 
 ### Fixed
 

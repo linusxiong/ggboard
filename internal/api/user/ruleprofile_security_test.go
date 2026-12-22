@@ -52,7 +52,7 @@ func TestRuleProfileReadsRejectReusedAccountID(t *testing.T) {
 	r.GET("/profiles", listRuleProfiles(a))
 	for _, path := range []string{"/profile", "/profiles"} {
 		rec := testutil.Do(t, r, http.MethodGet, path, nil, "")
-		if rec.Code != http.StatusUnauthorized || string(rec.Body.Bytes()) == "" {
+		if rec.Code != http.StatusUnauthorized || rec.Body.String() == "" {
 			t.Fatalf("%s: %d %s", path, rec.Code, rec.Body.String())
 		}
 	}

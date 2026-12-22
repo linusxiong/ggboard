@@ -71,7 +71,7 @@ func SeedNodes(t testing.TB, a *app.App, n int, gid uint64) []model.Node {
 			nd.ProtocolSettings = model.JSONMap{"cipher": "2022-blake3-aes-128-gcm", "server_key": "MDEyMzQ1Njc4OWFiY2RlZg=="}
 		case 4:
 			nd.Type = model.NodeHysteria
-			nd.ProtocolSettings = model.JSONMap{"version": 2, "up_mbps": 500, "down_mbps": 1000, "obfs": "salamander",
+			nd.ProtocolSettings = model.JSONMap{"version": 2, "up_mbps": 500, "down_mbps": 1000, "obfs": "salamander", //nolint:gosec // G101: made-up test data
 				"obfs_password": "bench-obfs", "server_name": host}
 		case 5:
 			nd.Type = model.NodeAnyTLS

@@ -150,7 +150,7 @@ scripts/                e2e.sh（冒烟）、e2e-full.sh（API 全流程，也�
   流量上报批量写入（事务 + 批量 upsert）；N+1 查询禁止。
 - **金额**：整数“分”，货币从设置读取。**流量**：字节（int64）。**时间**：DB 用 datetime，
   API 用 RFC3339 字符串，可空字段用 `null`。
-- **代码风格**：`gofmt`/`go vet` 必须干净；前端 `oxlint`（`pnpm -C web lint`，带类型信息）+ `oxfmt`（`pnpm -C web format:check`，CI 检查）+ `tsc -b`（`pnpm -C web typecheck`）必须干净；
+- **代码风格**：`gofmt`/`go vet`/`golangci-lint`（CI 检查，`//nolint` 要写原因）必须干净；前端 `oxlint`（`pnpm -C web lint`，带类型信息）+ `oxfmt`（`pnpm -C web format:check`，CI 检查）+ `tsc -b`（`pnpm -C web typecheck`）必须干净；
   项目自有规则（`go run ./cmd/gglint ./...`，含在 `make lint` 里；前端的在 `web/lint/`，含在 `pnpm -C web lint` 里）必须干净。
 - **测试命令**：`make test`（Go）、`pnpm -C web test`（前端单元）、`make e2e`（启动服务跑冒烟）。
 - **提交**：Conventional Commits（`feat: ...`、`fix: ...`、`docs: ...`）。

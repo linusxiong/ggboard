@@ -212,7 +212,7 @@ func (s *Service) fileInbound(ctx context.Context, e *resend.ReceivedEmail) (Inb
 		}
 		id, err := strconv.ParseUint(m[1], 10, 64)
 		if err != nil {
-			return ignored("invalid reply address"), nil
+			return ignored("invalid reply address"), nil //nolint:nilerr // too large a number is the sender's mistake, not a failure
 		}
 		var t model.Ticket
 		if err := s.a.DB.WithContext(ctx).Select("id", "user_id", "subject", "status").Where("id = ?", id).First(&t).Error; err != nil {

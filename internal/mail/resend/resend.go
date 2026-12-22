@@ -71,12 +71,12 @@ func (e *Error) Error() string {
 // quota), a concurrent request with the same idempotency key, a locked resource and server errors. Validation,
 // authentication, permission and quota errors need a change of the message or the account first.
 func (e *Error) Temporary() bool {
-	switch {
-	case e.Status == http.StatusTooManyRequests:
+	switch e.Status {
+	case http.StatusTooManyRequests:
 		return e.Name != "daily_quota_exceeded" && e.Name != "monthly_quota_exceeded"
-	case e.Status == http.StatusConflict:
+	case http.StatusConflict:
 		return e.Name == "concurrent_idempotent_requests" || e.Name == "resource_locked"
-	case e.Status == http.StatusRequestTimeout:
+	case http.StatusRequestTimeout:
 		return true
 	default:
 		return e.Status >= 500

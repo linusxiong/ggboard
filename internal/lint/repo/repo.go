@@ -36,7 +36,7 @@ func Rules() []Rule {
 		{"mistakes", "entries, index and references of MISTAKES.md agree, and it lists every rule", []int{92, 389}, mistakes},
 		{"shell", "no shell pattern that fails, kills or deletes by accident", []int{22, 65, 175, 311, 322}, shell},
 		{"tables", "every table row has the cells of its header", []int{32, 87, 90}, tables},
-		{"toolversions", "Go, Node, pnpm and govulncheck have one version everywhere", []int{338, 346}, toolVersions},
+		{"toolversions", "Go, Node, pnpm, govulncheck and golangci-lint have one version everywhere", []int{338, 346}, toolVersions},
 		{"workflowref", "a reusable workflow builds the ref it is given, not its caller's", []int{225}, workflowRef},
 	}
 }

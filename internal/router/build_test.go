@@ -76,7 +76,7 @@ func TestNoBuildHeaderWithoutBuildID(t *testing.T) {
 	}
 	for _, p := range []string{"/healthz", "/api/v1/guest/config", "/assets/index-AbCd1234.js", "/"} {
 		rec := testutil.Do(t, e, http.MethodGet, p, nil, "")
-		if _, ok := rec.Header()[static.BuildHeader]; ok {
+		if len(rec.Header().Values(static.BuildHeader)) != 0 {
 			t.Errorf("GET %s: unexpected %s = %q", p, static.BuildHeader, rec.Header().Get(static.BuildHeader))
 		}
 	}

@@ -12,7 +12,7 @@ conventions), [MISTAKES.md](MISTAKES.md) (the mistake log) and the contract docs
 | Go | ≥ 1.27.5 | `go.mod` (CI uses `1.27.x`, the Dockerfile uses `golang:1.27-alpine`) |
 | Node.js | ≥ 22 (CI and the Dockerfile use 24) | `web/package.json` `engines`, `.github/workflows/web.yml` |
 | pnpm | 12 (the Dockerfile pins `pnpm@12.30.1`) | `web.yml`, `deploy/Dockerfile` |
-| golangci-lint | v2 (optional) | `.golangci.yml`; without it, `make lint` falls back to `go vet` + `gofmt` |
+| golangci-lint | v2.16.0 (`go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.16.0`) | `.golangci.yml`, `ci.yml`; CI runs it. Without it, `make lint` falls back to `go vet` + `gofmt` and can miss findings that fail CI |
 
 ```bash
 make run                                   # go run ./cmd/ggboard serve, data in ./data
@@ -51,10 +51,10 @@ in the comment at the top of the script and in [web/README.md](web/README.md)).
 ## Before you open a PR
 
 CI is three workflows. `.github/workflows/rules.yml` runs `go run ./cmd/gglint ./...` for every change.
-`.github/workflows/ci.yml` runs `gofmt`, `go build ./...`, `go vet ./...`, `govulncheck` and
+`.github/workflows/ci.yml` runs golangci-lint in one job and, in another, `gofmt`, `go build ./...`, `go vet ./...`, `govulncheck` and
 `go test ./... -race -count=1`. `.github/workflows/web.yml` runs the frontend checks as separate jobs at the same time:
 `audit` and `lint`, `typecheck`, `build`, and the unit tests in three shards. A pull request runs a workflow only when
-its diff can reach it: a change under `web/` alone skips the Go job, and the frontend jobs need a change under `web/` or
+its diff can reach it: a change under `web/` alone skips the Go jobs, and the frontend jobs need a change under `web/` or
 `internal/subscription/rulesets/` (the frontend tests read the catalog). Pushes to `main` run all three. Run the same checks
 locally first (the manually triggered `.github/workflows/docker.yml` builds and pushes the multi-arch image; see
 [docs/DEPLOY.md](docs/DEPLOY.md)):
@@ -83,7 +83,7 @@ Taken from [AGENTS.md](AGENTS.md) §3, §4, §8 and §9. Where they disagree, AG
 - **Ownership**: change only the directories assigned to you. Shared files (`go.mod`, `internal/model/*`, the route
   table, `web/package.json`, navigation, shared i18n strings) are append-only; don't run `go mod tidy`; don't change
   someone else's tests to make your code pass.
-- **Style**: `gofmt` / `go vet` clean; frontend Oxlint, oxfmt and `tsc` clean. The UI follows the Apple HIG (AGENTS.md §5) and the
+- **Style**: `gofmt` / `go vet` / golangci-lint clean (a `//nolint:<linter>` says why); frontend Oxlint, oxfmt and `tsc` clean. The UI follows the Apple HIG (AGENTS.md §5) and the
   performance budget (§6), uses only color tokens and loads no web fonts.
 - **Commit messages**: Conventional Commits, e.g. `feat(api): ...`, `fix(web): ...`, `docs: ...`.
 - **Mistake log**: every pitfall you hit (repeated compile errors, a misread contract, a misused library API, breaking

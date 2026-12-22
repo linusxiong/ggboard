@@ -467,10 +467,10 @@ func NormalizeRoute(r *model.NodeRoute) {
 	r.Match = CleanMatch(r.Action, r.Match)
 }
 
-const quotedToken = `(?:"[^"]*"|'[^']*')`
+const quotedText = `(?:"[^"]*"|'[^']*')`
 
 var (
-	quotedRun  = regexp.MustCompile(`^` + quotedToken + `(?:\s*[,，]\s*` + quotedToken + `)*\s*[,，]?$`)
+	quotedRun  = regexp.MustCompile(`^` + quotedText + `(?:\s*[,，]\s*` + quotedText + `)*\s*[,，]?$`)
 	quotedItem = regexp.MustCompile(`"([^"]*)"|'([^']*)'`)
 	straighten = strings.NewReplacer("“", `"`, "”", `"`, "„", `"`, "‘", "'", "’", "'")
 )

@@ -4,6 +4,11 @@ version: "2"
 run:
   timeout: 5m
 
+issues:
+  # Show every finding: the defaults hide all but three of the same text (MISTAKES #206).
+  max-issues-per-linter: 0
+  max-same-issues: 0
+
 linters:
   default: standard
   enable:
