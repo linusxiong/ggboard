@@ -189,11 +189,12 @@ describe('reveal', () => {
     expect([...properties]).toEqual(['translate'])
   })
 
-  it('plays on arrival, and is in place at once when passed by or printed', () => {
+  it('plays on arrival, and is in place at once when passed by or printed', async () => {
     const below = document.querySelectorAll('p')[1]!
     const stop = mountReveal(document.querySelector('#root')!)
     report(below, { isIntersecting: true })
     expect(started[0]!.animation.play).toHaveBeenCalledOnce()
+    await vi.waitFor(() => expect(below).toHaveAttribute('data-play'))
     stop()
 
     const again = mountReveal(document.querySelector('#root')!)

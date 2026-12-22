@@ -29,6 +29,8 @@ const CLIENTS: readonly (readonly [string, string, string, boolean])[] = [
 export function Clients() {
   const t = useT('landing')
   const [picked, setPicked] = useState(0)
+  /** The card moves only for a pointer: with arrow keys a visitor passes many clients quickly. */
+  const [moves, setMoves] = useState(false)
   const dock = useRef<HTMLFieldSetElement>(null)
   useEnhance(dock, loadDock)
   const [name, , platforms, oneTap] = CLIENTS[picked] ?? CLIENTS[0]!
@@ -36,7 +38,12 @@ export function Clients() {
   return (
     <Block id="clients" title={t('clients.title')} subtitle={t('clients.subtitle')}>
       <div className="lp-clients" data-reveal="">
-        <fieldset ref={dock} className="lp-dock">
+        <fieldset
+          ref={dock}
+          className="lp-dock"
+          onPointerDown={() => setMoves(true)}
+          onKeyDown={() => setMoves(false)}
+        >
           <legend className="sr-only">{t('clients.pick')}</legend>
           {CLIENTS.map(([client, mono], i) => (
             <label key={client} data-dock="" data-hue={i % 6}>
@@ -52,7 +59,7 @@ export function Clients() {
             </label>
           ))}
         </fieldset>
-        <div role="status" className="lp-client">
+        <div role="status" className="lp-client" data-moves={moves ? '' : undefined}>
           <div key={name}>
             <h3 className="text-title3 text-label">{name}</h3>
             <p className="text-subhead text-label-secondary">{platforms}</p>
