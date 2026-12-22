@@ -74,6 +74,7 @@ const PAGES = {
     '/admin/tickets',
     '/admin/notices',
     '/admin/knowledge',
+    '/admin/faq',
     '/admin/settings',
     '/admin/mail-templates',
     '/admin/rulesets',

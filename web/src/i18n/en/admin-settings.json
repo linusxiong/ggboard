@@ -653,13 +653,10 @@
       "copyBuiltIn": "Start from the built-in content",
       "card": "Card {n}",
       "addCard": "Add card",
-      "question": "Question {n}",
-      "addQuestion": "Add question",
       "groups": {
         "hero": "Top of the page",
         "features": "Features",
         "plans": "Plans",
-        "faq": "Questions",
         "cta": "Call to action"
       },
       "fields": {
@@ -676,9 +673,7 @@
         "cta_body": "Text",
         "icon": "Icon",
         "item_title": "Card title",
-        "item_body": "Card text",
-        "q": "Question",
-        "a": "Answer"
+        "item_body": "Card text"
       }
     },
     "preview": {
@@ -689,6 +684,29 @@
       "signUp": "Sign up",
       "poweredBy": "Open source under GPL-3.0"
     }
+  },
+  "faq": {
+    "title": "FAQ",
+    "help": "The questions and answers in the FAQ section of the home page, managed per language, as plain text. Until you change them the built-in ones are shown, which new versions may improve; once you save your own, the home page shows only your list.",
+    "open": "View on the home page",
+    "show": "Show on the home page",
+    "showHelp": "When off, the home page has no such section; the questions are kept. The place of the section is set under Settings → Appearance → Home page sections.",
+    "languages": "Language of the questions",
+    "builtIn": "Built-in",
+    "own": "Your own",
+    "empty": "Without any question, the home page shows the built-in ones.",
+    "item": "Question {n}",
+    "add": "Add question",
+    "q": "Question",
+    "a": "Answer",
+    "restore": "Restore built-in",
+    "restoreConfirm": {
+      "title": "Restore the built-in content?",
+      "hint": "The current questions in “{language}” are replaced by the built-in ones. This takes effect when you save.",
+      "confirm": "Restore"
+    },
+    "leaveHint": "The FAQ has unsaved changes. They are lost if you leave.",
+    "loadFailed": "Couldn’t load the FAQ"
   },
   "leave": {
     "title": "Leave this page?",
@@ -841,7 +859,7 @@
       },
       "content": {
         "title": "Home page texts",
-        "help": "Written per language, as plain text. An empty field shows the built-in text (the grey text in the input). Cards and questions replace the whole built-in list as soon as you add one."
+        "help": "Written per language, as plain text. An empty field shows the built-in text (the grey text in the input). Cards replace the whole built-in set as soon as you add one."
       },
       "footer": {
         "title": "Home page footer"

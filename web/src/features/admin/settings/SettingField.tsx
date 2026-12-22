@@ -1,5 +1,6 @@
 import { Button } from '@heroui/react'
 import { RefreshCw } from 'lucide-react'
+import type { ReactNode } from 'react'
 import { confirm } from '@/components/feedback/confirm'
 import { ChipSelect } from '@/components/form/ChipSelect'
 import { useT } from '@/i18n'
@@ -25,6 +26,8 @@ export interface SettingFieldContext {
   /** Language tab of the landing-page texts (the preview follows it). */
   contentLocale: Locale
   setContentLocale: (locale: Locale) => void
+  /** Link to the questions of the home page, which are not edited here. */
+  faqLink?: ReactNode
 }
 
 interface SettingFieldProps {
@@ -110,6 +113,7 @@ export function SettingField({
         values={ctx.values}
         contentLocale={ctx.contentLocale}
         setContentLocale={ctx.setContentLocale}
+        faqLink={ctx.faqLink}
       />
     )
   // A plain field has one place for messages: a problem of a part names the part.

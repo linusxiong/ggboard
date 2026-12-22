@@ -124,7 +124,7 @@ export function withField<K extends keyof LandingContent>(
 
 const blank = (v: string | undefined) => !v?.trim()
 const isBlankFeature = (f: LandingFeature) => blank(f.title) && blank(f.body)
-const isBlankFaq = (f: LandingFaq) => blank(f.q) && blank(f.a)
+export const isBlankFaq = (f: LandingFaq) => blank(f.q) && blank(f.a)
 const isBlankLink = (l: FooterLink) => blank(l.label) && blank(l.url)
 
 /** Drops the rows an administrator added and left empty, so rows and saved items keep the same numbers. */
