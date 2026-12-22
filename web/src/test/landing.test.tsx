@@ -1,5 +1,6 @@
-import { fireEvent, screen, within } from '@testing-library/react'
+import { act, fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { setPaused } from '@/components/effects/pause'
 import { forgetPublicData } from '@/lib/publicData'
 import { fillPlans } from '@/routes/-landing/fillPlans'
 import { makePlan } from '@/test/app'
@@ -212,9 +213,61 @@ describe('landing appearance', () => {
     expect(container.querySelector('[data-flow="rule"][data-on]')).toHaveAttribute('data-kind', 'ai')
     expect(container.querySelector('[data-flow="out"][data-on]')).toHaveAttribute('data-kind', 'ai')
     // Ads are matched before AI services: the request passes that one rule.
-    expect(container.querySelectorAll('[data-passed]')).toHaveLength(1)
+    expect(container.querySelectorAll('[data-flow="rule"] > i')).toHaveLength(1)
     fireEvent.click(screen.getByRole('button', { name: '显示全部流量' }))
     expect(container.querySelector('[data-flow][data-on]')).toBeNull()
+  })
+
+  it('answers a pointer with motion and a key with the result', async () => {
+    const { container } = site({})
+    const kind = await screen.findByRole('radio', { name: 'AI 服务' }, { timeout: 8000 })
+    const picks: [HTMLElement, string][] = [
+      [kind, '.lp-route[data-moves]'],
+      [screen.getByRole('radio', { name: 'Stash' }), '.lp-clients[data-moves]'],
+      [screen.getByRole('button', { name: /选择套餐/ }), '.lp-steps[data-live]'],
+      [container.querySelector('summary')!, '[data-instant="no"]'],
+    ]
+    for (const [control, moving] of picks) {
+      // A click made by a key has no click count.
+      fireEvent.click(control, { detail: 0 })
+      expect(container.querySelector(moving)).toBeNull()
+    }
+    const others = [
+      screen.getByRole('radio', { name: '流媒体' }),
+      screen.getByRole('radio', { name: 'Loon' }),
+      screen.getByRole('button', { name: /导入客户端/ }),
+      container.querySelector('summary')!,
+    ]
+    for (const [i, control] of others.entries()) {
+      fireEvent.click(control, { detail: 1 })
+      expect(container.querySelector(picks[i]![1])).not.toBeNull()
+    }
+  })
+
+  it('stops the film of the steps with the motion of the page', async () => {
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        private readonly cb: IntersectionObserverCallback
+        constructor(cb: IntersectionObserverCallback) {
+          this.cb = cb
+        }
+        observe(target: Element) {
+          if (target.matches('.lp-film'))
+            this.cb([{ isIntersecting: true, target } as IntersectionObserverEntry], this as never)
+        }
+        unobserve() {}
+        disconnect() {}
+      },
+    )
+    const { container } = site({})
+    expect(await screen.findByRole('button', { name: '暂停演示' }, { timeout: 8000 })).toBeInTheDocument()
+    act(() => setPaused(true))
+    expect(screen.getByRole('button', { name: '播放演示' })).toBeInTheDocument()
+    expect(container.querySelector('.lp-steps')).toHaveAttribute('data-hold')
+    // Resuming the page does not restart it: that is what its own button is for.
+    act(() => setPaused(false))
+    expect(screen.getByRole('button', { name: '播放演示' })).toBeInTheDocument()
   })
 })
 

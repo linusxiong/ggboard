@@ -91,10 +91,6 @@
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
-  transition: transform 160ms var(--out);
-}
-.lp-pause:active {
-  transform: scale(0.97);
 }
 .lp-pause svg {
   width: 0.875rem;
@@ -392,8 +388,12 @@
   .lp-card:hover > .lp-shine {
     opacity: 1;
   }
-  .lp-nav:hover {
+  .lp-nav:hover,
+  .lp-steps li button:hover {
     background-color: var(--fill-quaternary);
+  }
+  .lp-faq summary:hover svg {
+    color: var(--label);
   }
 }
 
@@ -544,12 +544,6 @@
   font-size: var(--text-caption);
   font-weight: 600;
   text-align: center;
-  transition:
-    background-color 200ms ease,
-    transform 160ms var(--out);
-}
-label.lp-tile:active {
-  transform: scale(0.97);
 }
 .lp-tile::after {
   content: '';
@@ -559,7 +553,6 @@ label.lp-tile:active {
   border-radius: inherit;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 180ms ease;
 }
 .lp-tile[data-on]::after {
   opacity: 1;
@@ -647,8 +640,9 @@ label.lp-tile:active {
 .lp-rules li + li {
   border-top: 0.5px solid var(--hairline);
 }
-/* Row light, and the dot on the rail. */
-.lp-rules li::before {
+/* Row light, the same for a rule a request only passes, and the dot on the rail. */
+.lp-rules li::before,
+.lp-rules li > i {
   content: '';
   position: absolute;
   inset: 0;
@@ -693,12 +687,9 @@ label.lp-tile:active {
 .lp-rail i {
   position: absolute;
   inset: 0;
-  background-color: var(--kind, transparent);
-  transform: scaleY(0);
-  transform-origin: top;
-}
-.lp-rail i[data-on] {
+  background-color: var(--kind);
   transform: scaleY(calc(var(--step, 0) / 4));
+  transform-origin: top;
 }
 .lp-flow {
   position: absolute;
@@ -1043,6 +1034,8 @@ label.lp-tile:active {
   border-radius: inherit;
   text-align: start;
   cursor: pointer;
+}
+.lp-steps[data-live] li button {
   transition: background-color 200ms ease;
 }
 .lp-steps li[data-on] button {
@@ -1061,6 +1054,8 @@ label.lp-tile:active {
   background-color: var(--fill-tertiary);
   color: var(--label);
   font-weight: 600;
+}
+.lp-steps[data-live] .lp-step-no {
   transition:
     background-color 200ms ease,
     color 200ms ease;
@@ -1327,12 +1322,6 @@ label.lp-tile:active {
   font-weight: 700;
   transform-origin: 50% 100%;
 }
-.lp-dock label > span {
-  transition: transform 160ms var(--out);
-}
-.lp-dock label:active > span {
-  transform: scale(0.92);
-}
 .lp-dock label::after {
   content: '';
   position: absolute;
@@ -1340,23 +1329,24 @@ label.lp-tile:active {
   border: 2px solid var(--tint);
   border-radius: 1.25rem;
   opacity: 0;
-  transform: scale(0.94);
-  transition:
-    opacity 160ms ease,
-    transform 200ms var(--out);
 }
 .lp-dock label:has(input:checked)::after {
   opacity: 1;
-  transform: none;
 }
 .lp-client {
   width: min(100%, 27rem);
-  min-height: 11rem;
+  /* As tall as the longest text makes it, or the sections below would jump with every pick. */
+  min-height: 11.75rem;
   padding: 1.5rem;
   border-radius: var(--radius-card-lg);
   background-color: var(--bg-grouped-secondary);
   box-shadow: var(--card-shadow);
   text-align: center;
+}
+@media (max-width: 47.99rem) {
+  .lp-client {
+    min-height: 13rem;
+  }
 }
 .lp-client p {
   text-wrap: balance;
@@ -1577,31 +1567,51 @@ label.lp-tile:active {
     animation-play-state: running;
   }
 
+  /* Whatever can be pressed gives way a little. `scale`, because the entrance and the dock own `transform`. */
+  .lp-pause,
+  .lp-more,
+  label.lp-tile,
+  .lp-dock label > span {
+    transition: scale 160ms var(--out);
+  }
+  :is(.lp-pause, .lp-more, label.lp-tile):active {
+    scale: 0.97;
+  }
+  .lp-dock label:active > span {
+    scale: 0.92;
+  }
+
   .lp-ghost svg {
     transition: transform 420ms var(--out);
   }
   /* The wires, rules and exits of a picked route light up in the order a request meets them. */
-  .lp-live[data-on] {
+  [data-moves] .lp-live[data-on] {
     transition: clip-path 340ms var(--in-out);
   }
-  .lp-rules ~ .lp-wires .lp-live[data-on] {
+  [data-moves] .lp-rules ~ .lp-wires .lp-live[data-on] {
     transition-delay: calc(var(--match) + 60ms);
   }
-  .lp-rail i[data-on] {
-    transition: transform calc(var(--step, 0) * 80ms) linear 260ms;
+  [data-moves] .lp-rail i {
+    animation: lp-grow calc(var(--step, 0) * 80ms) linear 260ms backwards;
   }
-  .lp-rules li[data-on]::before {
+  [data-moves] .lp-rules li[data-on]::before {
     transition: opacity 180ms ease var(--match);
   }
-  .lp-rules li[data-passed]::before {
+  [data-moves] .lp-rules li > i {
     animation: lp-scan 360ms ease-out calc(240ms + var(--i, 0) * 80ms);
   }
-  .lp-exit[data-on]::after {
+  [data-moves] .lp-tile::after {
+    transition: opacity 180ms ease;
+  }
+  [data-moves] .lp-exit[data-on]::after {
     transition-delay: calc(var(--match) + 340ms);
   }
 
   .lp-switch-pill {
     transition: clip-path 280ms var(--out);
+  }
+  .lp-plans[data-moves] .lp-price-note {
+    animation: lp-swap 260ms var(--out);
   }
 
   .lp-clock {
@@ -1610,19 +1620,27 @@ label.lp-tile:active {
   [data-hold] :is(.lp-clock, .lp-scene, .lp-scene *) {
     animation-play-state: paused !important;
   }
+  /* One scene is out of the way before the next one is there: two drawings on top of each other are a smudge. */
   .lp-scene {
     transform: translateX(28px);
+  }
+  [data-live] .lp-scene {
     transition:
-      opacity 220ms ease,
-      transform 460ms var(--out),
-      visibility 0s 220ms;
+      opacity 120ms ease,
+      transform 240ms var(--out),
+      visibility 0s 120ms;
   }
   .lp-scene[data-past] {
     transform: translateX(-28px);
   }
   .lp-scene[data-on] {
     transform: none;
-    transition-delay: 0s;
+  }
+  [data-live] .lp-scene[data-on] {
+    transition:
+      opacity 220ms ease 90ms,
+      transform 460ms var(--out) 90ms,
+      visibility 0s 90ms;
   }
   [data-live] .lp-scene[data-on] .lp-field em {
     animation: lp-type 900ms steps(16) 350ms both;
@@ -1665,8 +1683,21 @@ label.lp-tile:active {
     animation: lp-pop 360ms var(--out) 1500ms backwards;
   }
 
-  .lp-client[data-moves] > div {
+  .lp-dock label:has(input:not(:checked))::after {
+    transform: scale(0.94);
+  }
+  .lp-clients[data-moves] label::after {
+    transition:
+      opacity 160ms ease,
+      transform 200ms var(--out);
+  }
+  .lp-clients[data-moves] .lp-client > div {
     animation: lp-swap 220ms var(--out);
+  }
+  /* What differs between clients is how they import: that icon draws itself. */
+  .lp-clients[data-moves] .lp-method path {
+    stroke-dasharray: 1 2;
+    animation: lp-draw 420ms var(--out) 100ms backwards;
   }
 
   .lp-faq summary svg {
@@ -1677,13 +1708,14 @@ label.lp-tile:active {
     overflow: clip;
     opacity: 0;
     transition:
-      height 260ms var(--out),
-      opacity 200ms ease,
-      content-visibility 260ms allow-discrete;
+      height 200ms var(--out),
+      opacity 140ms ease,
+      content-visibility 200ms allow-discrete;
   }
   .lp-faq details[open]::details-content {
     height: auto;
     opacity: 1;
+    transition-duration: 280ms, 220ms, 280ms;
   }
   .lp-faq [data-instant='']::details-content,
   .lp-faq [data-instant=''] summary svg {
@@ -1694,6 +1726,12 @@ label.lp-tile:active {
 @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
   .lp-card:hover .lp-ghost svg {
     transform: translate(-10px, -10px) rotate(-5deg);
+  }
+  .lp-cta .button svg {
+    transition: transform 200ms var(--out);
+  }
+  .lp-cta .button:hover svg {
+    transform: translateX(3px);
   }
 }
 
@@ -1788,6 +1826,11 @@ label.lp-tile:active {
   }
   to {
     stroke-dashoffset: 0;
+  }
+}
+@keyframes lp-grow {
+  from {
+    transform: scaleY(0);
   }
 }
 @keyframes lp-scan {

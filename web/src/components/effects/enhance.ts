@@ -3,10 +3,16 @@
  * motion and returns what undoes it. `useEnhance` loads and mounts it once the page is idle and the element is near
  * the viewport, so effects cost nothing before the first paint and a chunk that fails to load leaves the page as it is.
  */
-import { type RefObject, useEffect } from 'react'
+import { type RefObject, type SyntheticEvent, useEffect } from 'react'
 import { onIdle } from '@/lib/motion'
 
 export type Mount = (el: HTMLElement) => () => void
+
+/**
+ * Whether a click, or the change of a radio button, comes from a pointer. Motion answers to that only: a visitor who
+ * uses keys wants the result. A click that a key makes has no click count.
+ */
+export const byPointer = (event: SyntheticEvent): boolean => (event.nativeEvent as UIEvent).detail > 0
 
 /** `load` must be stable (declared outside the component); a new one, or `enabled` turning off, unmounts. */
 export function useEnhance(

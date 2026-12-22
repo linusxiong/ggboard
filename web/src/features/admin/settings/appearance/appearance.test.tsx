@@ -303,6 +303,33 @@ describe('home page sections', () => {
     )
   })
 
+  it('lets the two rows change places after a press, and puts them there at once after a key', async () => {
+    const { form, user } = await openPage()
+    const list = form.getByRole('list', { name: 'Home page sections' })
+    // jsdom has neither layout nor Web Animations: 40 px rows, 8 px apart.
+    const box = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
+      this: HTMLElement,
+    ) {
+      const i = [...list.children].indexOf(this)
+      return new DOMRect(0, i < 0 ? 0 : i * 48, 300, 40)
+    })
+    const from: unknown[] = []
+    HTMLElement.prototype.animate = function animate(this: HTMLElement, frames) {
+      if (this.parentElement === list) from.push((frames as Keyframe[])[0]!.transform)
+      return {} as Animation
+    }
+    try {
+      form.getByRole('button', { name: 'Move “Plans” up' }).focus()
+      await user.keyboard('{Enter}')
+      expect(from).toEqual([])
+      await user.click(form.getByRole('button', { name: 'Move “Plans” down' }))
+      expect(from).toEqual(['translateY(-48px)', 'translateY(48px)'])
+    } finally {
+      box.mockRestore()
+      Reflect.deleteProperty(HTMLElement.prototype, 'animate')
+    }
+  })
+
   it('hides a section in place', async () => {
     const { form, user } = await openPage()
     await user.click(form.getByRole('switch', { name: 'Routing demo' }))

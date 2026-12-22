@@ -6,9 +6,8 @@
  * The rules are those of the `full` template (internal/subscription/rulesets/catalog.json).
  */
 import { type CSSProperties, useRef, useState } from 'react'
-import { type Mount, useEnhance } from '@/components/effects/enhance'
+import { byPointer, type Mount, useEnhance } from '@/components/effects/enhance'
 import { useT } from '@/i18n'
-import { useReducedMotion } from '@/lib/motion'
 import { Icon, type IconName } from './icons'
 import { PauseButton } from './PauseButton'
 import { Block } from './Block'
@@ -69,10 +68,13 @@ function Wires({ side, pick }: { side: 'in' | 'out'; pick: Kind | null }) {
 export function Routing({ customizable }: { customizable: boolean }) {
   const t = useT('landing')
   const [pick, setPick] = useState<Kind | null>(null)
-  const reduced = useReducedMotion()
+  /** The path draws itself for a pointer only: with arrow keys a visitor passes the kinds quickly. */
+  const [moves, setMoves] = useState(false)
   const diagram = useRef<HTMLDivElement>(null)
-  useEnhance(diagram, loadFlow, !reduced)
+  useEnhance(diagram, loadFlow)
   const on = (kind: Kind) => (pick === kind ? '' : undefined)
+  /** Place of the matching rule: a request passes the ones before it. */
+  const match = pick ? RULES.indexOf(pick) : 0
 
   return (
     <Block id="routing" title={t('routing.title')} subtitle={t('routing.subtitle')} raised>
@@ -82,7 +84,8 @@ export function Routing({ customizable }: { customizable: boolean }) {
             ref={diagram}
             className="lp-route"
             data-pick={pick ?? ''}
-            style={{ '--step': pick ? RULES.indexOf(pick) : 0 } as CSSProperties}
+            data-moves={moves ? '' : undefined}
+            style={{ '--step': match } as CSSProperties}
           >
             <fieldset className="lp-tiles">
               <legend className="sr-only">{t('routing.pick')}</legend>
@@ -93,7 +96,10 @@ export function Routing({ customizable }: { customizable: boolean }) {
                     name="lp-kind"
                     value={kind}
                     checked={pick === kind}
-                    onChange={() => setPick(kind)}
+                    onChange={(e) => {
+                      setPick(kind)
+                      setMoves(byPointer(e))
+                    }}
                   />
                   <Icon name={ICON[kind]} />
                   <span className="lp-long">{t(`routing.${kind}.name`)}</span>
@@ -107,7 +113,7 @@ export function Routing({ customizable }: { customizable: boolean }) {
             <div className="lp-rules">
               <p className="lp-caption">{t('routing.rules')}</p>
               <span className="lp-rail" data-flow="rail" aria-hidden="true">
-                <i data-kind={pick ?? undefined} data-on={pick ? '' : undefined} />
+                {pick ? <i key={pick} data-kind={pick} /> : null}
               </span>
               <ol>
                 {RULES.map((kind, i) => (
@@ -116,9 +122,10 @@ export function Routing({ customizable }: { customizable: boolean }) {
                     data-kind={kind}
                     data-flow="rule"
                     data-on={on(kind)}
-                    data-passed={pick && i < RULES.indexOf(pick) ? '' : undefined}
                     style={{ '--i': i } as CSSProperties}
                   >
+                    {/* A new element for each pick: the rows a request passes light up every time. */}
+                    {i < match ? <i key={pick} /> : null}
                     {t(`routing.${kind}.rule`)}
                   </li>
                 ))}
@@ -158,7 +165,7 @@ export function Routing({ customizable }: { customizable: boolean }) {
                   {t('routing.all')}
                 </button>
               ) : null}
-              {reduced ? null : <PauseButton />}
+              <PauseButton />
             </div>
           </div>
         </div>

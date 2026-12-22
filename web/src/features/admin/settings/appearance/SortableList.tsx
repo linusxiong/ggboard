@@ -8,7 +8,8 @@
  *   </SortableList>
  *
  * While dragging, the row follows the pointer 1:1 (direct style writes, no render per move) and the others make room
- * with a transition. On release the new order is rendered at once and the row settles from where it was let go.
+ * with a transition. On release the new order is rendered at once and the row settles from where it was let go. A
+ * pressed ↑ / ↓ button lets the two rows change places in the same way; with the keyboard they are there at once.
  */
 import { Button } from '@heroui/react'
 import { ChevronDown, ChevronUp, GripVertical } from 'lucide-react'
@@ -42,6 +43,23 @@ interface SortableListProps {
 const EDGE = 72
 const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
 
+/** Where a row is seen on the page, a running animation included. */
+const seenAt = (row: Element) => row.getBoundingClientRect().top + window.scrollY
+
+/** Moves a row to its place from where it was last seen; the row in hand (`zIndex` 1) passes over the others. */
+function settle(row: HTMLElement | undefined, from: number, zIndex: 0 | 1) {
+  if (!row || reducedMotion()) return
+  for (const running of row.getAnimations?.() ?? []) running.cancel()
+  const offset = from - seenAt(row)
+  row.animate?.(
+    [
+      { transform: `translateY(${offset}px)`, zIndex },
+      { transform: 'none', zIndex },
+    ],
+    { duration: 220, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' },
+  )
+}
+
 export function SortableList({
   label,
   count,
@@ -61,9 +79,10 @@ export function SortableList({
   const announceMove = (name: string, to: number) =>
     announce(t('appearance.list.moved', { name, position: to + 1, count }))
 
-  const step = (from: number, by: -1 | 1) => {
+  const step = (from: number, by: -1 | 1, moves: boolean) => {
     const name = itemName(from)
     const to = from + by
+    const places = rows().map(seenAt)
     // Rendered at once: the row's own button is focused again (it may have moved in the DOM), or its
     // neighbour when the row reached the end of the list.
     flushSync(() => onMove(from, to))
@@ -71,6 +90,9 @@ export function SortableList({
     const again = [...(arrows ?? [])].find((b) => b.dataset.move === String(by) && !b.disabled)
     ;(again ?? [...(arrows ?? [])].find((b) => !b.disabled))?.focus()
     announceMove(name, to)
+    if (!moves) return
+    settle(rows()[to], places[from]!, 1)
+    settle(rows()[from], places[to]!, 0)
   }
 
   const startDrag = (from: number) => (down: ReactPointerEvent<HTMLElement>) => {
@@ -131,20 +153,14 @@ export function SortableList({
       stopRef.current = null
     }
     const finish = (target: number) => {
-      const released = row.getBoundingClientRect().top
+      const released = seenAt(row)
       const name = itemName(from)
       stop()
       if (target !== from) {
         flushSync(() => onMove(from, target))
         announceMove(name, target)
       }
-      const settled = rows()[target]
-      if (!settled || reducedMotion()) return
-      const offset = released - settled.getBoundingClientRect().top
-      settled.animate?.([{ transform: `translateY(${offset}px)` }, { transform: 'none' }], {
-        duration: 220,
-        easing: 'cubic-bezier(0.32, 0.72, 0, 1)',
-      })
+      settle(rows()[target], released, 1)
     }
     const drop = (e: PointerEvent) => {
       if (e.pointerId === down.pointerId) finish(to)
@@ -189,7 +205,7 @@ export function SortableList({
                     aria-label={t(by < 0 ? 'appearance.list.up' : 'appearance.list.down', {
                       name: itemName(i),
                     })}
-                    onPress={() => step(i, by)}
+                    onPress={(e) => step(i, by, ['mouse', 'touch', 'pen'].includes(e.pointerType))}
                   >
                     {by < 0 ? (
                       <ChevronUp className="size-4" aria-hidden />

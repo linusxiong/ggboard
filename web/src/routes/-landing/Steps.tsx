@@ -4,10 +4,12 @@
  * assistive technology; the list next to them says the same in words.
  *
  * The bar under the current step is the clock: its CSS animation ending moves on to the next one. `data-hold` stops the
- * clock and the scene where they are: while the film is paused, and while it is off screen.
+ * clock and the scene where they are: while the film is paused, and while it is off screen (on a phone a step is often
+ * picked with the window still below the fold).
  */
 import { useEffect, useRef, useState } from 'react'
-import { usePaused } from '@/components/effects/pause'
+import { byPointer } from '@/components/effects/enhance'
+import { isPaused, onPausedChange } from '@/components/effects/pause'
 import { useT } from '@/i18n'
 import { useReducedMotion } from '@/lib/motion'
 import { Icon } from './icons'
@@ -18,11 +20,10 @@ const LAST = 2
 export function Steps({ registerOpen }: { registerOpen: boolean }) {
   const t = useT('landing')
   const reduced = useReducedMotion()
-  const paused = usePaused()
   const [step, setStep] = useState(0)
   const [film, setFilm] = useState<'idle' | 'playing' | 'held' | 'ended'>('idle')
   const [visible, setVisible] = useState(false)
-  /** The scenes move from the first time the film is seen, or a step is picked. */
+  /** The scenes move from the first time the film is seen, or a step is picked with a pointer. */
   const [live, setLive] = useState(false)
   const box = useRef<HTMLDivElement>(null)
   const started = useRef(false)
@@ -37,19 +38,29 @@ export function Steps({ registerOpen }: { registerOpen: boolean }) {
         setVisible(now)
         if (!now || started.current) return
         started.current = true
-        setLive(!paused)
         // Not for someone who has paused the page's motion: the play button is there for them.
-        if (!paused) setFilm('playing')
+        if (isPaused()) return
+        setLive(true)
+        setFilm('playing')
       },
       { threshold: 0.35 },
     )
     io.observe(el)
     return () => io.disconnect()
-  }, [reduced, paused])
+  }, [reduced])
 
-  const show = (next: number) => {
+  // The page's pause button stops the film too. Its own button starts it again, whatever the page does.
+  useEffect(
+    () =>
+      onPausedChange(() => {
+        if (isPaused()) setFilm((now) => (now === 'playing' ? 'held' : now))
+      }),
+    [],
+  )
+
+  const show = (next: number, moves: boolean) => {
     started.current = true
-    setLive(true)
+    setLive(moves)
     setFilm('idle')
     setStep(next)
   }
@@ -70,12 +81,16 @@ export function Steps({ registerOpen }: { registerOpen: boolean }) {
         className="lp-steps"
         data-reveal=""
         data-live={live ? '' : undefined}
-        data-hold={film === 'held' || (film === 'playing' && !visible) ? '' : undefined}
+        data-hold={film === 'held' || !visible ? '' : undefined}
       >
         <ol aria-label={t('steps.label')}>
           {keys.map((key, i) => (
             <li key={key} data-on={i === step ? '' : undefined}>
-              <button type="button" aria-current={i === step ? 'step' : undefined} onClick={() => show(i)}>
+              <button
+                type="button"
+                aria-current={i === step ? 'step' : undefined}
+                onClick={(e) => show(i, byPointer(e))}
+              >
                 <span className="lp-step-no" aria-hidden="true">
                   {i + 1}
                 </span>

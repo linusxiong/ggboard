@@ -2,13 +2,14 @@
  * Hero background `network`: a dotted globe rising over the lower edge, with light travelling along arcs between
  * places. Drawn over a CSS sphere (`[data-globe]`, landing.css) that is part of the first paint and gives it its
  * position and size, so the live version only adds dots and arcs. A mouse turns it; touch is left to scrolling.
+ * Paused or with reduced motion it shows its dots and places and stands still.
  *
  * Land comes from Natural Earth's 1:110m outline (public domain), sampled on a 96 × 48 grid of latitude and longitude:
  * one bit per cell, row by row from the north-west.
  */
 import type { Mount } from './enhance'
 import { spring, step } from './spring'
-import { createStage } from './stage'
+import { createStage, isStill } from './stage'
 
 const COLS = 96
 const ROWS = 48
@@ -112,7 +113,9 @@ export const mountGlobe: Mount = (host) => {
   let cx = 0
   let cy = 0
   let floor = 0
-  let clock = 0
+  /** Seconds since it went live; one that stands still starts with its entrance behind it. */
+  let clock = isStill() ? 3 : 0
+  let pace = 0
   let nextArc = 0.7
   // East Asia faces the viewer first.
   let turn = -100 * RAD
@@ -162,7 +165,8 @@ export const mountGlobe: Mount = (host) => {
     draw(ctx, dt, colors) {
       clock += dt
       // Starts from rest: the still sphere of the first paint picks up speed.
-      turn += (DRIFT * smooth(clamp01(clock / 2.5)) + spin) * dt
+      pace = Math.min(1, pace + dt / 2.5)
+      turn += (DRIFT * smooth(pace) + spin) * dt
       spin *= Math.exp(-dt * 2.4)
       step(yaw, dt, 30, 11)
       step(pitch, dt, 30, 11)
@@ -172,6 +176,8 @@ export const mountGlobe: Mount = (host) => {
       cosP = Math.cos(TILT + pitch.value)
 
       const shades = Array.from({ length: SHADES }, () => new Path2D())
+      // Below this radius a dot covers so few pixels that a square of the same area looks the same, for half the work.
+      const small = 1.7 / ctx.getTransform().a
       for (let i = 0; i < dots.length; i += 3) {
         const x = dots[i]!
         const y = dots[i + 1]!
@@ -188,8 +194,11 @@ export const mountGlobe: Mount = (host) => {
         const r = (0.55 + depth * 0.85) * (0.4 + 0.6 * smooth(wave))
         const px = cx + (x * cosT + z * sinT) * radius
         const shade = shades[Math.min(SHADES - 1, Math.floor(depth * SHADES))]!
-        shade.moveTo(px + r, py)
-        shade.arc(px, py, r, 0, 7)
+        if (r < small) shade.rect(px - r * 0.886, py - r * 0.886, r * 1.772, r * 1.772)
+        else {
+          shade.moveTo(px + r, py)
+          shade.arc(px, py, r, 0, 7)
+        }
       }
       ctx.fillStyle = colors.dot ?? ''
       shades.forEach((path, i) => {
@@ -280,12 +289,20 @@ export const mountGlobe: Mount = (host) => {
     }
   }
 
-  // Mouse only: hovering leans the globe a little, dragging spins it and it coasts to a stop.
+  // Mouse only, and not while it stands still: hovering leans the globe a little, dragging spins it and it coasts to a
+  // stop. The cursor says so where it can be taken hold of.
+  const over = (e: PointerEvent) => {
+    const box = host.getBoundingClientRect()
+    return Math.hypot(e.clientX - box.left - cx, e.clientY - box.top - cy) < radius
+  }
   let grabbed: number | null = null
   let lastX = 0
   let lastAt = 0
   const onMove = (e: PointerEvent) => {
     if (e.pointerType !== 'mouse') return
+    const still = isStill()
+    if (grabbed === null) area.style.cursor = !still && over(e) ? 'grab' : ''
+    if (still) return
     const box = area.getBoundingClientRect()
     yaw.target = ((e.clientX - box.left) / box.width - 0.5) * 0.3
     pitch.target = ((e.clientY - box.top) / box.height - 0.5) * -0.1
@@ -298,7 +315,7 @@ export const mountGlobe: Mount = (host) => {
     lastAt = e.timeStamp
   }
   const onDown = (e: PointerEvent) => {
-    if (e.pointerType !== 'mouse' || e.button !== 0) return
+    if (e.pointerType !== 'mouse' || e.button !== 0 || isStill() || !over(e)) return
     if (!(e.target instanceof Element) || e.target.closest('a, button, h1, p')) return
     e.preventDefault()
     try {
@@ -310,13 +327,13 @@ export const mountGlobe: Mount = (host) => {
     lastX = e.clientX
     lastAt = e.timeStamp
     spin = 0
-    area.dataset.grabbed = ''
+    area.style.cursor = 'grabbing'
   }
   const onUp = (e: PointerEvent) => {
     if (grabbed !== e.pointerId) return
     grabbed = null
     if (e.timeStamp - lastAt > 80) spin = 0
-    delete area.dataset.grabbed
+    area.style.cursor = 'grab'
   }
   const onLeave = () => {
     yaw.target = 0
@@ -330,7 +347,7 @@ export const mountGlobe: Mount = (host) => {
 
   return () => {
     stage.destroy()
-    delete area.dataset.grabbed
+    area.style.cursor = ''
     area.removeEventListener('pointermove', onMove)
     area.removeEventListener('pointerdown', onDown)
     area.removeEventListener('pointerup', onUp)

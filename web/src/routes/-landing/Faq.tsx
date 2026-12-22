@@ -3,6 +3,7 @@
  * it can (`::details-content` with `interpolate-size`, landing.css); elsewhere they open at once.
  */
 import type { LandingFaq } from '@/lib/api/types'
+import { byPointer } from '@/components/effects/enhance'
 import { Icon } from './icons'
 import { Block } from './Block'
 
@@ -13,9 +14,9 @@ export function Faq({ title, items }: { title: string; items: LandingFaq[] }) {
         {items.map(({ q, a }, i) => (
           <details
             key={i}
-            // A press animates; the keyboard (a click without coordinates) opens and closes at once.
+            // A press animates; the keyboard opens and closes at once.
             onClick={(e) => {
-              e.currentTarget.dataset.instant = e.detail === 0 ? '' : 'no'
+              e.currentTarget.dataset.instant = byPointer(e) ? 'no' : ''
             }}
           >
             <summary>

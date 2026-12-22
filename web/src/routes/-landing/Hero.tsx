@@ -7,13 +7,13 @@
  * holds nothing but the text (docs/BRANDING.md §5).
  */
 import { Link } from '@tanstack/react-router'
-import { type CSSProperties, useEffect, useRef, useState } from 'react'
+import { type CSSProperties, type MouseEventHandler, useEffect, useRef, useState } from 'react'
 import { type Mount, useEnhance } from '@/components/effects/enhance'
 import { usePaused } from '@/components/effects/pause'
 import { useT } from '@/i18n'
 import type { HeroEffect } from '@/lib/api/types'
 import { buttonClass } from '@/lib/button'
-import { useIdle, useReducedMotion } from '@/lib/motion'
+import { useIdle } from '@/lib/motion'
 import './landing.css'
 import { BySession } from './BySession'
 import type { LandingText } from './content'
@@ -40,19 +40,20 @@ interface HeroProps {
   signedIn: boolean
   /** Anchor of the section below, for the arrow at the bottom edge. */
   next: string | undefined
+  /** Makes a click on a link inside the page scroll instead of jump. */
+  glide: MouseEventHandler
 }
 
-export function Hero({ text, effect, signedIn, next }: HeroProps) {
+export function Hero({ text, effect, signedIn, next, glide }: HeroProps) {
   const t = useT('landing')
-  const reduced = useReducedMotion()
   const idle = useIdle()
   const paused = usePaused()
   const globe = useRef<HTMLDivElement>(null)
   const lattice = useRef<HTMLDivElement>(null)
   const [offset] = useState(entranceOffset)
-  useEnhance(globe, loadGlobe, effect === 'network' && !reduced)
-  useEnhance(lattice, loadLattice, effect === 'particles' && !reduced)
-  const loops = !reduced && (effect === 'network' || effect === 'aurora')
+  useEnhance(globe, loadGlobe, effect === 'network')
+  useEnhance(lattice, loadLattice, effect === 'particles')
+  const loops = effect === 'network' || effect === 'aurora'
 
   // The server writes the attribute; without it (dev server) the config decides.
   useEffect(() => {
@@ -120,7 +121,7 @@ export function Hero({ text, effect, signedIn, next }: HeroProps) {
 
       <div className="lp-hero-foot">
         {next ? (
-          <a href={`#${next}`} className="lp-more" aria-label={t('hero.more')}>
+          <a href={`#${next}`} onClick={glide} className="lp-more" aria-label={t('hero.more')}>
             <Icon name="down" />
           </a>
         ) : null}

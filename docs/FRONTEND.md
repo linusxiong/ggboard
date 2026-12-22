@@ -652,27 +652,35 @@ viewport. So no effect is in a route's first chunk, and one that fails to load l
 | Module | What it does |
 |---|---|
 | `globe.ts` | hero `network`: dotted globe with light on arcs between places; follows a mouse |
-| `lattice.ts` | hero `particles` and the closing panel: dots that scatter from the pointer and spring back; one wave at the start |
+| `lattice.ts` | hero `particles` and the closing panel: dots that scatter from the pointer and spring back; one wave once half of it is in view |
 | `flow.ts` | lights that travel through the routing diagram |
 | `reveal.ts` | entrance on scroll for `[data-reveal]`, in groups `[data-reveal-group]`, with parts that travel further `[data-depth]` |
-| `pointer.ts` | `mountTilt`, `mountDock`, `mountMagnet`; mouse only (`(hover: hover) and (pointer: fine)`) |
+| `pointer.ts` | `mountTilt`, `mountDock`, `mountMagnet`; mouse only (`(hover: hover) and (pointer: fine)`), and not with reduced motion |
 | `RollingNumber.tsx`, `CountUp.tsx` | digits that roll to a new amount; a number that counts up (`StatCard`) |
 | `stage.ts`, `spring.ts`, `pause.ts` | canvas that fills an element, spring step, the visitor's pause switch |
 
 Rules (`src/test/effects.test.tsx` covers the checkable ones):
 
-* **An entrance never hides.** `reveal.ts` moves an element that is still below the viewport by a few pixels and leaves its
+* **An entrance never hides.** `reveal.ts` holds an element that is still below the viewport 40 px lower and leaves its
   opacity alone. A link to a section, End, find in page, a restored scroll position, a fling, print and a capture of the
-  whole page therefore always show the content.
+  whole page therefore always show the content. It starts when the element's top is 80 px inside the viewport: at the edge
+  itself the movement is over before there is anything to see. Only elements that arrive together wait for each other.
 * **A canvas takes over from CSS.** Each hero background is drawn by CSS in the first paint (`landing.css`, chosen by
   `<html data-hero-effect>`); the live version draws the same picture at the same place and adds the moving parts.
-* **Loops end.** `stage.ts` stops off screen, in a hidden tab, while paused, and when `draw` reports that nothing moves. It
+* **Loops end.** `stage.ts` stops off screen, in a hidden tab, and when `draw` reports that nothing moves. An `ambient` stage
+  (one that moves by itself) also stops while paused or with reduced motion, on a finished still picture (`isStill()`). It
   limits the backing store to 2x and 3.6 million pixels, and halves the frame rate on a machine that needs long for a frame.
 * **Colours are custom properties**, read again when theme or accent change.
 * **Motion that starts by itself** and runs past 5 s next to other content needs a pause control (WCAG 2.2.2): use
-  `PauseButton` and `usePaused()`. The choice holds for the whole page and is remembered (`localStorage` `gg-motion`).
-* **Reduced motion**: no movement, complete content. Mounts check it themselves or are not enabled (`useEnhance`'s third
-  argument).
+  `PauseButton` and `usePaused()`. The choice holds for the whole page and is remembered (`localStorage` `gg-motion`), so
+  whatever plays by itself listens to it (`onPausedChange`), also when it has a button of its own.
+* **Motion answers a pointer, not a key.** `byPointer(event)` (`enhance.ts`) tells them apart for a click and for the change
+  of a radio button. A `data-moves` (or `data-live`) attribute then allows the CSS animations; without it the result is
+  there at once.
+* **A pick can follow a pick.** What plays once per pick is an element with the pick as its `key`: a transition on an element
+  that stays would run backwards from the last pick, and an animation on it would not start again.
+* **Reduced motion**: no movement, complete content, and no pause button, as there is nothing to pause. Mounts check it
+  themselves.
 
 ---
 

@@ -1,7 +1,8 @@
 /**
  * Hero background `particles`: a lattice of dots that scatter from the pointer and spring back; a press sends a wave
  * through them. It starts as a CSS pattern (`[data-lattice]`, landing.css) and the canvas draws the same dots at the same
- * places, so the hand-over is invisible. It moves only in answer to the visitor, apart from one wave at the start.
+ * places, so the hand-over is invisible. It moves only in answer to the visitor, apart from one wave at the start, and
+ * not at all with reduced motion.
  */
 import type { Mount } from './enhance'
 import { createStage } from './stage'
@@ -27,6 +28,7 @@ interface Wave {
 
 export const mountLattice: Mount = (host) => {
   const area = host.closest<HTMLElement>('section') ?? host
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   let count = 0
   let home: Float32Array = new Float32Array()
   let offset: Float32Array = new Float32Array()
@@ -123,6 +125,7 @@ export const mountLattice: Mount = (host) => {
   host.dataset.live = ''
 
   const wave = (x: number, y: number, strength: number) => {
+    if (reduced.matches) return
     if (waves.length < 4) waves.push({ x, y, radius: 0, strength })
     stage.wake()
   }
@@ -132,6 +135,7 @@ export const mountLattice: Mount = (host) => {
     pointer.y = e.clientY - box.top
   }
   const onMove = (e: PointerEvent) => {
+    if (reduced.matches) return
     place(e)
     pointer.active = true
     stage.wake()
@@ -153,9 +157,19 @@ export const mountLattice: Mount = (host) => {
   area.addEventListener('pointerleave', onLeave)
   area.addEventListener('pointercancel', onLeave)
   area.addEventListener('pointerup', onUp)
-  wave(host.offsetWidth / 2, host.offsetHeight * 0.45, 2200)
+  // Once half of it can be seen: the wave is over within a second.
+  const seen = new IntersectionObserver(
+    (entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return
+      seen.disconnect()
+      wave(host.offsetWidth / 2, host.offsetHeight * 0.45, 2200)
+    },
+    { threshold: 0.5 },
+  )
+  seen.observe(host)
 
   return () => {
+    seen.disconnect()
     stage.destroy()
     delete host.dataset.live
     area.removeEventListener('pointermove', onMove)

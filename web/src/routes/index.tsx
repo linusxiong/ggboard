@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { Fragment, type MouseEvent, type ReactNode, useEffect, useRef } from 'react'
-import { type Mount, useEnhance } from '@/components/effects/enhance'
+import { byPointer, type Mount, useEnhance } from '@/components/effects/enhance'
 import { LocaleToggle } from '@/components/LocaleToggle'
 import { Logo } from '@/components/Logo'
 import { ThemeToggle } from '@/components/ThemeToggle'
@@ -109,7 +109,13 @@ function LandingPage() {
       </header>
 
       <main id="main" ref={main} className="flex-1">
-        <Hero text={text} effect={heroEffectOf(config)} signedIn={signedIn} next={sections[0]} />
+        <Hero
+          text={text}
+          effect={heroEffectOf(config)}
+          signedIn={signedIn}
+          next={sections[0]}
+          glide={glide}
+        />
         {sections.map((id) => (
           <Fragment key={id}>{render[id]()}</Fragment>
         ))}
@@ -122,14 +128,15 @@ function LandingPage() {
 
 /** Lets the browser scroll to an anchor smoothly after a click; from the keyboard it jumps. */
 function glide(event: MouseEvent) {
-  if (event.detail === 0 || prefersReducedMotion()) return
+  if (!byPointer(event) || prefersReducedMotion()) return
   const root = document.documentElement
   root.style.scrollBehavior = 'smooth'
   const reset = () => {
     root.style.scrollBehavior = ''
   }
-  if ('onscrollend' in window) addEventListener('scrollend', reset, { once: true })
-  else setTimeout(reset, 1200)
+  // The timer for browsers without the event, and for a link to where the page already is: nothing scrolls then.
+  addEventListener('scrollend', reset, { once: true })
+  setTimeout(reset, 1200)
 }
 
 function Footer({ config }: { config: Config }) {

@@ -3,7 +3,7 @@
  * `data-flow="in|rule|out"` and `data-kind="<name>"`; this draws moving lights over its wires: from a tile on the `in`
  * side to the first rule, down the rules until the one of its kind, then on to the tile on the `out` side.
  *
- * `el.dataset.pick` names the one kind to show, empty for all of them.
+ * `el.dataset.pick` names the one kind to show, empty for all of them. Paused or with reduced motion no light sets out.
  */
 import type { Mount } from './enhance'
 import { createStage } from './stage'
@@ -77,6 +77,8 @@ export const mountFlow: Mount = (el) => {
   const packets: Packet[] = []
   let next = 0
   let turn = 0
+  /** The exit of a picked kind answers to its first light only: a tile that jumps twice a second is a nuisance. */
+  let answered = false
 
   function measure() {
     paths.clear()
@@ -148,7 +150,7 @@ export const mountFlow: Mount = (el) => {
     draw(ctx, dt) {
       const pick = el.dataset.pick ?? ''
       next -= dt
-      if (next <= 0 && paths.size > 0) {
+      if (dt && next <= 0 && paths.size > 0) {
         packets.push({ kind: pick || (kinds[turn % kinds.length] ?? ''), leg: 0, t: 0 })
         // Three steps of five visits every kind without marching down the list.
         turn += 3
@@ -172,10 +174,13 @@ export const mountFlow: Mount = (el) => {
         if (packet.leg === 2) flash(path.rule, '::before')
         if (packet.leg < 3) continue
         flash(path.out, '::after')
-        path.out.animate([{ scale: path.blocked ? '0.95' : '1.04' }, { scale: '1' }], {
-          duration: 520,
-          easing: 'cubic-bezier(0.23, 1, 0.32, 1)',
-        })
+        if (pick && !answered) {
+          answered = true
+          path.out.animate([{ scale: path.blocked ? '0.95' : '1.04' }, { scale: '1' }], {
+            duration: 520,
+            easing: 'cubic-bezier(0.23, 1, 0.32, 1)',
+          })
+        }
         packets.splice(i, 1)
       }
       ctx.globalAlpha = 1
@@ -189,6 +194,7 @@ export const mountFlow: Mount = (el) => {
   theme.observe(document.documentElement, { attributeFilter: ['data-theme', 'data-accent'] })
   const picked = new MutationObserver(() => {
     next = 0
+    answered = false
     stage.wake()
   })
   picked.observe(el, { attributeFilter: ['data-pick'] })

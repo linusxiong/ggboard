@@ -1,12 +1,12 @@
 /**
  * Pieces that answer a mouse: cards that lean towards it (`mountTilt`), a dock whose tiles grow near it (`mountDock`)
- * and a button that is drawn to it (`mountMagnet`). All follow through springs, run only while something is unsettled
- * and ignore touch and pen, so they never sit between a finger and the page.
+ * and a button that is drawn to it (`mountMagnet`). All follow through springs, run only while something is unsettled,
+ * stay off with reduced motion and ignore touch and pen, so they never sit between a finger and the page.
  */
 import type { Mount } from './enhance'
 import { type Spring, spring, step } from './spring'
 
-const fine = () => matchMedia('(hover: hover) and (pointer: fine)').matches
+const mouse = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)')
 
 /** Runs `frame` until it returns false. */
 function loop(frame: (dt: number) => boolean) {
@@ -44,7 +44,7 @@ const LEAN = 5
 
 /** Tilt and a light under the pointer for every `[data-tilt]` in `root`, with its `[data-glow]` child as the light. */
 export const mountTilt: Mount = (root) => {
-  if (!fine()) return () => undefined
+  if (!mouse.matches) return () => undefined
   const cards = new Map<HTMLElement, Card>()
   let current: Card | null = null
 
@@ -75,7 +75,7 @@ export const mountTilt: Mount = (root) => {
     run.start()
   }
   const onMove = (e: PointerEvent) => {
-    if (e.pointerType !== 'mouse') return
+    if (e.pointerType !== 'mouse' || !mouse.matches) return
     const el = e.target instanceof Element ? e.target.closest<HTMLElement>('[data-tilt]') : null
     if (el !== current?.el) release()
     if (!el) return
@@ -111,7 +111,7 @@ const DOCK_GROW = 0.42
 
 /** The `[data-dock]` children of `root` grow near the pointer and push their neighbours aside, row by row. */
 export const mountDock: Mount = (root) => {
-  if (!fine()) return () => undefined
+  if (!mouse.matches) return () => undefined
   const tiles = [...root.querySelectorAll<HTMLElement>('[data-dock]')].map((el) => ({
     el,
     x: 0,
@@ -146,7 +146,7 @@ export const mountDock: Mount = (root) => {
     return moving
   })
   const onMove = (e: PointerEvent) => {
-    if (e.pointerType !== 'mouse') return
+    if (e.pointerType !== 'mouse' || !mouse.matches) return
     inside = true
     const base = measure()
     const px = e.clientX - base.left
@@ -187,7 +187,7 @@ export const mountDock: Mount = (root) => {
 /** Moves `[data-magnet]` towards a pointer that is near it, and lets it spring back. */
 export const mountMagnet: Mount = (root) => {
   const target = root.querySelector<HTMLElement>('[data-magnet]')
-  if (!target || !fine()) return () => undefined
+  if (!target || !mouse.matches) return () => undefined
   const x = spring()
   const y = spring()
   const run = loop((dt) => {
@@ -197,7 +197,7 @@ export const mountMagnet: Mount = (root) => {
     return a || b
   })
   const onMove = (e: PointerEvent) => {
-    if (e.pointerType !== 'mouse') return
+    if (e.pointerType !== 'mouse' || !mouse.matches) return
     const box = target.getBoundingClientRect()
     const dx = e.clientX - (box.left + box.width / 2 - x.value)
     const dy = e.clientY - (box.top + box.height / 2 - y.value)
