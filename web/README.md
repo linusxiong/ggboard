@@ -49,7 +49,8 @@ src/
                            403 mfa_setup_required → /profile?tab=security)
   routes/                  file-based routes (TanStack Router plugin → routeTree.gen.ts, generated + git-ignored)
     __root.tsx             tiny root: Suspense + lazy toast region + 404
-    index.tsx              landing · -landing/ = lazy below-the-fold sections ("-" = ignored by the generator)
+    index.tsx              landing · -landing/ = its sections, `landing.css` and the script that fills the plans of the
+                           snapshot ("-" = ignored by the generator)
     login.tsx register.tsx forgot.tsx · -login/MfaStep.tsx (TOTP / backup-code step)
     _user.tsx              pathless layout (signed in): /dashboard /shop /orders (?status=) /orders/$tradeNo
                            /subscription (?profile=<slug>) /invite /tickets (?status=) /tickets/$id /knowledge
@@ -271,9 +272,30 @@ backend CSP must allow the provider when it is on; `LazyCaptcha` defers it), `Ar
 `DrawerClose`, `OverlayPresence` + `useOverlayOpen`). A dialog or drawer that is mounted only while something is selected
 goes through `<OverlayPresence value={selected}>{(shown, isOpen) => …}</OverlayPresence>`: unmounting it on close cuts
 its exit animation (MISTAKES #331).
-`effects/` — ShinyText, GradientText (landing hero), BlurText, SpotlightCard (landing sections), CountUp (`StatCard`):
-original CSS keyframes / IntersectionObserver / rAF effects written for this GPL-3.0 project — **no React Bits source**
-(MIT + Commons Clause is not GPL-compatible); always behind `WhenIdle`/`lazy`, all off under `prefers-reduced-motion`.
+`effects/` — globe, lattice, flow, reveal, tilt, dock, magnet (landing page), `RollingNumber` (plan prices), CountUp
+(`StatCard`): original canvas / Web Animations / spring effects written for this GPL-3.0 project, **no React Bits source**
+(MIT + Commons Clause is not GPL-compatible). They are mounted through `useEnhance` on markup that is complete without
+them; rules in `docs/FRONTEND.md` §11.
+
+## Landing page (`routes/index.tsx`, `routes/-landing/`)
+
+- `landing.sections` of the site config decides which sections appear and in which order (`sectionsOf`), `landing.hero_effect`
+  the background, `landing.content[locale]` the texts; anything unset comes from the `landing` dictionary
+  (`landingText`, `content.ts`). The appearance editor reads the same dictionary (`content.*`, `features.<id>`, `faq.<id>`)
+  and repeats the ids of the built-in cards and questions in `features/admin/settings/appearance/builtIn.ts`: change both.
+- Built-in texts must be true for every operator: no numbers of users or nodes, no uptime, no prices, no testimonials.
+- Config and plans come with the page: the Go server writes them into `<script type="application/json" id="gg-data">`
+  (`docs/BRANDING.md` §5), `lib/bootData.ts` reads it, `lib/publicData.ts` falls back to the two requests. `pnpm preview`
+  and the prerender runs write the same block from the fixtures.
+- **Plans are on the page before the app is.** The snapshot has three blank cards. `assets/fill-plans-*.js`
+  (`-landing/fillPlans.ts`, built by `scripts/prerender.mjs`, about 2.5 kB of Brotli, linked only in `/index.html`)
+  fills them from `gg-data` right after the first paint. It clones the blank card and writes the texts of `cardText()`
+  (`prices.ts`), the same function the React cards use; `landing.test.tsx` compares the two results tag by tag. Change
+  the card in `Plans.tsx` and both follow; a new part needs a `data-fill` name.
+- Hero texts that the server may replace carry `data-slot` and contain only text. Nothing may stand between the header's
+  logo mark and the site name.
+- `landing.css` belongs to this route and stays out of the entry stylesheet. Accent colours are tokens (`--tint`,
+  `--label-blue`), so the presets of `styles/brand.css` apply everywhere, canvases included.
 
 ## Payment icons (`@/components/icons/payments`)
 
@@ -386,13 +408,7 @@ No hex colors in components. Dark mode follows the OS; `useUiStore().setTheme('l
 
 ## Performance rules (AGENTS §6)
 
-- **First-load budget: ≤ 120 KB gzip JS** for landing/login. Last measured on 2026-11-15 with HeroUI 3.2.7 (gzip sizes
-  of `dist/`): the prerendered pages load 112.5–115.0 kB of JS each (boot script plus their preload list: `/` 113.6,
-  `/login` 115.0, `/register` 113.3, `/forgot` 112.5) and the shell `spa.html` 115.8 kB; the entry CSS is 16.7 kB.
-  (2026-10-22, `docs/E2E_2026-10-22.md`: entry JS 112.0 KB, entry CSS 15.8 KB.) The public pages are prerendered, so
-  this JS no longer gates their first paint (it loads after it). The signed-in skin (`app.css`, incl. the segmented
-  control) never loads on them.
-  Fixed cost: React 19 (67 KB) + TanStack Router (27 KB). Check with `pnpm build` (sum the chunks a page loads).
+- **First-load budget: ≤ 120 KB gzip JS** for landing/login. @@FIRSTLOAD@@
 - Public pages use native elements with HeroUI CSS classes (`NativeButton`, `NativeField`, `buttonClass`, inline icons in
   `components/icons/inline.tsx`) and no React Query; HeroUI React components, React Aria, lucide and React Query load with
   the authenticated shells.
@@ -409,7 +425,7 @@ No hex colors in components. Dark mode follows the OS; `useUiStore().setTheme('l
   `var()`, and keeps HeroUI's overlay keyframes out of the entry CSS (`docs/FRONTEND.md` §2, Mechanics). `pnpm build`
   runs `scripts/check-css-vars.mjs`, which fails when the built CSS reads a variable that nothing defines.
 - Route-level code splitting is automatic; lazy-load anything heavy (charts, editors, Markdown, QR, effects) and start
-  animations after idle (`useAnimationsReady`, `WhenIdle`). Give async content a fixed-size placeholder (CLS 0).
+  animations after idle (`useAnimationsReady`, `useEnhance`). Give async content a fixed-size placeholder (CLS 0).
 - Vendor groups (`vite.config.ts` → `rolldownOptions.output.codeSplitting.groups`): `react`, `tanstack`, `tanstack-query`,
   `heroui` (entries-aware), plus app groups `app`, `queries`, `chrome`, `auth-kit`. Groups match **paths**: a new file in a
   matched folder joins that chunk (MISTAKES #143) — grep the groups before adding files next to grouped ones. **No new
@@ -429,9 +445,14 @@ No hex colors in components. Dark mode follows the OS; `useUiStore().setTheme('l
   (`router.load()` first), carries typed values over (`lib/snapshot.ts`) and replaces the snapshot in one frame.
   Rules: keep the first commit of a public route free of Suspense fallbacks and data that differs from a fresh install
   (the fixture `scripts/fixtures/guest-config.json` = backend defaults); anything visible in the first phone viewport
-  must be in the route chunk (a lazily revealed block becomes a later LCP candidate — hence `-landing/FeatureGrid.tsx`).
+  must be in the route chunk (a lazily revealed block becomes a later LCP candidate).
+  The first paint of `/` is the hero alone: on a fresh visit the boot script sets `data-first-frame` until that frame is
+  out, and `landing.css` leaves the sections below it without layout for that time. Not after a reload, a step back or
+  with a `#section` in the URL, which may start further down.
+  A snapshot without a form is replaced in a transition (`main.tsx`), so the render is split into short tasks; one with
+  a form is replaced at once, because keystrokes typed in between would be lost.
   The snapshot is taken signed out, so anything in that first commit that depends on the session goes through
-  `BySession` (`routes/index.tsx`), which prerenders both variants; `theme.css` shows the one matching `data-session`.
+  `BySession` (`routes/-landing/BySession.tsx`), which prerenders both variants; `theme.css` shows the one matching `data-session`.
 - Route loaders and route-option code stay in the entry chunk: import query factories / API modules lazily there and
   never import the `@/lib/api` barrel in a route file (the code splitter leaves a bare import behind → React Query in
   every page). Check `grep -o 'import"./[^"]*"' dist/assets/index-*.js` after adding a loader.

@@ -43,7 +43,7 @@ There is **no schema library** (no Zod): search params and form fields are valid
 | Links that look like buttons | `buttonClass({ variant, size })` from `@/lib/button` | `<Link to="/plans" className={buttonClass()}>` |
 | Motion helpers | `onIdle`, `useIdle`, `useReducedMotion`, `useAnimationsReady` from `@/lib/motion` | start animations only after idle |
 | Keyboard / announcements | `isImeEnter(e)` from `@/lib/ime`, `announce(text)` from `@/lib/announce`, `focusFirstInvalid(scope)` from `@/components/form/focus` | every custom Enter handler on a text field checks `isImeEnter` (IME candidate confirmation); results shown without a toast are announced; `noValidate` forms move focus to the first invalid field |
-| effects | `@/components/effects` (lazy BlurText, CountUp, GradientText, ShinyText, SpotlightCard + `WhenIdle`) | original code (see §11) |
+| effects | `useEnhance(ref, load)` from `@/components/effects/enhance` plus the mounts in `@/components/effects` (globe, lattice, flow, reveal, tilt, dock, magnet), `CountUp`, `RollingNumber` | original code (see §11) |
 | i18n | `useT(ns)`, `loadNamespaces([...])`, `t(ns, key)` from `@/i18n` | dictionaries in `src/i18n/<locale>/<namespace>.json` |
 | Tokens | `src/styles/theme.css` (HIG tokens → HeroUI vars → Tailwind) | see §2 for utility names |
 | Segments / tabs | `SegmentedControl` (radiogroup: filters, mode switches) and `SegmentedTabs` (+ `.List`, `.Panel`: content tabs) from `@/components/SegmentedControl` | one iOS look everywhere; don't use HeroUI `Tabs`/`ToggleButtonGroup` for these (web/README.md) |
@@ -640,17 +640,39 @@ HeroUI animates with CSS and honours its own `motion-reduce:` variant (and `data
 
 ## 11. Effects (`web/src/components/effects`)
 
-React Bits (reactbits.dev) is **MIT + Commons Clause**, which is not GPL-compatible, so its source is NOT used. The
-decorative effects are original: `ShinyText` and `GradientText` (CSS `background-clip: text` keyframes), `BlurText`
-(IntersectionObserver + staggered CSS reveal), `SpotlightCard` (pointer-driven CSS variables + radial gradient) and
-`CountUp` (requestAnimationFrame with ease-out-expo, honours reduced motion). Always render them through `WhenIdle`
-or `lazy` so they never enter a route's first chunk. `effects.css` opts into motion under
-`prefers-reduced-motion: no-preference`, so with reduced motion each effect shows its final, static state. The sweep and
-the drift play a set number of times (`iterations`; one sweep, half a cycle) and stop: motion that starts by itself and
-runs past 5 s next to other content needs a pause control (WCAG 2.2.2), so keep `delay + speed × iterations` within
-5 s. Used by the landing page (`ShinyText`, `GradientText` in the hero with a static twin
-until it loads; `BlurText`, `SpotlightCard` in `routes/-landing/`) and `StatCard` (`CountUp`); `src/test/effects.test.tsx`
-covers them.
+React Bits (reactbits.dev) is **MIT + Commons Clause**, which is not GPL-compatible, so its source is NOT used. Every effect
+here is original.
+
+**Shape.** An effect is a `Mount` (`enhance.ts`): it takes an element that is complete without it, sets it in motion and returns
+what undoes it. `useEnhance(ref, load)` imports and mounts it once the page is idle and the element is within 400 px of the
+viewport. So no effect is in a route's first chunk, and one that fails to load leaves a finished page behind.
+
+| Module | What it does |
+|---|---|
+| `globe.ts` | hero `network`: dotted globe with light on arcs between places; follows a mouse |
+| `lattice.ts` | hero `particles` and the closing panel: dots that scatter from the pointer and spring back; one wave at the start |
+| `flow.ts` | lights that travel through the routing diagram |
+| `reveal.ts` | entrance on scroll for `[data-reveal]`, in groups `[data-reveal-group]`, with parts that travel further `[data-depth]` |
+| `pointer.ts` | `mountTilt`, `mountDock`, `mountMagnet`; mouse only (`(hover: hover) and (pointer: fine)`) |
+| `RollingNumber.tsx`, `CountUp.tsx` | digits that roll to a new amount; a number that counts up (`StatCard`) |
+| `stage.ts`, `spring.ts`, `pause.ts` | canvas that fills an element, spring step, the visitor's pause switch |
+
+Rules (`src/test/effects.test.tsx` covers the checkable ones):
+
+* **An entrance never hides.** `reveal.ts` moves an element that is still below the viewport by a few pixels and leaves its
+  opacity alone. A link to a section, End, find in page, a restored scroll position, a fling, print and a capture of the
+  whole page therefore always show the content.
+* **A canvas takes over from CSS.** Each hero background is drawn by CSS in the first paint (`landing.css`, chosen by
+  `<html data-hero-effect>`); the live version draws the same picture at the same place and adds the moving parts.
+* **Loops end.** `stage.ts` stops off screen, in a hidden tab, while paused, and when `draw` reports that nothing moves. It
+  limits the backing store to 2x and 3.6 million pixels, and halves the frame rate on a machine that needs long for a frame.
+* **Colours are custom properties**, read again when theme or accent change.
+* **Motion that starts by itself** and runs past 5 s next to other content needs a pause control (WCAG 2.2.2): use
+  `PauseButton` and `usePaused()`. The choice holds for the whole page and is remembered (`localStorage` `gg-motion`).
+* **Reduced motion**: no movement, complete content. Mounts check it themselves or are not enabled (`useEnhance`'s third
+  argument).
+
+---
 
 ## 12. lucide-react v1
 
@@ -715,7 +737,8 @@ Checklist of scored audit IDs:
 
 * **Performance**: FCP, LCP, TBT, CLS, SI. Split routes, use vendor groups, load no web fonts, `lazy()` heavy widgets, give Skeletons fixed sizes, put `width`/`height` on `<img>`,
   start animations after idle, keep `__root` small, lazy-load toasts (already done) and keep the public routes prerendered
-  (`scripts/prerender.mjs`, web/README.md "Performance rules").
+  (`scripts/prerender.mjs`, web/README.md "Performance rules"). Blurred shadows and `backdrop-filter` on large hero elements delay
+  the first paint on a phone by more than their bytes suggest; gradients do not.
 * **Accessibility**:
   * `html-has-lang`: `syncDocumentLanguage()` keeps it in sync.
   * `document-title`: React 19 hoists `<title>` from anywhere, but its children must be **one string**, e.g. `<title>{`${t} · ${appName}`}</title>`.

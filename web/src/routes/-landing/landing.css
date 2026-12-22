@@ -163,7 +163,6 @@
     var(--label-blue) 8%,
     color-mix(in oklab, var(--label-blue) 45%, var(--sys-indigo)) 92%
   );
-  background-size: 100% 100%;
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -181,7 +180,8 @@
 .lp-subtitle {
   max-width: 40rem;
   margin-top: 1.375rem;
-  color: var(--label-secondary);
+  /* Stronger than secondary text elsewhere: dots and light pass behind it. */
+  color: color-mix(in srgb, var(--label) 76%, transparent);
   font-size: clamp(1.0625rem, 0.95rem + 0.5vw, 1.3125rem);
   line-height: 1.5;
   text-wrap: balance;
@@ -1443,9 +1443,12 @@ label.lp-tile:active {
   overflow: clip;
   padding: clamp(3.5rem, 2rem + 6vw, 6.5rem) 1.5rem;
   border-radius: 2rem;
-  background:
-    radial-gradient(70% 120% at 50% 120%, color-mix(in oklab, var(--tint) 72%, white), transparent),
-    var(--tint);
+  /* Never lighter than the accent, which is as light as white text on it allows. */
+  background: radial-gradient(
+    85% 140% at 50% 105%,
+    var(--tint) 25%,
+    color-mix(in oklab, var(--tint) 66%, black)
+  );
   color: var(--tint-foreground);
   text-align: center;
 }
@@ -1455,6 +1458,15 @@ label.lp-tile:active {
   z-index: -1;
   display: block;
   background: none;
+  /* None behind the text. */
+  -webkit-mask-image: radial-gradient(ellipse 60% 66% at 50% 50%, transparent 52%, #000 100%);
+  mask-image: radial-gradient(ellipse 60% 66% at 50% 50%, transparent 52%, #000 100%);
+}
+@media (max-width: 47.99rem) {
+  .lp-cta .lp-lattice {
+    -webkit-mask-image: radial-gradient(ellipse 120% 52% at 50% 50%, transparent 62%, #000 100%);
+    mask-image: radial-gradient(ellipse 120% 52% at 50% 50%, transparent 62%, #000 100%);
+  }
 }
 .lp-cta .lp-title,
 .lp-cta .lp-lead {
@@ -1511,28 +1523,27 @@ label.lp-tile:active {
 /* ------------------------------------------------------------------ motion */
 @media (prefers-reduced-motion: no-preference) {
   /* Entrance. `--lp-offset` (Hero.tsx) carries the time over when React replaces the snapshot's nodes. The headline
-     and the line under it only move: they are the largest paint, and an element that starts transparent is not one. */
+     and the line under it only move: they are the largest paint, and an element that starts transparent is not one.
+     Nor do the buttons fade in: they are there to be pressed from the first frame. */
   .lp-line,
-  .lp-subtitle {
+  .lp-subtitle,
+  .lp-actions {
     animation: lp-settle 900ms var(--out) both;
     animation-delay: var(--lp-offset, 0ms);
   }
   .lp-highlight {
-    animation-name: lp-settle, lp-sweep;
-    animation-duration: 900ms, 1500ms;
-    animation-delay: calc(60ms + var(--lp-offset, 0ms)), calc(250ms + var(--lp-offset, 0ms));
+    animation-delay: calc(60ms + var(--lp-offset, 0ms));
   }
   .lp-subtitle {
     animation-delay: calc(110ms + var(--lp-offset, 0ms));
   }
   .lp-eyebrow,
-  .lp-actions,
   .lp-more {
     animation: lp-rise 700ms var(--out) both;
     animation-delay: calc(40ms + var(--lp-offset, 0ms));
   }
   .lp-actions {
-    animation-delay: calc(200ms + var(--lp-offset, 0ms));
+    animation-delay: calc(150ms + var(--lp-offset, 0ms));
   }
   .lp-more {
     animation-delay: calc(500ms + var(--lp-offset, 0ms));
@@ -1731,16 +1742,6 @@ label.lp-tile:active {
 @keyframes lp-fade {
   from {
     opacity: 0;
-  }
-}
-@keyframes lp-sweep {
-  from {
-    background-position: 160% 0;
-    background-size: 260% 100%;
-  }
-  to {
-    background-position: 0 0;
-    background-size: 260% 100%;
   }
 }
 @keyframes lp-dawn {
