@@ -15,7 +15,14 @@ import { cx } from '@/lib/cn'
 import { errorMessage } from '@/lib/errors'
 import { toast } from '@/lib/toast'
 import { RULESETS_FULL_KEY } from '@/features/admin/rulesets/catalog'
-import { CONTENT_LOCALES, errorsBelow, validateAppearance, withoutBlankRows } from './appearance/model'
+import {
+  CONTENT_LOCALES,
+  errorsBelow,
+  readContent,
+  validateAppearance,
+  withoutBlankRows,
+  withQuestionsOf,
+} from './appearance/model'
 import { Preview } from './appearance/Preview'
 import { GeoIPDatabase } from './GeoIPDatabase'
 import {
@@ -200,6 +207,13 @@ export function SettingsPage({
     }
     setSaving(g.name)
     try {
+      if ('landing_content' in patch) {
+        // The value is saved as a whole, but the questions in it belong to a page of their own (/admin/faq): the ones
+        // stored now stay, also when they were saved there after this page was opened.
+        const { appearance } = await adminApi.settingsWithMeta()
+        const now = readContent((appearance as Record<string, unknown> | undefined)?.landing_content)
+        patch.landing_content = withQuestionsOf(readContent(patch.landing_content), now)
+      }
       await adminApi.patchSettings(patch)
       qc.setQueryData(settingsQuery().queryKey, (old) => (old ? applyPatch(old, groups, patch) : old))
       // What was sent is saved. An edit made since then, or an upload that finished since then, stays unsaved.

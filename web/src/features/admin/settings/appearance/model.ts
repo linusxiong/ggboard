@@ -120,6 +120,10 @@ export function withField<K extends keyof LandingContent>(
   return Object.keys(texts).length ? { ...others, [locale]: texts } : others
 }
 
+/** `content` with the questions of `from`, which are edited on a page of their own. */
+export const withQuestionsOf = (content: ContentByLocale, from: ContentByLocale): ContentByLocale =>
+  CONTENT_LOCALES.reduce((all, locale) => withField(all, locale, 'faq', from[locale]?.faq), content)
+
 // ---------------------------------------------------------------- saving
 
 const blank = (v: string | undefined) => !v?.trim()
