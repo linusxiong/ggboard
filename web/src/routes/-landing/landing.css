@@ -1505,8 +1505,10 @@ label.lp-tile:active {
   color: var(--label);
   text-underline-offset: 3px;
 }
-.lp-footer nav a:hover {
-  text-decoration: underline;
+@media (hover: hover) and (pointer: fine) {
+  .lp-footer nav a:hover {
+    text-decoration: underline;
+  }
 }
 .lp-footer > div > div > :last-child:not(:first-child) {
   margin-inline-start: auto;
