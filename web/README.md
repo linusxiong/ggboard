@@ -408,7 +408,14 @@ No hex colors in components. Dark mode follows the OS; `useUiStore().setTheme('l
 
 ## Performance rules (AGENTS §6)
 
-- **First-load budget: ≤ 120 KB gzip JS** for landing/login. @@FIRSTLOAD@@
+- **First-load budget: ≤ 120 KB gzip JS** for landing/login. Every JS file a page loads
+  counts: boot script, entry and preload list. Measured that way on 2026-12-21 (gzip sizes of `dist/`) the pages are over
+  it: `/` 137.7 kB (120.5 kB as Brotli, which is what browsers get), `/login` 130.4, `/register` 128.7, `/forgot` 127.8.
+  Earlier figures here (112–115 kB) left out the entry chunk (12.9 kB); counted in full, `/` was 127.6 kB before the
+  landing page got its routing diagram, period switch and step player. The public pages are prerendered and `/` has its
+  plans before the app loads, so this JS gates neither the first paint nor the plans. The signed-in skin (`app.css`,
+  incl. the segmented control) never loads on them.
+  Fixed cost: React 19 (67 KB) + TanStack Router (27 KB). Check with `pnpm build` (sum the chunks a page loads).
 - Public pages use native elements with HeroUI CSS classes (`NativeButton`, `NativeField`, `buttonClass`, inline icons in
   `components/icons/inline.tsx`) and no React Query; HeroUI React components, React Aria, lucide and React Query load with
   the authenticated shells.
@@ -417,7 +424,7 @@ No hex colors in components. Dark mode follows the OS; `useUiStore().setTheme('l
 - **The entry CSS has to fit the first TCP round trip.** A new connection delivers about 14.6 kB (10 segments) before it
   waits for an acknowledgement, so a render-blocking response of 14.7 kB costs one more round trip than one of 14.5 kB:
   150 ms of FCP and LCP on Lighthouse's slow 4G. With its headers the entry CSS is 14.5 kB on the wire (14,032 B of
-  Brotli on 2026-11-15), so it has about 100 B to spare. Anything only signed-in pages use belongs in `app.css` or with
+  Brotli on 2026-11-15; 13,777 B on 2026-12-21), so it has a few hundred bytes to spare. Anything only signed-in pages use belongs in `app.css` or with
   its component, not in `styles/index.css`. Check a change with `ls -l dist/assets/index-*.css.br`, and compare the
   metrics with the previous build, not only the score (MISTAKES #308, #313).
 - Each HeroUI component stylesheet is its own Tailwind build, and Tailwind writes a theme variable only into the build
