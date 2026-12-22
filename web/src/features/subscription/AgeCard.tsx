@@ -283,7 +283,7 @@ export function AgeCard({
             </summary>
             <div className="mt-3 flex flex-col gap-3 text-footnote text-label">
               <p>{t('age.howtoCommon')}</p>
-              <ul className="flex list-disc flex-col gap-1.5 pl-5">
+              <ul className="flex list-disc flex-col gap-1.5 ps-5">
                 <li>{t('age.howtoClients.party')}</li>
                 <li>{t('age.howtoClients.verge')}</li>
                 <li>{t('age.howtoClients.mihomo')}</li>

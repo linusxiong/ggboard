@@ -99,8 +99,7 @@ export function GroupsPage() {
           cell: (c) => <span className="tabular">{fmt.count(c.getValue())}</span>,
         }),
       ]),
-    // saveRename reads `editing`, which is already a dependency
-    // oxlint-disable-next-line react/exhaustive-deps
+    // oxlint-disable-next-line react/exhaustive-deps -- saveRename reads `editing`, which is already a dependency
     [t, fmt, editing],
   )
 

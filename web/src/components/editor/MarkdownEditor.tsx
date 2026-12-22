@@ -214,7 +214,6 @@ export function MarkdownEditor({
         <div
           className="markdown-preview rounded-input hairline bg-elevated-secondary p-4"
           style={{ minHeight }}
-          aria-live="polite"
         >
           {value.trim() ? (
             <Suspense fallback={<div className="h-4 w-1/2 shimmer rounded bg-fill-tertiary" />}>

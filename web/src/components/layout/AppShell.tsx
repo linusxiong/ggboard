@@ -76,7 +76,7 @@ function Shell({ area, items }: Omit<AppShellProps, 'queryClient'>) {
     <div className="min-h-dvh md:flex">
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-input focus:bg-elevated focus:px-3 focus:py-2"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:start-2 focus:z-50 focus:rounded-input focus:bg-elevated focus:px-3 focus:py-2"
       >
         {t('core:a11y.skipToContent')}
       </a>

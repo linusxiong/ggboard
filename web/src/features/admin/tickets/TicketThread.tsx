@@ -160,8 +160,8 @@ export function TicketThread({ id, onBack, className }: TicketThreadProps) {
                   className={cx(
                     'max-w-[85%] rounded-bubble px-3.5 py-2 text-body whitespace-pre-wrap break-words',
                     m.is_me
-                      ? 'rounded-br-md bg-accent text-accent-foreground'
-                      : 'rounded-bl-md bg-fill-secondary text-label',
+                      ? 'rounded-ee-md bg-accent text-accent-foreground'
+                      : 'rounded-es-md bg-fill-secondary text-label',
                   )}
                 >
                   {m.message}

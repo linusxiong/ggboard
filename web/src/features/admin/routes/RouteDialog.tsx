@@ -125,16 +125,16 @@ export function RouteDialog({ route, isOpen, onOpenChange }: RouteDialogProps) {
                       <form.Subscribe
                         selector={(s) => sogaOnlyPrefixes(parseMatchList(s.values.match, 'block')).join(' ')}
                       >
-                        {(prefixes) =>
-                          prefixes ? (
-                            <p
-                              role="status"
-                              className="rounded-input bg-warning-soft px-3 py-2 text-footnote text-label-orange-soft"
-                            >
-                              {t('routes.sogaOnly', { prefixes: prefixes.split(' ').join(' / ') })}
-                            </p>
-                          ) : null
-                        }
+                        {(prefixes) => (
+                          <p
+                            role="status"
+                            className="rounded-input bg-warning-soft px-3 py-2 text-footnote text-label-orange-soft empty:sr-only"
+                          >
+                            {prefixes
+                              ? t('routes.sogaOnly', { prefixes: prefixes.split(' ').join(' / ') })
+                              : null}
+                          </p>
+                        )}
                       </form.Subscribe>
                     ) : null}
                     {action === 'dns' ? (

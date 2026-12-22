@@ -127,18 +127,20 @@ export function TelegramActions({
           </Button>
         </div>
         {dirty ? <p className="text-footnote text-label-secondary">{t('telegram.unsaved')}</p> : null}
-        {result ? (
-          <div role="status" className="flex flex-col gap-1 text-footnote">
-            <p className={result.tone === 'ok' ? 'text-label-green' : 'text-label-red'}>{result.text}</p>
-            {result.details?.length ? (
-              <ul className="flex flex-col gap-0.5 font-mono text-label-secondary">
-                {result.details.map((d) => (
-                  <li key={d}>{d}</li>
-                ))}
-              </ul>
-            ) : null}
-          </div>
-        ) : null}
+        <div role="status" className="flex flex-col gap-1 text-footnote empty:sr-only">
+          {result ? (
+            <>
+              <p className={result.tone === 'ok' ? 'text-label-green' : 'text-label-red'}>{result.text}</p>
+              {result.details?.length ? (
+                <ul className="flex flex-col gap-0.5 font-mono text-label-secondary">
+                  {result.details.map((d) => (
+                    <li key={d}>{d}</li>
+                  ))}
+                </ul>
+              ) : null}
+            </>
+          ) : null}
+        </div>
       </div>
     </section>
   )

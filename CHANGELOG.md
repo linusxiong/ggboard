@@ -10,6 +10,11 @@ Notable changes to GG Bond (ggboard), per version. The format follows [Keep a Ch
 
 - HeroUI is updated to 3.2.9, TanStack Query and Virtual to 5.108.9 and 3.15.4, motion to 15.0.3, lucide-react to 1.94.0, marked to 18.4.2 and `@simplewebauthn/browser` to 14.2.0; on the server, stripe-go to 87.3.0, goldmark to 1.8.8 and golang.org/x/crypto to 0.62.0. Pages look and behave the same, except that in Markdown a web address written directly after a Latin letter is no longer turned into a link. After a space or Chinese text it still is.
 - The release image is built with Node 24.24.0 and pnpm 12.30.1.
+- The frontend lint uses outtrue 1.1.1 with all of its rules except the one that forbids comments.
+
+### Fixed
+
+- Screen readers could miss short status messages, such as a cancelled passkey prompt on the sign-in page, a Telegram test result or the unsaved-changes note under subscription settings, because the message and its live region appeared at the same moment. The region is now always on the page and only its text changes.
 
 ### Security
 
