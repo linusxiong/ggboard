@@ -319,8 +319,15 @@ async function main() {
   if (!location.hash && performance.getEntriesByType('navigation')[0]?.type === 'navigate') {
     root.dataset.firstFrame = ''
     const release = () => delete root.dataset.firstFrame
-    // One task later than fillPlans.ts, so the sections are laid out once, with the plans in them.
-    ;(${String(afterFirstPaint)})(() => setTimeout(release))
+    // One section per frame, so their layout is not one long task; all of them as soon as somebody scrolls.
+    const next = () => {
+      const section = document.querySelector('.lp-section:not([data-laid-out])')
+      if (!section || root.dataset.firstFrame === undefined) return release()
+      section.dataset.laidOut = ''
+      requestAnimationFrame(() => setTimeout(next))
+    }
+    // A task later than fillPlans.ts, so the plans section is laid out once, with the plans in it.
+    ;(${String(afterFirstPaint)})(() => setTimeout(next))
     document.addEventListener('scroll', release, { once: true })
   }
   document.addEventListener('DOMContentLoaded', () => {

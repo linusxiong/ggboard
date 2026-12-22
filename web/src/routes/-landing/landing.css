@@ -21,11 +21,11 @@
   scroll-margin-top: 1rem;
 }
 /* The first paint of a snapshot is the hero alone: the boot script sets this until that frame is out
-   (scripts/prerender.mjs), and then everything below is laid out and painted. Never without that script, nor when the
-   page opens somewhere further down. */
-[data-first-frame] .lp-section {
-  content-visibility: hidden;
-  contain-intrinsic-block-size: 52rem;
+   (scripts/prerender.mjs), then the sections follow, one per frame. Never without that script, nor when the
+   page opens somewhere further down. The footer stays, so the page scrolls all along and its scrollbar does not come and
+   go. Not `content-visibility`: Chrome reports its end as a layout shift of the whole viewport. */
+[data-first-frame] .lp-section:not([data-laid-out]) {
+  display: none;
 }
 .lp-raised {
   background-color: var(--bg-grouped-secondary);

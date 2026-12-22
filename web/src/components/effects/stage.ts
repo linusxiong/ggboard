@@ -9,10 +9,15 @@ const MAX_SCALE = 2
 const MAX_PIXELS = 3_600_000
 /** A frame that takes longer than this (ms, averaged) on this machine halves the frame rate. */
 const SLOW_FRAME = 7
+/** Shortest time between two frames in ms, a little below 1/60 s and 1/30 s; screens with 120 Hz draw every other one. */
+const FULL_RATE = 13
+const HALF_RATE = 29
 
 export interface StageOptions {
   /** Moves by itself: obeys the pause switch. */
   ambient?: boolean
+  /** Drifts so slowly that 30 frames a second are enough on a phone. */
+  calm?: boolean
   /** Colours by custom property, read again when theme or accent change. */
   colors: Record<string, string>
   resize: (width: number, height: number) => void
@@ -40,7 +45,7 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage | n
   let frame = 0
   let last = 0
   let cost = 0
-  let odd = false
+  const spare = options.calm && matchMedia('(pointer: coarse)').matches
   let visible = false
   let colors: Record<string, string> = {}
 
@@ -59,8 +64,7 @@ export function createStage(host: HTMLElement, options: StageOptions): Stage | n
 
   const tick = (now: number) => {
     frame = 0
-    odd = !odd
-    if (cost > SLOW_FRAME && odd) {
+    if (last && now - last < (spare || cost > SLOW_FRAME ? HALF_RATE : FULL_RATE)) {
       frame = requestAnimationFrame(tick)
       return
     }

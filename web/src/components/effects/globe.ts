@@ -147,6 +147,7 @@ export const mountGlobe: Mount = (host) => {
 
   const stage = createStage(host, {
     ambient: true,
+    calm: true,
     colors: { dot: '--globe-dot', light: '--globe-light', core: '--globe-core' },
     resize() {
       const size = sphere.offsetWidth / 2

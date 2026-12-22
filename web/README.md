@@ -446,9 +446,10 @@ No hex colors in components. Dark mode follows the OS; `useUiStore().setTheme('l
   Rules: keep the first commit of a public route free of Suspense fallbacks and data that differs from a fresh install
   (the fixture `scripts/fixtures/guest-config.json` = backend defaults); anything visible in the first phone viewport
   must be in the route chunk (a lazily revealed block becomes a later LCP candidate).
-  The first paint of `/` is the hero alone: on a fresh visit the boot script sets `data-first-frame` until that frame is
-  out, and `landing.css` leaves the sections below it without layout for that time. Not after a reload, a step back or
-  with a `#section` in the URL, which may start further down.
+  The first paint of `/` is the hero alone: on a fresh visit the boot script sets `data-first-frame` until the first
+  contentful paint is reported, then lets the sections below follow, one per frame (`landing.css`), or all at once on a
+  scroll. Not after a reload, a step back or with a `#section` in the URL, which may start further down. The hold is
+  `display: none`: Chrome counts the end of `content-visibility: hidden` as a layout shift of the whole viewport.
   A snapshot without a form is replaced in a transition (`main.tsx`), so the render is split into short tasks; one with
   a form is replaced at once, because keystrokes typed in between would be lost.
   The snapshot is taken signed out, so anything in that first commit that depends on the session goes through
