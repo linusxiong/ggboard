@@ -1,5 +1,5 @@
 import { QueryClientProvider } from '@tanstack/react-query'
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { loadNamespaces } from '@/i18n'
@@ -25,15 +25,15 @@ describe('route dialog match box', () => {
     const user = userEvent.setup()
     renderDialog()
     const match = await screen.findByRole('textbox', { name: /^匹配规则/ })
-    expect(screen.queryByRole('status')).toBeNull()
+    expect(screen.getByRole('status')).toBeEmptyDOMElement()
 
     await user.click(match)
     await user.paste('(.*\\.)?doubleclick\\.net\n"regexp:.*\\.example\\.cn",')
-    expect(screen.queryByRole('status')).toBeNull()
+    expect(screen.getByRole('status')).toBeEmptyDOMElement()
 
     await user.paste('\n"geosite:falungong",\n"domain:rfa.org",\n')
-    const note = await screen.findByRole('status')
-    expect(note).toHaveTextContent('geosite: / domain:')
+    const note = screen.getByRole('status')
+    await waitFor(() => expect(note).toHaveTextContent('geosite: / domain:'))
     expect(note).toHaveTextContent('XrayR / V2bX')
 
     await user.tab()

@@ -8,7 +8,7 @@ function Form() {
   return (
     <form>
       <input name="email" value={email} onChange={(e) => setEmail(e.currentTarget.value)} />
-      <input name="password" type="password" defaultValue="" />
+      <input name="password" type="password" autoComplete="current-password" defaultValue="" />
       <output>{email}</output>
     </form>
   )

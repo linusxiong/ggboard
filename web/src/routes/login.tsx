@@ -239,15 +239,18 @@ function LoginPage() {
         )
       }
     >
-      {tokenState === 'pending' ? (
-        <div
-          className="flex items-center justify-center gap-3 py-6 text-subhead text-label-secondary"
-          role="status"
-        >
-          <Spinner />
-          {t('login.tokenSigningIn')}
-        </div>
-      ) : mfa ? (
+      <div
+        className="flex items-center justify-center gap-3 py-6 text-subhead text-label-secondary empty:sr-only"
+        role="status"
+      >
+        {tokenState === 'pending' ? (
+          <>
+            <Spinner />
+            {t('login.tokenSigningIn')}
+          </>
+        ) : null}
+      </div>
+      {tokenState === 'pending' ? null : mfa ? (
         <Suspense
           fallback={
             <div className="flex min-h-55 items-center justify-center" role="status">
@@ -271,11 +274,9 @@ function LoginPage() {
           aria-label={t('login.title')}
         >
           <FormError message={tokenState === 'failed' ? t('login.tokenFailed') : formError} />
-          {notice ? (
-            <p role="status" className="text-center text-footnote text-label-secondary">
-              {notice}
-            </p>
-          ) : null}
+          <p role="status" className="text-center text-footnote text-label-secondary empty:sr-only">
+            {notice}
+          </p>
           <NativeField
             {...form.field('email')}
             label={t('fields.email')}

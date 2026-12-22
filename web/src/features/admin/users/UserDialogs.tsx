@@ -342,12 +342,15 @@ export function GenerateUsersDialog({ isOpen, onOpenChange }: DialogProps) {
         )
       }
     >
-      {result ? (
-        <div role="status" className="flex flex-col gap-2 rounded-tile bg-fill-quaternary p-4">
-          <p className="text-headline text-label">{t('generate.done', { count: result.count })}</p>
-          <p className="text-subhead text-label-secondary">{t('generate.doneHint')}</p>
-        </div>
-      ) : (
+      <div role="status" className="flex flex-col gap-2 rounded-tile bg-fill-quaternary p-4 empty:sr-only">
+        {result ? (
+          <>
+            <p className="text-headline text-label">{t('generate.done', { count: result.count })}</p>
+            <p className="text-subhead text-label-secondary">{t('generate.doneHint')}</p>
+          </>
+        ) : null}
+      </div>
+      {result ? null : (
         <>
           <FormError message={formError} />
           <div className="grid gap-4 sm:grid-cols-2">

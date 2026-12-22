@@ -97,7 +97,7 @@ describe('route push dialog', () => {
 
     expect(await screen.findByRole('button', { name: 'HK01' })).toHaveAttribute('aria-pressed', 'true')
     expect(pressed('JP02')).toBe('false')
-    expect(screen.queryByRole('status')).toBeNull()
+    expect(screen.getByRole('status')).toBeEmptyDOMElement()
 
     await user.click(screen.getByRole('button', { name: 'JP02' }))
     await user.click(screen.getByRole('button', { name: 'SG03' }))

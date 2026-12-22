@@ -249,7 +249,7 @@ export function RuleBuilder({
                       checked={selected}
                       onChange={() => setDraft({ ...draft, source: id })}
                       aria-describedby={`src-${id}-desc`}
-                      className="size-4 accent-tint"
+                      className="size-4 shrink-0 accent-tint"
                     />
                     <span className="min-w-0 truncate text-subhead font-semibold text-label">
                       {source.name}

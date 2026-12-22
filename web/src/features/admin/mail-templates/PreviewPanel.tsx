@@ -63,13 +63,12 @@ export function PreviewPanel({ name, draft }: PreviewPanelProps) {
       </header>
 
       <div className="surface-card flex flex-col gap-3 p-4 sm:p-5">
-        {preview.isError ? (
-          <p className="text-footnote text-label-red" role="status">
-            {t('mailTemplates.preview.failed', { message: errorMessage(preview.error) })}
-          </p>
-        ) : null}
-
-        {/* Always mounted (announced on change); out of the flow while empty. */}
+        {/* Both regions are always mounted (announced on change); out of the flow while empty. */}
+        <p className="text-footnote text-label-red empty:sr-only" role="status">
+          {preview.isError
+            ? t('mailTemplates.preview.failed', { message: errorMessage(preview.error) })
+            : null}
+        </p>
         <div
           aria-live="polite"
           className={cx('flex flex-col gap-2', !missing.length && !unknown.length && 'sr-only')}

@@ -126,7 +126,7 @@ describe('settings → IP locations', () => {
     const user = userEvent.setup()
     const card = await screen.findByRole('group', { name: '数据库状态' })
     await user.click(within(card).getByRole('button', { name: '立即更新' }))
-    expect(await within(card).findByRole('status')).toHaveTextContent('正在后台下载')
+    await waitFor(() => expect(within(card).getByRole('status')).toHaveTextContent('正在后台下载'))
     expect(within(card).getByRole('button', { name: /立即更新/ })).toBeDisabled()
     expect(
       await within(card).findByText('上次更新失败：version check: HTTP 404', undefined, { timeout: 6000 }),
