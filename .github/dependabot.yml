@@ -84,12 +84,6 @@ updates:
         patterns: ['*']
         dependency-type: development
         update-types: [minor, patch]
-    ignore:
-      # 0.9.0 renamed the Oxlint plugin (`design-system/*` -> `outtrue/*`), and its `all` preset, which .oxlintrc.json
-      # extends, gained `no-comments`: a finding for every comment in web/src. Moving on is a decision about the rule
-      # set plus a config change, not a version bump. Delete this entry in the commit that does it.
-      - dependency-name: outtrue
-        versions: ['>=0.9.0']
 
   # ---- GitHub Actions used by .github/workflows.
   - package-ecosystem: github-actions

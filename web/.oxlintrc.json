@@ -25,7 +25,7 @@
     "browser": true
   },
   "settings": {
-    "design-system": {
+    "outtrue": {
       "functions": ["cx", "cn", "tv"],
       "primitives": "src/components"
     }
@@ -54,16 +54,15 @@
     "react/unsupported-syntax": "warn",
 
     // outtrue: `src/components` holds the primitives; each folder of `src/features` is a surface.
-    "design-system/known-tokens": [
+    "outtrue/known-tokens": [
       "error",
       { "theme": ["src/styles/theme.css", "node_modules/@heroui/styles/dist/themes/default/index.css"] }
     ],
-    "design-system/no-cross-surface-imports": ["error", { "surfaces": ["src/features"] }],
-    "design-system/one-way-imports": [
-      "error",
-      { "layers": ["src/components", "src/features", "src/routes"] }
-    ],
-    "design-system/index-in-sync": ["error", { "index": "src/components/INDEX.md" }],
+    "outtrue/no-cross-surface-imports": ["error", { "surfaces": ["src/features"] }],
+    "outtrue/one-way-imports": ["error", { "layers": ["src/components", "src/features", "src/routes"] }],
+    "outtrue/index-in-sync": ["error", { "index": "src/components/INDEX.md" }],
+    // Comments explain why the code is the way it is; this rule forbids every one of them.
+    "outtrue/no-comments": "off",
 
     "@tanstack/query/exhaustive-deps": "error",
     "@tanstack/query/infinite-query-property-order": "error",
