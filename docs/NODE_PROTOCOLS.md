@@ -771,7 +771,8 @@ their next poll.
    - The tag is a content hash and **not** `nodes.updated_at`: settings (`base_config`) and routes change the body without
      touching the node. Note also that Xboard bumps `updated_at` on every push.
    - Cache (`nodesvc`, 60 s): config bodies per (P, push/pull interval), so interval changes apply at once; user bodies
-     per P (UniProxy and soga shapes), rebuilt whenever the underlying per-group-set user list (`usersvc`, 60 s) changes.
+     per group set and shape (UniProxy, or soga with its credential fields), so nodes that serve the same groups share
+     one encoding, rebuilt whenever the underlying user list (`usersvc`, 60 s) changes.
      Admin writes to nodes, routes or groups call `nodesvc.Invalidate`, which drops both.
    - gzip middleware may compress the body. It then marks the ETag weak (`W/"<tag>"`, RFC 9110); clients echo it back and the
      comparison ignores `W/`, so the tag itself never changes. The encoding is cached with the body

@@ -145,8 +145,8 @@ after the scheduler, newest first; nil after `Close` — the notification queue 
   - Maintenance: `Forget(id)`, `Purge()`.
   - State: `Status.State(now, online.Window(push, pull))` returns `StateOnline` (2), `StateIdle` (1, online, no push) or
     `StateOffline` (0). Alive TTL = `max(300 s, 2 × server_push_interval)`.
-- **Traffic**: `a.Traffic.Add(nodeID, userID, rate, up, down)`, flushed every 10 s and on shutdown in one transaction:
-  `users.u/d += bytes × rate`, plus daily upserts of `stat_users` (× rate) and `stat_nodes` (raw). Upsert helpers for
+- **Traffic**: `a.Traffic.AddReport(nodeID, rate, users)` (one node report; `Add` for a single user), flushed every 10 s and on
+  shutdown in transactions of about 10 000 pairs (docs/ARCHITECTURE.md): `users.u/d += bytes × rate`, plus daily upserts of `stat_users` (× rate) and `stat_nodes` (raw). Upsert helpers for
   other code: `traffic.Excluded(db, col)` and `traffic.AddExcluded(db, table, col)` (portable `excluded.x` / `VALUES(x)`).
 
 ## 5. Settings (`internal/settings`)
@@ -268,7 +268,7 @@ Every service is cheap to build: call `New(a)` per request. Import aliases used 
     `model.DecodeSettings[model.VlessSettings](m)`, or `model.NewSettingsFor(type)`; plus `model.DecodeNetwork(network, m)`
   - `model.Day(t)` for every `date` column; `u.IsAvailable(now)`
 - **`service/user`** (`usersvc`):
-  - lookup: `FindByID/FindByEmail/FindByToken(ctx, …)` (`ErrNotFound`)
+  - lookup: `FindByID/FindByEmail/FindByToken(ctx, …)` (`ErrNotFound`); `SubscriberByToken/SubscriberByID` read only the columns a subscription request needs (`SubscriberColumns`)
   - `Create(ctx, email, pw, CreateOptions{…, PasswordHash})` (`ErrEmailTaken`)
   - `Authenticate(ctx, email, pw)` (`ErrInvalidCredentials`, `ErrBanned`; upgrades legacy hashes without bumping
     `password_version`)

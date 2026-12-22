@@ -130,7 +130,7 @@ export function TrafficChart({ days }: { days: readonly DayTraffic[] }) {
       </svg>
 
       {empty ? (
-        <p className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 pl-13 text-center text-footnote text-label-secondary">
+        <p className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 ps-13 text-center text-footnote text-label-secondary">
           {t('traffic.empty')}
         </p>
       ) : null}

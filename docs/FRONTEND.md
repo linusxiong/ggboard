@@ -17,7 +17,7 @@ Versions below are the ones resolved in `web/pnpm-lock.yaml`.
 | `typescript` | 7.1.2 | `@simplewebauthn/browser` | 14.2.0 |
 | `vite-plugin-compression2` / `@lhci/cli` | 2.5.4 / 0.18.0 | `react-aria-components` / `react-aria` | 1.23.0 / 3.54.0 |
 | `marked` / `dompurify` | 18.4.2 / 3.5.1 | `qrcode` | 1.5.4 |
-| `vitest` / `jsdom` | 5.1.2 / 31.3.0 | `oxlint` / `oxlint-tsgolint` / `outtrue` / `oxfmt` | 1.98.0 / 7.1.2000 / 0.8.1 / 0.83.0 |
+| `vitest` / `jsdom` | 5.1.2 / 31.3.0 | `oxlint` / `oxlint-tsgolint` / `outtrue` / `oxfmt` | 1.98.0 / 7.1.2000 / 1.1.1 / 0.83.0 |
 | `puppeteer-core` (scripts only: prerender, screenshots, ui-smoke) | 26.3.0 | `@testing-library/jest-dom` | 8.0.0 |
 
 There is **no schema library** (no Zod): search params and form fields are validated with plain functions
@@ -65,7 +65,7 @@ Sources: <https://heroui.com/en/docs/react/getting-started/quick-start> · <http
   compiler as `tsc -b` (59 of typescript-eslint's 61 type-aware rules), and the React Compiler rules are native. The one ESLint plugin left is
   `@tanstack/eslint-plugin-query`, loaded as an Oxlint JS plugin. JS plugins get no type information, so its `no-void-query-fn` rule cannot
   run. The plugin imports AST helpers from `@typescript-eslint/utils`; `web/pnpm-workspace.yaml` allows TypeScript 7 for that peer range,
-  because nothing on that path calls the compiler. The design-system rules come from `outtrue`, a second JS plugin whose `all` config is on;
+  because nothing on that path calls the compiler. The design-system rules come from `outtrue`, a second JS plugin whose `all` config is on without `no-comments`;
   `web/README.md` (Tooling notes) says how it is set up for this tree. Formatting is oxfmt (Prettier-compatible options in
   `web/.oxfmtrc.json`), checked in CI.
 * TS 7 hard errors: `baseUrl`, `moduleResolution: node|node10|classic`, `target: es5`, `module: amd|umd|system|none`, `esModuleInterop:false`.

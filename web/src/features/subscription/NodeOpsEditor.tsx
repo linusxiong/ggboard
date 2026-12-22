@@ -574,7 +574,7 @@ function RenameRow({
         <h4 id={`${id}-title`} className="text-subhead font-semibold text-label">
           {t('nodeOps.ruleN', { n })}
           {affected !== null ? (
-            <span className="ml-2 text-footnote font-normal text-label-secondary">
+            <span className="ms-2 text-footnote font-normal text-label-secondary">
               {t('nodeOps.ruleAffects', { count: affected })}
             </span>
           ) : null}

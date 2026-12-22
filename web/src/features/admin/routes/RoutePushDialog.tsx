@@ -119,14 +119,12 @@ export function RoutePushDialog({ route, nodes, isOpen, onOpenChange }: RoutePus
                 ) : (
                   <p className="text-subhead text-label-secondary">{t('routes.push.noMatch')}</p>
                 )}
-                {count > 0 && withdrawn > 0 ? (
-                  <p
-                    role="status"
-                    className="rounded-input bg-warning-soft px-3 py-2 text-footnote text-label-orange-soft"
-                  >
-                    {t('routes.push.withdrawNote', { count: withdrawn })}
-                  </p>
-                ) : null}
+                <p
+                  role="status"
+                  className="rounded-input bg-warning-soft px-3 py-2 text-footnote text-label-orange-soft empty:sr-only"
+                >
+                  {count > 0 && withdrawn > 0 ? t('routes.push.withdrawNote', { count: withdrawn }) : null}
+                </p>
               </>
             )}
           </Modal.Body>

@@ -34,6 +34,7 @@ type AvailableNode struct {
 type nodeEntry struct {
 	node, eff *model.Node
 	proxy     Proxy  // decoded, user-independent template
+	display   string // DisplayName(proxy.Name, false)
 	secret    string // ss2022 server key / ssr node password
 }
 
@@ -117,7 +118,7 @@ func loadNodes(ctx context.Context, db *gorm.DB, log *slog.Logger, gid uint64) (
 			log.Warn("subscription: skipping node with invalid settings", "node_id", n.ID, "err", err)
 			continue
 		}
-		out = append(out, &nodeEntry{node: n, eff: eff, proxy: proxy, secret: secret})
+		out = append(out, &nodeEntry{node: n, eff: eff, proxy: proxy, display: DisplayName(proxy.Name, false), secret: secret})
 	}
 	return out, nil
 }

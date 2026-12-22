@@ -105,13 +105,10 @@ export function GeoIPDatabase({ dirty }: { dirty: boolean }) {
           <RefreshCw className="size-4" aria-hidden />
           {t('geoip.update')}
         </Button>
-        {dirty ? (
-          <p className="text-footnote text-label-secondary">{t('geoip.unsaved')}</p>
-        ) : data.updating ? (
-          <p role="status" className="text-footnote text-label-secondary">
-            {t('geoip.updating')}
-          </p>
-        ) : null}
+        {dirty ? <p className="text-footnote text-label-secondary">{t('geoip.unsaved')}</p> : null}
+        <p role="status" className="text-footnote text-label-secondary empty:sr-only">
+          {!dirty && data.updating ? t('geoip.updating') : null}
+        </p>
       </div>
     </div>
   )

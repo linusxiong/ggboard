@@ -24,7 +24,7 @@ function Tile({ label, value, hint, trend, isLoading }: TileProps) {
       <h3 className="text-subhead font-medium text-label-secondary">{label}</h3>
       <div className="mt-1 flex items-end justify-between gap-3">
         {isLoading ? (
-          <span className="block h-8 w-24 shimmer rounded-md bg-fill-tertiary" aria-hidden="true" />
+          <span className="block h-8 w-24 shrink-0 shimmer rounded-md bg-fill-tertiary" aria-hidden="true" />
         ) : (
           <p className="text-title1 font-semibold tabular tracking-tight text-label">{value}</p>
         )}

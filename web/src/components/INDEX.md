@@ -1,8 +1,8 @@
 # Shared components
 
-Every file under `src/components`, one line each. Oxlint's `design-system/index-in-sync` rule (outtrue) fails when a
+Every file under `src/components`, one line each. Oxlint's `outtrue/index-in-sync` rule (outtrue) fails when a
 file is missing here or a line names a file that is gone. Features import these; they never import each other
-(`design-system/no-cross-surface-imports`).
+(`outtrue/no-cross-surface-imports`).
 
 ## Root
 

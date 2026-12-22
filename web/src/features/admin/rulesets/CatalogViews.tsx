@@ -217,7 +217,7 @@ export function TemplatesView({ templates, customIds, locale }: TemplatesViewPro
             {tpl.description ? (
               <p className="text-subhead text-label-secondary">{localized(tpl.description, locale, '')}</p>
             ) : null}
-            <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-footnote">
+            <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 text-footnote">
               <dt className="text-label-secondary">{t('rulesets.final')}</dt>
               <dd className="font-mono text-label">{tpl.final}</dd>
               <dt className="text-label-secondary">{t('rulesets.geoipCn')}</dt>

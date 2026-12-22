@@ -1,6 +1,7 @@
 package formats
 
 import (
+	"bytes"
 	"strings"
 	"testing"
 
@@ -21,7 +22,7 @@ func TestYAMLScalars(t *testing.T) {
 		}
 	}
 	// Every scalar round-trips through a real parser.
-	var b strings.Builder
+	var b bytes.Buffer
 	doc := ymap{{"a", ylist{"x: y", "- z", "{a}", "[b]", "&c", "!d", "|e", ">f", "%g", "@h", "`i", "'j", "null", "~", "0x10", "1e3", "yes"}},
 		{"m", ymap{}}, {"l", ylist{}}, {"s", []string{}}, {"n", 1}, {"i64", int64(2)}, {"b", false}, {"skip", nil},
 		{"nested", ylist{ymap{{"k", "v"}, {"inner", ymap{{"x", 1}}}}, ymap{}}}}
@@ -33,7 +34,7 @@ func TestYAMLScalars(t *testing.T) {
 		N      int              `yaml:"n"`
 		Nested []map[string]any `yaml:"nested"`
 	}
-	if err := yaml.Unmarshal([]byte(b.String()), &back); err != nil {
+	if err := yaml.Unmarshal(b.Bytes(), &back); err != nil {
 		t.Fatalf("%v\n%s", err, b.String())
 	}
 	if back.A[0] != "x: y" || back.A[13] != "~" || back.A[16] != "yes" || back.N != 1 || back.Nested[0]["k"] != "v" || len(back.Nested) != 2 {

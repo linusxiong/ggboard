@@ -42,13 +42,10 @@ export function BuilderBar({
   return (
     <div className="glass glass-border-t sticky bottom-[calc(3.125rem+env(safe-area-inset-bottom))] z-20 -mx-6 -mb-6 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-b-card px-4 py-3 sm:px-6 sm:py-4 md:bottom-0">
       <div className="min-w-40 flex-1">
-        {formError ? (
-          <FormError message={formError} />
-        ) : (
-          <p className="truncate text-footnote text-label-secondary" aria-live="polite">
-            {status}
-          </p>
-        )}
+        <FormError message={formError} />
+        <p className="truncate text-footnote text-label-secondary empty:sr-only" aria-live="polite">
+          {formError ? null : status}
+        </p>
       </div>
       {extra ? <div className="ms-auto">{extra}</div> : null}
       <div className="ms-auto flex flex-wrap gap-2 max-sm:basis-full sm:flex-nowrap">

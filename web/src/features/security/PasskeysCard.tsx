@@ -284,11 +284,9 @@ function AddDialog({ email, onClose }: { email: string; onClose: () => void }) {
     >
       <p className="text-subhead text-label-secondary">{t('passkeys.addHint')}</p>
       <FormError message={error} />
-      {notice ? (
-        <p role="status" className="text-footnote text-label-secondary">
-          {notice}
-        </p>
-      ) : null}
+      <p role="status" className="text-footnote text-label-secondary empty:sr-only">
+        {notice}
+      </p>
       <PlainField
         name="passkey_name"
         label={t('passkeys.name')}

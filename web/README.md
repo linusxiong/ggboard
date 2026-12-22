@@ -504,14 +504,17 @@ MISTAKES #71); the single-select segmented control is a `radio` group.
   `pnpm format:check` as its own job and an unformatted file fails it. oxfmt is still 0.x: a minor upgrade can move
   output, so upgrade it on its own and commit the reformat with the version bump.
 - Design-system rules come from [outtrue](https://github.com/jakubkrehel/outtrue), another Oxlint JS plugin. Its `all`
-  config is on (`design-system/*`), set up for this tree: `src/components` is the design-system layer (the primitives),
-  each folder under `src/features` is a surface that may not import another (shared code moves to `src/components`,
-  `src/hooks`, `src/lib` or `src/test`), and `src/components/INDEX.md` lists every file there. In practice: lengths,
+  config is on (`outtrue/*`) except `no-comments`, which forbids every comment. It is set up for this tree:
+  `src/components` is the design-system layer (the primitives), each folder under `src/features` is a surface that may
+  not import another (shared code moves to `src/components`, `src/hooks`, `src/lib` or `src/test`), and
+  `src/components/INDEX.md` lists every file there. In practice: lengths,
   radii and colours come from theme tokens (`src/styles/theme.css`), never `[12px]` or `#fff`; a component's
   `className` only places it (margin, size, position, flex or grid), and its look comes from a closed `variant` /
   `size` prop or from a wrapper element for inherited text styles; no `!important`; classes are joined with `cx()`,
   not template literals. HeroUI itself is the library under the design system, so its components still take styling
-  classes.
+  classes. A live region (`role="status"`, `aria-live`) stays mounted and only its text changes, or screen readers may
+  miss it: render it always with `empty:sr-only`, which takes it out of the layout while it has no content, and put the
+  condition inside. Sides are logical (`ms-*`, `ps-*`, `start-*`, `rounded-ee-*`), not left and right.
 - CI (`.github/workflows/web.yml`) runs lint, typecheck, build and the unit tests as separate jobs at the same time;
   the tests are split into three shards with `vitest --shard`. `testTimeout` is 20 s when `CI` is set (5 s otherwise),
   because hosted runners are slower.
