@@ -75,6 +75,7 @@ export function Plans({ title, subtitle, signedIn, site }: PlansProps) {
           ref={list}
           className="lp-plans"
           data-reveal-group=""
+          data-moves={roll ? '' : undefined}
           aria-busy={plans === undefined || undefined}
           aria-label={plans === undefined ? t('plans.loading') : undefined}
         >
@@ -145,7 +146,8 @@ function PlanCard({ text = BLANK, roll = false, featured = false, href }: PlanCa
               {text.unit}
             </span>
           </p>
-          <p className="lp-price-note">
+          {/* A new line for another period: it comes in while the digits roll. */}
+          <p key={text.unit} className="lp-price-note">
             <span data-fill="note">{text.note}</span>
             {text.saving || blank ? (
               <span className="lp-saving" data-fill="saving">

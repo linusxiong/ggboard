@@ -91,10 +91,6 @@
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
-  transition: transform 160ms var(--out);
-}
-.lp-pause:active {
-  transform: scale(0.97);
 }
 .lp-pause svg {
   width: 0.875rem;
@@ -392,8 +388,12 @@
   .lp-card:hover > .lp-shine {
     opacity: 1;
   }
-  .lp-nav:hover {
+  .lp-nav:hover,
+  .lp-steps li button:hover {
     background-color: var(--fill-quaternary);
+  }
+  .lp-faq summary:hover svg {
+    color: var(--label);
   }
 }
 
@@ -544,12 +544,6 @@
   font-size: var(--text-caption);
   font-weight: 600;
   text-align: center;
-  transition:
-    background-color 200ms ease,
-    transform 160ms var(--out);
-}
-label.lp-tile:active {
-  transform: scale(0.97);
 }
 .lp-tile::after {
   content: '';
@@ -1328,12 +1322,6 @@ label.lp-tile:active {
   font-weight: 700;
   transform-origin: 50% 100%;
 }
-.lp-dock label > span {
-  transition: transform 160ms var(--out);
-}
-.lp-dock label:active > span {
-  transform: scale(0.92);
-}
 .lp-dock label::after {
   content: '';
   position: absolute;
@@ -1579,6 +1567,20 @@ label.lp-tile:active {
     animation-play-state: running;
   }
 
+  /* Whatever can be pressed gives way a little. `scale`, because the entrance and the dock own `transform`. */
+  .lp-pause,
+  .lp-more,
+  label.lp-tile,
+  .lp-dock label > span {
+    transition: scale 160ms var(--out);
+  }
+  :is(.lp-pause, .lp-more, label.lp-tile):active {
+    scale: 0.97;
+  }
+  .lp-dock label:active > span {
+    scale: 0.92;
+  }
+
   .lp-ghost svg {
     transition: transform 420ms var(--out);
   }
@@ -1607,6 +1609,9 @@ label.lp-tile:active {
 
   .lp-switch-pill {
     transition: clip-path 280ms var(--out);
+  }
+  .lp-plans[data-moves] .lp-price-note {
+    animation: lp-swap 260ms var(--out);
   }
 
   .lp-clock {
@@ -1689,6 +1694,11 @@ label.lp-tile:active {
   .lp-clients[data-moves] .lp-client > div {
     animation: lp-swap 220ms var(--out);
   }
+  /* What differs between clients is how they import: that icon draws itself. */
+  .lp-clients[data-moves] .lp-method path {
+    stroke-dasharray: 1 2;
+    animation: lp-draw 420ms var(--out) 100ms backwards;
+  }
 
   .lp-faq summary svg {
     transition: transform 240ms var(--out);
@@ -1698,13 +1708,14 @@ label.lp-tile:active {
     overflow: clip;
     opacity: 0;
     transition:
-      height 260ms var(--out),
-      opacity 200ms ease,
-      content-visibility 260ms allow-discrete;
+      height 200ms var(--out),
+      opacity 140ms ease,
+      content-visibility 200ms allow-discrete;
   }
   .lp-faq details[open]::details-content {
     height: auto;
     opacity: 1;
+    transition-duration: 280ms, 220ms, 280ms;
   }
   .lp-faq [data-instant='']::details-content,
   .lp-faq [data-instant=''] summary svg {
@@ -1715,6 +1726,12 @@ label.lp-tile:active {
 @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
   .lp-card:hover .lp-ghost svg {
     transform: translate(-10px, -10px) rotate(-5deg);
+  }
+  .lp-cta .button svg {
+    transition: transform 200ms var(--out);
+  }
+  .lp-cta .button:hover svg {
+    transform: translateX(3px);
   }
 }
 
