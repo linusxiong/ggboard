@@ -50,8 +50,8 @@ export function Plans({ title, subtitle, signedIn, site }: PlansProps) {
           periods={periods}
           value={period}
           savings={(p) => bestSaving(plans, p)}
-          onChange={(next, byPointer) => {
-            setRoll(byPointer)
+          onChange={(next, rolls) => {
+            setRoll(rolls)
             setChosen(next)
           }}
         />

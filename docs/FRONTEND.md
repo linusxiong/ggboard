@@ -672,9 +672,15 @@ Rules (`src/test/effects.test.tsx` covers the checkable ones):
   limits the backing store to 2x and 3.6 million pixels, and halves the frame rate on a machine that needs long for a frame.
 * **Colours are custom properties**, read again when theme or accent change.
 * **Motion that starts by itself** and runs past 5 s next to other content needs a pause control (WCAG 2.2.2): use
-  `PauseButton` and `usePaused()`. The choice holds for the whole page and is remembered (`localStorage` `gg-motion`).
-* **Reduced motion**: no movement, complete content. Mounts check it themselves or are not enabled (`useEnhance`'s third
-  argument).
+  `PauseButton` and `usePaused()`. The choice holds for the whole page and is remembered (`localStorage` `gg-motion`), so
+  whatever plays by itself listens to it (`onPausedChange`), also when it has a button of its own.
+* **Motion answers a pointer, not a key.** `byPointer(event)` (`enhance.ts`) tells them apart for a click and for the change
+  of a radio button. A `data-moves` (or `data-live`) attribute then allows the CSS animations; without it the result is
+  there at once.
+* **A pick can follow a pick.** What plays once per pick is an element with the pick as its `key`: a transition on an element
+  that stays would run backwards from the last pick, and an animation on it would not start again.
+* **Reduced motion**: no movement, complete content, and no pause button, as there is nothing to pause. Mounts check it
+  themselves.
 
 ---
 

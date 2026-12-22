@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { Fragment, type MouseEvent, type ReactNode, useEffect, useRef } from 'react'
-import { type Mount, useEnhance } from '@/components/effects/enhance'
+import { byPointer, type Mount, useEnhance } from '@/components/effects/enhance'
 import { LocaleToggle } from '@/components/LocaleToggle'
 import { Logo } from '@/components/Logo'
 import { ThemeToggle } from '@/components/ThemeToggle'
@@ -122,7 +122,7 @@ function LandingPage() {
 
 /** Lets the browser scroll to an anchor smoothly after a click; from the keyboard it jumps. */
 function glide(event: MouseEvent) {
-  if (event.detail === 0 || prefersReducedMotion()) return
+  if (!byPointer(event) || prefersReducedMotion()) return
   const root = document.documentElement
   root.style.scrollBehavior = 'smooth'
   const reset = () => {

@@ -1040,6 +1040,8 @@ label.lp-tile:active {
   border-radius: inherit;
   text-align: start;
   cursor: pointer;
+}
+.lp-steps[data-live] li button {
   transition: background-color 200ms ease;
 }
 .lp-steps li[data-on] button {
@@ -1058,6 +1060,8 @@ label.lp-tile:active {
   background-color: var(--fill-tertiary);
   color: var(--label);
   font-weight: 600;
+}
+.lp-steps[data-live] .lp-step-no {
   transition:
     background-color 200ms ease,
     color 200ms ease;
@@ -1337,14 +1341,9 @@ label.lp-tile:active {
   border: 2px solid var(--tint);
   border-radius: 1.25rem;
   opacity: 0;
-  transform: scale(0.94);
-  transition:
-    opacity 160ms ease,
-    transform 200ms var(--out);
 }
 .lp-dock label:has(input:checked)::after {
   opacity: 1;
-  transform: none;
 }
 .lp-client {
   width: min(100%, 27rem);
@@ -1610,19 +1609,27 @@ label.lp-tile:active {
   [data-hold] :is(.lp-clock, .lp-scene, .lp-scene *) {
     animation-play-state: paused !important;
   }
+  /* One scene is out of the way before the next one is there: two drawings on top of each other are a smudge. */
   .lp-scene {
     transform: translateX(28px);
+  }
+  [data-live] .lp-scene {
     transition:
-      opacity 220ms ease,
-      transform 460ms var(--out),
-      visibility 0s 220ms;
+      opacity 120ms ease,
+      transform 240ms var(--out),
+      visibility 0s 120ms;
   }
   .lp-scene[data-past] {
     transform: translateX(-28px);
   }
   .lp-scene[data-on] {
     transform: none;
-    transition-delay: 0s;
+  }
+  [data-live] .lp-scene[data-on] {
+    transition:
+      opacity 220ms ease 90ms,
+      transform 460ms var(--out) 90ms,
+      visibility 0s 90ms;
   }
   [data-live] .lp-scene[data-on] .lp-field em {
     animation: lp-type 900ms steps(16) 350ms both;
@@ -1665,7 +1672,15 @@ label.lp-tile:active {
     animation: lp-pop 360ms var(--out) 1500ms backwards;
   }
 
-  .lp-client[data-moves] > div {
+  .lp-dock label:has(input:not(:checked))::after {
+    transform: scale(0.94);
+  }
+  .lp-clients[data-moves] label::after {
+    transition:
+      opacity 160ms ease,
+      transform 200ms var(--out);
+  }
+  .lp-clients[data-moves] .lp-client > div {
     animation: lp-swap 220ms var(--out);
   }
 

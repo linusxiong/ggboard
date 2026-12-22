@@ -5,6 +5,7 @@
  * pill's edge passes. Until the labels are measured (and without JavaScript) the chosen label has the pill's look itself.
  */
 import { useLayoutEffect, useRef } from 'react'
+import { byPointer } from '@/components/effects/enhance'
 import { useT } from '@/i18n'
 import type { PlanPeriod } from '@/lib/api/types'
 import { prefersReducedMotion } from '@/lib/motion'
@@ -14,7 +15,8 @@ interface PeriodSwitchProps {
   value: PlanPeriod
   /** Largest saving a period offers, in whole percent. */
   savings: (period: PlanPeriod) => number | null
-  onChange: (period: PlanPeriod, byPointer: boolean) => void
+  /** `rolls`: the choice was made with a pointer, so the prices may move. */
+  onChange: (period: PlanPeriod, rolls: boolean) => void
 }
 
 export function PeriodSwitch({ periods, value, savings, onChange }: PeriodSwitchProps) {
@@ -67,16 +69,7 @@ export function PeriodSwitch({ periods, value, savings, onChange }: PeriodSwitch
   }
 
   return (
-    <fieldset
-      className="lp-switch"
-      data-reveal=""
-      onPointerDown={() => {
-        pointer.current = true
-      }}
-      onKeyDown={() => {
-        pointer.current = false
-      }}
-    >
+    <fieldset className="lp-switch" data-reveal="">
       <legend className="sr-only">{t('plans.period')}</legend>
       <div ref={row} className="lp-switch-row">
         {periods.map((period) => {
@@ -88,7 +81,10 @@ export function PeriodSwitch({ periods, value, savings, onChange }: PeriodSwitch
                 name="lp-period"
                 value={period}
                 checked={period === value}
-                onChange={() => onChange(period, pointer.current)}
+                onChange={(e) => {
+                  pointer.current = byPointer(e)
+                  onChange(period, pointer.current)
+                }}
                 aria-label={
                   saving
                     ? `${t(`period.${period}`)} · ${t('plans.upTo', { percent: saving })}`

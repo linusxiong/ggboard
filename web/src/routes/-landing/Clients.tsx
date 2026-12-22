@@ -3,7 +3,7 @@
  * subscription page offers for it (features/subscription/importLinks.ts, docs/USER_GUIDE.md §3.1).
  */
 import { useRef, useState } from 'react'
-import { type Mount, useEnhance } from '@/components/effects/enhance'
+import { byPointer, type Mount, useEnhance } from '@/components/effects/enhance'
 import { useT } from '@/i18n'
 import { Icon } from './icons'
 import { Block } from './Block'
@@ -29,7 +29,7 @@ const CLIENTS: readonly (readonly [string, string, string, boolean])[] = [
 export function Clients() {
   const t = useT('landing')
   const [picked, setPicked] = useState(0)
-  /** The card moves only for a pointer: with arrow keys a visitor passes many clients quickly. */
+  /** Ring and card move only for a pointer: with arrow keys a visitor passes many clients quickly. */
   const [moves, setMoves] = useState(false)
   const dock = useRef<HTMLFieldSetElement>(null)
   useEnhance(dock, loadDock)
@@ -37,13 +37,8 @@ export function Clients() {
 
   return (
     <Block id="clients" title={t('clients.title')} subtitle={t('clients.subtitle')}>
-      <div className="lp-clients" data-reveal="">
-        <fieldset
-          ref={dock}
-          className="lp-dock"
-          onPointerDown={() => setMoves(true)}
-          onKeyDown={() => setMoves(false)}
-        >
+      <div className="lp-clients" data-reveal="" data-moves={moves ? '' : undefined}>
+        <fieldset ref={dock} className="lp-dock">
           <legend className="sr-only">{t('clients.pick')}</legend>
           {CLIENTS.map(([client, mono], i) => (
             <label key={client} data-dock="" data-hue={i % 6}>
@@ -52,14 +47,17 @@ export function Clients() {
                 name="lp-client"
                 value={client}
                 checked={i === picked}
-                onChange={() => setPicked(i)}
+                onChange={(e) => {
+                  setPicked(i)
+                  setMoves(byPointer(e))
+                }}
               />
               <span aria-hidden="true">{mono}</span>
               <span className="sr-only">{client}</span>
             </label>
           ))}
         </fieldset>
-        <div role="status" className="lp-client" data-moves={moves ? '' : undefined}>
+        <div role="status" className="lp-client">
           <div key={name}>
             <h3 className="text-title3 text-label">{name}</h3>
             <p className="text-subhead text-label-secondary">{platforms}</p>
