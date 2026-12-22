@@ -8,118 +8,87 @@ from the same tool, and `make bench` reproduces them as they are.
 
 ![GG Bond throughput: requests per second and p99 latency per scenario](benchmark.svg)
 
-## Results (2026-10-23)
+## Results (2026-12-22)
 
 | Scenario | Request | Conn | Requests | req/s | p50 | p95 | p99 | Errors | Body | CPU server / load gen |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Subscription · v2ray (base64) † | `GET /api/v1/client/subscribe?flag=v2ray` | 64 | 85,552 | **13,208** | 3.7 ms | 12 ms | 19 ms | 0 | 4.5 KiB | 10.8 / 1.2 cores |
-| Subscription · mihomo + standard rules † | `GET …/subscribe?flag=clash-meta&profile=standard` | 64 | 85,345 | **13,322** | 3.7 ms | 12 ms | 18 ms | 0 | 3.3 KiB | 11.8 / 1.0 cores |
-| Node API · user list, If-None-Match → 304 (304 rate 100.0 %) | `GET /api/v1/server/UniProxy/user` + `If-None-Match` | 64 | 2,605,180 | **86,836** | 0.94 ms | 2.1 ms | 2.5 ms | 0 | 0 B | 6.2 / 4.6 cores |
-| Node API · user list, full body (10,000 users) | `GET /api/v1/server/UniProxy/user` | 64 | 893,885 | **29,794** | 2.0 ms | 4.2 ms | 6.1 ms | 0 | 244.0 KiB | 3.4 / 12.4 cores |
-| Node API · traffic push (1,000 users per report) | `POST /api/v1/server/UniProxy/push` | 64 | 128,496 | **4,282** | 15 ms | 21 ms | 24 ms | 0 | 13 B | 6.7 / 0.4 cores |
-| Login · password login (argon2id) | `POST /api/v1/passport/login` | 16 | 3,129 | **104** | 154 ms | 160 ms | 164 ms | 0 | 931 B | 13.7 / 0.0 cores |
-| Static · index.html (prerendered, brotli) | `GET /` | 64 | 2,576,135 | **85,867** | 0.95 ms | 2.0 ms | 2.5 ms | 0 | 2.5 KiB | 6.7 / 4.8 cores |
-| Static · largest JS chunk (brotli, immutable) | `GET /assets/react-<hash>.js` | 64 | 1,555,314 | **51,842** | 1.1 ms | 2.4 ms | 3.5 ms | 0 | 56.8 KiB | 7.8 / 7.3 cores |
+| Subscription · v2ray (base64) † | `GET /api/v1/client/subscribe?flag=v2ray` | 64 | 82,994 | **12,802** | 4.4 ms | 10 ms | 13 ms | 0 | 4.5 KiB | 11.3 / 1.5 cores |
+| Subscription · mihomo + standard rules † | `GET …/subscribe?flag=clash-meta&profile=standard` | 64 | 88,131 | **12,415** | 4.6 ms | 10 ms | 14 ms | 0 | 3.3 KiB | 11.7 / 1.4 cores |
+| Node API · user list, If-None-Match → 304 (304 rate 100.0 %) | `GET /api/v1/server/UniProxy/user` + `If-None-Match` | 64 | 5,238,096 | **174,601** | 0.23 ms | 1.1 ms | 2.0 ms | 0 | 0 B | 8.0 / 6.4 cores |
+| Node API · user list, full body (10,000 users) | `GET /api/v1/server/UniProxy/user` | 64 | 2,445,183 | **81,504** | 0.48 ms | 2.5 ms | 4.5 ms | 0 | 244.1 KiB | 8.3 / 7.0 cores |
+| Node API · traffic push (1,000 users per report) | `POST /api/v1/server/UniProxy/push` | 64 | 572,703 | **19,088** | 2.9 ms | 7.3 ms | 10 ms | 0 | 13 B | 12.8 / 2.0 cores |
+| Login · password login (argon2id) | `POST /api/v1/passport/login` | 16 | 2,539 | **84.1** | 188 ms | 215 ms | 226 ms | 0 | 707 B | 12.6 / 0.0 cores |
+| Static · index.html (prerendered, gzip) | `GET /` | 64 | 5,045,299 | **168,162** | 0.23 ms | 1.2 ms | 2.4 ms | 0 | 8.2 KiB | 8.3 / 7.1 cores |
+| Static · largest JS chunk (brotli, immutable) | `GET /assets/react-<hash>.js` | 64 | 2,668,787 | **88,956** | 0.43 ms | 2.3 ms | 4.0 ms | 0 | 56.4 KiB | 8.7 / 5.8 cores |
 
-† The subscription scenarios ended early, after 6.5 s and 6.4 s: every token had used up its 25-request quota for this
-run (the server allows a burst of 30 per token); see “Method” below. Each subscription scenario has about 85,000 samples,
-and not a single request was rate limited.
+† The subscription scenarios ended early, after 6.5 s and 7.1 s: every token had used up its 25-request quota for this
+run (the server allows a burst of 30 per token); see “Method” below. Each subscription scenario has more than 80,000
+samples, and not a single request was rate limited.
 
-- Subscription bodies (decompressed): v2ray 13.8 KiB (53 share links: 50 nodes + 3 entries for remaining traffic /
+- Subscription bodies (decompressed): v2ray 13.9 KiB (53 share links: 50 nodes + 3 entries for remaining traffic /
   expiry / reset), mihomo 25.0 KiB (all 50 nodes + the info entries, 18 rule-providers). The full user list JSON is
   887.6 KiB, 244 KiB after gzip.
 - **Traffic writes**: one full window of 500,000 (node, user) pairs (50 nodes × 10,000 users) is written by the next
-  `traffic_flush` in one transaction (`users.u/d` updates + `stat_users` / `stat_nodes` upserts) in **3.9 s**. Real nodes
-  report once every 60 s; a 10 s window usually holds only about a sixth of the nodes.
-- The server at the end of the run: 75 goroutines, 20 MiB Go heap; peak RSS over the whole run 1.2 GiB (1,238.5 MiB,
-  during the login scenario; see “Findings” below).
-- The only WARN in the server log is the subscription access log buffer being full (3 times, 220,002 rows dropped in
-  total; see below); no ERROR.
+  `traffic_flush` (`users.u/d` updates + `stat_users` / `stat_nodes` upserts) in **4.4 s**, in transactions of about
+  10,000 pairs, so other writes get their turn in between. Real nodes report once every 60 s; a 10 s window usually holds
+  only about a sixth of the nodes.
+- The server at the end of the run: 76 goroutines, 69 MiB Go heap; peak RSS over the whole run 812 MiB, during the login
+  scenario, and at most 439 MiB in all the others.
+- No WARN or ERROR in the server log, and no access-log rows dropped.
+
+Where the time goes:
+
+- **Subscriptions, traffic reports and logins keep the server busy**: it uses 11–13 of the 20 threads, the load generator
+  at most 2. Logins are slow by design: argon2id takes 64 MiB and about 0.15 s of CPU each, and at most 4 run at once.
+- **The user list and the static files are limited by both sides**: these answers are ready in memory, and the load
+  generator needs almost as much CPU as the server (6–7 threads against 8–9). The full user list moves about 20 GB per
+  second over loopback at 0.10 ms of server CPU per response. A real network is full long before that.
 
 Raw data: [`results.json`](results.json); the full table generated by the tool: [`results.md`](results.md) (rewritten by
-every run; the table above is a transcript of this run). The numbers from the previous run (`9e613b5`, before the fixes
-for findings 1 and 2) are in this file's git history and in “Findings” below.
+every run; the table above is a transcript of this run). The previous run, on another machine, is under “The October run”
+below; its files are in the git history (`6464281`).
 
 ## Environment
 
 | Item | Value |
 | --- | --- |
-| Machine | Apple M5 Pro, 18 cores (6 Super + 12 Performance), 48 GB RAM (`sysctl -n machdep.cpu.brand_string hw.memsize`) |
-| OS | macOS 27.0.1; load average when measurement started 1.54 / 2.24 / 1.98 (other processes were not stopped) |
-| Go | go1.27.3 (same for the server and the load generator), `CGO_ENABLED=0 go build -trimpath -ldflags "-s -w"` (`make build`) |
-| Commit | `8db6777` (clean working tree; the embedded frontend is the prebuilt output from the main checkout, `internal/static/dist` is not committed) |
-| Date | 2026-10-23 |
-| Database | SQLite (pure Go driver), temporary data directory; WAL, `synchronous=NORMAL`, `busy_timeout=5000`, `foreign_keys=1`, `_txlock=immediate`, 8 connections |
+| Machine | Intel Core i5-13600KF, 20 threads, 47 GB RAM visible to the virtual machine |
+| OS | Ubuntu 26.04 under WSL2, Linux 6.18.58; the run was started once the machine was quiet, and other programs used about 1 of the 20 threads on average while it lasted |
+| Go | go1.27.5 (same for the server and the load generator), `CGO_ENABLED=0 go build -trimpath -ldflags "-s -w"` (`make build`) |
+| Commit | `8badfb1`, built from a clean export with a prerendered frontend. The load generator is the one committed with these results: at `8badfb1` it still expected a brotli home page and stopped there |
+| Date | 2026-12-22 |
+| Database | SQLite (pure Go driver), temporary data directory on ext4 (WSL2's virtual disk; `/tmp` is in memory on this machine and was not used); WAL, `synchronous=NORMAL`, `busy_timeout=5000`, `foreign_keys=1`, `_txlock=immediate`, 8 connections |
 | Server configuration | `server.addr` a free port ≥ 20000 (listening on 127.0.0.1 only), `server.trusted_proxies: ["127.0.0.1"]`, `log.level: info` (text format, written to a file), mail driver `log` (the default) |
 | Load parameters | 64 connections (login 16), 3 s warm-up, 30 s measured, 3 s between scenarios, 1,000 users per report, at most 25 subscription requests per token |
 
-## Findings
+## Compared with October, on the same machine
 
-1. **The full user list was gzipped again on every request — fixed (`26d8805`).** Before the fix (`9e613b5`): the JSON
-   body of the node user list was cached (60 s), but the gzip middleware compressed these 887.6 KiB again for every
-   request: the server used 14.8 cores for only 2,153 req/s, about 6.9 ms of CPU per response on average, p99 127 ms; in
-   a 5 s macOS `sample` profile, 85.5 % of the server's on-CPU samples were in `compress/flate` and `hash/crc32`. Now the
-   body is cached together with its gzip encoding (`nodesvc.Body.Gzip`: each body version is compressed once, on the
-   first gzip response, and is invalidated together with the body, so it always matches the ETag; it is sent by
-   `httpx.DataPrecompressed` with the same response headers as the middleware, plus the encoded `Content-Length`). This
-   run: **29,794 req/s, 3.4 server cores, about 0.11 ms of CPU per response, p99 6.1 ms**; bytes on the wire unchanged
-   (244 KiB). The bottleneck moved to the load generator: it takes 12.4 cores and reads about 7.4 GB per second from
-   loopback. A/B runs (`8db6777`, working tree with documentation changes only; 10 s each, this scenario only):
-   `identity` 9,367 req/s, 2.1 server cores (about 0.22 ms of CPU per response, 3.6 times the gzip bytes on the wire);
-   `gzip` 29,361 req/s, 3.5 server cores. The A/B runs before the fix: gzip 2,363 req/s / 15.1 cores, identity
-   9,079 req/s / 2.2 cores. soga's `/users` uses the same cache. Normal polling still goes through the ETag (304,
-   86,836 req/s).
-2. **A burst of concurrent logins grew RSS to about 2.7 GiB — tightened (`7824191`).** Before the fix: argon2id
-   allocates 64 MiB per verification, and the concurrency limit was `max(2, NumCPU)` (18 on this machine); during the
-   login scenario RSS grew from 709 MiB to 2,732 MiB, and the runtime still held 2.7 GiB at the end of the run. Now the
-   limit is `auth.argon2_concurrency`, default `min(GOMAXPROCS, 4)` (4 on this machine, at most 256 MiB being computed),
-   and extra logins queue for a free slot: during the login scenario RSS grew from 650 MiB to 1,237 MiB (+587 MiB,
-   +2,023 MiB before the fix), and the peak over the whole run was 1.2 GiB. The cost is throughput 115 → **104 req/s**
-   (−10 %) and p50 138 → 154 ms; p99 actually dropped from 174 to 164 ms, server CPU went from 16.9 to 13.7 cores, and
-   CPU per login from about 147 ms to 132 ms (presumably because the overhead of 18 concurrent verifications with 4 lanes
-   each competing for 18 cores is gone). The part above 256 MiB is presumably mostly GC headroom: by default
-   (`GOGC=100`) Go collects only once the heap has grown to about twice what survived the last collection; this run did
-   not measure it separately.
-   Login alone (new process, 10 s, 16 connections, two runs each): peak RSS 826 / 827 MiB; with `GOMEMLIMIT=600MiB`:
-   808 / 774 MiB, throughput 103–105 req/s throughout. In both cases the RSS seen by `ps` did not drop within 3 minutes
-   after the peak (observed on this macOS machine; the runtime does not return memory right away when idle). On machines
-   with little memory, set `auth.argon2_concurrency` to 1–2, then set `GOMEMLIMIT` as needed; see
-   [docs/DEPLOY.md](../DEPLOY.md), section 4, “Memory”.
-3. **The subscription access log drops rows under sustained high-frequency access — fixed later (`08c1690`, see
-   “Changes since that run”).** In this run: access log rows first go into an
-   in-memory buffer (at most 10,000 rows) and are written to the database in batches every 10 s; when the buffer is full,
-   rows are dropped (requests are never blocked), so sustained traffic above about 1,000 requests per second loses rows:
-   this run dropped 220,002 rows (3 WARNs). Leak detection counts IPs from these rows, so under such a flood it
-   undercounts; real subscription refresh rates are several orders of magnitude lower.
-4. **Both subscription formats reach almost the same throughput (13,208 / 13,322 req/s), and the machine was not
-   saturated** (server 10.8–11.8 cores + load generator about 1 core, out of 18). This shows the bottleneck is in a common
-   step every request goes through, not in generating the body. In a separate 3 s profile taken during the previous run
-   (`9e613b5`), 56 % of the server thread samples were waiting; of the on-CPU part, the Go runtime (allocation / GC) took
-   33 %, gzip 13 %, SQLite 8 %, regex 6 %, with no single hot spot. It may be the per-request lookup by token (a pool of
-   8 connections) or the serialized log writes; it has not been pinned down and **is not a confirmed problem** (looked
-   into later: more connections did not raise the throughput, and the log handler writes about ten times the lines this
-   load needs; the work per request itself was the cost, and that is what was reduced). It has no
-   effect on real load (10,000 users refreshing their subscriptions a few times a day).
-5. **A flush that writes 500,000 traffic pairs at once holds the SQLite write lock for 3.9 s — fixed later (`3763a83`).**
-   In this run: other writes queue
-   during that time (`busy_timeout` is 5 s). At the normal reporting pace the window is much smaller; with an order of
-   magnitude more nodes and users, all reporting at the same time, watch the flush duration approaching `busy_timeout`
-   and the 10 s scheduling interval.
+The October results came from an Apple M5 Pro, so most of the difference between the two result tables is the machine. To
+see what the code changed, October's version (`8db6777`) ran on this machine as well: three runs of each version,
+alternating, 10 s per scenario, both built with go1.27.5 and the same frontend, while other programs used 1–3 of the
+20 threads. The table shows medians.
 
-The A/B runs, the separate login / `GOMEMLIMIT` runs and the profiles are not part of `make bench`; their numbers come
-from separate runs on the same day on the same machine (`./scripts/bench/run.sh -only … -d 10s -out <elsewhere>`; the RSS
-after the peak was read with `ps -o rss=` at intervals after the login scenario ended). The `sample` profiles were taken
-before the fix, with a build without `-s -w`, and profiling itself slows the server down, so the throughput of those runs
-is not used as a result.
+| Scenario | req/s | | Server CPU per request | | p99 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Node API · traffic push | 3,348 → 17,011 | 5.1 × | 1.55 → 0.69 ms | −55 % | 57 → 11 ms |
+| Subscription · mihomo + standard rules | 10,752 → 13,371 | +24 % | 1.25 → 0.91 ms | −27 % | 18 → 13 ms |
+| Subscription · v2ray (base64) | 11,794 → 13,303 | +13 % | 1.06 → 0.86 ms | −18 % | 17 → 13 ms |
+| Node API · user list, full body | 71,755 → 84,915 | +18 % | 0.12 → 0.10 ms | −14 % | 4.8 → 4.1 ms |
+| Node API · user list, 304 | 143,051 → 147,689 | within the spread | 0.05 ms | | 2.6 → 2.5 ms |
+| Login · password login | 83 → 80 | within the spread | 150 → 154 ms | | 239 → 241 ms |
 
-## Changes since that run (2026-12-21)
+- The flush of 500,000 pairs took 5.5–5.8 s before and 4.5–4.6 s now, and no longer holds the write lock all the time.
+- October's version dropped about 220,000 access-log rows in every run, the current one none.
+- Peak RSS, reached during the logins, went from 756–792 MiB to about 833 MiB.
+- The throughput of the v2ray subscription and of the full user list overlaps between single runs (for v2ray 11,747–13,321
+  before and 11,757–13,582 now), so take those gains as rough; their CPU per request does not overlap.
 
-The numbers in this section come from **another, very busy machine** (below). They compare two builds with each other;
-do not compare them with the table above, which still shows the run of 2026-10-23.
+## What changed since October
 
-**Go benchmarks**, base `08e9fe0` against `cab6c6c`. Six rounds, base and new alternating, compared with `benchstat`
-(median; p ≤ 0.026 for the CPU of every row). CPU is the processor time of the whole process per operation, garbage collection
-included. Elapsed time is not listed, because other work kept the load average between 72 and 126 on 20 threads.
+**Go benchmarks** (2026-12-21), base `08e9fe0` against `cab6c6c`, on the machine above while it was very busy. Six rounds,
+base and new alternating, compared with `benchstat` (median; p ≤ 0.026 for the CPU of every row). CPU is the processor time
+of the whole process per operation, garbage collection included. Elapsed time is not listed, because other work kept the
+load average between 72 and 126 on 20 threads.
 
 | Benchmark | CPU per operation | | Allocations | |
 | --- | ---: | ---: | ---: | ---: |
@@ -141,22 +110,6 @@ included. Elapsed time is not listed, because other work kept the load average b
 Unchanged: a user list answered from the cache, 304 or full (17.8–22.3 µs before and 19.7–22.4 µs after for the 304,
 one thread).
 
-**`make bench` scenarios**, three runs of each build, alternating, `-d 10s`, load average 128–184 at the start. The server
-got one to two cores, so the requests per second say more about the machine than about the panel; the server's CPU time
-per request (median of three) does not depend on that as much:
-
-| Scenario | CPU per request | |
-| --- | ---: | ---: |
-| `sub_v2ray` | 1.64 → 1.14 ms | −30 % |
-| `sub_clash_rules` | 1.76 → 1.14 ms | −35 % |
-| `node_push` | 2.70 → 0.90 ms | −67 % |
-| `node_users_304`, `node_users_full`, `login`, `static_index`, `static_asset` | | within the spread of the runs |
-
-The flush of 500,000 pairs took 27.6–32.7 s before and 16.2–21.1 s after on this overloaded machine (3.9 s in the table
-above, on an idle one), now without holding the write lock all the time. In two of the three runs of the old build
-another job could not save its state in the database, and one run dropped 1,618 access-log rows; the new build logged
-neither.
-
 What changed, by commit:
 
 - `3763a83`: a flush writes its window in transactions of about 10,000 pairs and updates `users` with one statement per
@@ -174,28 +127,106 @@ What changed, by commit:
   inserts now carry about 600 parameters each.
 - `f6a67f9`: indexes on `orders(status, paid_at)` and `orders(commission_status, commission_balance)` (0.1 s each to
   build for 100,000 orders); two indexes of `stat_users` that no query used are dropped.
+- `564e776`: the home page carries the site's settings and the plans. The server puts them in and keeps the page compressed
+  in memory, with gzip instead of the build's brotli. The static scenario therefore sends 8.2 KiB, where October's smaller
+  page took 2.5 KiB.
 
-| Item | Value |
-| --- | --- |
-| Machine | Intel Core i5-13600KF, 20 threads, Linux 6.18 under WSL2, go1.27.5; other builds, tests and databases were running |
-| Reproduce | `go test ./internal/<package> -run '^$' -bench . -benchmem`: `BenchmarkSubscribe` (`api/client`), `BenchmarkPush` and `BenchmarkUserList` (`api/node`), `BenchmarkFlush` and `BenchmarkWriterDuringFlush` (`app/traffic`), `BenchmarkFlushAccess` (`subscription/guard`), `BenchmarkOverview` (`service/stat`), `BenchmarkGenerate` (`service/adminuser`) |
+To run these benchmarks: `go test ./internal/<package> -run '^$' -bench . -benchmem`, with `BenchmarkSubscribe`
+(`api/client`), `BenchmarkPush` and `BenchmarkUserList` (`api/node`), `BenchmarkFlush` and `BenchmarkWriterDuringFlush`
+(`app/traffic`), `BenchmarkFlushAccess` (`subscription/guard`), `BenchmarkOverview` (`service/stat`) and
+`BenchmarkGenerate` (`service/adminuser`).
 
 Tried and not kept, because the gain was missing or too small for its cost: literals or `json_each` instead of bound
 parameters, a larger SQLite page cache, 20 or 40 connections instead of 8, a higher `GOGC` (3–10 % for more memory).
 Not built, because the profile left too little to gain: asynchronous log writing (under 3 % of a request, and a crash
 would lose the last lines), a cached rule plan (3 % of a request).
 
+## The October run
+
+2026-10-23, commit `8db6777`, go1.27.3, on an Apple M5 Pro (18 cores: 6 Super + 12 Performance, 48 GB RAM, macOS 27.0.1);
+same scenarios and parameters. Do not compare it with the table at the top: the machine is a different one.
+
+| Scenario | req/s | p50 | p99 | CPU server / load gen |
+| --- | ---: | ---: | ---: | ---: |
+| Subscription · v2ray (base64) | 13,208 | 3.7 ms | 19 ms | 10.8 / 1.2 cores |
+| Subscription · mihomo + standard rules | 13,322 | 3.7 ms | 18 ms | 11.8 / 1.0 cores |
+| Node API · user list, If-None-Match → 304 | 86,836 | 0.94 ms | 2.5 ms | 6.2 / 4.6 cores |
+| Node API · user list, full body (10,000 users) | 29,794 | 2.0 ms | 6.1 ms | 3.4 / 12.4 cores |
+| Node API · traffic push (1,000 users per report) | 4,282 | 15 ms | 24 ms | 6.7 / 0.4 cores |
+| Login · password login (argon2id) | 104 | 154 ms | 164 ms | 13.7 / 0.0 cores |
+| Static · index.html (prerendered, brotli) | 85,867 | 0.95 ms | 2.5 ms | 6.7 / 4.8 cores |
+| Static · largest JS chunk (brotli, immutable) | 51,842 | 1.1 ms | 3.5 ms | 7.8 / 7.3 cores |
+
+What that run and the one before it found:
+
+1. **The full user list was gzipped again on every request — fixed (`26d8805`).** Before the fix (`9e613b5`): the JSON
+   body of the node user list was cached (60 s), but the gzip middleware compressed these 887.6 KiB again for every
+   request: the server used 14.8 cores for only 2,153 req/s, about 6.9 ms of CPU per response on average, p99 127 ms; in
+   a 5 s macOS `sample` profile, 85.5 % of the server's on-CPU samples were in `compress/flate` and `hash/crc32`. Now the
+   body is cached together with its gzip encoding (`nodesvc.Body.Gzip`: each body version is compressed once, on the
+   first gzip response, and is invalidated together with the body, so it always matches the ETag; it is sent by
+   `httpx.DataPrecompressed` with the same response headers as the middleware, plus the encoded `Content-Length`). The
+   October run: **29,794 req/s, 3.4 server cores, about 0.11 ms of CPU per response, p99 6.1 ms**; bytes on the wire
+   unchanged (244 KiB). The bottleneck moved to the load generator: it took 12.4 cores and read about 7.4 GB per second
+   from loopback. A/B runs (`8db6777`, working tree with documentation changes only; 10 s each, this scenario only):
+   `identity` 9,367 req/s, 2.1 server cores (about 0.22 ms of CPU per response, 3.6 times the gzip bytes on the wire);
+   `gzip` 29,361 req/s, 3.5 server cores. The A/B runs before the fix: gzip 2,363 req/s / 15.1 cores, identity
+   9,079 req/s / 2.2 cores. soga's `/users` uses the same cache. Normal polling still goes through the ETag (304,
+   86,836 req/s).
+2. **A burst of concurrent logins grew RSS to about 2.7 GiB — tightened (`7824191`).** Before the fix: argon2id
+   allocates 64 MiB per verification, and the concurrency limit was `max(2, NumCPU)` (18 on this machine); during the
+   login scenario RSS grew from 709 MiB to 2,732 MiB, and the runtime still held 2.7 GiB at the end of the run. Now the
+   limit is `auth.argon2_concurrency`, default `min(GOMAXPROCS, 4)` (4 on this machine, at most 256 MiB being computed),
+   and extra logins queue for a free slot: during the login scenario RSS grew from 650 MiB to 1,237 MiB (+587 MiB,
+   +2,023 MiB before the fix), and the peak over the whole run was 1.2 GiB. The cost is throughput 115 → **104 req/s**
+   (−10 %) and p50 138 → 154 ms; p99 actually dropped from 174 to 164 ms, server CPU went from 16.9 to 13.7 cores, and
+   CPU per login from about 147 ms to 132 ms (presumably because the overhead of 18 concurrent verifications with 4 lanes
+   each competing for 18 cores is gone). The part above 256 MiB is presumably mostly GC headroom: by default
+   (`GOGC=100`) Go collects only once the heap has grown to about twice what survived the last collection; this run did
+   not measure it separately.
+   Login alone (new process, 10 s, 16 connections, two runs each): peak RSS 826 / 827 MiB; with `GOMEMLIMIT=600MiB`:
+   808 / 774 MiB, throughput 103–105 req/s throughout. In both cases the RSS seen by `ps` did not drop within 3 minutes
+   after the peak (observed on this macOS machine; the runtime does not return memory right away when idle). On machines
+   with little memory, set `auth.argon2_concurrency` to 1–2, then set `GOMEMLIMIT` as needed; see
+   [docs/DEPLOY.md](../DEPLOY.md), section 4, “Memory”.
+3. **The subscription access log drops rows under sustained high-frequency access — fixed later (`08c1690`).** In
+   this run, access log rows went into an in-memory buffer (at most 10,000 rows) and were written to the database in
+   batches every 10 s; when the buffer was full, rows were dropped (requests are never blocked), so sustained traffic above
+   about 1,000 requests per second lost rows: 220,002 in this run (3 WARNs). Leak detection counts IPs from these rows, so
+   under such a flood it undercounted; real subscription refresh rates are several orders of magnitude lower.
+4. **Both subscription formats reach almost the same throughput (13,208 / 13,322 req/s), and the machine was not
+   saturated** (server 10.8–11.8 cores + load generator about 1 core, out of 18). This shows the bottleneck is in a common
+   step every request goes through, not in generating the body. In a separate 3 s profile taken during the previous run
+   (`9e613b5`), 56 % of the server thread samples were waiting; of the on-CPU part, the Go runtime (allocation / GC) took
+   33 %, gzip 13 %, SQLite 8 %, regex 6 %, with no single hot spot. It may be the per-request lookup by token (a pool of
+   8 connections) or the serialized log writes; it has not been pinned down and **is not a confirmed problem** (looked
+   into later: more connections did not raise the throughput, and the log handler writes about ten times the lines this
+   load needs; the work per request itself was the cost, and that is what was reduced). It has no
+   effect on real load (10,000 users refreshing their subscriptions a few times a day).
+5. **A flush that writes 500,000 traffic pairs at once holds the SQLite write lock for 3.9 s — fixed later (`3763a83`).**
+   In this run, other writes had to wait during that time (`busy_timeout` is 5 s). At the normal reporting pace the window
+   is much smaller; with an order of magnitude more nodes and users, all reporting at the same time, watch the flush
+   duration approaching the 10 s scheduling interval.
+
+The A/B runs, the separate login / `GOMEMLIMIT` runs and the profiles are not part of `make bench`; their numbers come
+from separate runs on the same day on the same machine (`./scripts/bench/run.sh -only … -d 10s -out <elsewhere>`; the RSS
+after the peak was read with `ps -o rss=` at intervals after the login scenario ended). The `sample` profiles were taken
+before the fix, with a build without `-s -w`, and profiling itself slows the server down, so the throughput of those runs
+is not used as a result.
+
 ## Reproduce
 
 ```bash
+make web                                     # first: build the frontend; set CHROME_PATH if Chrome is not in a usual place, or it is not prerendered
 make bench                                   # build, start a throwaway instance on a free port ≥ 20000 (temporary data directory), run the load test, write docs/perf, stop the server
 make bench BENCH_ARGS="-d 10s"               # arguments go to the load generator as they are: -c connections, -d duration, -users, -nodes, -only sub_v2ray,login …
+TMPDIR=/var/tmp make bench                   # where /tmp is in memory (tmpfs, common on Linux): keep the database on a real disk
 KEEP_LOG=1 make bench                        # keep the temporary directory (server log, database) for debugging
 go run ./scripts/bench -render docs/perf/results.json   # only redraw results.md and benchmark.svg from results.json
 ./scripts/bench/run.sh -only node_users_full -d 10s -node-encoding identity -out /tmp/perf-identity
-                                             # A/B run for finding 1: point -out elsewhere so docs/perf is not overwritten
+                                             # A/B run for finding 1 of October: point -out elsewhere so docs/perf is not overwritten
 GOMEMLIMIT=600MiB ./scripts/bench/run.sh -only login -d 10s -out /tmp/perf-login
-                                             # finding 2: the server (and the load generator) inherit GOMEMLIMIT
+                                             # finding 2 of October: the server (and the load generator) inherit GOMEMLIMIT
 ```
 
 Against an instance that is already running (for example a test machine):
@@ -222,13 +253,13 @@ nodes.
 | `node_users_full` | same, without `If-None-Match` | same, but sends the full 10,000-user JSON every time: the cached body with its cached gzip encoding (each body version is compressed only once, `httpx.DataPrecompressed`). Nodes pull like this only on first start or after users change |
 | `node_push` | `POST /api/v1/server/UniProxy/push`, traffic for 1,000 users per request | parse the JSON → add to the in-memory accumulator (aggregated by (node, user)); the database writes are done in batch, in transactions of about 10,000 pairs, by `traffic_flush` every 10 s |
 | `login` | `POST /api/v1/passport/login` | per-IP rate limit → user lookup by email → argon2id verification (64 MiB, 3 passes, 4 threads, at most `auth.argon2_concurrency` at once, default min(GOMAXPROCS, 4) = 4) → write `last_login_*` → issue the JWT |
-| `static_index` | `GET /` (`Accept-Encoding: br, gzip`) | the embedded `index.html.br`, prerendered and precompressed at build time, `Cache-Control: no-cache` |
+| `static_index` | `GET /` (`Accept-Encoding: br, gzip`) | the prerendered `index.html` with the site's settings and plans in it, kept in memory with its gzip encoding until one of them changes, `Cache-Control: no-cache` |
 | `static_asset` | `GET /assets/<name>-<hash>.js` | the precompressed `.br` of the largest JS chunk the home page references, cached `immutable` for one year |
 
 Before each scenario, one probe request checks the response content (the base64 decodes and has at least 50 links; the
 YAML contains `proxies` / `rule-providers` and all 50 node names; every node's user list has 10,000 users and an ETag;
-push returns `{"data":true}`; login gets a token; static files are `br` and assets carry `immutable`). If the content is
-wrong, it fails right away, so the speed of an error page is never taken as a result.
+push returns `{"data":true}`; login gets a token; the home page is compressed, assets are `br` and carry `immutable`). If
+the content is wrong, it fails right away, so the speed of an error page is never taken as a result.
 
 ## Method
 
@@ -256,7 +287,8 @@ wrong, it fails right away, so the speed of an error page is never taken as a re
   next `traffic_flush` took (`/admin/system/status`).
 - **CPU and memory**: `make bench` passes the server's process ID to the tool. Before and after each measured window the
   tool reads the server's CPU time with `ps`, reads its RSS every 250 ms and reads its own CPU time with `getrusage`;
-  from these it reports the "average number of cores in use" on both sides and the server's peak RSS. `make bench` also
+  from these it reports the "average number of cores in use" on both sides (hardware threads where
+  the CPU has two per core) and the server's peak RSS. `make bench` also
   counts the WARN / ERROR lines in the server log by message and writes the counts into the report.
 - **Request headers**: subscription and node requests send `Accept-Encoding: gzip` (the default for clients written in
   Go and for XrayR / V2bX), static files `br, gzip` (a browser). The tool reads the bytes on the wire without
@@ -265,17 +297,17 @@ wrong, it fails right away, so the speed of an error page is never taken as a re
 ## Caveats
 
 - **Same machine, loopback network**: the load generator and the server share the same machine's CPUs (see the “CPU”
-  column: in the full user list scenario the load generator takes 12.4 cores while the server uses only 3.4; in the 304
-  and static file scenarios the server uses only 6–8 cores, so in these scenarios the bottleneck is more likely on the
-  load generator side); no TLS, no reverse proxy, no real network latency. In production nginx / Caddy and TLS sit in
-  front, and the numbers will differ.
+  column: in the user list and static file scenarios the load generator takes 6–7 threads while the server uses 8–9, so
+  with the load generator on a machine of its own these numbers would probably be higher); no TLS, no reverse proxy, no
+  real network latency. In production nginx / Caddy and TLS sit in front, and the numbers will differ.
 - **One process, SQLite**: the default configuration (WAL, `synchronous=NORMAL`, 8 connections). PostgreSQL / MySQL
   were not tested.
 - **Logging stays on**: the server uses the default `info` level, one access log line per request (written to a file in
   the temporary directory).
 - **Other processes on the machine were not stopped**: the load average at the start of the run is recorded in
-  `machine.load_average_at_start` in `results.json`.
-- **These are this machine's numbers**: rerun them on another machine; do not compare them directly with other
-  projects' numbers from other machines.
+  `machine.load_average_at_start` in `results.json`. In this run its 5 and 15 minute values still contain the comparison
+  runs made just before.
+- **These are this machine's numbers**, and it is a virtual machine (WSL2): rerun them on another machine; do not
+  compare them directly with other projects' numbers from other machines.
 - Real load is far below these limits: the clients of 10,000 users usually refresh their subscription every few hours,
   and the 50 nodes each pull the user list (almost always a 304) and push traffic once every 60 s.

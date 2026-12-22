@@ -65,14 +65,16 @@ real run, and `make bench` reproduces them.
 
 | Scenario | req/s | p99 |
 | --- | ---: | ---: |
-| Subscription · v2ray (base64) | 13,208 | 19 ms |
-| Subscription · mihomo + standard routing rules (18 rule sets) | 13,322 | 18 ms |
-| Node fetches the user list, ETag hit → 304 | 86,836 | 2.5 ms |
-| Node fetches the full user list (10,000 users, gzip) | 29,794 | 6.1 ms |
-| Node reports traffic (1,000 users per report, about 4.28 million rows/s) | 4,282 | 24 ms |
-| Password sign-in (argon2id, 64 MiB, deliberately slow) | 104 | 164 ms |
+| Subscription · v2ray (base64) | 12,802 | 13 ms |
+| Subscription · mihomo + standard routing rules (18 rule sets) | 12,415 | 14 ms |
+| Node fetches the user list, ETag hit → 304 | 174,601 | 2.0 ms |
+| Node fetches the full user list (10,000 users, gzip) | 81,504 | 4.5 ms |
+| Node reports traffic (1,000 users per report, about 19.1 million rows/s) | 19,088 | 10 ms |
+| Password sign-in (argon2id, 64 MiB, deliberately slow) | 84.1 | 226 ms |
 
-Machine: Apple M5 Pro (18 cores) · 48 GB · macOS 27.0.1 · Go 1.27.3 · 2026-10-23 · commit `8db6777`.
+Machine: Intel Core i5-13600KF (20 threads) · 47 GB · Linux 6.18 under WSL2 · Go 1.27.5 · 2026-12-22 · commit `8badfb1`.
+Compared with the version of October 2026 on the same machine, traffic reports run about 5 times as fast and generating
+a subscription takes 18–27 % less CPU.
 Method, every scenario (static files included), caveats and findings: [docs/perf/README.md](docs/perf/README.md).
 
 ## Screenshots

@@ -398,8 +398,8 @@ Login peaks use the most memory: every argon2id check needs 64 MiB. Two knobs wo
    allocation is very fast the GC caps its own CPU use and memory can go past it. Measured on a development machine (a
    single 10 s login burst, concurrency limit 4, two runs each): without it peak RSS was 826–827 MiB, with
    `GOMEMLIMIT=600MiB` 774–808 MiB. In both cases the RSS shown by `ps` did not go down within 3 minutes after the burst
-   ([`docs/perf/README.md`](perf/README.md), finding 2). So what really bounds a login burst is item 1; `GOMEMLIMIT`
-   makes the whole process reclaim memory more eagerly when memory is tight. We suggest 60–70% of the machine's memory
+   ([`docs/perf/README.md`](perf/README.md), “The October run”, finding 2). So what really bounds a login burst is
+   item 1; `GOMEMLIMIT` makes the whole process reclaim memory more eagerly when memory is tight. We suggest 60–70% of the machine's memory
    left after the database and other processes, for example `GOMEMLIMIT=600MiB` on a 1 GiB VPS. It never makes the
    process exit for going over the limit; setting it too low only keeps the GC running and drives CPU use up.
 

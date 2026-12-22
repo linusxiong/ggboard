@@ -12,6 +12,7 @@ Notable changes to GG Bond (ggboard), per version. The format follows [Keep a Ch
 
 ### Fixed
 
+- For contributors: `make bench` runs to the end again. Since 1.3.0 it stopped at the home page, which is now sent with gzip. The published results are new, from another machine, and compare the current version with that of October.
 - With `log.format: text`, the log line about a payment made through an earlier checkout showed a memory address instead of the number of the order's payment method.
 
 ## [1.3.0] - 2026-12-22

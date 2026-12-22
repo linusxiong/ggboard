@@ -340,7 +340,7 @@ panel.example.com {
 2. **`GOMEMLIMIT`**（Go 运行时的环境变量，不是 ggboard 的配置键，也不能写进 YAML）是 Go 运行时的**软内存上限**：总内存接近它时
    GC 会更早、更频繁地运行，运行时也会把空闲页还给系统以留在上限之下。它**不是硬上限**：分配极快时 GC 会限制自己的 CPU 占用，
    内存可以超过它。开发机上实测（单独一个 10 s 的登录高峰，并发上限 4，各两次）：不设时峰值 RSS 826–827 MiB，`GOMEMLIMIT=600MiB`
-   时 774–808 MiB；两种情况下高峰过后 3 分钟内 `ps` 看到的 RSS 都没有下降（[`docs/perf/README.zh-CN.md`](perf/README.zh-CN.md)“发现”2）。所以真正限住登录高峰的是
+   时 774–808 MiB；两种情况下高峰过后 3 分钟内 `ps` 看到的 RSS 都没有下降（[`docs/perf/README.zh-CN.md`](perf/README.zh-CN.md)“十月的运行”第 2 条）。所以真正限住登录高峰的是
    第 1 条；`GOMEMLIMIT` 用来让整个进程在内存紧张时更积极地回收。建议设为机器内存减去数据库等其他进程后的六七成，例如 1 GiB 的 VPS
    设 `GOMEMLIMIT=600MiB`。它不会让进程因超限而退出；设得过低只会让 GC 一直跑、CPU 变高。
 
