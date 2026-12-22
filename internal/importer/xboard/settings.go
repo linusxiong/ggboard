@@ -11,6 +11,7 @@ import (
 
 	"gorm.io/gorm/clause"
 
+	"github.com/linusxiong/ggboard/internal/db"
 	"github.com/linusxiong/ggboard/internal/model"
 	"github.com/linusxiong/ggboard/internal/settings"
 )
@@ -175,10 +176,10 @@ func (im *importer) importSettings() error {
 	if len(rows) == 0 {
 		return nil
 	}
-	return im.tx.Clauses(clause.OnConflict{
+	return db.CreateBatched(im.tx.Clauses(clause.OnConflict{
 		Columns:   []clause.Column{{Name: "key"}},
 		DoUpdates: clause.AssignmentColumns([]string{"value", "updated_at"}),
-	}).CreateInBatches(&rows, batchSize).Error
+	}), &rows).Error
 }
 
 // serverTokenMinLen is the minimum server_token length the settings service accepts.
@@ -434,7 +435,7 @@ func (im *importer) validateSettings(out map[string]any) {
 				msg = fmt.Sprintf("%q is not one of %s", s, strings.Join(d.Options, ", "))
 			case d.MinLen != nil && s != "" && len(s) < *d.MinLen:
 				msg = fmt.Sprintf("shorter than %d characters", *d.MinLen) // no value: MinLen keys are secrets
-			case d.URL:
+			case d.URL, d.Image: // an image of the Xboard site is a URL; ggboard has none of its uploads
 				// No value in the warning: a rejected URL may carry credentials (https://user:pass@…).
 				if u, valid := settings.NormalizeURL(s); valid {
 					out[k] = u

@@ -33,12 +33,32 @@ type Downloads struct {
 	IOS     Download `json:"ios"`
 }
 
+// Landing is what administrators change on the landing page (docs/BRANDING.md).
+type Landing struct {
+	HeroEffect string                  `json:"hero_effect"`
+	Sections   []string                `json:"sections"` // under the hero, in display order
+	Content    settings.LandingContent `json:"content"`  // every locale is present; a missing text means the built-in one
+}
+
+// Footer is the landing page footer.
+type Footer struct {
+	Text      string                `json:"text"`
+	Links     []settings.FooterLink `json:"links"`
+	PoweredBy bool                  `json:"powered_by"`
+}
+
 // Config is the response of GET /guest/config (docs/API.md §Guest).
 type Config struct {
 	AppName              string        `json:"app_name"`
 	AppDescription       string        `json:"app_description"`
 	AppURL               string        `json:"app_url"`
-	Logo                 string        `json:"logo"`
+	Logo                 string        `json:"logo"`         // "", an http(s) URL or /brand/<hash>.<ext>, like logo_dark and favicon
+	LogoDark             string        `json:"logo_dark"`    // "" = logo; always "" without a logo
+	LogoDisplay          string        `json:"logo_display"` // icon_text or image; always icon_text without a logo
+	Favicon              string        `json:"favicon"`      // "" = logo, else the built-in icon
+	Accent               string        `json:"accent"`
+	Landing              Landing       `json:"landing"`
+	Footer               Footer        `json:"footer"`
 	TosURL               string        `json:"tos_url"`
 	Currency             string        `json:"currency"`
 	CurrencySymbol       string        `json:"currency_symbol"`
@@ -67,11 +87,27 @@ func PublicConfig(st *settings.Service) Config {
 	dl := func(name string) Download {
 		return Download{URL: st.String(name + "_download_url"), Version: st.String(name + "_version")}
 	}
+	// Without a logo there is nothing the other two could change: the built-in mark is drawn for both appearances and
+	// is no word mark. Reporting that here keeps every client from having to know.
+	logo, logoDark, display := st.String("logo"), st.String("logo_dark"), st.String("logo_display")
+	if logo == "" {
+		logoDark, display = "", settings.LogoIconText
+	}
+	content := settings.LandingContent{}
+	for _, l := range settings.LandingLocales {
+		content[l] = st.LandingContent()[l]
+	}
 	return Config{
 		AppName:              st.String("app_name"),
 		AppDescription:       st.String("app_description"),
 		AppURL:               st.String("app_url"),
-		Logo:                 st.String("logo"),
+		Logo:                 logo,
+		LogoDark:             logoDark,
+		LogoDisplay:          display,
+		Favicon:              st.String("favicon"),
+		Accent:               st.String("brand_accent"),
+		Landing:              Landing{HeroEffect: st.String("landing_hero_effect"), Sections: st.Strings("landing_sections"), Content: content},
+		Footer:               Footer{Text: st.String("footer_text"), Links: st.FooterLinks(), PoweredBy: st.Bool("show_powered_by")},
 		TosURL:               st.String("tos_url"),
 		Currency:             st.String("currency"),
 		CurrencySymbol:       st.String("currency_symbol"),
@@ -89,7 +125,13 @@ func PublicConfig(st *settings.Service) Config {
 
 // registerConfig mounts GET /guest/config.
 func registerConfig(g *gin.RouterGroup, a *app.App) {
+	p := publicDataOf(a)
 	g.GET("/config", func(c *gin.Context) {
-		httpx.OK(c, PublicConfig(a.Settings))
+		ans, err := p.configNow()
+		if err != nil {
+			httpx.Fail(c, err)
+			return
+		}
+		ans.send(c)
 	})
 }

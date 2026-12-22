@@ -63,7 +63,9 @@ batched DB writes.
    Feature packages keep further per-App singletons with `a.Component(name, build)`: the notification queue
    (`internal/notify`) is created on the first `notify.Emit` while a channel is configured; the IP location service
    (`internal/geoip`: the parsed 纯真 database behind an `atomic.Pointer`, lookups cached in `app.Cache` until the next
-   swap) on the first lookup, status request or start hook.
+   swap) on the first lookup, status request or start hook; `router.New` creates the
+   uploaded images (`internal/service/siteasset`) and the public plan list (`plansvc.GuestCache`), which read the database on
+   first use.
 4. `router.New(app)` (`internal/router`):
    - `httpx.NewEngine` sets the middleware chain below and `server.trusted_proxies` (an invalid list falls back to
      trusting none).
@@ -156,7 +158,7 @@ Middleware chain: request id (`X-Request-ID`, reused when sane) → access log �
 | settings | `settings.Service` snapshot | swapped after every successful `Set`; reads never hit the DB |
 | session user | `auth.LoadUser` | 30 s; `auth.InvalidateUser` after password/ban/role/uuid changes |
 | available users per group set | `usersvc.AvailableUsersForGroups` | 60 s; `InvalidateNodeUsers()` |
-| node config / user list / audit rules bodies (each with its gzip encoding, `Body.Gzip`, made on the first gzip response), resolved nodes | `nodesvc` namespace | 60 s; `nodesvc.Invalidate()` after node, route or group writes; a user body (and its encoding) is rebuilt when the per-group-set list changes |
+| node config / user list / audit rules bodies (each with its gzip encoding, `Body.Gzip`, made on the first gzip response), resolved nodes | `nodesvc` namespace | 60 s; `nodesvc.Invalidate()` after node, route or group writes; a user body (and its encoding) is shared by the nodes that serve the same groups in the same shape, and rebuilt when the per-group-set list changes |
 | subscription node list | `subscription.AvailableNodes` | 5 s per group; `subscription.InvalidateNodes(a)` |
 | a user's rule profiles | `engine.LoadProfiles` (`LoadStoredProfile` reads the default one) | 1 min (`engine.ProfileTTL`); per-user namespace dropped on every profile write |
 | age key | `guard.LoadKey` | 1 min; dropped on every key write |
@@ -184,8 +186,11 @@ and has three states (docs/NODE_PROTOCOLS.md §5.1):
 `is_online` means status ≥ 1. Alive IPs per user expire after `max(300 s, 2 × server_push_interval)` and are counted by
 `device_limit_mode`. Everything is in memory, so after a restart nodes show offline until their next poll.
 
-Traffic reports go to `app.Traffic`, aggregated per (node, user). They are flushed every 10 s and on shutdown, in one
-transaction: `users.u/d += bytes × rate`, plus daily upserts of `stat_users` (× rate) and `stat_nodes` (raw).
+Traffic reports go to `app.Traffic`, aggregated per (node, user). They are flushed every 10 s and on shutdown:
+`users.u/d += bytes × rate`, plus daily upserts of `stat_users` (× rate) and `stat_nodes` (raw). A flush writes the window
+ordered by user, in transactions of about 10 000 (node, user) pairs that never split a user, so a large window does not hold
+SQLite's write lock for its whole duration. Each transaction is complete in itself; when one fails, its pairs and the ones
+after it go back into the buffer, and the committed ones do not.
 
 ## Scheduler jobs
 
@@ -344,7 +349,7 @@ Every plugin point is a Go interface plus a registry built on `plugin.NewRegistr
 | mail driver | `mail.FromSettings` (`email_driver`) | smtp, resend, log (memory in tests) | `internal/mail` |
 | notification channel | `notify.Register(name, factory)` | telegram (`notifytest` "record" in tests) | `cmd/ggboard/plugins_notify.go` → `internal/notify/telegram` (also imported by the API packages) |
 | jobs | `app.RegisterJob(name, spec, fn)` | see above | `cmd/ggboard/jobs_maintenance.go`; `service/order`, `subscription/guard` and `geoip` through the API packages |
-| start hooks | `app.RegisterStartHook(name, fn)` | `geoip` (load / first download) | `geoip` through `subscription/guard` and the admin API |
+| start hooks | `app.RegisterStartHook(name, fn)` | `geoip` (load / first download), `subscription/guard` (access-log flusher) | `geoip` through `subscription/guard` and the admin API |
 | CLI subcommands | `cli.Register(factory)` | `import xboard` | `cmd/ggboard/import.go` |
 
 One hook is wired by assignment instead of a registry: `subscription.LeakHook` (called once per token and 24 h when the leak
@@ -360,7 +365,8 @@ See `AGENTS.md` §7.
   `//go:embed all:dist`. `frontend.dir` serves a directory instead.
 - Files under `assets/` (content-hashed) get `Cache-Control: public, max-age=31536000, immutable`. Everything else,
   including `index.html` and `sw.js`, gets `no-cache` with a sha256 ETag.
-- `.br`/`.gz` siblings (emitted by `vite-plugin-compression2`) are served when `Accept-Encoding` allows.
+- `.br`/`.gz` siblings (emitted by `vite-plugin-compression2`) are served when `Accept-Encoding` allows (not for HTML and
+  the manifest, which are rewritten and compressed with gzip at run time).
 - Build id (`internal/static/build.go`, `web/vite.config.ts`): `pnpm build` writes
   `<meta name="ggboard-build" content="<12 hex>">` (sha256 of the bundle's sorted file names, which carry content hashes)
   into `index.html`, so `spa.html` and the snapshots carry it too. The handler reads it once when it is created and
@@ -374,13 +380,19 @@ See `AGENTS.md` §7.
   the snapshot with an identical tree in one commit (no hydration, see `web/src/main.tsx`). The boot script is a same-origin
   file, not inline, so the CSP stays `script-src 'self'`. Snapshots are taken signed out and carry both variants of
   session-dependent parts. Snapshot forms are inert until the swap and typed values are carried over.
-- Site brand (`brand.go`): the build carries the name `GG Bond` (`static.BuildBrand`) in every HTML brand slot (title,
-  `application-name`, `apple-mobile-web-app-title`, og tags, `<noscript>`, the snapshots' word marks and footer) and in
-  `manifest.webmanifest`. While `app_name`, `app_description` and `logo` differ from the build, HTML documents and the
-  manifest are served rewritten (cached per brand, gzip): the name in every slot, `app_description` as the meta and
-  og:description, and `logo` as `<meta name="gg-logo">` plus an `<img>` in place of each `data-brand-mark` svg of a
-  snapshot. The app reads its starting brand from those metas (`web/src/stores/site.ts`), so the first paint is already
-  the site's brand; `/guest/config` responses keep it current. With the build's brand the precompressed files are served.
+- Site look and boot payload (`site.go`, `html.go`; contract in docs/BRANDING.md §5): the build carries the name `GG Bond`
+  (`static.BuildBrand`) in every HTML brand slot (title, `application-name`, `apple-mobile-web-app-title`, og tags,
+  `<noscript>`, the snapshots' word marks and footer) and in `manifest.webmanifest`. HTML documents and the manifest are
+  served rewritten for the settings: the name in every slot, `app_description`, the logos (`<meta name="gg-logo…">` and an
+  `<img>` in place of each `data-brand-mark` svg), the favicon, the accent and hero effect on `<html>`, the hero texts, and
+  `<script type="application/json" id="gg-data">` with the public configuration and, in `index.html`, the plan list. The app
+  starts from those (`web/src/stores/site.ts`), so the first paint is already the site's and needs no request.
+- A rewritten document is kept with its gzip encoding and ETag next to its file and compared per request with
+  `settings.Service.Version()` and the plan list's slice; only a change builds it again, one request at a time. The functions
+  that supply the payload come from `internal/api/guest` through `Handler.SetBoot` (`internal/router`), so `internal/static`
+  does not import an API package.
+- `/brand/<hash>.<ext>` serves the images an administrator uploaded (`internal/service/siteasset`), from memory after the
+  first request; an unknown path is answered without a query.
 - Fallbacks:
   - `<path>/index.html` (prerendered) is served when present; other unknown GET/HEAD paths fall back to `spa.html`
     (the plain shell), else `index.html`.

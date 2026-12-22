@@ -87,7 +87,11 @@ export function ChartTooltip({
   )
 }
 
-/** Visually hidden table with every value (screen readers, copy/paste, no-pointer users). */
+/**
+ * Visually hidden table with every value (screen readers, copy/paste, no-pointer users). `sr-only` sits on a wrapper: a
+ * table never gets smaller than its rows, so on the table itself it would hide the rows but leave their height in the
+ * page, which then scrolls past the end of the shell and drags the sidebar along.
+ */
 export function ChartDataTable({
   caption,
   labels,
@@ -104,29 +108,31 @@ export function ChartDataTable({
   labelHeader: string
 }) {
   return (
-    <table className="sr-only">
-      <caption>{caption}</caption>
-      <thead>
-        <tr>
-          <th scope="col">{labelHeader}</th>
-          {series.map((s) => (
-            <th key={s.id} scope="col">
-              {s.label}
-            </th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        {labels.map((label, i) => (
-          <tr key={`${label}-${i}`}>
-            <th scope="row">{formatLabel(label)}</th>
+    <div className="sr-only">
+      <table>
+        <caption>{caption}</caption>
+        <thead>
+          <tr>
+            <th scope="col">{labelHeader}</th>
             {series.map((s) => (
-              <td key={s.id}>{formatValue(s.values[i] ?? 0)}</td>
+              <th key={s.id} scope="col">
+                {s.label}
+              </th>
             ))}
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {labels.map((label, i) => (
+            <tr key={`${label}-${i}`}>
+              <th scope="row">{formatLabel(label)}</th>
+              {series.map((s) => (
+                <td key={s.id}>{formatValue(s.values[i] ?? 0)}</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   )
 }
 

@@ -1,46 +1,77 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
-import { lazy, type ReactNode, Suspense, useEffect } from 'react'
+import { Fragment, type MouseEvent, type ReactNode, useEffect, useRef } from 'react'
+import { byPointer, type Mount, useEnhance } from '@/components/effects/enhance'
 import { LocaleToggle } from '@/components/LocaleToggle'
 import { Logo } from '@/components/Logo'
-import { GradientText, ShinyText, WhenIdle } from '@/components/effects'
 import { ThemeToggle } from '@/components/ThemeToggle'
-import { useCssVar } from '@/hooks/useCssVar'
-import { loadNamespaces, useT } from '@/i18n'
-import { getGuestConfig, getGuestPlans, withDeadline } from '@/lib/publicData'
+import { loadNamespaces, useLocale, useT } from '@/i18n'
+import type { LandingSection } from '@/lib/api/types'
 import { buttonClass } from '@/lib/button'
-import { isPrerendering } from '@/lib/snapshot'
-import { FeatureGrid } from './-landing/FeatureGrid'
+import { prefersReducedMotion } from '@/lib/motion'
+import { getGuestConfig, getGuestPlans, withDeadline } from '@/lib/publicData'
 import { useAuthStore } from '@/stores/auth'
 import { useAppName } from '@/stores/site'
+import { BySession } from './-landing/BySession'
+import { Clients } from './-landing/Clients'
+import { type Config, footerLinks, heroEffectOf, landingText, sectionsOf } from './-landing/content'
+import { Cta } from './-landing/Cta'
+import { Faq } from './-landing/Faq'
+import { FeatureCards } from './-landing/FeatureCards'
+import { Hero } from './-landing/Hero'
+import { Plans } from './-landing/Plans'
+import { Routing } from './-landing/Routing'
+import { Steps } from './-landing/Steps'
 
 export const Route = createFileRoute('/')({
-  // Config + dictionary are awaited (parallel to the chunk download); plans warm in the background.
+  // Config, plans and texts for the first commit. Config and plans normally came with the HTML; without them the plans
+  // load in the background and the page shows placeholders.
   loader: async () => {
-    getGuestPlans().catch(noop) // warm the cache for the lazy plans section
+    getGuestPlans().catch(() => undefined)
     const [config] = await Promise.all([withDeadline(getGuestConfig()), loadNamespaces(['landing'])])
     return { config }
   },
   component: LandingPage,
 })
 
-const LandingSections = lazy(() => import('./-landing/Sections'))
-const noop = () => undefined
-const GRADIENT = ['var(--sys-blue)', 'var(--sys-indigo)', 'var(--sys-purple)', 'var(--sys-pink)']
+const loadReveal = (): Promise<Mount> => import('@/components/effects/reveal').then((m) => m.mountReveal)
+/** Sections with a link in the header. */
+const LINKED = ['features', 'routing', 'plans', 'faq'] as const satisfies readonly LandingSection[]
 
 function LandingPage() {
   const t = useT(['landing', 'core'])
+  const locale = useLocale()
   const { config } = Route.useLoaderData()
   const signedIn = useAuthStore((s) => Boolean(s.token))
   const appName = useAppName()
-  // oxlint-disable-next-line react/purity -- the footer year: read on every render on purpose
-  const year = new Date().getFullYear()
+  const main = useRef<HTMLElement>(null)
+  useEnhance(main, loadReveal)
 
+  const { text, features, faq } = landingText(config, locale, t)
+  const sections = sectionsOf(config)
+  const eyebrow = text('eyebrow')
   useEffect(() => {
-    document.title = `${appName} — ${t('hero.eyebrow')}`
-  }, [appName, t])
+    document.title = `${appName} — ${eyebrow}`
+  }, [appName, eyebrow])
+
+  const render: Record<LandingSection, () => ReactNode> = {
+    features: () => <FeatureCards title={text('features_title')} items={features} />,
+    routing: () => <Routing customizable={config?.allow_user_rule_profile !== false} />,
+    plans: () => (
+      <Plans
+        title={text('plans_title')}
+        subtitle={text('plans_subtitle')}
+        signedIn={signedIn}
+        site={config}
+      />
+    ),
+    steps: () => <Steps registerOpen={config?.register_enabled !== false} />,
+    clients: () => <Clients />,
+    faq: () => <Faq title={t('faq.title')} items={faq} />,
+    cta: () => <Cta text={text} signedIn={signedIn} />,
+  }
 
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className="lp flex min-h-dvh flex-col">
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:start-2 focus:z-50 focus:rounded-input focus:bg-elevated focus:px-3 focus:py-2"
@@ -53,12 +84,11 @@ function LandingPage() {
             <Logo withText />
           </Link>
           <nav aria-label={t('nav.label')} className="flex items-center gap-1">
-            <a
-              href="#plans"
-              className="hidden rounded-input px-3 py-1.5 text-subhead text-label hover:bg-fill-quaternary sm:block"
-            >
-              {t('nav.plans')}
-            </a>
+            {LINKED.filter((id) => sections.includes(id)).map((id) => (
+              <a key={id} href={`#${id}`} onClick={glide} className="lp-nav">
+                {t(`nav.${id}`)}
+              </a>
+            ))}
             <LocaleToggle />
             <ThemeToggle />
             <BySession
@@ -78,110 +108,67 @@ function LandingPage() {
         </div>
       </header>
 
-      <main id="main" className="flex-1">
-        <Hero signedIn={signedIn} />
-        <FeatureGrid />
-        {/* Reserved height keeps the footer from jumping while the plans chunk loads (CLS 0). */}
-        <Suspense fallback={<div className="min-h-220" aria-hidden="true" />}>
-          <LandingSections signedIn={signedIn} currency={config?.currency} symbol={config?.currency_symbol} />
-        </Suspense>
+      <main id="main" ref={main} className="flex-1">
+        <Hero
+          text={text}
+          effect={heroEffectOf(config)}
+          signedIn={signedIn}
+          next={sections[0]}
+          glide={glide}
+        />
+        {sections.map((id) => (
+          <Fragment key={id}>{render[id]()}</Fragment>
+        ))}
       </main>
 
-      <footer className="hairline-t">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-4 py-8 text-footnote text-label-secondary sm:flex-row sm:px-6">
-          <p>{t('footer.rights', { year, name: appName })}</p>
-          <div className="flex items-center gap-4">
-            {config?.tos_url ? (
-              <a href={config.tos_url} className="underline-offset-2 hover:underline" rel="noopener">
-                {t('footer.tos')}
-              </a>
-            ) : null}
-            <span>{t('footer.openSource')}</span>
-          </div>
-        </div>
-      </footer>
+      <Footer config={config} />
     </div>
   )
 }
 
-/**
- * The variant for the current session. A snapshot cannot know the visitor, so it carries both and
- * `<html data-session>`, set by the boot script before the first paint, shows one (theme.css).
- */
-function BySession({ signedIn, guest, member }: { signedIn: boolean; guest: ReactNode; member: ReactNode }) {
-  if (!isPrerendering()) return signedIn ? member : guest
-  return (
-    <>
-      <span data-session-only="guest">{guest}</span>
-      <span data-session-only="member">{member}</span>
-    </>
-  )
+/** Lets the browser scroll to an anchor smoothly after a click; from the keyboard it jumps. */
+function glide(event: MouseEvent) {
+  if (!byPointer(event) || prefersReducedMotion()) return
+  const root = document.documentElement
+  root.style.scrollBehavior = 'smooth'
+  const reset = () => {
+    root.style.scrollBehavior = ''
+  }
+  // The timer for browsers without the event, and for a link to where the page already is: nothing scrolls then.
+  addEventListener('scrollend', reset, { once: true })
+  setTimeout(reset, 1200)
 }
 
-function Hero({ signedIn }: { signedIn: boolean }) {
+function Footer({ config }: { config: Config }) {
   const t = useT('landing')
-  const shine = useCssVar('--label-secondary', '#636369')
-  const shineHighlight = useCssVar('--label', '#000000')
-  const primary = buttonClass({ size: 'lg', className: 'px-6' })
+  const appName = useAppName()
+  // oxlint-disable-next-line react/purity -- the footer year: read on every render on purpose
+  const year = new Date().getFullYear()
+  const links = footerLinks(config)
+  const note = config?.footer?.text.trim()
   return (
-    <section className="mx-auto flex max-w-4xl flex-col items-center px-4 pt-20 pb-16 text-center sm:px-6 sm:pt-28 sm:pb-24">
-      <p className="mb-5 rounded-full bg-fill-quaternary px-3.5 py-1 text-footnote font-semibold">
-        <WhenIdle fallback={<span className="text-label-secondary">{t('hero.eyebrow')}</span>}>
-          {/* One sweep after 2 s, one 5 s drift: both rest within 5 s, so they need no pause control (WCAG 2.2.2). */}
-          <ShinyText text={t('hero.eyebrow')} color={shine} shineColor={shineHighlight} speed={3} delay={2} />
-        </WhenIdle>
-      </p>
-      <h1 className="text-hero font-bold text-label sm:text-hero-lg">
-        {t('hero.title')}
-        <br />
-        <WhenIdle fallback={<GradientFallback>{t('hero.highlight')}</GradientFallback>}>
-          <GradientText colors={GRADIENT} animationSpeed={10}>
-            {t('hero.highlight')}
-          </GradientText>
-        </WhenIdle>
-      </h1>
-      <p className="mt-6 max-w-2xl text-body text-balance text-label-secondary sm:text-title3 sm:font-normal">
-        {t('hero.subtitle')}
-      </p>
-      <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
-        <BySession
-          signedIn={signedIn}
-          guest={
-            <>
-              <Link to="/register" className={primary}>
-                {t('hero.ctaPrimary')}
-              </Link>
-              <Link
-                to="/login"
-                className={buttonClass({ size: 'lg', variant: 'secondary', className: 'px-6' })}
-              >
-                {t('hero.ctaSecondary')}
-              </Link>
-            </>
-          }
-          member={
-            <Link to="/dashboard" className={primary}>
-              {t('hero.ctaPrimary')}
-            </Link>
-          }
-        />
+    <footer className="lp-footer hairline-t">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+        {links.length > 0 || config?.tos_url ? (
+          <nav aria-label={t('footer.links')}>
+            {links.map(({ label, url }) => (
+              <a key={`${label} ${url}`} href={url} rel="noopener">
+                {label}
+              </a>
+            ))}
+            {config?.tos_url ? (
+              <a href={config.tos_url} rel="noopener">
+                {t('footer.tos')}
+              </a>
+            ) : null}
+          </nav>
+        ) : null}
+        <div>
+          <p>{t('footer.rights', { year, name: appName })}</p>
+          {note ? <p>{note}</p> : null}
+          {config?.footer?.powered_by === false ? null : <p>{t('footer.openSource')}</p>}
+        </div>
       </div>
-    </section>
-  )
-}
-
-/** Static twin of <GradientText> (same box) shown until the animated one loads. */
-function GradientFallback({ children }: { children: ReactNode }) {
-  return (
-    <span className="relative isolate inline-flex max-w-full items-center justify-center">
-      <span className="relative inline-block">
-        <span
-          className="inline-block bg-clip-text [-webkit-background-clip:text] [-webkit-text-fill-color:transparent]"
-          style={{ backgroundImage: `linear-gradient(90deg, ${GRADIENT.join(', ')}, ${GRADIENT[0]})` }}
-        >
-          {children}
-        </span>
-      </span>
-    </span>
+    </footer>
   )
 }

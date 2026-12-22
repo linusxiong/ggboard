@@ -33,4 +33,5 @@ func Register(r gin.IRouter, a *app.App) {
 
 	registerMailTemplates(g, a) // admin/mailtemplates.go (BE-MT)
 	registerGeoIP(g, a)         // admin/geoip.go (IP locations)
+	registerSiteAssets(g, a)    // admin/siteassets.go (brand images)
 }

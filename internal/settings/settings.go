@@ -20,6 +20,7 @@ import (
 	"sync"
 	"sync/atomic"
 	"time"
+	"unicode/utf8"
 
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
@@ -31,7 +32,14 @@ import (
 type Service struct {
 	db   *gorm.DB
 	mu   sync.Mutex // serializes writers
-	vals atomic.Pointer[map[string]any]
+	snap atomic.Pointer[snapshot]
+}
+
+// snapshot is one immutable set of values. The version is part of it, so a reader that takes the version first and the
+// values after it never labels old values with a new version.
+type snapshot struct {
+	vals    map[string]any
+	version uint64
 }
 
 // FieldErrors maps setting keys to validation messages. It implements error and is rendered by httpx.Fail
@@ -94,15 +102,32 @@ func (s *Service) Reload(ctx context.Context) error {
 			vals[r.Key] = raw
 		}
 	}
-	s.vals.Store(&vals)
-	return nil
+	for {
+		old := s.snap.Load()
+		next := &snapshot{vals: vals, version: 1}
+		if old != nil {
+			next.version = old.version + 1
+		}
+		if s.snap.CompareAndSwap(old, next) {
+			return nil
+		}
+	}
 }
 
 func (s *Service) snapshot() map[string]any {
-	if p := s.vals.Load(); p != nil {
-		return *p
+	if p := s.snap.Load(); p != nil {
+		return p.vals
 	}
 	return Defaults
+}
+
+// Version changes whenever the values are replaced (a save or a reload). To cache something derived from settings, read
+// the version first, then the values, and keep the result until Version differs.
+func (s *Service) Version() uint64 {
+	if p := s.snap.Load(); p != nil {
+		return p.version
+	}
+	return 0
 }
 
 // Get returns the current value of key (its default when unset; nil for unknown keys).
@@ -220,6 +245,13 @@ func (s *Service) SetContextIf(ctx context.Context, values map[string]any, autho
 		}
 		v, err := normalize(d, values[k])
 		if err != nil {
+			var nested FieldErrors // messages on parts of the value, by path
+			if errors.As(err, &nested) {
+				for path, msgs := range nested {
+					errs[k+"."+path] = append(errs[k+"."+path], msgs...)
+				}
+				continue
+			}
 			errs[k] = append(errs[k], err.Error())
 			continue
 		}
@@ -247,6 +279,9 @@ func (s *Service) SetContextIf(ctx context.Context, values map[string]any, autho
 			}
 		}
 		now := time.Now()
+		if err := claimAssets(tx, next, now); err != nil {
+			return err
+		}
 		for _, w := range writes {
 			if w.reset {
 				if err := tx.Delete(&model.Setting{Key: w.key}).Error; err != nil {
@@ -340,6 +375,9 @@ var errType = errors.New("invalid type")
 
 // normalize converts a decoded JSON (or Go) value to the canonical Go type of d and validates it.
 func normalize(d Def, v any) (any, error) {
+	if d.check != nil {
+		return d.check(v)
+	}
 	switch d.Type {
 	case TypeString:
 		str, ok := v.(string)
@@ -358,6 +396,22 @@ func normalize(d Def, v any) (any, error) {
 				return nil, fmt.Errorf("must be an http(s) URL")
 			}
 			str = u
+		}
+		if d.Image {
+			u, ok := normalizeImage(str)
+			if !ok {
+				return nil, fmt.Errorf("must be an http(s) URL or an uploaded image")
+			}
+			str = u
+		}
+		if d.MaxLen != nil || d.SingleLine {
+			t, msg := cleanText(str, d.SingleLine)
+			if msg != "" {
+				return nil, errors.New(msg)
+			}
+			if str = t; d.MaxLen != nil && utf8.RuneCountInString(str) > *d.MaxLen {
+				return nil, fmt.Errorf("must be at most %d characters", *d.MaxLen)
+			}
 		}
 		if d.Email {
 			str = strings.TrimSpace(str)
@@ -428,6 +482,14 @@ func normalize(d Def, v any) (any, error) {
 					return nil, fmt.Errorf("unknown value %q: must be among %s", e, strings.Join(d.Options, ", "))
 				}
 			}
+		}
+		if d.Unique {
+			seen := make(map[string]bool, len(out))
+			out = slices.DeleteFunc(out, func(e string) bool {
+				dup := seen[e]
+				seen[e] = true
+				return dup
+			})
 		}
 		return out, nil
 	case TypeJSON:

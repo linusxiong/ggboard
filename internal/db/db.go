@@ -171,7 +171,10 @@ func Migrate(db *gorm.DB) error {
 	if err := tx.AutoMigrate(model.All()...); err != nil {
 		return fmt.Errorf("db: migrate: %w", err)
 	}
-	return afterAutoMigrate(db)
+	if err := afterAutoMigrate(db); err != nil {
+		return err
+	}
+	return dropUnusedIndexes(db)
 }
 
 // Close closes the underlying *sql.DB.

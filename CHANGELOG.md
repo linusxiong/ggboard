@@ -6,15 +6,37 @@ Notable changes to GG Bond (ggboard), per version. The format follows [Keep a Ch
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-22
+
+A new home page with motion, the look of the site under the administrators' control, plans that are there as soon as the home page opens, and a server that needs much less CPU for subscriptions, traffic and the dashboard.
+
+**Upgrading** changes the database: one new table (`site_assets`, uploaded images), two new indexes on `orders` and two unused ones dropped from `stat_users`; the upgrade does this by itself at the first start. Going back to 1.2.4: the site starts and shows the built-in mark in place of an uploaded logo, which returns after upgrading again as long as **Settings → Site** was not saved in between; 1.2.4's `ggboard db copy` refuses the database because of the table it does not know; and it creates the two dropped indexes again.
+
+### Added
+
+- A new home page: a first screen with a live background (three to choose from, or none), an interactive diagram of how rules route traffic, plans with a billing period switch, a demo of the first steps, the supported clients with their logos, and answers to common questions. Visitors can pause its motion, the choice is remembered, and the system's reduced-motion setting is respected.
+- **Settings → Appearance**: upload a logo, a logo for dark mode and a site icon (or give their addresses), show the logo as an icon with the name or as a word mark, pick one of nine accent colours and the background of the first screen, reorder or hide the sections of the home page, write their texts per language, and set the footer's text and links. A live preview shows light and dark next to the form.
+- The questions on the home page have a page of their own in the admin (**FAQ**, administrators only): edit, add, delete and reorder them per language, show or hide the section, or go back to the built-in ones.
+- Uploaded images are stored in the database, so backups and `ggboard db copy` include them and nothing has to be mounted.
+
 ### Changed
 
+- The home page's first response already contains the site's settings and its plans, so plans are on the page as soon as it shows instead of after two more requests. The public plan list is answered from memory.
+- Generating a subscription takes 19 to 54 % less CPU, depending on the client format; the output is unchanged.
+- A node's traffic report takes about a third of the CPU, and writing traffic to the database about half. After a user changes, all nodes of a group share one freshly built user list instead of each building its own.
+- The admin dashboard loads about six times faster with 100,000 orders. The Xboard import, `ggboard db copy` into SQLite and generating users in bulk are faster, too.
+- On tablets, the settings groups are a strip above the form, which now has the full width.
 - HeroUI is updated to 3.2.9, TanStack Query and Virtual to 5.108.9 and 3.15.4, motion to 15.0.3, lucide-react to 1.94.0, marked to 18.4.2 and `@simplewebauthn/browser` to 14.2.0; on the server, stripe-go to 87.3.0, goldmark to 1.8.8 and golang.org/x/crypto to 0.62.0. Pages look and behave the same, except that in Markdown a web address written directly after a Latin letter is no longer turned into a link. After a space or Chinese text it still is.
 - The release image is built with Node 24.24.0 and pnpm 12.30.1.
 - The frontend lint uses outtrue 1.1.1 with all of its rules except the one that forbids comments.
 
 ### Fixed
 
+- On SQLite, writing a very large amount of traffic held the database for so long that other changes could fail with "database is locked". It is now written in short steps.
+- Under heavy load, or when the server stopped, entries of the subscription access log could be lost. It is now written earlier when many wait, and once more at shutdown.
 - Screen readers could miss short status messages, such as a cancelled passkey prompt on the sign-in page, a Telegram test result or the unsaved-changes note under subscription settings, because the message and its live region appeared at the same moment. The region is now always on the page and only its text changes.
+- System settings: what you typed while a save was still running was lost without a word. It now stays as an unsaved change.
+- Admin overview: the page scrolled on past its end and took the sidebar along.
 
 ### Security
 
@@ -362,7 +384,8 @@ The first stable release: a single Go binary with the React frontend, scheduled 
 - Scheduled jobs: order timeout, commission settlement, traffic reset, expiry and traffic reminders, daily statistics; `GET /healthz` for liveness probes.
 - `make bench`: a reproducible load test (10,000 users, 50 nodes); results in `docs/perf/`.
 
-[Unreleased]: https://github.com/linusxiong/ggboard/compare/v1.2.4...HEAD
+[Unreleased]: https://github.com/linusxiong/ggboard/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/linusxiong/ggboard/releases/tag/v1.3.0
 [1.2.4]: https://github.com/linusxiong/ggboard/releases/tag/v1.2.4
 [1.2.3]: https://github.com/linusxiong/ggboard/releases/tag/v1.2.3
 [1.2.2]: https://github.com/linusxiong/ggboard/releases/tag/v1.2.2

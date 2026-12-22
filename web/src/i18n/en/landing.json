@@ -1,39 +1,116 @@
 {
   "nav": {
+    "label": "Main navigation",
     "login": "Sign in",
-    "register": "Sign up",
     "console": "Open dashboard",
+    "features": "Features",
+    "routing": "Routing",
     "plans": "Plans",
-    "label": "Main navigation"
+    "faq": "FAQ"
   },
-  "hero": {
+  "content": {
     "eyebrow": "Simple · Beautiful · Fast",
     "title": "Stay connected,",
     "highlight": "anywhere.",
-    "subtitle": "Reliable global nodes, routing rules you choose, and subscriptions tuned for every device you own.",
-    "ctaPrimary": "Get started",
-    "ctaSecondary": "Sign in"
+    "subtitle": "One subscription for every device you own. AI, streaming and local sites each take their own route.",
+    "cta_primary": "Get started",
+    "cta_secondary": "Sign in",
+    "features_title": "Built for speed and simplicity",
+    "plans_title": "Pick your plan",
+    "plans_subtitle": "Traffic, devices and prices, side by side.",
+    "cta_title": "Ready to start?",
+    "cta_body": "Create an account, pick a plan and import your subscription. That is all."
+  },
+  "motion": {
+    "pause": "Pause animation",
+    "play": "Play animation"
+  },
+  "hero": {
+    "more": "See more below"
   },
   "features": {
-    "title": "Built for speed and simplicity",
-    "items": {
-      "protocols": {
-        "title": "Every protocol",
-        "body": "VMess, VLESS, Trojan, Shadowsocks, Hysteria 2, AnyTLS, Mieru and more."
-      },
-      "rules": {
-        "title": "Your routing rules",
-        "body": "Mix well-known open-source rule sets for AI, streaming, Telegram and more."
-      },
-      "clients": {
-        "title": "Every client",
-        "body": "One-tap import for Clash, sing-box, Surge, Shadowrocket and Quantumult X."
-      }
+    "protocols": {
+      "title": "The protocols you know",
+      "body": "VMess, VLESS, Trojan, Shadowsocks, Hysteria 2, AnyTLS and Mieru, all in one subscription."
+    },
+    "rules": {
+      "title": "Your routing rules",
+      "body": "Built on well-known open-source rule sets. Mix policies for AI, streaming, Telegram and more."
+    },
+    "rulesFixed": {
+      "title": "Routing, already set up",
+      "body": "Rules come from well-known open-source sets, are kept by the site and update with your subscription."
+    },
+    "clients": {
+      "title": "One-tap import",
+      "body": "Clash, sing-box, Surge, Shadowrocket and Quantumult X open with your subscription in place."
+    },
+    "security": {
+      "title": "A second lock",
+      "body": "Turn on two-factor authentication and keep backup codes. A stolen password alone is not enough."
+    },
+    "securityPasskey": {
+      "title": "A second lock",
+      "body": "Turn on two-factor authentication, or sign in with a passkey and never type a password."
+    },
+    "usage": {
+      "title": "Know where you stand",
+      "body": "Your dashboard shows traffic used, the reset date, the expiry date and a 7-day chart."
+    },
+    "rotate": {
+      "title": "Links you can replace",
+      "body": "If a link leaks, swap it and the old one stops at once. You can also see who fetched it lately."
+    }
+  },
+  "routing": {
+    "title": "Every request, the right route",
+    "subtitle": "Pick a kind of traffic and see which rule it meets and where it leaves.",
+    "from": "Your traffic",
+    "rules": "Rules, matched top to bottom",
+    "to": "Where it goes",
+    "pick": "Pick a kind of traffic",
+    "all": "Show all traffic",
+    "hint": "Rules are checked from top to bottom. The first match wins and hands the request to its policy group.",
+    "note": "This shows part of the “Full” template. Your own rules are the ones in your subscription.",
+    "ai": {
+      "name": "AI services",
+      "short": "AI",
+      "rule": "OpenAI, Claude, Gemini",
+      "exit": "AI group",
+      "path": "It matches the AI rule and goes to the AI group. You choose the node for that group in your client."
+    },
+    "streaming": {
+      "name": "Streaming",
+      "short": "Video",
+      "rule": "YouTube, Netflix, Spotify",
+      "exit": "Streaming group",
+      "path": "It matches the streaming rule and goes to the streaming group, on a node of its own."
+    },
+    "games": {
+      "name": "Game platforms",
+      "short": "Games",
+      "rule": "Steam, Epic",
+      "exit": "Games group",
+      "path": "It matches the games rule and goes to the games group. Use a node, or switch it to direct."
+    },
+    "domestic": {
+      "name": "Sites in China",
+      "short": "China",
+      "rule": "Domains and IPs in China",
+      "exit": "Direct",
+      "path": "It matches the China rule and connects directly: no node, and no plan traffic used."
+    },
+    "ads": {
+      "name": "Ads and trackers",
+      "short": "Ads",
+      "rule": "Ad and tracker domains",
+      "exit": "Blocked",
+      "path": "It matches the ads rule and stops on your device. The request is never sent."
     }
   },
   "plans": {
-    "title": "Pick your plan",
-    "subtitle": "Upgrade or renew any time. Pay only for what you need.",
+    "period": "Billing period",
+    "upTo": "Save up to {percent}%",
     "traffic": "{gb} GB traffic",
     "devices": "{count} devices",
     "unlimitedDevices": "Unlimited devices",
@@ -41,15 +118,85 @@
     "connections_other": "{count} connections per node",
     "speed": "{mbps} Mbps cap",
     "unlimitedSpeed": "No speed cap",
-    "from": "from",
+    "perMonth": "{price} per month",
+    "perMonthAbout": "About {price} per month",
+    "save": "{percent}% less than monthly",
+    "only": "{period} price",
     "choose": "Choose {name}",
+    "loading": "Loading plans…",
     "empty": "No plans are on sale right now.",
-    "error": "Couldn't load plans."
+    "error": "Couldn't load plans.",
+    "retry": "Try again"
+  },
+  "steps": {
+    "title": "Three steps to get going",
+    "label": "Steps",
+    "play": "Play demo",
+    "pause": "Pause demo",
+    "replay": "Watch again",
+    "signup": {
+      "title": "Create an account",
+      "body": "All you need is an email address and a password."
+    },
+    "signin": {
+      "title": "Sign in",
+      "body": "Registration is closed at the moment. Use the account you have."
+    },
+    "choose": {
+      "title": "Choose a plan",
+      "body": "Compare traffic, devices and periods. It starts as soon as you have paid."
+    },
+    "import": {
+      "title": "Import it",
+      "body": "Tap your client on the subscription page. Nodes and routing rules are set up for you."
+    }
+  },
+  "clients": {
+    "title": "Use the client you know",
+    "subtitle": "Pick one to see how it imports.",
+    "pick": "Pick a client",
+    "oneTap": "One-tap import",
+    "copy": "Copy the link",
+    "oneTapHint": "Tap Import on the subscription page. {name} opens and adds the subscription.",
+    "copyHint": "Copy the link on the subscription page, then add it in {name}."
+  },
+  "faq": {
+    "title": "Questions and answers",
+    "software": {
+      "q": "What do I need to install?",
+      "a": "A client that supports subscriptions, such as Clash Verge, sing-box, Shadowrocket or v2rayN. Sign in, open the subscription page, then import with one tap or copy the link and add it by hand."
+    },
+    "devices": {
+      "q": "How many devices can I use?",
+      "a": "Each plan states its number of devices. You can import the same subscription on several of them, as long as no more than that number are online at once."
+    },
+    "expiry": {
+      "q": "What if I run out of traffic or my plan ends?",
+      "a": "Your dashboard shows traffic used, the reset date and the expiry date. After a plan has ended, renew it to carry on. Your subscription link stays the same."
+    },
+    "rules": {
+      "q": "Can I change the routing rules?",
+      "a": "Yes. On the subscription page you can pick a rule template, add or remove categories and decide where unmatched traffic goes. Then update the subscription in your client."
+    },
+    "leak": {
+      "q": "What if someone else saw my subscription link?",
+      "a": "Replace it on the subscription page. The old link stops working at once and nothing else changes. Just put the new link on your devices."
+    }
   },
   "footer": {
+    "links": "Footer links",
     "rights": "© {year} {name}",
     "tos": "Terms of Service",
     "openSource": "Open source under GPL-3.0"
+  },
+  "period": {
+    "monthly": "Monthly",
+    "quarterly": "Quarterly",
+    "half_yearly": "Half-yearly",
+    "yearly": "Yearly",
+    "two_yearly": "2 years",
+    "three_yearly": "3 years",
+    "onetime": "One-time"
   },
   "periodUnit": {
     "monthly": "mo",
@@ -58,7 +205,6 @@
     "yearly": "yr",
     "two_yearly": "2 yr",
     "three_yearly": "3 yr",
-    "onetime": "once",
-    "reset_traffic": "reset"
+    "onetime": "once"
   }
 }

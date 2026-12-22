@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"slices"
 	"sort"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -165,12 +166,22 @@ func (q *Queue) Mailer() (Mailer, error) {
 
 // Brand returns the site identity and locale from settings.
 func (q *Queue) Brand() Brand {
-	return Brand{
+	b := Brand{
 		AppName: q.settings.String("app_name"),
 		AppURL:  q.settings.String("app_url"),
 		Logo:    q.settings.String("logo"),
 		Locale:  q.settings.String("default_locale"),
 	}
+	if _, ext, uploaded := model.ParseSiteAssetPath(b.Logo); uploaded {
+		// A mail client has no site to resolve the path against, and Gmail and Outlook show an SVG as a broken image.
+		// Without a logo the header is the site name.
+		if base := strings.TrimRight(b.AppURL, "/"); base != "" && ext != "svg" {
+			b.Logo = base + b.Logo
+		} else {
+			b.Logo = ""
+		}
+	}
+	return b
 }
 
 // Render renders a built-in template for recipient to using the current settings.

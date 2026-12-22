@@ -3,11 +3,12 @@
  * UI smoke crawl against a running ggboard (the Go binary serving dist/, seeded by scripts/e2e-full.sh):
  * visits every public, user and admin page in both locales, light + dark, desktop + phone width, and
  * reports console errors/warnings, page errors, failed requests, leaked i18n keys / placeholders, text lines a
- * clipping box cuts through and horizontal overflow. Optional screenshots.
+ * clipping box cuts through, horizontal overflow and pages that scroll past their end. Optional screenshots.
  *
  *   BASE=http://127.0.0.1:18090 node scripts/ui-smoke.mjs                 # report (exit 1 on findings)
  *   BASE=… USER_EMAIL=user@example.com node scripts/ui-smoke.mjs --quick  # zh-CN light desktop + phone only
  *   BASE=… node scripts/ui-smoke.mjs --shots=../docs/screenshots           # also write screenshots
+ *   BASE=… node scripts/ui-smoke.mjs --axe --only=admin --pages=settings   # accessibility of the settings pages
  *
  * Needs a Chrome binary (CHROME_PATH, default: macOS Google Chrome) — puppeteer-core does not download one.
  */
@@ -43,6 +44,8 @@ const axeSource = args.has('--axe')
     )
   : null
 const only = [...args].find((a) => a.startsWith('--only='))?.slice(7)
+// --pages=<text>: only the pages whose path contains it.
+const pagesWith = [...args].find((a) => a.startsWith('--pages='))?.slice(8) ?? ''
 
 async function api(method, p, body, token) {
   const res = await fetch(BASE + '/api/v1' + p, {
@@ -98,8 +101,9 @@ const pages = {
     '/admin/tickets',
     '/admin/notices',
     '/admin/knowledge',
+    '/admin/faq',
     '/admin/settings',
-    ...['register', 'subscribe', 'order', 'invite', 'server', 'email', 'app', 'security'].map(
+    ...['appearance', 'register', 'subscribe', 'order', 'invite', 'server', 'email', 'app', 'security'].map(
       (g) => `/admin/settings?group=${g}`,
     ),
     '/admin/mail-templates',
@@ -240,7 +244,7 @@ try {
         if (r.status() >= 400 && !(current === '/nope-404' && !u.includes('/api/')))
           add(`http ${r.status()}`, u.replace(BASE, ''))
       })
-      for (const p of list) {
+      for (const p of list.filter((path) => path.includes(pagesWith))) {
         current = p
         await page
           .goto(BASE + p, { waitUntil: 'networkidle0', timeout: 30000 })
@@ -272,6 +276,14 @@ try {
           v.width,
         )
         if (overflow > 1) add('overflow-x', `${overflow}px`)
+        // Scrolls on after the end of the page: something out of the flow is taller than it looks (a `sr-only` table,
+        // MISTAKES #380), and the sticky sidebar slides away with it.
+        const past = await page.evaluate(() => {
+          const shell = document.querySelector('#root > *')
+          const end = Math.max(innerHeight, (shell?.getBoundingClientRect().bottom ?? 0) + scrollY)
+          return Math.round(document.documentElement.scrollHeight - end)
+        })
+        if (past > 1) add('overflow-y', `${past}px below the page`)
         const title = await page.title()
         if (!title || (title === 'GG Bond' && p !== '/')) add('title', JSON.stringify(title))
         if (shotsDir) {

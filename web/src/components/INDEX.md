@@ -66,11 +66,17 @@ file is missing here or a line names a file that is gone. Features import these;
 
 ## effects
 
-- BlurText: reveals text word by word. `@/components/effects/BlurText.tsx`
 - CountUp: counts a number up once visible. `@/components/effects/CountUp.tsx`
-- GradientText: text filled with a drifting gradient. `@/components/effects/GradientText.tsx`
-- ShinyText: text with a sweeping highlight. `@/components/effects/ShinyText.tsx`
-- SpotlightCard: card lit around the pointer, `variant` `plain` or `surface`. `@/components/effects/SpotlightCard.tsx`
+- RollingNumber: a formatted amount whose digits roll to a new value; decorative, put the amount itself next to it. `@/components/effects/RollingNumber.tsx`
+- enhance: `useEnhance(ref, load)`, loads an effect and mounts it on an element that is complete without it, once idle and near the viewport. `@/components/effects/enhance.ts`
+- flow: `mountFlow`, lights that travel along the wires of the routing diagram. `@/components/effects/flow.ts`
+- globe: `mountGlobe`, the dotted globe with arcs between places (hero `network`). `@/components/effects/globe.ts`
+- lattice: `mountLattice`, a field of dots that scatter from the pointer and spring back (hero `particles`, closing panel). `@/components/effects/lattice.ts`
+- pause: `usePaused()`, `setPaused()`, the visitor's switch for motion that runs by itself. `@/components/effects/pause.ts`
+- pointer: `mountTilt`, `mountDock`, `mountMagnet`, pieces that answer a mouse. `@/components/effects/pointer.ts`
+- reveal: `mountReveal`, entrance on scroll for `[data-reveal]`. `@/components/effects/reveal.ts`
+- spring: `spring()` and `step()`, a damped spring for the effects. `@/components/effects/spring.ts`
+- stage: `createStage()`, a canvas loop that stops when nobody can see it. `@/components/effects/stage.ts`
 - useInView: true once an element has scrolled into view. `@/components/effects/useInView.ts`
 
 ## feedback

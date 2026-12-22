@@ -309,7 +309,16 @@ await seedSettings()
 
 /** scene: name, who, path (string or function), themes, optional before() / after() and prepare(page). */
 const scenes = [
-  { name: 'landing', who: null, path: '/', themes: ['light', 'dark'] },
+  {
+    name: 'landing',
+    who: null,
+    path: '/',
+    themes: ['light', 'dark'],
+    prepare: async (page) => {
+      await page.waitForSelector('canvas') // the globe comes in when the browser is idle
+      await sleep(2500) // and needs a moment to fade in and draw its first arcs
+    },
+  },
   { name: 'login', who: null, path: '/login', themes: ['light', 'dark'] },
   { name: 'dashboard', who: user, path: '/dashboard', themes: ['light', 'dark'] },
   {

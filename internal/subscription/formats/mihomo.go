@@ -1,6 +1,7 @@
 package formats
 
 import (
+	"bytes"
 	"strconv"
 	"strings"
 
@@ -124,10 +125,10 @@ func (f clashFormat) Render(ctx *subscription.RenderContext) ([]byte, string, er
 	}
 	root.set("rules", rules)
 
-	var b strings.Builder
-	b.Grow(4096 + 512*len(ctx.Proxies))
+	var b bytes.Buffer
+	b.Grow(16<<10 + 512*len(ctx.Proxies))
 	writeYAML(&b, root)
-	return []byte(b.String()), subscription.ContentTypeYAML, nil
+	return b.Bytes(), subscription.ContentTypeYAML, nil
 }
 
 // geoxURL points mihomo's GeoIP/GeoSite databases at the mirror (GEOIP,CN,DIRECT needs country.mmdb).
@@ -227,7 +228,8 @@ func (f clashFormat) rules(ctx *subscription.RenderContext) (ymap, []string) {
 }
 
 func (f clashFormat) proxy(p *subscription.Proxy) ymap {
-	m := ymap{{"name", p.Name}}
+	m := make(ymap, 0, 16)
+	m.set("name", p.Name)
 	switch p.Type {
 	case model.NodeShadowsocks:
 		m.set("type", "ss")

@@ -5,8 +5,8 @@ import "time"
 // StatUser is per-day, per-node user traffic (u/d already multiplied by the node rate).
 type StatUser struct {
 	ID       uint64    `gorm:"primaryKey" json:"id"`
-	UserID   uint64    `gorm:"not null;index;uniqueIndex:uniq_stat_users_day,priority:1" json:"user_id"`
-	NodeID   uint64    `gorm:"not null;index;uniqueIndex:uniq_stat_users_day,priority:2" json:"node_id"`
+	UserID   uint64    `gorm:"not null;uniqueIndex:uniq_stat_users_day,priority:1" json:"user_id"`
+	NodeID   uint64    `gorm:"not null;uniqueIndex:uniq_stat_users_day,priority:2" json:"node_id"`
 	Rate     float64   `gorm:"not null" json:"rate"`
 	U        int64     `gorm:"column:u;not null;default:0" json:"u"`
 	D        int64     `gorm:"column:d;not null;default:0" json:"d"`

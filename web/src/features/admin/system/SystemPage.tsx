@@ -70,7 +70,7 @@ export function SystemPage() {
             <span className="flex items-center gap-2">
               <span className="font-mono text-label">{c.getValue()}</span>
               {c.row.original.running ? (
-                <Chip size="sm" variant="soft" color="accent">
+                <Chip size="sm" variant="soft" color="accent" className="gg-info">
                   <Spinner size="sm" color="current" />
                   {t('scheduler.running')}
                 </Chip>

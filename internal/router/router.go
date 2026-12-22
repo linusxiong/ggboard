@@ -36,6 +36,7 @@ func New(a *app.App) (*gin.Engine, error) {
 	if err != nil {
 		return nil, err
 	}
+	spa.SetBoot(guest.BootData(a))
 	e := httpx.NewEngine(a)
 	if id := spa.Build(); id != "" {
 		// Before any route: gin copies the middleware chain into each route (and the NoRoute chain) as it is added.

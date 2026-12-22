@@ -1,6 +1,7 @@
 /**
  * Dev-only mock of the admin API used by the admin console pages (orders, coupons, payments,
- * tickets, notices, knowledge, settings, mail templates (`mail-templates.ts`), rule sets, system) so they can
+ * tickets, notices, knowledge, settings with the site appearance (`appearance.ts`), mail templates
+ * (`mail-templates.ts`), rule sets, system) so they can
  * be clicked through without the Go backend. In-memory state, fake data on example.com, no persistence.
  *
  *   node scripts/mock/server.ts            # http://localhost:8787 (MOCK_PORT to change)
@@ -12,6 +13,7 @@ import { readFileSync } from 'node:fs'
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http'
 import path from 'node:path'
 import fixtureUser from '../fixtures/user.ts'
+import { appearanceDefs, guestBrand, serveAsset, storeAsset, validateAppearance } from './appearance.ts'
 import { handleMailTemplates } from './mail-templates.ts'
 
 const PORT = Number(process.env.MOCK_PORT ?? 8787)
@@ -483,13 +485,13 @@ const defs: Record<string, Def[]> = {
     s('app_name', 'GG Bond'),
     s('app_description'),
     s('app_url', appUrl),
-    s('logo'),
     s('tos_url'),
     s('currency', 'CNY'),
     s('currency_symbol', '¥'),
     s('default_locale', 'zh-CN', ['zh-CN', 'en']),
     b('show_info_to_user', true),
   ],
+  appearance: appearanceDefs,
   register: [
     b('stop_register', false),
     b('email_verify', false),
@@ -683,10 +685,14 @@ const fail = (
   errors?: Record<string, string[]>,
 ) => send(res, statusCode, { code, message, ...(errors ? { errors } : {}) })
 
-async function body(req: IncomingMessage): Promise<Json> {
+async function rawBody(req: IncomingMessage): Promise<Buffer> {
   const chunks: Buffer[] = []
   for await (const c of req) chunks.push(c as Buffer)
-  const text = Buffer.concat(chunks).toString('utf8')
+  return Buffer.concat(chunks)
+}
+
+async function body(req: IncomingMessage): Promise<Json> {
+  const text = (await rawBody(req)).toString('utf8')
   return text ? (JSON.parse(text) as Json) : {}
 }
 
@@ -731,13 +737,16 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
   const seg = p.split('/').filter(Boolean)
   const id = Number(seg[2])
 
-  if (p === '/guest/config') return ok(res, config)
+  if (serveAsset(url.pathname, res)) return
+  if (p === '/guest/config') return ok(res, { ...config, ...guestBrand(settings) })
   if (p === '/guest/plans') return ok(res, plans)
   if (p === '/passport/login') return ok(res, { token: TOKEN, user })
   if (p === '/user/logout') return ok(res, true)
   if (req.headers.authorization !== `Bearer ${TOKEN}`)
     return fail(res, 401, 'unauthorized', 'mock: sign in first')
   if (p === '/user/me') return ok(res, user)
+  // What scripts/ui-smoke.mjs asks before its crawl.
+  if (p === '/user/orders' || p === '/user/tickets') return ok(res, [])
   if (seg[0] !== 'admin') return fail(res, 404, 'not_found', `mock: ${m} ${p} not implemented`)
 
   switch (seg[1]) {
@@ -985,6 +994,15 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
       }
       break
     }
+    case 'site': {
+      if (m === 'POST' && seg[2] === 'assets') {
+        const stored = storeAsset(await rawBody(req), String(req.headers['content-type'] ?? ''))
+        return 'asset' in stored
+          ? ok(res, stored.asset)
+          : fail(res, stored.status, 'validation_failed', stored.message, { file: [stored.message] })
+      }
+      break
+    }
     case 'settings': {
       if (seg[2] === 'mail') {
         const b = await body(req)
@@ -1012,6 +1030,7 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
           const d = all.find((x) => x.key === k)
           const problem = d ? (v === null ? null : validateSetting(d, v)) : 'unknown setting'
           if (problem) errors[k] = [problem]
+          else if (v !== null) Object.assign(errors, validateAppearance(k, v))
         }
         if (Object.keys(errors).length) return fail(res, 400, 'validation_failed', 'invalid settings', errors)
         for (const [k, v] of Object.entries(b))
@@ -1042,6 +1061,16 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
     }
     case 'system': {
       if (seg[2] === 'status') return ok(res, status())
+      if (seg[2] === 'update')
+        return ok(res, {
+          enabled: settings.update_check,
+          current: 'v1.2.4',
+          current_base: '1.2.4',
+          latest: null,
+          available: false,
+          checked_at: null,
+          error: '',
+        })
       if (seg[2] === 'logs') {
         const order = ['DEBUG', 'INFO', 'WARN', 'ERROR']
         const min = q.get('level') ? order.indexOf(q.get('level')!.toUpperCase()) : 0

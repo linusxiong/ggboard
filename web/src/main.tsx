@@ -1,4 +1,4 @@
-import { StrictMode } from 'react'
+import { StrictMode, startTransition } from 'react'
 import { createRoot } from 'react-dom/client'
 import { RouterProvider } from '@tanstack/react-router'
 import { ErrorBoundary } from '@/components/ErrorBoundary'
@@ -51,15 +51,20 @@ async function boot(root: HTMLElement) {
     void core
   }
   const carried = hasSnapshot ? carryInputs(root) : null
-  createRoot(root).render(
+  const app = (
     <StrictMode>
       <ErrorBoundary>
         <FirstCommit root={root} carried={carried} prerendering={prerendering}>
           <RouterProvider router={router} />
         </FirstCommit>
       </ErrorBoundary>
-    </StrictMode>,
+    </StrictMode>
   )
+  const reactRoot = createRoot(root)
+  // Behind a snapshot the page is already on screen: render it in slices instead of one long task. The swap itself
+  // still happens in one commit. Not with a form: what is typed between `carryInputs` and the swap would be lost.
+  if (hasSnapshot && !root.querySelector('form')) startTransition(() => reactRoot.render(app))
+  else reactRoot.render(app)
 }
 
 void boot(container)

@@ -1,25 +1,28 @@
 package guest
 
 import (
-	"time"
-
 	"github.com/gin-gonic/gin"
 
 	"github.com/linusxiong/ggboard/internal/app"
 	"github.com/linusxiong/ggboard/internal/httpx"
-	plansvc "github.com/linusxiong/ggboard/internal/service/plan"
 )
 
-// registerPlans mounts GET /guest/plans.
+// registerPlans mounts GET /guest/plans: plans with show && sell that still have capacity; capacity figures are never
+// exposed. The list comes from memory (plansvc.GuestCache).
 // Owner: BE-C commerce. Implement in this file; do not add routes elsewhere.
 func registerPlans(g *gin.RouterGroup, a *app.App) {
+	p := publicDataOf(a)
 	g.GET("/plans", func(c *gin.Context) {
-		// Plans with show && sell that still have capacity; capacity figures are never exposed.
-		plans, err := plansvc.ListForGuest(c.Request.Context(), a.DB, time.Now())
+		list, err := p.plans.Get(c.Request.Context())
 		if err != nil {
 			httpx.Fail(c, err)
 			return
 		}
-		httpx.List(c, plans, int64(len(plans)))
+		ans, err := p.planAnswer(list)
+		if err != nil {
+			httpx.Fail(c, err)
+			return
+		}
+		ans.send(c)
 	})
 }

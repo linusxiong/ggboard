@@ -1,8 +1,8 @@
 # Data model (GORM, `internal/model`)
 
 `model.All()` lists every table; `db.Migrate` auto-migrates them on every start (`ggboard migrate` runs only that step).
-Every index below comes from a GORM tag. Schema changes AutoMigrate cannot do (a changed primary key) run as idempotent
-steps around it in `internal/db/upgrade.go`.
+Every index below comes from a GORM tag. Schema changes AutoMigrate cannot do (a changed primary key, an index that is no
+longer used) run as idempotent steps around it in `internal/db/upgrade.go`.
 
 Conventions:
 
@@ -221,6 +221,10 @@ Reality `tls_settings.dest` is stored as `host:port`. The node APIs split it int
 
 A user can hold at most one order in status 0 or 1. "Paid" for statistics means status 1, 3 or 4, bucketed by `paid_at`.
 
+Composite indexes: `idx_orders_status_paid_at(status, paid_at)` for the paid orders of a period,
+`idx_orders_commission_due(commission_status, commission_balance)` for pending commissions (dashboard and
+`commission_settle`): 0 is also the status of every order without a commission.
+
 ## payments
 
 | column | type | notes |
@@ -303,11 +307,27 @@ and files nothing. NULL for messages written in the panel, and not imported.
 `key varchar(64) PK, value text (JSON-encoded), updated_at`. Defaults live in code (`internal/settings/defs.go`,
 `settings.Defaults`); the full key list is in docs/API.md "Settings keys". Use `internal/settings`, never this table.
 
+## site_assets
+
+Images an administrator uploaded for `logo`, `logo_dark` and `favicon` (`internal/service/siteasset`, docs/BRANDING.md §2),
+served as `/brand/<hash>.<ext>`.
+
+| column | type | notes |
+| --- | --- | --- |
+| hash | varchar(32) PK | hex of the first 16 bytes of the SHA-256 of `data`: the same file twice is one row |
+| ext | varchar(8) not null | `png`, `jpg`, `webp`, `ico`, `svg` |
+| content_type | varchar(64) not null | |
+| size | int | bytes, ≤ 512 KiB |
+| width, height | int | pixels; 0 = unknown |
+| data | blob not null | `BLOB` (SQLite), `bytea` (PostgreSQL), `LONGBLOB` (MySQL) |
+| created_at | time | |
+| used_at | time | last upload of the file, or last save of a setting that refers to it. An upload deletes the rows that no stored setting refers to and whose `used_at` is more than 24 h old |
+
 ## stat_users / stat_nodes / stats
 
 | table | columns | indexes |
 | --- | --- | --- |
-| stat_users | `id, user_id uint64, node_id uint64, rate float64, u int64, d int64, record_at date` | `user_id`, `node_id`, `record_at`; unique `uniq_stat_users_day(user_id, node_id, record_at)` |
+| stat_users | `id, user_id uint64, node_id uint64, rate float64, u int64, d int64, record_at date` | `record_at`; unique `uniq_stat_users_day(user_id, node_id, record_at)`, which also serves lookups by user (earlier releases had `user_id` and `node_id` alone too; `Migrate` drops them) |
 | stat_nodes | `id, node_id uint64, u int64, d int64, record_at date` | `record_at`; unique `uniq_stat_nodes_day(node_id, record_at)` |
 | stats | `id, record_at date, order_count, order_total, paid_count, paid_total, commission_count, commission_total, register_count, invite_count, transfer_used_total` (int64) | unique `record_at` |
 
@@ -371,7 +391,7 @@ One row per user who created an age key (docs/SUBSCRIPTION.md "Encrypted subscri
 ## subscription_access
 
 Access log of successful subscription fetches (docs/SUBSCRIPTION.md "Access log and leak detection"). Written in batches
-every 10 s; `subscription_access_prune` keeps the newest 100 rows per user and nothing older than 30 days.
+every 10 s, sooner when 2 000 rows wait; `subscription_access_prune` keeps the newest 100 rows per user and nothing older than 30 days.
 
 | column | type | notes |
 | --- | --- | --- |
@@ -436,9 +456,11 @@ Kept in `app.KV` (a TTL map that never evicts early) or `app.Online`:
   `version` per effective node. This drives the three-state node status (docs/NODE_PROTOCOLS.md §5.1).
 - Alive IPs per user and node, with TTL `max(300 s, 2 × server_push_interval)` (docs/NODE_PROTOCOLS.md §5.2).
 - Buffered traffic (`app.Traffic`), flushed to `users`, `stat_users` and `stat_nodes` every 10 s and on shutdown.
-- Buffered subscription access rows (at most 10 000), flushed to `subscription_access` every 10 s (not on shutdown); the
+- Buffered subscription access rows (at most 10 000), flushed to `subscription_access` every 10 s and on shutdown; the
   leak-detection markers "bucket already counted for this token" and "token already alerted" (24 h each).
 - Telegram: one-time binding codes (`/start <code>`, 10 min; a new code revokes the previous one). The bot username from
   `getMe` is cached in `app.Cache` for 1 h.
+- Uploaded images that were asked for (at most 8 MiB), the encoded answers of `GET /guest/config` and `GET /guest/plans`,
+  and the served HTML documents and manifest as rewritten for the site.
 - Pending notifications in the notification queue (at most 1024, plus 256 in the priority lane); on shutdown the queue drains for up to 10 s, the rest
   is lost.

@@ -817,6 +817,88 @@ export interface GuestConfig {
   captcha: { provider: CaptchaProvider; site_key: string }
   downloads: { windows: DownloadInfo; macos: DownloadInfo; android: DownloadInfo; ios: DownloadInfo }
   locales: Locale[]
+  /** `logo` in dark appearance; `''` = `logo`. Image values are http(s) URLs or `/brand/…` paths (docs/BRANDING.md). */
+  logo_dark?: string
+  logo_display?: LogoDisplay
+  favicon?: string
+  accent?: BrandAccent
+  landing?: LandingConfig
+  footer?: FooterConfig
+}
+
+// Site appearance (docs/BRANDING.md). Optional above: an older server does not send them.
+export type LogoDisplay = 'icon_text' | 'image'
+export type BrandAccent =
+  | 'blue'
+  | 'indigo'
+  | 'purple'
+  | 'pink'
+  | 'red'
+  | 'orange'
+  | 'green'
+  | 'teal'
+  | 'graphite'
+export type HeroEffect = 'network' | 'particles' | 'aurora' | 'none'
+export type LandingSection = 'features' | 'routing' | 'plans' | 'steps' | 'clients' | 'faq' | 'cta'
+export type LandingIcon =
+  | 'shield'
+  | 'route'
+  | 'devices'
+  | 'bolt'
+  | 'globe'
+  | 'lock'
+  | 'sparkles'
+  | 'gauge'
+  | 'server'
+  | 'support'
+  | 'wallet'
+  | 'play'
+export interface LandingFeature {
+  icon: LandingIcon
+  title: string
+  body: string
+}
+export interface LandingFaq {
+  q: string
+  a: string
+}
+/** One locale of `landing_content`: a missing or empty field means the built-in text. */
+export interface LandingContent {
+  eyebrow?: string
+  title?: string
+  highlight?: string
+  subtitle?: string
+  cta_primary?: string
+  cta_secondary?: string
+  features_title?: string
+  features?: LandingFeature[]
+  plans_title?: string
+  plans_subtitle?: string
+  faq?: LandingFaq[]
+  cta_title?: string
+  cta_body?: string
+}
+export interface LandingConfig {
+  hero_effect: HeroEffect
+  sections: LandingSection[]
+  content: Partial<Record<Locale, LandingContent>>
+}
+export interface FooterLink {
+  label: string
+  url: string
+}
+export interface FooterConfig {
+  text: string
+  links: FooterLink[]
+  powered_by: boolean
+}
+/** `POST /admin/site/assets` */
+export interface SiteAsset {
+  url: string
+  content_type: string
+  size: number
+  width: number
+  height: number
 }
 
 // ---------------------------------------------------------------- passport
@@ -1343,6 +1425,14 @@ export interface SettingDef {
   url?: boolean
   /** A non-empty value must be a bare e-mail address (validated by the server). */
   email?: boolean
+  /** A non-empty value must be an http(s) URL or the path of an uploaded image (`/brand/…`). */
+  image?: boolean
+  /** Longest string, in characters. */
+  max_len?: number
+  /** A string without line breaks. */
+  single_line?: boolean
+  /** Repeated elements of a `strings` value are dropped. */
+  unique?: boolean
 }
 export interface SettingGroupMeta {
   name: string

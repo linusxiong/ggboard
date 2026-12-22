@@ -1,0 +1,1974 @@
+/*
+ * The landing page. Its own stylesheet, attached to the route's chunk, because the entry stylesheet only just fits the
+ * first round trip (web/README.md, Performance rules).
+ *
+ * Tokens only (styles/theme.css); whatever follows the site's accent uses `--tint` and `--label-blue`. Everything is laid
+ * out in its final state first: motion is added under `prefers-reduced-motion: no-preference`, or by the effects in
+ * components/effects, so the page is complete without either.
+ */
+.lp {
+  --out: cubic-bezier(0.23, 1, 0.32, 1);
+  --in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --globe-dot: color-mix(in srgb, var(--label-blue) 62%, var(--label));
+  --globe-light: var(--tint);
+  --globe-core: var(--label-blue);
+  --lattice-dot: color-mix(in srgb, var(--label) 26%, transparent);
+}
+
+/* ------------------------------------------------------------------ frame */
+.lp-section {
+  padding-block: clamp(4.5rem, 2.5rem + 7vw, 8.5rem);
+  scroll-margin-top: 1rem;
+}
+/* The first paint of a snapshot is the hero alone: the boot script sets this until that frame is out
+   (scripts/prerender.mjs), then the sections follow, one per frame. Never without that script, nor when the
+   page opens somewhere further down. The footer stays, so the page scrolls all along and its scrollbar does not come and
+   go. Not `content-visibility`: Chrome reports its end as a layout shift of the whole viewport. */
+[data-first-frame] .lp-section:not([data-laid-out]) {
+  display: none;
+}
+.lp-raised {
+  background-color: var(--bg-grouped-secondary);
+}
+.lp-head {
+  max-width: 44rem;
+  margin: 0 auto clamp(2.25rem, 1.25rem + 3vw, 4rem);
+  text-align: center;
+}
+.lp-title {
+  color: var(--label);
+  font-size: clamp(1.875rem, 1.2rem + 2.6vw, 3rem);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+}
+.lp-lead,
+.lp-subtitle,
+.lp-features p {
+  white-space: pre-line;
+}
+.lp-lead {
+  margin-top: 0.875rem;
+  color: var(--label-secondary);
+  font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+  line-height: 1.5;
+  text-wrap: balance;
+}
+/* An operator's own text may be one long run without a place to wrap. */
+.lp-hero,
+.lp-section {
+  overflow-wrap: break-word;
+}
+:where(.lp-lead, .lp-subtitle, .lp-client p):where(:lang(zh)) {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.lp-nav {
+  display: none;
+  padding: 0.375rem 0.75rem;
+  border-radius: var(--radius-input);
+  color: var(--label);
+  font-size: var(--text-subhead);
+  transition: background-color 150ms ease;
+}
+@media (min-width: 48rem) {
+  .lp-nav {
+    display: block;
+  }
+}
+
+.lp-pause {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4375rem;
+  height: 2.25rem;
+  padding-inline: 0.75rem 0.9375rem;
+  border-radius: 999px;
+  background-color: var(--bg-grouped-secondary);
+  box-shadow: 0 0 0 0.5px var(--hairline);
+  color: var(--label);
+  font-size: var(--text-footnote);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.lp-pause svg {
+  width: 0.875rem;
+  height: 0.875rem;
+  fill: currentColor;
+}
+.lp-pause [data-icon='replay'] {
+  fill: none;
+  stroke-width: 2.25;
+}
+
+/* ------------------------------------------------------------------ hero */
+.lp-hero {
+  --cap: clamp(11rem, 34svh, 22rem);
+  --globe: clamp(46rem, 96vw, 98rem);
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  /* Under the glass header, and at least the whole first viewport: what follows starts outside it. */
+  min-height: 100svh;
+  margin-top: -3.5rem;
+  padding-top: 3.5rem;
+  overflow: clip;
+}
+.lp-hero-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-block: auto;
+  padding: 2.5rem 1.25rem 1.5rem;
+  text-align: center;
+}
+:root:not([data-hero-effect]) .lp-hero-body,
+[data-hero-effect='network'] .lp-hero-body {
+  padding-bottom: calc(var(--cap) * 0.82);
+}
+.lp-eyebrow {
+  margin-bottom: 1.375rem;
+  padding: 0.3125rem 0.9375rem;
+  border-radius: 999px;
+  background-color: var(--glass-bg);
+  box-shadow: 0 0 0 0.5px var(--hairline);
+  color: var(--label-secondary);
+  font-size: var(--text-footnote);
+  font-weight: 600;
+  line-height: 1.375rem;
+}
+/* One line where both parts fit side by side, else each part starts a line. */
+.lp-headline {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: 0.24em;
+  max-width: min(84rem, 100%);
+  color: var(--label);
+  font-size: clamp(2.5rem, 1.15rem + 5.75vw, 5.25rem);
+  font-weight: 700;
+  line-height: 1.07;
+  letter-spacing: -0.03em;
+}
+/* A full-width comma brings its own space. */
+.lp-headline:lang(zh) {
+  column-gap: 0.1em;
+}
+.lp-line {
+  max-width: min(62rem, 100%);
+}
+.lp-highlight {
+  /* Descenders of the clipped background. */
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+  background-image: linear-gradient(
+    100deg,
+    var(--label-blue) 8%,
+    color-mix(in oklab, var(--label-blue) 45%, var(--sys-indigo)) 92%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+/* The neighbour of the accent on the colour wheel, whatever the accent is. */
+@supports (color: oklch(from red l c h)) {
+  .lp-highlight {
+    background-image: linear-gradient(
+      100deg,
+      var(--label-blue) 8%,
+      oklch(from var(--label-blue) l c calc(h + 48)) 92%
+    );
+  }
+}
+.lp-subtitle {
+  max-width: 40rem;
+  margin-top: 1.375rem;
+  /* Stronger than secondary text elsewhere: dots and light pass behind it. */
+  color: color-mix(in srgb, var(--label) 76%, transparent);
+  font-size: clamp(1.0625rem, 0.95rem + 0.5vw, 1.3125rem);
+  line-height: 1.5;
+  text-wrap: balance;
+}
+.lp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 2.25rem;
+}
+.lp-big {
+  height: 3.125rem;
+  border-radius: 0.9375rem;
+  font-size: var(--text-body);
+  font-weight: 600;
+}
+.lp-quiet {
+  background-color: var(--bg-grouped-secondary);
+  box-shadow: 0 0 0 0.5px var(--hairline);
+}
+.lp-hero-foot {
+  position: absolute;
+  inset: auto 1rem 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+}
+.lp-hero-foot > .lp-pause {
+  position: absolute;
+  right: 0;
+}
+.lp-more {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 999px;
+  background-color: var(--glass-bg);
+  box-shadow: 0 0 0 0.5px var(--hairline);
+  color: var(--label);
+}
+.lp-more svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+/* Backgrounds. All of them are in the markup; `<html data-hero-effect>` shows one from the first paint on. */
+.lp-hero-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+.lp-net,
+.lp-lattice,
+.lp-aurora {
+  position: absolute;
+  inset: 0;
+  display: none;
+}
+:root:not([data-hero-effect]) .lp-net,
+[data-hero-effect='network'] .lp-net,
+[data-hero-effect='particles'] .lp-lattice,
+[data-hero-effect='aurora'] .lp-aurora {
+  display: block;
+}
+.lp-lattice canvas,
+.lp-net canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.lp-net {
+  top: auto;
+  height: calc(var(--cap) + 8rem);
+}
+/* Air above the horizon. */
+.lp-net::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: calc(var(--globe) * 1.25);
+  height: 200%;
+  translate: -50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--tint) 20%, transparent), transparent);
+}
+.lp-globe {
+  position: absolute;
+  top: 8rem;
+  left: 50%;
+  width: var(--globe);
+  aspect-ratio: 1;
+  margin-left: calc(var(--globe) / -2);
+}
+/* Halo, rim and surface as gradients: a blurred shadow of this size takes long to paint on a phone. */
+.lp-globe::before,
+.lp-globe::after {
+  content: '';
+  position: absolute;
+}
+.lp-globe::before {
+  --edge: calc(100% - 4rem);
+  inset: -4rem;
+  background: radial-gradient(
+    closest-side,
+    var(--bg-grouped) calc(var(--edge) - 3rem),
+    color-mix(in srgb, var(--tint) 22%, var(--bg-grouped)) calc(var(--edge) - 1px),
+    color-mix(in srgb, var(--tint) 62%, var(--bg-grouped)) var(--edge),
+    color-mix(in srgb, var(--tint) 34%, transparent) calc(var(--edge) + 1.5px),
+    color-mix(in srgb, var(--tint) 13%, transparent) calc(var(--edge) + 1.25rem),
+    transparent
+  );
+}
+.lp-globe::after {
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 50% -2%,
+    color-mix(in srgb, var(--tint) 17%, transparent),
+    transparent 44%
+  );
+}
+
+/* Quieter behind the text, and a wash of the accent that the dots stand in. */
+.lp-lattice {
+  background: radial-gradient(
+    ellipse 70% 60% at 50% 100%,
+    color-mix(in srgb, var(--tint) 26%, transparent),
+    transparent
+  );
+  -webkit-mask-image: radial-gradient(ellipse 56% 44% at 50% 46%, rgb(0 0 0 / 0.4) 30%, #000 100%);
+  mask-image: radial-gradient(ellipse 56% 44% at 50% 46%, rgb(0 0 0 / 0.4) 30%, #000 100%);
+}
+@media (max-width: 47.99rem) {
+  .lp-lattice {
+    -webkit-mask-image: radial-gradient(ellipse 130% 40% at 50% 48%, rgb(0 0 0 / 0.3) 40%, #000 100%);
+    mask-image: radial-gradient(ellipse 130% 40% at 50% 48%, rgb(0 0 0 / 0.3) 40%, #000 100%);
+  }
+}
+.lp-lattice:not([data-live])::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, var(--lattice-dot) 1px, transparent 1.6px) 0 0 / 24px 24px;
+}
+
+.lp-aurora {
+  -webkit-mask-image: linear-gradient(#000 55%, transparent);
+  mask-image: linear-gradient(#000 55%, transparent);
+}
+.lp-aurora i {
+  position: absolute;
+  width: max(46rem, 78vw);
+  aspect-ratio: 1.5;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--hue) 42%, transparent), transparent);
+}
+.lp-aurora i:nth-child(1) {
+  --hue: var(--tint);
+  left: -22%;
+  top: -30%;
+}
+.lp-aurora i:nth-child(2) {
+  --hue: var(--sys-indigo);
+  right: -26%;
+  top: -18%;
+}
+.lp-aurora i:nth-child(3) {
+  --hue: var(--sys-teal);
+  left: 18%;
+  bottom: -34%;
+}
+
+/* ------------------------------------------------------------------ cards */
+.lp-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 1.75rem;
+  border-radius: var(--radius-card-lg);
+  background-color: var(--bg-grouped-secondary);
+  box-shadow: var(--card-shadow);
+  transform-style: preserve-3d;
+}
+.lp-shine {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 260ms ease;
+}
+.lp-shine i {
+  position: absolute;
+  left: -18rem;
+  top: -18rem;
+  width: 36rem;
+  height: 36rem;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--tint) 17%, transparent), transparent);
+}
+@media (hover: hover) and (pointer: fine) {
+  .lp-card:hover > .lp-shine {
+    opacity: 1;
+  }
+  .lp-nav:hover,
+  .lp-steps li button:hover {
+    background-color: var(--fill-quaternary);
+  }
+  .lp-faq summary:hover svg {
+    color: var(--label);
+  }
+}
+
+[data-hue='0'] {
+  --hue: var(--tint);
+}
+[data-hue='1'] {
+  --hue: var(--sys-indigo);
+}
+[data-hue='2'] {
+  --hue: var(--sys-teal);
+}
+[data-hue='3'] {
+  --hue: var(--sys-orange);
+}
+[data-hue='4'] {
+  --hue: var(--sys-green);
+}
+[data-hue='5'] {
+  --hue: var(--sys-pink);
+}
+
+.lp-features {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17.5rem), 1fr));
+}
+/* One to six cards, administrators choose how many: full rows of three, and what is left shares the last row. */
+@media (min-width: 64rem) {
+  .lp-features {
+    gap: 1.25rem;
+    grid-template-columns: repeat(6, 1fr);
+  }
+  .lp-features > li {
+    grid-column: span 2;
+  }
+  .lp-features > li:only-child {
+    grid-column: 2 / span 4;
+  }
+  .lp-features > li:first-child:nth-last-child(2),
+  .lp-features > li:first-child:nth-last-child(2) ~ li,
+  .lp-features > li:first-child:nth-last-child(4),
+  .lp-features > li:first-child:nth-last-child(4) ~ li,
+  .lp-features > li:first-child:nth-last-child(5) ~ li:nth-child(n + 4) {
+    grid-column: span 3;
+  }
+}
+/* The card's own icon, large and faint in the corner. */
+.lp-ghost {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  color: var(--hue);
+  opacity: 0.13;
+  pointer-events: none;
+}
+.lp-ghost > span {
+  position: absolute;
+  inset: 0;
+}
+.lp-ghost svg {
+  position: absolute;
+  right: -2.25rem;
+  bottom: -2.75rem;
+  width: 11rem;
+  height: 11rem;
+  stroke-width: 1;
+}
+[data-theme='dark'] .lp-ghost {
+  opacity: 0.22;
+}
+@media (max-width: 47.99rem) {
+  .lp-ghost svg {
+    right: -2.5rem;
+    bottom: -3.75rem;
+    width: 9rem;
+    height: 9rem;
+  }
+}
+.lp-features h3 {
+  margin-top: 1.375rem;
+  transform: translateZ(18px);
+}
+.lp-features p {
+  max-width: 26rem;
+  margin-top: 0.5rem;
+  line-height: 1.5;
+}
+.lp-badge {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 0.875rem;
+  background: linear-gradient(160deg, color-mix(in oklab, var(--hue) 82%, white), var(--hue));
+  box-shadow: 0 8px 18px -10px var(--hue);
+  color: white;
+  transform: translateZ(34px);
+}
+.lp-badge svg {
+  overflow: visible;
+}
+
+/* ------------------------------------------------------------------ routing */
+[data-kind='ai'] {
+  --kind: var(--sys-indigo);
+}
+[data-kind='streaming'] {
+  --kind: var(--sys-pink);
+}
+[data-kind='games'] {
+  --kind: var(--sys-orange);
+}
+[data-kind='domestic'] {
+  --kind: var(--sys-green);
+}
+[data-kind='ads'] {
+  --kind: var(--sys-red);
+}
+.lp-route-card {
+  padding: clamp(1rem, 0.25rem + 3vw, 2.5rem);
+  border-radius: 1.75rem;
+  background-color: var(--bg-grouped);
+}
+.lp-route {
+  /* When the light reaches the matching rule: the wire, then the rules above it. */
+  --match: calc(260ms + var(--step, 0) * 80ms);
+  position: relative;
+  display: grid;
+}
+.lp-tiles {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+}
+.lp-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.375rem;
+  margin-inline: 0.1875rem;
+  padding: 0.75rem 0.25rem;
+  border-radius: var(--radius-tile);
+  background-color: var(--bg-grouped-secondary);
+  box-shadow: 0 0 0 0.5px var(--card-border);
+  color: var(--label);
+  font-size: var(--text-caption);
+  font-weight: 600;
+  text-align: center;
+}
+.lp-tile::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--kind);
+  border-radius: inherit;
+  opacity: 0;
+  pointer-events: none;
+}
+.lp-tile[data-on]::after {
+  opacity: 1;
+}
+.lp-tile svg {
+  flex-shrink: 0;
+  width: 1.5rem;
+  height: 1.5rem;
+  color: var(--kind);
+}
+.lp-tile input,
+.lp-dock input,
+.lp-switch input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  margin: 0;
+  border-radius: inherit;
+  appearance: none;
+  cursor: pointer;
+}
+.lp-tile.lp-exit {
+  font-size: var(--text-caption2);
+  line-height: 1.25;
+}
+.lp-long {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.lp-wires {
+  display: block;
+  width: 100%;
+  height: 3.25rem;
+  overflow: visible;
+  fill: none;
+  stroke: var(--hairline);
+  stroke-width: 1.5;
+}
+.lp-wires path {
+  vector-effect: non-scaling-stroke;
+}
+.lp-wires-h {
+  display: none;
+}
+.lp-live {
+  stroke: var(--kind);
+  stroke-width: 2.5;
+  clip-path: inset(-5% -5% 105% -5%);
+  opacity: 0;
+}
+.lp-live[data-on] {
+  clip-path: inset(-5%);
+  opacity: 1;
+}
+
+.lp-rules {
+  position: relative;
+}
+.lp-caption {
+  display: none;
+  color: var(--label-secondary);
+  font-size: var(--text-footnote);
+}
+.lp-rules ol {
+  display: grid;
+  grid-template-rows: repeat(5, minmax(2.875rem, 1fr));
+  height: 100%;
+  overflow: clip;
+  border-radius: var(--radius-card);
+  background-color: var(--bg-grouped-secondary);
+  box-shadow: var(--card-shadow);
+}
+.lp-rules li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding-inline: 15% 1rem;
+  color: var(--label);
+  font-size: var(--text-subhead);
+}
+.lp-rules li + li {
+  border-top: 0.5px solid var(--hairline);
+}
+/* Row light, the same for a rule a request only passes, and the dot on the rail. */
+.lp-rules li::before,
+.lp-rules li > i {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-color: color-mix(in srgb, var(--kind) 16%, transparent);
+  opacity: 0;
+}
+.lp-rules li::after {
+  content: '';
+  position: absolute;
+  left: 8%;
+  width: 0.625rem;
+  height: 0.625rem;
+  margin-left: -0.3125rem;
+  border-radius: 50%;
+  background-color: var(--kind);
+  box-shadow: 0 0 0 3px var(--bg-grouped-secondary);
+}
+.lp-rules li[data-on]::before {
+  opacity: 1;
+}
+.lp-rail,
+.lp-rules::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  left: 8%;
+  width: 2px;
+  margin-left: -1px;
+  background-color: var(--hairline-opaque);
+}
+.lp-rail {
+  top: 10%;
+  bottom: 10%;
+}
+.lp-rules::before {
+  top: 0;
+  height: 10%;
+}
+.lp-rules li::after {
+  z-index: 2;
+}
+.lp-rail i {
+  position: absolute;
+  inset: 0;
+  background-color: var(--kind);
+  transform: scaleY(calc(var(--step, 0) / 4));
+  transform-origin: top;
+}
+.lp-flow {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+.lp-flow canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.lp-route-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+.lp-path {
+  flex: 1 1 18rem;
+  min-height: 4.5rem;
+  color: var(--label-secondary);
+  font-size: var(--text-subhead);
+  line-height: 1.5rem;
+}
+.lp-path strong {
+  color: var(--label);
+}
+.lp-route-tools {
+  display: flex;
+  gap: 0.5rem;
+}
+.lp-note {
+  margin-top: 1.25rem;
+  color: var(--label-secondary);
+  font-size: var(--text-footnote);
+  text-align: center;
+  text-wrap: balance;
+}
+@media (min-width: 48rem) {
+  .lp-route {
+    grid-template-columns: minmax(0, 1fr) minmax(3rem, 0.6fr) minmax(0, 1.45fr) minmax(3rem, 0.6fr) minmax(
+        0,
+        1fr
+      );
+    height: 25rem;
+    margin-top: 2rem;
+  }
+  .lp-tiles {
+    grid-template: repeat(5, 1fr) / 1fr;
+  }
+  .lp-tile {
+    flex-direction: row;
+    gap: 0.75rem;
+    margin: 0.375rem 0;
+    padding: 0.5rem 1rem;
+    font-size: var(--text-subhead);
+    text-align: start;
+  }
+  .lp-tile.lp-exit {
+    font-size: var(--text-subhead);
+  }
+  .lp-long {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+  }
+  .lp-short {
+    display: none;
+  }
+  .lp-wires {
+    height: 100%;
+  }
+  .lp-wires-h {
+    display: block;
+  }
+  .lp-wires-v {
+    display: none;
+  }
+  .lp-live {
+    clip-path: inset(-5% 105% -5% -5%);
+  }
+  .lp-rules::before {
+    top: 10%;
+    left: 0;
+    width: 8%;
+    height: 2px;
+    margin-left: 0;
+  }
+  .lp-caption {
+    position: absolute;
+    top: -2rem;
+    left: 0;
+    right: 0;
+    display: block;
+    text-align: center;
+  }
+  .lp-path {
+    min-height: 3rem;
+  }
+}
+
+/* ------------------------------------------------------------------ plans */
+.lp-switch {
+  width: fit-content;
+  /* A fieldset is as wide as its content otherwise, and could not scroll. */
+  min-width: 0;
+  max-width: 100%;
+  margin: 0 auto 2.25rem;
+  overflow-x: auto;
+  border-radius: 999px;
+  background-color: var(--fill-tertiary);
+  scrollbar-width: none;
+}
+.lp-switch-row {
+  position: relative;
+  display: flex;
+  width: max-content;
+  padding: 0.25rem;
+}
+.lp-switch-empty {
+  width: min(100%, 24rem);
+  height: 2.75rem;
+}
+@media (max-width: 39.99rem) {
+  .lp-switch-empty {
+    height: 3.25rem;
+  }
+}
+.lp-switch label {
+  position: relative;
+  border-radius: 999px;
+}
+.lp-switch label > span,
+.lp-switch-pill > span {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  height: 2.25rem;
+  padding-inline: 1.125rem;
+  border-radius: 999px;
+  color: var(--label);
+  font-size: var(--text-subhead);
+  font-weight: 600;
+  white-space: nowrap;
+}
+@media (max-width: 39.99rem) {
+  .lp-switch label > span,
+  .lp-switch-pill > span {
+    flex-direction: column;
+    justify-content: center;
+    gap: 0;
+    height: 2.75rem;
+    padding-inline: 0.8125rem;
+    font-size: var(--text-footnote);
+    line-height: 1.2;
+  }
+}
+.lp-switch small {
+  color: var(--label-green);
+  font-size: var(--text-caption);
+}
+.lp-switch-pill {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  padding: 0.25rem;
+  background-color: var(--tint);
+  clip-path: inset(0 100% 0 0 round 999px);
+  pointer-events: none;
+}
+.lp-switch-pill > span,
+.lp-switch-pill small,
+.lp-switch-row:not([data-measured]) input:checked + span,
+.lp-switch-row:not([data-measured]) input:checked + span small {
+  color: var(--tint-foreground);
+}
+.lp-switch-row:not([data-measured]) input:checked + span {
+  background-color: var(--tint);
+}
+
+.lp-plans {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.25rem;
+}
+.lp-plan {
+  flex: 0 1 calc((100% - 2.5rem) / 3);
+  min-width: min(100%, 18.5rem);
+}
+@media (max-width: 47.99rem) {
+  .lp-plan {
+    flex-basis: 100%;
+  }
+}
+.lp-plan .lp-card {
+  gap: 1.25rem;
+  min-height: 24rem;
+}
+.lp-plan .lp-card[data-featured] {
+  background-image: linear-gradient(color-mix(in srgb, var(--tint) 9%, transparent), transparent 55%);
+  box-shadow:
+    0 0 0 2px var(--tint),
+    0 24px 60px -30px var(--tint);
+}
+.lp-tag {
+  max-width: 60%;
+  overflow: hidden;
+  padding: 0.125rem 0.625rem;
+  border-radius: 999px;
+  background-color: var(--selection-tint);
+  color: var(--label-blue-soft);
+  font-size: var(--text-caption);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+[data-featured] .lp-tag {
+  background-color: var(--tint);
+  color: var(--tint-foreground);
+}
+.lp-price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.375rem;
+}
+.fx-roll {
+  color: var(--label);
+  font-size: 2.75rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 3.25rem;
+  letter-spacing: -0.025em;
+}
+.fx-roll > span {
+  position: relative;
+  display: inline-block;
+}
+.fx-roll > [data-rolling] {
+  clip-path: inset(0);
+  -webkit-mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent);
+  mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent);
+}
+.fx-strip {
+  position: absolute;
+  left: 0;
+  top: 0;
+  white-space: pre;
+}
+.lp-price-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.625rem;
+  min-height: 1.5rem;
+  color: var(--label-secondary);
+  font-size: var(--text-footnote);
+}
+.lp-saving {
+  padding: 0.125rem 0.5rem;
+  border-radius: 999px;
+  background-color: color-mix(in srgb, var(--sys-green) 15%, transparent);
+  color: var(--label-green-soft);
+  font-weight: 600;
+}
+.lp-limits {
+  display: grid;
+  gap: 0.625rem;
+  color: var(--label);
+  font-size: var(--text-subhead);
+}
+.lp-limits li {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+}
+.lp-limits svg {
+  flex-shrink: 0;
+  width: 1.125rem;
+  height: 1.125rem;
+  color: var(--label-green);
+}
+.lp-plan-text:empty {
+  display: none;
+}
+.lp-plan-text {
+  color: var(--label-secondary);
+  font-size: var(--text-footnote);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.lp-plans-empty {
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+  color: var(--label-secondary);
+  text-align: center;
+}
+/* A blank card: bars where the texts will be, on lines of the same height. */
+[data-blank] :is([data-fill='name'], .fx-roll, [data-fill='limits'] span, [data-fill='lines'] p) {
+  min-width: 55%;
+  min-height: 1lh;
+  border-radius: 0.375rem;
+  background-color: var(--fill-tertiary);
+}
+[data-blank] .fx-roll {
+  display: inline-block;
+}
+[data-blank] :is([data-fill='tag'], [data-fill='saving'], svg) {
+  visibility: hidden;
+}
+[data-blank] [data-fill='choose']::before {
+  content: '\200b';
+}
+
+/* ------------------------------------------------------------------ steps */
+.lp-steps {
+  display: grid;
+  gap: 1.5rem;
+}
+.lp-steps ol {
+  display: grid;
+  align-content: center;
+  gap: 0.5rem;
+}
+.lp-steps li {
+  position: relative;
+  overflow: clip;
+  border-radius: var(--radius-card);
+}
+.lp-steps li button {
+  display: flex;
+  gap: 1rem;
+  width: 100%;
+  padding: 1.125rem;
+  border-radius: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.lp-steps[data-live] li button {
+  transition: background-color 200ms ease;
+}
+.lp-steps li[data-on] button {
+  background-color: var(--fill-quaternary);
+}
+.lp-steps li button:focus-visible {
+  outline-offset: -2px;
+}
+.lp-step-no {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background-color: var(--fill-tertiary);
+  color: var(--label);
+  font-weight: 600;
+}
+.lp-steps[data-live] .lp-step-no {
+  transition:
+    background-color 200ms ease,
+    color 200ms ease;
+}
+.lp-steps li[data-on] .lp-step-no {
+  background-color: var(--tint);
+  color: var(--tint-foreground);
+}
+.lp-step-text {
+  display: grid;
+  gap: 0.25rem;
+  color: var(--label-secondary);
+  font-size: var(--text-subhead);
+  line-height: 1.45;
+}
+.lp-step-text strong {
+  color: var(--label);
+  font-size: var(--text-headline);
+  line-height: 2rem;
+}
+.lp-clock {
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background-color: var(--tint);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+[dir='rtl'] .lp-clock {
+  transform-origin: right;
+}
+.lp-film {
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+}
+.lp-window {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1.45;
+  overflow: clip;
+  border-radius: 1.375rem;
+  background:
+    radial-gradient(90% 80% at 85% 0, color-mix(in srgb, var(--tint) 22%, transparent), transparent),
+    var(--bg-grouped);
+  box-shadow: var(--float-shadow);
+}
+.lp-window-bar {
+  display: flex;
+  gap: 0.4375rem;
+  padding: 0.9375rem;
+}
+.lp-window-bar i {
+  width: 0.6875rem;
+  height: 0.6875rem;
+  border-radius: 50%;
+  background-color: var(--fill-primary);
+}
+.lp-scene {
+  position: absolute;
+  inset: 2.5rem 0 0;
+  opacity: 0;
+  visibility: hidden;
+}
+.lp-scene[data-on] {
+  opacity: 1;
+  visibility: visible;
+}
+.lp-scene-form {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 0.75rem;
+  padding-inline: 12%;
+}
+.lp-scene-form b {
+  width: 34%;
+  height: 0.875rem;
+  margin-bottom: 0.375rem;
+  border-radius: 999px;
+  background-color: var(--fill-primary);
+}
+.lp-field,
+.lp-submit {
+  display: flex;
+  align-items: center;
+  width: min(100%, 20rem);
+  height: 2.75rem;
+  padding-inline: 1rem;
+  border-radius: 0.75rem;
+  background-color: var(--bg-grouped-secondary);
+  box-shadow: 0 0 0 0.5px var(--hairline);
+  color: var(--label);
+  font-size: var(--text-subhead);
+}
+.lp-field em {
+  font-style: normal;
+}
+.lp-submit {
+  justify-content: center;
+  background-color: var(--tint);
+  box-shadow: none;
+  color: var(--tint-foreground);
+}
+.lp-submit svg {
+  stroke-width: 2.5;
+}
+.lp-scene-plans {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0 7% 5%;
+}
+.lp-scene-plans > span {
+  position: relative;
+  display: grid;
+  gap: 0.625rem;
+  padding: 1.125rem 0.875rem;
+  border-radius: 1rem;
+  background-color: var(--bg-grouped-secondary);
+  box-shadow: var(--card-shadow);
+}
+.lp-scene-plans b,
+.lp-scene-plans i,
+.lp-scene-plans u {
+  height: 0.5rem;
+  border-radius: 999px;
+  background-color: var(--fill-tertiary);
+}
+.lp-scene-plans b {
+  width: 62%;
+  height: 1.25rem;
+  background-color: var(--fill-primary);
+}
+.lp-scene-plans u {
+  height: 1.625rem;
+  margin-top: 0.5rem;
+  border-radius: 0.5rem;
+}
+.lp-scene-plans > span:nth-child(2) {
+  box-shadow:
+    0 0 0 2px var(--tint),
+    0 18px 40px -18px var(--tint);
+  transform: scale(1.08);
+}
+.lp-scene-plans > span:nth-child(2) u {
+  background-color: var(--tint);
+}
+.lp-scene-import {
+  display: grid;
+  grid-template-columns: 1fr 1.5fr;
+  align-items: center;
+  gap: 6%;
+  padding: 0 9% 5%;
+}
+.lp-orb {
+  display: grid;
+  place-items: center;
+  justify-self: center;
+  width: min(100%, 6.5rem);
+  aspect-ratio: 1;
+  border-radius: 28%;
+  background: linear-gradient(160deg, color-mix(in oklab, var(--tint) 78%, white), var(--tint));
+  box-shadow: 0 18px 40px -18px var(--tint);
+  color: white;
+}
+/* A phone's window is small: tighter form, no line for its title. */
+@media (max-width: 39.99rem) {
+  .lp-window-bar {
+    padding: 0.6875rem;
+  }
+  .lp-scene {
+    inset-block-start: 1.75rem;
+  }
+  .lp-scene-form {
+    gap: 0.5rem;
+  }
+  .lp-scene-form b {
+    display: none;
+  }
+  .lp-field,
+  .lp-submit {
+    height: 2.375rem;
+  }
+  .lp-scene-plans {
+    gap: 0.5rem;
+  }
+  .lp-nodes > span {
+    height: 2rem;
+  }
+}
+.lp-orb svg {
+  width: 46%;
+  height: 46%;
+  fill: currentColor;
+}
+.lp-nodes {
+  display: grid;
+  gap: 0.5rem;
+}
+.lp-nodes > span {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  height: 2.375rem;
+  padding-inline: 0.875rem;
+  border-radius: 0.75rem;
+  background-color: var(--bg-grouped-secondary);
+  box-shadow: 0 0 0 0.5px var(--card-border);
+}
+.lp-nodes i {
+  width: 1.125rem;
+  height: 1.125rem;
+  border-radius: 50%;
+  background-color: color-mix(in srgb, var(--tint) 40%, transparent);
+}
+.lp-nodes b {
+  flex: 1;
+  height: 0.5rem;
+  border-radius: 999px;
+  background-color: var(--fill-secondary);
+}
+.lp-nodes u {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background-color: var(--sys-green);
+}
+@media (min-width: 56rem) {
+  .lp-steps {
+    grid-template-columns: 5fr 6fr;
+    gap: 3rem;
+  }
+}
+
+/* ------------------------------------------------------------------ clients */
+.lp-clients {
+  display: grid;
+  gap: 1.75rem;
+  justify-items: center;
+}
+.lp-dock {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  max-width: 30rem;
+  padding: 0.875rem;
+  border-radius: 1.75rem;
+}
+.lp-dock label {
+  position: relative;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 1rem;
+  transform-origin: 50% 100%;
+}
+/* The logos are full squares on their own light plate, in dark mode too, as on a home screen. */
+.lp-dock img {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background-color: var(--fill-tertiary);
+  box-shadow:
+    0 0 0 0.5px var(--hairline),
+    var(--card-shadow);
+}
+.lp-dock label::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border: 2px solid var(--tint);
+  border-radius: 1.25rem;
+  opacity: 0;
+}
+.lp-dock label:has(input:checked)::after {
+  opacity: 1;
+}
+.lp-client {
+  width: min(100%, 27rem);
+  /* As tall as the longest text makes it, or the sections below would jump with every pick. */
+  min-height: 11.75rem;
+  padding: 1.5rem;
+  border-radius: var(--radius-card-lg);
+  background-color: var(--bg-grouped-secondary);
+  box-shadow: var(--card-shadow);
+  text-align: center;
+}
+@media (max-width: 47.99rem) {
+  .lp-client {
+    min-height: 13rem;
+  }
+}
+.lp-client p {
+  text-wrap: balance;
+}
+.lp-method {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin-block: 0.875rem 0.625rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  background-color: var(--fill-tertiary);
+  color: var(--label);
+  font-size: var(--text-footnote);
+  font-weight: 600;
+}
+.lp-method[data-one-tap] {
+  background-color: var(--selection-tint);
+  color: var(--label-blue-soft);
+}
+.lp-method svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+@media (min-width: 64rem) {
+  /* One row: 12 tiles, with room for the ones that grow. */
+  .lp-dock {
+    max-width: none;
+    padding-inline: 2.25rem;
+    background-color: var(--bg-grouped-secondary);
+    box-shadow: var(--card-shadow);
+  }
+}
+
+/* ------------------------------------------------------------------ questions */
+.lp-faq {
+  max-width: 46rem;
+  margin-inline: auto;
+  interpolate-size: allow-keywords;
+}
+.lp-faq details {
+  border-bottom: 0.5px solid var(--hairline);
+}
+.lp-faq details:first-child {
+  border-top: 0.5px solid var(--hairline);
+}
+.lp-faq summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 1.25rem;
+  color: var(--label);
+  font-size: var(--text-headline);
+  font-weight: 600;
+  line-height: 1.4;
+  list-style: none;
+  cursor: pointer;
+}
+.lp-faq summary::-webkit-details-marker {
+  display: none;
+}
+.lp-faq summary svg {
+  flex-shrink: 0;
+  width: 1.25rem;
+  height: 1.25rem;
+  color: var(--label-secondary);
+}
+.lp-faq details[open] summary svg {
+  transform: rotate(180deg);
+}
+.lp-faq p {
+  padding: 0 2.5rem 1.375rem 0;
+  color: var(--label-secondary);
+  font-size: var(--text-body);
+  line-height: 1.6;
+  white-space: pre-line;
+}
+
+/* ------------------------------------------------------------------ closing */
+.lp-cta {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  padding: clamp(3.5rem, 2rem + 6vw, 6.5rem) 1.5rem;
+  border-radius: 2rem;
+  /* Never lighter than the accent, which is as light as white text on it allows. */
+  background: radial-gradient(
+    85% 140% at 50% 105%,
+    var(--tint) 25%,
+    color-mix(in oklab, var(--tint) 66%, black)
+  );
+  color: var(--tint-foreground);
+  text-align: center;
+}
+.lp-cta .lp-lattice {
+  --lattice-dot: color-mix(in srgb, var(--tint-foreground) 42%, transparent);
+  --globe-light: var(--tint-foreground);
+  z-index: -1;
+  display: block;
+  background: none;
+  /* None behind the text. */
+  -webkit-mask-image: radial-gradient(ellipse 60% 66% at 50% 50%, transparent 52%, #000 100%);
+  mask-image: radial-gradient(ellipse 60% 66% at 50% 50%, transparent 52%, #000 100%);
+}
+@media (max-width: 47.99rem) {
+  .lp-cta .lp-lattice {
+    -webkit-mask-image: radial-gradient(ellipse 120% 52% at 50% 50%, transparent 62%, #000 100%);
+    mask-image: radial-gradient(ellipse 120% 52% at 50% 50%, transparent 62%, #000 100%);
+  }
+}
+.lp-cta .lp-title,
+.lp-cta .lp-lead {
+  color: inherit;
+}
+.lp-magnet {
+  display: inline-block;
+  margin-top: 2rem;
+}
+.lp-cta .button {
+  background-color: var(--tint-foreground);
+  color: var(--tint);
+}
+.lp-cta .button:focus-visible {
+  box-shadow:
+    0 0 0 3px var(--tint),
+    0 0 0 5px var(--tint-foreground);
+}
+
+.lp-footer {
+  color: var(--label-secondary);
+  font-size: var(--text-footnote);
+}
+.lp-footer > div {
+  display: grid;
+  gap: 1rem;
+  padding-block: 2rem;
+}
+.lp-footer nav,
+.lp-footer > div > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+}
+.lp-footer nav a {
+  color: var(--label);
+  text-underline-offset: 3px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .lp-footer nav a:hover {
+    text-decoration: underline;
+  }
+}
+.lp-footer > div > div > :last-child:not(:first-child) {
+  margin-inline-start: auto;
+}
+@media (max-width: 39.99rem) {
+  .lp-footer > div > div {
+    display: grid;
+  }
+  .lp-footer > div > div > :last-child:not(:first-child) {
+    margin-inline-start: 0;
+  }
+}
+
+/* ------------------------------------------------------------------ motion */
+@media (prefers-reduced-motion: no-preference) {
+  /* Entrance. `--lp-offset` (Hero.tsx) carries the time over when React replaces the snapshot's nodes. The headline
+     and the line under it only move: they are the largest paint, and an element that starts transparent is not one.
+     Nor do the buttons fade in: they are there to be pressed from the first frame. */
+  .lp-line,
+  .lp-subtitle,
+  .lp-actions {
+    animation: lp-settle 900ms var(--out) both;
+    animation-delay: var(--lp-offset, 0ms);
+  }
+  .lp-highlight {
+    animation-delay: calc(60ms + var(--lp-offset, 0ms));
+  }
+  .lp-subtitle {
+    animation-delay: calc(110ms + var(--lp-offset, 0ms));
+  }
+  .lp-eyebrow,
+  .lp-more {
+    animation: lp-rise 700ms var(--out) both;
+    animation-delay: calc(40ms + var(--lp-offset, 0ms));
+  }
+  .lp-actions {
+    animation-delay: calc(150ms + var(--lp-offset, 0ms));
+  }
+  .lp-more {
+    animation-delay: calc(500ms + var(--lp-offset, 0ms));
+  }
+  .lp-more svg {
+    animation: lp-nudge 1400ms var(--in-out) calc(1400ms + var(--lp-offset, 0ms)) 2;
+  }
+  .lp-globe {
+    animation: lp-dawn 1600ms var(--out) both;
+    animation-delay: var(--lp-offset, 0ms);
+  }
+  .lp-hero-foot > .lp-pause {
+    animation: lp-fade 300ms ease;
+  }
+
+  .lp-aurora i {
+    animation: lp-drift 22s ease-in-out infinite alternate;
+    animation-play-state: paused;
+  }
+  .lp-aurora i:nth-child(2) {
+    animation-duration: 27s;
+    animation-name: lp-drift-2;
+  }
+  .lp-aurora i:nth-child(3) {
+    animation-duration: 31s;
+    animation-name: lp-drift-3;
+  }
+  .lp-aurora[data-live] i {
+    animation-play-state: running;
+  }
+
+  /* Whatever can be pressed gives way a little. `scale`, because the entrance and the dock own `transform`. */
+  .lp-pause,
+  .lp-more,
+  label.lp-tile,
+  .lp-dock img {
+    transition: scale 160ms var(--out);
+  }
+  :is(.lp-pause, .lp-more, label.lp-tile):active {
+    scale: 0.97;
+  }
+  .lp-dock label:active img {
+    scale: 0.92;
+  }
+
+  .lp-ghost svg {
+    transition: transform 420ms var(--out);
+  }
+  /* The wires, rules and exits of a picked route light up in the order a request meets them. */
+  [data-moves] .lp-live[data-on] {
+    transition: clip-path 340ms var(--in-out);
+  }
+  [data-moves] .lp-rules ~ .lp-wires .lp-live[data-on] {
+    transition-delay: calc(var(--match) + 60ms);
+  }
+  [data-moves] .lp-rail i {
+    animation: lp-grow calc(var(--step, 0) * 80ms) linear 260ms backwards;
+  }
+  [data-moves] .lp-rules li[data-on]::before {
+    transition: opacity 180ms ease var(--match);
+  }
+  [data-moves] .lp-rules li > i {
+    animation: lp-scan 360ms ease-out calc(240ms + var(--i, 0) * 80ms);
+  }
+  [data-moves] .lp-tile::after {
+    transition: opacity 180ms ease;
+  }
+  [data-moves] .lp-exit[data-on]::after {
+    transition-delay: calc(var(--match) + 340ms);
+  }
+
+  .lp-switch-pill {
+    transition: clip-path 280ms var(--out);
+  }
+  .lp-plans[data-moves] .lp-price-note {
+    animation: lp-swap 260ms var(--out);
+  }
+
+  .lp-clock {
+    animation: lp-fill 4200ms linear forwards;
+  }
+  [data-hold] :is(.lp-clock, .lp-scene, .lp-scene *) {
+    animation-play-state: paused !important;
+  }
+  /* One scene is out of the way before the next one is there: two drawings on top of each other are a smudge. */
+  .lp-scene {
+    transform: translateX(28px);
+  }
+  [data-live] .lp-scene {
+    transition:
+      opacity 120ms ease,
+      transform 240ms var(--out),
+      visibility 0s 120ms;
+  }
+  .lp-scene[data-past] {
+    transform: translateX(-28px);
+  }
+  .lp-scene[data-on] {
+    transform: none;
+  }
+  [data-live] .lp-scene[data-on] {
+    transition:
+      opacity 220ms ease 90ms,
+      transform 460ms var(--out) 90ms,
+      visibility 0s 90ms;
+  }
+  [data-live] .lp-scene[data-on] .lp-field em {
+    animation: lp-type 900ms steps(16) 350ms both;
+  }
+  [data-live] .lp-scene[data-on] .lp-field + .lp-field em {
+    animation: lp-type 600ms steps(10) 1400ms both;
+  }
+  [data-live] .lp-scene[data-on] .lp-submit {
+    animation: lp-press 320ms var(--out) 2300ms;
+  }
+  [data-live] .lp-scene[data-on] .lp-submit path {
+    stroke-dasharray: 1 2;
+    animation: lp-draw 420ms var(--out) 2450ms backwards;
+  }
+  [data-live] .lp-scene-plans[data-on] > span:nth-child(2) {
+    animation: lp-choose 520ms var(--out) 900ms backwards;
+  }
+  [data-live] .lp-scene-plans[data-on] > span:nth-child(2) u {
+    animation: lp-press 320ms var(--out) 2000ms;
+  }
+  [data-live] .lp-scene-import[data-on] .lp-orb {
+    animation: lp-press 360ms var(--out) 400ms;
+  }
+  [data-live] .lp-scene-import[data-on] .lp-nodes > span {
+    animation: lp-arrive 520ms var(--out) both;
+  }
+  [data-live] .lp-scene-import[data-on] .lp-nodes > span:nth-child(1) {
+    animation-delay: 700ms;
+  }
+  [data-live] .lp-scene-import[data-on] .lp-nodes > span:nth-child(2) {
+    animation-delay: 790ms;
+  }
+  [data-live] .lp-scene-import[data-on] .lp-nodes > span:nth-child(3) {
+    animation-delay: 870ms;
+  }
+  [data-live] .lp-scene-import[data-on] .lp-nodes > span:nth-child(4) {
+    animation-delay: 940ms;
+  }
+  [data-live] .lp-scene-import[data-on] .lp-nodes u {
+    animation: lp-pop 360ms var(--out) 1500ms backwards;
+  }
+
+  .lp-dock label:has(input:not(:checked))::after {
+    transform: scale(0.94);
+  }
+  .lp-clients[data-moves] label::after {
+    transition:
+      opacity 160ms ease,
+      transform 200ms var(--out);
+  }
+  .lp-clients[data-moves] .lp-client > div {
+    animation: lp-swap 220ms var(--out);
+  }
+  /* What differs between clients is how they import: that icon draws itself. */
+  .lp-clients[data-moves] .lp-method path {
+    stroke-dasharray: 1 2;
+    animation: lp-draw 420ms var(--out) 100ms backwards;
+  }
+
+  .lp-faq summary svg {
+    transition: transform 240ms var(--out);
+  }
+  .lp-faq details::details-content {
+    height: 0;
+    overflow: clip;
+    opacity: 0;
+    transition:
+      height 200ms var(--out),
+      opacity 140ms ease,
+      content-visibility 200ms allow-discrete;
+  }
+  .lp-faq details[open]::details-content {
+    height: auto;
+    opacity: 1;
+    transition-duration: 280ms, 220ms, 280ms;
+  }
+  .lp-faq [data-instant='']::details-content,
+  .lp-faq [data-instant=''] summary svg {
+    transition: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  .lp-card:hover .lp-ghost svg {
+    transform: translate(-10px, -10px) rotate(-5deg);
+  }
+  .lp-cta .button svg {
+    transition: transform 200ms var(--out);
+  }
+  .lp-cta .button:hover svg {
+    transform: translateX(3px);
+  }
+}
+
+/* An icon plays once when its card arrives and again when a mouse enters the card. */
+@media (prefers-reduced-motion: no-preference) {
+  .lp-badge path {
+    transform-box: view-box;
+    transform-origin: 50% 50%;
+  }
+  .lp-features [data-play] .lp-badge [data-icon='route'] .s0,
+  .lp-features [data-play] .lp-badge [data-icon='shield'] .s1,
+  .lp-features [data-play] .lp-badge [data-icon='support'] .s1 {
+    stroke-dasharray: 1 2;
+    animation: lp-draw 700ms var(--in-out);
+  }
+  .lp-features [data-play] .lp-badge [data-icon='globe'] .s1 {
+    animation: lp-orbit 900ms var(--in-out);
+  }
+  .lp-features [data-play] .lp-badge [data-icon='devices'] .s2,
+  .lp-features [data-play] .lp-badge [data-icon='wallet'] .s1,
+  .lp-features [data-play] .lp-badge [data-icon='play'] .s1 {
+    animation: lp-shift 600ms var(--out);
+  }
+  .lp-features [data-play] .lp-badge [data-icon='gauge'] .s1 {
+    transform-origin: 12px 14px;
+    animation: lp-needle 900ms var(--out);
+  }
+  .lp-features [data-play] .lp-badge [data-icon='lock'] .s1 {
+    animation: lp-shackle 620ms var(--out);
+  }
+  .lp-features [data-play] .lp-badge [data-icon='bolt'] .s0,
+  .lp-features [data-play] .lp-badge [data-icon='sparkles'] path {
+    animation: lp-spark 620ms var(--out);
+  }
+  .lp-features [data-play] .lp-badge [data-icon='server'] .s1,
+  .lp-features [data-play] .lp-badge [data-icon='server'] .s2 {
+    animation: lp-blink 700ms steps(1);
+  }
+}
+
+@keyframes lp-settle {
+  from {
+    transform: translateY(20px);
+  }
+}
+@keyframes lp-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@keyframes lp-swap {
+  from {
+    opacity: 0.4;
+    transform: translateY(6px);
+  }
+}
+@keyframes lp-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes lp-dawn {
+  from {
+    transform: translateY(56px) scale(0.985);
+  }
+}
+@keyframes lp-nudge {
+  50% {
+    transform: translateY(5px);
+  }
+}
+@keyframes lp-drift {
+  to {
+    transform: translate(16%, 14%) scale(1.12);
+  }
+}
+@keyframes lp-drift-2 {
+  to {
+    transform: translate(-18%, 10%) scale(0.92);
+  }
+}
+@keyframes lp-drift-3 {
+  to {
+    transform: translate(12%, -16%) scale(1.1);
+  }
+}
+@keyframes lp-draw {
+  from {
+    /* A little more than the path, or the round cap of the hidden dash shows as a dot. */
+    stroke-dashoffset: 1.05;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes lp-grow {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes lp-scan {
+  40% {
+    opacity: 0.8;
+  }
+}
+@keyframes lp-fill {
+  to {
+    transform: none;
+  }
+}
+@keyframes lp-type {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes lp-press {
+  40% {
+    transform: scale(0.95);
+  }
+}
+@keyframes lp-choose {
+  from {
+    box-shadow: var(--card-shadow);
+    transform: none;
+  }
+}
+@keyframes lp-arrive {
+  from {
+    opacity: 0;
+    transform: translateX(-18px);
+  }
+}
+@keyframes lp-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+}
+@keyframes lp-orbit {
+  50% {
+    transform: scaleX(-1);
+  }
+}
+@keyframes lp-shift {
+  40% {
+    transform: translateX(2.5px);
+  }
+}
+@keyframes lp-needle {
+  30% {
+    transform: rotate(-95deg);
+  }
+  65% {
+    transform: rotate(14deg);
+  }
+}
+@keyframes lp-shackle {
+  40% {
+    transform: translateY(-2.5px);
+  }
+}
+@keyframes lp-spark {
+  35% {
+    transform: scale(0.82) rotate(-10deg);
+  }
+  65% {
+    transform: scale(1.08);
+  }
+}
+@keyframes lp-blink {
+  0%,
+  50% {
+    opacity: 0.2;
+  }
+  25%,
+  75% {
+    opacity: 1;
+  }
+}
+
+/* Colours are replaced by the visitor's own: keep the outlines that carry meaning. */
+@media (forced-colors: active) {
+  .lp-highlight {
+    background: none;
+    -webkit-text-fill-color: currentColor;
+  }
+  .lp-hero-bg,
+  .lp-shine,
+  .lp-flow {
+    display: none;
+  }
+  .lp-card,
+  .lp-tile,
+  .lp-pause,
+  .lp-cta,
+  .lp-rules ol,
+  .lp-dock label {
+    border: 1px solid CanvasText;
+  }
+  .lp-tile[data-on],
+  .lp-switch-pill,
+  .lp-dock label:has(input:checked) {
+    outline: 3px solid Highlight;
+  }
+  .lp-switch-pill {
+    forced-color-adjust: none;
+    background-color: Highlight;
+  }
+  .lp-switch-pill > span {
+    color: HighlightText;
+  }
+}
+
+@media print {
+  .lp-hero {
+    min-height: 0;
+  }
+  .lp-hero-bg,
+  .lp-hero-foot,
+  .lp-pause,
+  .lp-flow {
+    display: none;
+  }
+}

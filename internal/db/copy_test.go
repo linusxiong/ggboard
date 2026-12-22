@@ -1,6 +1,7 @@
 package db_test
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -24,6 +25,7 @@ import (
 	mfasvc "github.com/linusxiong/ggboard/internal/service/mfa"
 	"github.com/linusxiong/ggboard/internal/service/mfa/mfatest"
 	ordersvc "github.com/linusxiong/ggboard/internal/service/order"
+	"github.com/linusxiong/ggboard/internal/service/siteasset"
 	statsvc "github.com/linusxiong/ggboard/internal/service/stat"
 	ticketsvc "github.com/linusxiong/ggboard/internal/service/ticket"
 	usersvc "github.com/linusxiong/ggboard/internal/service/user"
@@ -150,6 +152,10 @@ func seed(t *testing.T, a *app.App) {
 	must(d.Create(&model.RuleProfile{UserID: alice.ID, Slug: "work", Name: "工作"}).Error) // NULL-ish RawJSON ("null")
 	must(a.Settings.Set(map[string]any{"app_name": "GG Bond 🐷", "email_verify": true, "subscribe_leak_max_ips": 3}))
 
+	// An uploaded image near the size limit with every byte value: more than MySQL's BLOB (64 KB) holds, not text.
+	image := bytes.Repeat(allBytes(), siteasset.MaxSize/256)
+	must(d.Create(&model.SiteAsset{Hash: strings.Repeat("0a", 16), Ext: "png", ContentType: "image/png", Size: len(image), Width: 512, Height: 512, Data: image, UsedAt: now}).Error)
+
 	// Second factors through the services: TOTP with backup codes, a passkey from a software authenticator.
 	clock := mfatest.FixClock(t, &mfasvc.TOTPNow, now)
 	mfa := mfasvc.New(a)
@@ -190,6 +196,14 @@ func seed(t *testing.T, a *app.App) {
 			t.Fatalf("seed: table of %T is empty; every table must have rows so the copy test covers it", m)
 		}
 	}
+}
+
+func allBytes() []byte {
+	b := make([]byte, 256)
+	for i := range b {
+		b[i] = byte(i)
+	}
+	return b
 }
 
 func openSQLite(t *testing.T, path string) *gorm.DB {

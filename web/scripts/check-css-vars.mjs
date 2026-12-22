@@ -20,10 +20,6 @@ const RUNTIME = new Set([
   '--trigger-anchor-point',
   '--trigger-width',
   '--visual-viewport-height',
-  // components/effects (inline styles)
-  '--gg-color',
-  '--gg-glow',
-  '--gg-shine',
   // Read by HeroUI's input groups but defined nowhere in @heroui/styles 3.2.7, its own full stylesheet included.
   '--color-field-border-invalid',
 ])

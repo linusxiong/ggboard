@@ -2,7 +2,9 @@
 // `make web`): precompressed .br/.gz siblings, immutable caching for hashed assets, no-cache HTML with a CSP,
 // prerendered public routes (`/login` → login/index.html, written by web/scripts/prerender.mjs) and SPA
 // fallback (spa.html — the plain shell — when present, else index.html) for every other non-API path.
-// HTML documents and the web app manifest carry the site's brand (app_name, app_description, logo; brand.go).
+// HTML documents and the web app manifest carry the site's name, logo and appearance, and the documents a boot payload
+// with the public configuration and, on the landing page, the plans (docs/BRANDING.md §5; site.go, html.go). The
+// images an administrator uploaded are served under /brand/ (docs/BRANDING.md §2).
 // The build id in index.html (`<meta name="ggboard-build">`, build.go) is exposed for the X-GGBoard-Build header.
 package static
 
@@ -11,6 +13,7 @@ import (
 	"crypto/sha256"
 	"embed"
 	"encoding/hex"
+	"errors"
 	"fmt"
 	"io"
 	"io/fs"
@@ -18,8 +21,10 @@ import (
 	"net/http"
 	"os"
 	"path"
+	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/gin-gonic/gin"
@@ -27,6 +32,7 @@ import (
 	"github.com/linusxiong/ggboard/internal/app"
 	"github.com/linusxiong/ggboard/internal/captcha"
 	"github.com/linusxiong/ggboard/internal/httpx"
+	"github.com/linusxiong/ggboard/internal/service/siteasset"
 )
 
 //go:embed all:dist
@@ -91,25 +97,37 @@ type file struct {
 	cache       string
 	html        bool
 	br, gz      string // ETags of the precompressed siblings ("" if absent)
+
+	doc atomic.Pointer[document] // the file rewritten for the running site (HTML and the manifest)
 }
 
 // Handler serves files from an fs.FS.
 type Handler struct {
-	fsys       fs.FS
-	files      map[string]*file
-	csp        func() string // policy for HTML documents (CSP when nil)
-	brand      func() Brand  // brand of HTML documents and the manifest (as built when nil)
-	brandCache sync.Map      // file name → *brandedFile
-	build      string        // build id of the served index.html ("" when it has none)
+	fsys  fs.FS
+	files map[string]*file
+	csp   func() string // policy for HTML documents (CSP when nil)
+	build string        // build id of the served index.html ("" when it has none)
+
+	version    func() uint64    // changes with the result of site and bootConfig
+	site       func() Site      // nil: HTML documents and the manifest are served as built
+	bootConfig func() []byte    // `data` of GET /guest/config; nil: no boot payload
+	bootPlans  func() []byte    // `data` of GET /guest/plans, nil when it cannot be read
+	assets     *siteasset.Store // images under /brand/
+	buildMu    sync.Mutex       // one document is rewritten at a time
 }
 
 // SetCSP makes HTML documents carry the policy returned by fn (evaluated per request, so settings changes
 // apply at once).
 func (h *Handler) SetCSP(fn func() string) { h.csp = fn }
 
-// SetBrand makes HTML documents and the web app manifest carry the brand returned by fn (evaluated per request,
-// so settings changes apply at once). Files are served as built while it is the build's brand.
-func (h *Handler) SetBrand(fn func() Brand) { h.brand = fn }
+// SetSite makes HTML documents and the web app manifest carry what site returns. version is called for every request
+// and site only when version returned something new, so a settings change applies to the next request.
+func (h *Handler) SetSite(version func() uint64, site func() Site) { h.version, h.site = version, site }
+
+// SetBoot puts the boot payload into HTML documents: config is the encoded data of GET /guest/config (it must change
+// together with the version of SetSite), plans the encoded data of GET /guest/plans or nil when it cannot be read. plans
+// is called for every request of the landing page. The payload needs SetSite.
+func (h *Handler) SetBoot(config, plans func() []byte) { h.bootConfig, h.bootPlans = config, plans }
 
 func (h *Handler) policy() string {
 	if h.csp == nil {
@@ -139,7 +157,7 @@ func Mount(e *gin.Engine, a *app.App) error {
 	return nil
 }
 
-// New returns the handler for a's frontend (FS) with the HTML policy and brand taken from the settings. Install
+// New returns the handler for a's frontend (FS) with the HTML policy and the look of the site taken from the settings. Install
 // its Serve as the engine's NoRoute handler; Build is known before any route is registered.
 func New(a *app.App) (*Handler, error) {
 	fsys, err := FS(a)
@@ -156,13 +174,8 @@ func New(a *app.App) (*Handler, error) {
 		}
 		return CSPFor(a.Settings.String("captcha_provider"))
 	})
-	h.SetBrand(func() Brand {
-		return Brand{
-			Name:        a.Settings.String("app_name"),
-			Description: a.Settings.String("app_description"),
-			Logo:        a.Settings.String("logo"),
-		}
-	})
+	h.assets = siteasset.Of(a)
+	h.SetSite(a.Settings.Version, func() Site { return siteOf(a, h.assets) })
 	return h, nil
 }
 
@@ -273,6 +286,10 @@ func (h *Handler) Serve(c *gin.Context) {
 		return
 	}
 	name := strings.TrimPrefix(path.Clean("/"+p), "/")
+	if name == "brand" || strings.HasPrefix(name, "brand/") {
+		h.serveAsset(c, p)
+		return
+	}
 	if name == "" {
 		name = "index.html"
 	}
@@ -282,8 +299,7 @@ func (h *Handler) Serve(c *gin.Context) {
 		// are real 404s: the SPA page would be a 200 that clients parse as the resource.
 		if strings.HasPrefix(name, ImmutablePrefix) || strings.HasPrefix(name, ".well-known/") ||
 			(path.Ext(name) != "" && path.Ext(name) != ".html") {
-			c.Header("Cache-Control", CacheNoCache)
-			c.String(http.StatusNotFound, "404 not found")
+			notFound(c)
 			return
 		}
 		if f, ok = h.files[name+"/index.html"]; !ok {
@@ -300,21 +316,16 @@ func (h *Handler) Serve(c *gin.Context) {
 
 func (h *Handler) serveFile(c *gin.Context, f *file) {
 	w, r := c.Writer, c.Request
-	if h.brand != nil && (f.html || f.name == ManifestFile) {
-		if b := h.brand().normalized(); !b.isBuild() {
-			bf, err := h.branded(f, b)
-			if err != nil {
-				httpx.Fail(c, httpx.Internal(err))
-				return
-			}
-			body, etag, enc := bf.raw, bf.etag, ""
-			if httpx.AcceptsEncoding(r, "gzip") {
-				body, etag, enc = bf.gz, bf.gzETag, "gzip"
-			}
-			h.setHeaders(w.Header(), f, etag, enc, true)
-			http.ServeContent(w, r, "", time.Time{}, bytes.NewReader(body))
+	if h.site != nil && (f.html || f.name == ManifestFile) {
+		d, err := h.document(f)
+		if err != nil {
+			httpx.Fail(c, httpx.Internal(err))
 			return
 		}
+		body, etag, enc := d.pick(r)
+		h.setHeaders(w.Header(), f, etag, enc, true)
+		serveBytes(w, r, body)
+		return
 	}
 	name, etag, enc := f.name, f.etag, ""
 	switch {
@@ -347,6 +358,71 @@ func (h *Handler) setHeaders(hd http.Header, f *file, etag, enc string, vary boo
 		hd.Set("Content-Security-Policy", h.policy())
 		hd.Set("X-Frame-Options", "DENY")
 	}
+}
+
+// pick returns the body for r with its ETag and Content-Encoding.
+func (e *encoded) pick(r *http.Request) (body []byte, etag, enc string) {
+	if e.gz != nil && httpx.AcceptsEncoding(r, "gzip") {
+		return e.gz, e.gzETag, "gzip"
+	}
+	return e.raw, e.etag, ""
+}
+
+// serveBytes is http.ServeContent for a body in memory, whose ETag is already in the header. ServeContent copies the body
+// through a buffer of its size, so the request without a range or a condition, by far the most frequent, skips it.
+func serveBytes(w http.ResponseWriter, r *http.Request, body []byte) {
+	for _, k := range [...]string{"Range", "If-None-Match", "If-Match", "If-Modified-Since", "If-Unmodified-Since"} {
+		if _, ok := r.Header[k]; ok {
+			http.ServeContent(w, r, "", time.Time{}, bytes.NewReader(body))
+			return
+		}
+	}
+	w.Header().Set("Accept-Ranges", "bytes")
+	w.Header().Set("Content-Length", strconv.Itoa(len(body)))
+	w.WriteHeader(http.StatusOK)
+	if r.Method != http.MethodHead {
+		_, _ = w.Write(body) // the client is gone when this fails
+	}
+}
+
+// assetCSP keeps an uploaded SVG from running or loading anything when it is opened directly.
+const assetCSP = "default-src 'none'; style-src 'unsafe-inline'; sandbox"
+
+// serveAsset answers GET and HEAD /brand/<hash>.<ext>. Everything else under /brand/ is a real 404, never the SPA.
+func (h *Handler) serveAsset(c *gin.Context, p string) {
+	err := siteasset.ErrNotFound
+	var f *siteasset.File
+	if h.assets != nil {
+		f, err = h.assets.Open(c.Request.Context(), routedPath(p))
+	}
+	switch {
+	case errors.Is(err, siteasset.ErrNotFound):
+		notFound(c)
+		return
+	case err != nil:
+		httpx.Fail(c, httpx.Internal(err))
+		return
+	}
+	hd := c.Writer.Header()
+	hd.Set("Content-Type", f.ContentType)
+	hd.Set("Cache-Control", CacheImmutable)
+	hd.Set("Content-Security-Policy", assetCSP)
+	hd.Set("X-Content-Type-Options", "nosniff")
+	e := encoded{raw: f.Data, gz: f.GZ, etag: `"` + f.ETag + `"`, gzETag: `"` + f.ETag + `-gz"`}
+	body, etag, enc := e.pick(c.Request)
+	hd.Set("ETag", etag)
+	if e.gz != nil {
+		hd.Add("Vary", "Accept-Encoding")
+	}
+	if enc != "" {
+		hd.Set("Content-Encoding", enc)
+	}
+	serveBytes(c.Writer, c.Request, body)
+}
+
+func notFound(c *gin.Context) {
+	c.Header("Cache-Control", CacheNoCache)
+	c.String(http.StatusNotFound, "404 not found")
 }
 
 type readSeekCloser interface {

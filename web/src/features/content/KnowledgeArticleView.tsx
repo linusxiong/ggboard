@@ -55,7 +55,7 @@ export function KnowledgeArticleView({ id }: { id: ID }) {
       {gated ? (
         <div className="flex flex-col gap-3 rounded-tile bg-accent-soft px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
           <p className="flex items-center gap-2 text-subhead text-label">
-            <Lock className="size-4 shrink-0 text-system-blue" aria-hidden="true" />
+            <Lock className="size-4 shrink-0 text-label-blue-soft" aria-hidden="true" />
             {t('knowledge.gated')}
           </p>
           <Link to="/shop" className={buttonClass({ size: 'sm' })}>

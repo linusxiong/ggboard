@@ -201,6 +201,12 @@ func TestSecurityValidateSettingsURLs(t *testing.T) {
 			t.Errorf("%s = %#v, want %#v", k, out[k], v)
 		}
 	}
+	// An Xboard logo with an absolute URL is kept; the path of a file on the old site cannot be.
+	logo := map[string]any{"logo": "https://cdn.example.com/logo.png"}
+	im.validateSettings(logo)
+	if logo["logo"] != "https://cdn.example.com/logo.png" {
+		t.Errorf("logo = %v", logo)
+	}
 	for _, k := range []string{"logo", "tos_url", "android_download_url"} {
 		if !hasWarning(im.rep, "settings", k+": not an absolute http(s) URL; kept ggboard's default") {
 			t.Errorf("no warning for %s: %v", k, im.rep.Warnings)

@@ -152,27 +152,30 @@ export function TrafficChart({ days }: { days: readonly DayTraffic[] }) {
         </div>
       ) : null}
 
-      <table className="sr-only">
-        <caption>{t('traffic.title')}</caption>
-        <thead>
-          <tr>
-            <th scope="col">{t('traffic.date')}</th>
-            <th scope="col">{t('traffic.upload')}</th>
-            <th scope="col">{t('traffic.download')}</th>
-            <th scope="col">{t('traffic.total')}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {days.map((day) => (
-            <tr key={day.date}>
-              <th scope="row">{day.date}</th>
-              <td>{formatBytes(day.u, locale)}</td>
-              <td>{formatBytes(day.d, locale)}</td>
-              <td>{formatBytes(day.total, locale)}</td>
+      {/* On a wrapper, not on the table: see ChartDataTable. */}
+      <div className="sr-only">
+        <table>
+          <caption>{t('traffic.title')}</caption>
+          <thead>
+            <tr>
+              <th scope="col">{t('traffic.date')}</th>
+              <th scope="col">{t('traffic.upload')}</th>
+              <th scope="col">{t('traffic.download')}</th>
+              <th scope="col">{t('traffic.total')}</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {days.map((day) => (
+              <tr key={day.date}>
+                <th scope="row">{day.date}</th>
+                <td>{formatBytes(day.u, locale)}</td>
+                <td>{formatBytes(day.d, locale)}</td>
+                <td>{formatBytes(day.total, locale)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   )
 }

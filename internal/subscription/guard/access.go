@@ -13,6 +13,7 @@ import (
 	"gorm.io/gorm"
 
 	"github.com/linusxiong/ggboard/internal/app"
+	"github.com/linusxiong/ggboard/internal/db"
 	"github.com/linusxiong/ggboard/internal/geoip"
 	"github.com/linusxiong/ggboard/internal/httpx"
 	"github.com/linusxiong/ggboard/internal/model"
@@ -32,7 +33,8 @@ const (
 	// LeakWindow is the rolling window of leak detection.
 	LeakWindow = 24 * time.Hour
 
-	flushBatch = 500
+	// earlyFlush is how many buffered rows wake the flusher before the job's next run (see flusher).
+	earlyFlush = MaxBuffered / 5
 )
 
 // Job names (registered in jobs.go).
@@ -54,9 +56,28 @@ type Access struct {
 // recorder buffers access rows of one App until the next flush.
 type recorder struct {
 	mu      sync.Mutex
-	buf     []model.SubscriptionAccess
+	buf     []accessRow
 	dropped int
+
+	flushing chan struct{} // held (one slot) by the flush in progress
+	wake     chan struct{} // tells the flusher that earlyFlush rows wait; nobody listens unless the App was started
 }
+
+// accessRow is model.SubscriptionAccess without its id, which GORM would ask the database to return for every row.
+type accessRow struct {
+	UserID   uint64
+	IP       string `gorm:"column:ip"`
+	IPBucket string `gorm:"column:ip_bucket"`
+	TokenTag string
+	Client   string
+	Format   string
+	At       time.Time
+}
+
+const accessColumns = 7
+
+// TableName maps the row to the table of model.SubscriptionAccess.
+func (accessRow) TableName() string { return model.SubscriptionAccess{}.TableName() }
 
 const recorderKey = "subguard:recorder"
 
@@ -66,7 +87,7 @@ func recorderOf(a *app.App) *recorder {
 		if r, isRec := old.(*recorder); ok && isRec {
 			return r
 		}
-		return &recorder{}
+		return &recorder{flushing: make(chan struct{}, 1), wake: make(chan struct{}, 1)}
 	})
 	return v.(*recorder) //nolint:forcetypeassert // only this package writes the key
 }
@@ -121,7 +142,7 @@ func Record(a *app.App, acc Access) {
 		at = time.Now()
 	}
 	ip := normalizeIP(acc.IP)
-	row := model.SubscriptionAccess{
+	row := accessRow{
 		UserID: acc.UserID, IP: ip, IPBucket: truncateASCII(httpx.IPKey(ip), 64), TokenTag: TokenTag(acc.Token),
 		Client: ClientFamily(acc.UserAgent), Format: truncateASCII(acc.Format, 16), At: at.UTC(),
 	}
@@ -132,7 +153,14 @@ func Record(a *app.App, acc Access) {
 	} else {
 		r.dropped++
 	}
+	early := len(r.buf) >= earlyFlush
 	r.mu.Unlock()
+	if early {
+		select {
+		case r.wake <- struct{}{}:
+		default: // already told
+		}
+	}
 }
 
 // Pending returns the number of buffered rows.
@@ -144,9 +172,25 @@ func Pending(a *app.App) int {
 }
 
 // FlushAccess writes the buffered rows in batches and runs leak detection for them. It runs every 10 s
-// (JobAccessFlush) and before the access-log endpoints answer.
+// (JobAccessFlush), as soon as earlyFlush rows wait (flusher) and before the access-log endpoints answer.
 func FlushAccess(ctx context.Context, a *app.App) error {
 	r := recorderOf(a)
+	rows, err := r.flush(ctx, a)
+	if err != nil || len(rows) == 0 {
+		return err
+	}
+	return detectLeaks(ctx, a, rows)
+}
+
+// flush writes the buffered rows and returns them. One flush runs at a time: a caller that finds the buffer empty
+// because another flush just took it returns only when those rows are stored.
+func (r *recorder) flush(ctx context.Context, a *app.App) ([]accessRow, error) {
+	select {
+	case r.flushing <- struct{}{}:
+		defer func() { <-r.flushing }()
+	case <-ctx.Done():
+		return nil, ctx.Err()
+	}
 	r.mu.Lock()
 	rows, dropped := r.buf, r.dropped
 	r.buf, r.dropped = nil, 0
@@ -155,25 +199,22 @@ func FlushAccess(ctx context.Context, a *app.App) error {
 		a.Log.Warn("subscription access log: buffer full, rows dropped", "dropped", dropped)
 	}
 	if len(rows) == 0 {
-		return nil
+		return nil, nil
 	}
 	// One transaction for every batch: a failure leaves nothing written, so the whole set can go back.
 	if err := a.DB.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
-		return tx.CreateInBatches(&rows, flushBatch).Error
+		return tx.CreateInBatches(&rows, db.BatchRows(tx, accessColumns)).Error
 	}); err != nil {
 		r.requeue(rows)
-		return err
+		return nil, err
 	}
-	return detectLeaks(ctx, a, rows)
+	return rows, nil
 }
 
 // requeue puts rows whose write failed back in front of the rows buffered meanwhile, so a transient database
 // error (or a cancelled request context) delays them to the next flush instead of losing the leak-detection input.
 // The buffer bound still holds: the newest rows beyond MaxBuffered are dropped and counted.
-func (r *recorder) requeue(rows []model.SubscriptionAccess) {
-	for i := range rows {
-		rows[i].ID = 0 // ids assigned inside the rolled-back transaction
-	}
+func (r *recorder) requeue(rows []accessRow) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	merged := append(rows, r.buf...)
@@ -186,25 +227,25 @@ func (r *recorder) requeue(rows []model.SubscriptionAccess) {
 
 // PruneAccess deletes rows older than KeepFor and keeps the newest KeepPerUser rows of every user.
 func PruneAccess(ctx context.Context, a *app.App, now time.Time) error {
-	db := a.DB.WithContext(ctx)
-	if err := db.Where("at < ?", now.Add(-KeepFor)).Delete(&model.SubscriptionAccess{}).Error; err != nil {
+	tx := a.DB.WithContext(ctx)
+	if err := tx.Where("at < ?", now.Add(-KeepFor)).Delete(&model.SubscriptionAccess{}).Error; err != nil {
 		return err
 	}
 	var users []uint64
-	if err := db.Model(&model.SubscriptionAccess{}).Group("user_id").Having("COUNT(*) > ?", KeepPerUser).
+	if err := tx.Model(&model.SubscriptionAccess{}).Group("user_id").Having("COUNT(*) > ?", KeepPerUser).
 		Pluck("user_id", &users).Error; err != nil {
 		return err
 	}
 	for _, uid := range users {
 		var cutoff []uint64
-		if err := db.Model(&model.SubscriptionAccess{}).Where("user_id = ?", uid).Order("id DESC").
+		if err := tx.Model(&model.SubscriptionAccess{}).Where("user_id = ?", uid).Order("id DESC").
 			Offset(KeepPerUser-1).Limit(1).Pluck("id", &cutoff).Error; err != nil {
 			return err
 		}
 		if len(cutoff) == 0 {
 			continue
 		}
-		if err := db.Where("user_id = ? AND id < ?", uid, cutoff[0]).Delete(&model.SubscriptionAccess{}).Error; err != nil {
+		if err := tx.Where("user_id = ? AND id < ?", uid, cutoff[0]).Delete(&model.SubscriptionAccess{}).Error; err != nil {
 			return err
 		}
 	}

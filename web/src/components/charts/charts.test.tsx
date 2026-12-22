@@ -43,7 +43,9 @@ describe('chart accessibility fallback', () => {
     )
     const img = screen.getByRole('img', { name: '收入（近 3 天）' })
     const table = screen.getByRole('table', { name: '收入（近 3 天）' })
-    expect(table).toHaveClass('sr-only')
+    // Hidden by a wrapper: on the table itself the rows would still add their height to the page (MISTAKES #380).
+    expect(table).not.toHaveClass('sr-only')
+    expect(table.closest('.sr-only')).not.toBeNull()
     expect(within(table).getAllByRole('row')).toHaveLength(4)
     expect(within(table).getByRole('columnheader', { name: '日期' })).toBeInTheDocument()
     expect(within(table).getByRole('rowheader', { name: '2026-10-21' })).toBeInTheDocument()

@@ -33,6 +33,12 @@ declare module '@tanstack/react-router' {
   }
 }
 
+// The data in the HTML (`gg-data`, lib/publicData.ts) is as old as the page: it answers the first load, nothing later.
+const dropBootData = router.subscribe('onResolved', () => {
+  dropBootData()
+  document.getElementById('gg-data')?.remove()
+})
+
 // A newer frontend is deployed (lib/build.ts). Registered before any `useBlocker`: it lets the unsaved-changes guards
 // decide first, then loads the next page from the server. The notice stays until dismissed, once per new build.
 guardStaleNavigation(router.history)

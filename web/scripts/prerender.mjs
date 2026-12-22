@@ -11,6 +11,9 @@
  *     The untouched shell is kept as dist/spa.html: the Go server (internal/static) and `vite preview`
  *     serve it for every other path, so deep links (/dashboard, /admin/…) never show the landing snapshot.
  *
+ * The landing snapshot has blank plan cards. A deferred script (`buildFillPlans`) writes the plans from the page's
+ * `gg-data` block into them, so they are there before the app is.
+ *
  * Every page also gets a blocking script that puts a forced light/dark theme on <html> before the first paint
  * (`markTheme`): part of the boot script on snapshot pages, `assets/theme-*.js` in the shell. That step needs no
  * Chrome, so it also runs when prerendering is skipped.
@@ -114,6 +117,66 @@ const THEME_TAG = /\s*<script src="\/assets\/theme-[\w-]+\.js"><\/script>/
 const contentHash = (source) => createHash('sha256').update(source).digest('base64url').slice(0, 8)
 
 /**
+ * Runs `then` once the first content is on the screen (browser code, inlined into the scripts below). The first animation
+ * frame does not tell: on a slow line it may come before the hero has arrived. A hidden tab paints nothing: after 3 s.
+ */
+function afterFirstPaint(then) {
+  let done = false
+  const run = () => {
+    if (done) return
+    done = true
+    then()
+  }
+  try {
+    new PerformanceObserver((list, observer) => {
+      if (!list.getEntriesByName('first-contentful-paint').length) return
+      observer.disconnect()
+      run()
+    }).observe({ type: 'paint', buffered: true })
+  } catch {
+    run()
+  }
+  setTimeout(run, 3000)
+}
+
+/**
+ * `src/routes/-landing/fillPlans.ts` and what it uses as one classic script: it writes the plans in the page's `gg-data`
+ * into the landing snapshot right after its first paint, without waiting for the app. Returns its URL.
+ */
+async function buildFillPlans() {
+  const { build } = await import('vite')
+  const result = await build({
+    configFile: false,
+    root: ROOT,
+    logLevel: 'warn',
+    resolve: { alias: { '@': path.join(ROOT, 'src') } },
+    build: {
+      write: false,
+      target: ['chrome111', 'safari16.4', 'firefox114'],
+      lib: {
+        entry: path.join(ROOT, 'src/routes/-landing/fillPlans.ts'),
+        formats: ['iife'],
+        name: 'ggFillPlans',
+      },
+    },
+  })
+  const { code } = [result].flat()[0].output[0]
+  // After the first paint, which is the hero: the cards are below it, and the first currency format takes a while.
+  // When the page may open further down (the boot script holds nothing back then) at once: filling them later would move
+  // what the visitor sees.
+  const source = `${code.trimEnd()}
+;(() => {
+  const fill = () => ggFillPlans.fillPlans(document)
+  if (document.documentElement.dataset.firstFrame === undefined) fill()
+  else (${String(afterFirstPaint)})(fill)
+})()
+`
+  const name = `assets/fill-plans-${contentHash(source)}.js`
+  writeCompressed(path.join(DIST, name), source)
+  return `/${name}`
+}
+
+/**
  * The shell with a blocking script that applies a forced theme before the first paint. The entry is a module
  * script, which runs after that paint: without this a visitor who chose dark on a light system (or the reverse)
  * sees the page in the wrong scheme first. A same-origin file, because the CSP (`script-src 'self'`,
@@ -203,7 +266,13 @@ async function main() {
       // route's JS so it downloads in parallel with the entry.
       const assets = await page.evaluate((at) => {
         const local = (u) => new URL(u, location.href).pathname
-        const loaded = performance.getEntriesByType('resource').filter((e) => e.startTime <= at)
+        // Not the shell's own theme script: snapshot pages have it in their boot script.
+        const classic = [...document.scripts]
+          .filter((el) => el.src && el.type !== 'module')
+          .map((el) => el.src)
+        const loaded = performance
+          .getEntriesByType('resource')
+          .filter((e) => e.startTime <= at && !classic.includes(e.name))
         return {
           css: loaded.map((e) => local(e.name)).filter((p) => p.startsWith('/assets/') && p.endsWith('.css')),
           js: loaded.map((e) => local(e.name)).filter((p) => p.startsWith('/assets/') && p.endsWith('.js')),
@@ -244,6 +313,25 @@ async function main() {
 (() => {
   ;(${String(markSession)})()
   ;(${String(markTheme)})()
+  // A fresh visit starts with the hero: until it is painted, the sections below it are not laid out (landing.css).
+  // A reload or a step back may restore a scroll position, and a link may lead to a section: those need all of it.
+  const root = document.documentElement
+  if (!location.hash && performance.getEntriesByType('navigation')[0]?.type === 'navigate') {
+    root.dataset.firstFrame = ''
+    const release = () => delete root.dataset.firstFrame
+    // One section per frame, so their layout is not one long task. All of them as soon as somebody touches a key, the
+    // pointer or the wheel: these events come before the jump they may lead to.
+    const next = () => {
+      const section = document.querySelector('.lp-section:not([data-laid-out])')
+      if (!section || root.dataset.firstFrame === undefined) return release()
+      section.dataset.laidOut = ''
+      requestAnimationFrame(() => setTimeout(next))
+    }
+    // A task later than fillPlans.ts, so the plans section is laid out once, with the plans in it.
+    ;(${String(afterFirstPaint)})(() => setTimeout(next))
+    for (const type of ['keydown', 'pointerdown', 'wheel', 'scroll'])
+      document.addEventListener(type, release, { once: true, capture: true, passive: true })
+  }
   document.addEventListener('DOMContentLoaded', () => {
     const preload = (document.querySelector('meta[name="gg-preload"]')?.content || '').split(' ').filter(Boolean)
     let started = false
@@ -278,6 +366,7 @@ async function main() {
   }, { once: true })
 })()
 `
+  const fillPlans = await buildFillPlans()
   const bootName = `assets/boot-${contentHash(bootSrc)}.js`
   writeCompressed(path.join(DIST, bootName), bootSrc)
 
@@ -290,6 +379,7 @@ async function main() {
         .map((h) => `<link rel="stylesheet" crossorigin href="${h}">`),
       `<meta name="gg-preload" content="${preload.join(' ')}">`,
       `<script src="/${bootName}"></script>`,
+      ...(route === '/' ? [`<script defer src="${fillPlans}"></script>`] : []),
     ].join('\n    ')
     // Inert snapshot forms: before the app takes over, Enter or a click must never submit natively (a GET
     // would put the password into the URL). Same markup otherwise, so the swap does not shift anything.

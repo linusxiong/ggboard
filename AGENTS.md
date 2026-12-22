@@ -110,8 +110,8 @@ internal/
   scheduler/            cron 任务注册
   plugin/               通用插件注册表
   api/guest/ passport/ user/ admin/ client/ node/   各 API 包，每包一个 Register(r, app)
-  service/<domain>/     业务逻辑（account, adminuser, content, invite, maintenance, mfa, node, order, plan, stat,
-                        ticket, user）
+  service/<domain>/     业务逻辑（account, adminuser, content, invite, maintenance, mfa, node, order, plan, siteasset, stat,
+                        ticket, update, user）
   payment/              支付网关接口 + registry；payment/gateways/<name>/ 每个插件
   subscription/         订阅生成：formats/（每种客户端一个文件）、rulesets/（catalog.json + 模板引擎）、
                         engine/（生成与多套订阅配置）、guard/（age 加密、访问日志、泄露检测）、节点处理与地区识别

@@ -29,7 +29,7 @@ export function TicketStatusChip({ ticket }: { ticket: Pick<Ticket, 'status' | '
       {t('status.replied')}
     </Chip>
   ) : (
-    <Chip size="sm" variant="soft" color="accent">
+    <Chip size="sm" variant="soft" color="accent" className="gg-info">
       {t('status.waiting')}
     </Chip>
   )

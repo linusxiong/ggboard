@@ -28,7 +28,7 @@ const vendorGroups = [
   {
     // App core that every page needs (entry-adjacent): one file compresses better than five.
     name: 'app',
-    test: /[\\/]src[\\/](i18n[\\/]index|stores[\\/]|lib[\\/](api[\\/](client|guest|passport|types)|publicData|theme|motion|toast|announce|guards|cn|errors|build|chunkReload)\.)/,
+    test: /[\\/]src[\\/](i18n[\\/]index|stores[\\/]|lib[\\/](api[\\/](client|guest|passport|types)|publicData|bootData|theme|motion|toast|announce|guards|cn|errors|build|chunkReload)\.)/,
     priority: 15,
   },
   {
@@ -123,11 +123,13 @@ export default defineConfig({
     proxy: {
       '/api': { target: API_TARGET, changeOrigin: true },
       '/s/': { target: API_TARGET, changeOrigin: true },
+      '/brand/': { target: API_TARGET, changeOrigin: true },
     },
   },
   preview: {
     proxy: {
       '/api': { target: API_TARGET, changeOrigin: true },
+      '/brand/': { target: API_TARGET, changeOrigin: true },
     },
   },
   build: {
