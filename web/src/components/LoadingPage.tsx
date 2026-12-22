@@ -18,7 +18,7 @@ export function Spinner({
       aria-hidden={label ? undefined : true}
       className={cx(
         // `gg-spinner`: keeps its gap in forced colors (theme.css).
-        'gg-spinner inline-block shrink-0 animate-[gg-spin_var(--spin-duration)_linear_infinite] rounded-full border-2 border-fill border-t-label-secondary',
+        'gg-spinner inline-block shrink-0 animate-[gg-spin_var(--spin-duration)_linear_infinite] rounded-full border-2 border-fill-primary border-t-label-secondary',
         className,
       )}
       style={{ width: size, height: size }}

@@ -6,6 +6,15 @@
 
 ## [Unreleased]
 
+### 变更
+
+- HeroUI 升级到 3.2.9，TanStack Query 和 Virtual 升级到 5.108.9 和 3.15.4，motion 升级到 15.0.3，lucide-react 升级到 1.94.0，marked 升级到 18.4.2，`@simplewebauthn/browser` 升级到 14.2.0；服务端的 stripe-go 升级到 87.3.0，goldmark 升级到 1.8.8，golang.org/x/crypto 升级到 0.62.0。页面外观和行为不变，只有一处例外：Markdown 里紧跟在拉丁字母后面的网址不再自动变成链接，空格或中文后面的网址照常变成链接。
+- 发布镜像改用 Node 24.24.0 和 pnpm 12.30.1 构建。
+
+### 安全
+
+- 构建和测试工具已升级，修复了 `pnpm audit` 报告的全部漏洞（parse5 和 semver），以及若干只在各依赖自己的仓库里公布的漏洞。还剩一条：seroval 的 [GHSA-973r-whhp-p5hg](https://github.com/lxsmnsyc/seroval/security/advisories/GHSA-973r-whhp-p5hg)，2026-12-21 刚公布。它由 TanStack Router 为服务端渲染而安装，面板不用服务端渲染，构建出的前端里也不包含它。
+
 ## [1.2.4] - 2026-12-14
 
 有新版本时面板会提醒管理员；升级后，仍停在旧版本的浏览器标签会提示刷新，不再进入出错页；中文标题不再从词中间断行。没有数据库结构变更。新增两个设置（`update_check` 和隐藏的 `update_state`），之前保存过的 Telegram 事件列表会补上一次 `panel_update`。只要没关闭 **检查面板更新**，服务端每天会向 `api.github.com` 发一次请求。退回 1.2.3 时：它不认识 `panel_update`，会改用默认事件列表，直到重新保存一次不含该事件的列表。

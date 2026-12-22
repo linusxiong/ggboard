@@ -93,9 +93,9 @@
 
   /* ------------------------------------------------------------------ switches (iOS proportions) */
   .switch {
-    --switch-control-bg: var(--fill);
-    --switch-control-bg-hover: var(--fill);
-    --switch-control-bg-pressed: var(--fill);
+    --switch-control-bg: var(--fill-primary);
+    --switch-control-bg-hover: var(--fill-primary);
+    --switch-control-bg-pressed: var(--fill-primary);
     --switch-control-bg-checked: var(--sys-green);
     --switch-control-bg-checked-hover: var(--sys-green);
   }
