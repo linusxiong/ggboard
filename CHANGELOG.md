@@ -30,6 +30,7 @@ One new table (`site_assets`, uploaded images), two new indexes on `orders` and 
 - On SQLite, writing a very large amount of traffic held the database for so long that other changes could fail with "database is locked". It is now written in short steps.
 - Under heavy load, or when the server stopped, entries of the subscription access log could be lost. It is now written earlier when many wait, and once more at shutdown.
 - Screen readers could miss short status messages, such as a cancelled passkey prompt on the sign-in page, a Telegram test result or the unsaved-changes note under subscription settings, because the message and its live region appeared at the same moment. The region is now always on the page and only its text changes.
+- System settings: what you typed while a save was still running was lost without a word. It now stays as an unsaved change.
 
 ### Security
 
