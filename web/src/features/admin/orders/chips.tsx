@@ -22,7 +22,12 @@ const COMMISSION_COLOR: Record<CommissionStatus, ChipColor> = {
 export function OrderStatusChip({ status }: { status: OrderStatus }) {
   const t = useT('admin-orders')
   return (
-    <Chip size="sm" variant="soft" color={ORDER_COLOR[status] ?? 'default'} className="whitespace-nowrap">
+    <Chip
+      size="sm"
+      variant="soft"
+      color={ORDER_COLOR[status] ?? 'default'}
+      className="gg-info whitespace-nowrap"
+    >
       {t(`status.${status}`)}
     </Chip>
   )
@@ -35,7 +40,7 @@ export function CommissionStatusChip({ status }: { status: CommissionStatus }) {
       size="sm"
       variant="soft"
       color={COMMISSION_COLOR[status] ?? 'default'}
-      className="whitespace-nowrap"
+      className="gg-info whitespace-nowrap"
     >
       {t(`commission.${status}`)}
     </Chip>

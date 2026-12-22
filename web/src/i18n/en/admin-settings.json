@@ -9,6 +9,9 @@
     "site": {
       "title": "Site"
     },
+    "appearance": {
+      "title": "Appearance"
+    },
     "register": {
       "title": "Sign-up & sign-in"
     },
@@ -53,10 +56,6 @@
       "label": "Site URL",
       "hint": "Public URL of the panel (no trailing /), used for subscription links, payment callbacks and email links."
     },
-    "logo": {
-      "label": "Logo URL",
-      "hint": "Optional. A square SVG or PNG at an https URL; replaces the built-in mark in the header, the sidebar, the sign-in pages and the email header."
-    },
     "tos_url": {
       "label": "Terms of service URL",
       "hint": "Linked on the sign-up page; hidden when empty."
@@ -80,6 +79,50 @@
     "update_check": {
       "label": "Check for panel updates",
       "hint": "Asks GitHub once a day for the newest stable release and sends nothing about this site; when off, the panel no longer contacts GitHub. A newer version is shown on System status and in the sidebar."
+    },
+    "logo": {
+      "label": "Logo",
+      "hint": "Replaces the built-in mark in the header, the sidebar, the sign-in pages and e-mails. PNG, JPEG, WebP, ICO or SVG, up to 512 KB and 4096 px a side. An upload takes effect once the settings are saved. E-mails show the site name instead of an uploaded SVG (Gmail and Outlook do not display SVG): use a PNG if the logo should appear there."
+    },
+    "logo_dark": {
+      "label": "Logo for dark appearance",
+      "hint": "Used instead of the logo in dark appearance, for a light or reversed version. Leave empty to use the logo above in both."
+    },
+    "logo_display": {
+      "label": "Logo style",
+      "hint": "“Icon and name” shows the image as a 28 px square next to the site name. “Image only” suits a word mark: 28 px high, at most 160 px wide, without the site name."
+    },
+    "favicon": {
+      "label": "Site icon",
+      "hint": "The icon in browser tabs, on home screens and of the installed app. A square PNG works best (512 × 512, for example): iOS ignores SVG for home screens. Leave empty to use the logo, or the built-in icon when there is no logo."
+    },
+    "brand_accent": {
+      "label": "Accent colour",
+      "hint": "The colour of buttons, links, selections and focus rings. Every colour has its own light and dark values, so text stays readable."
+    },
+    "landing_hero_effect": {
+      "label": "Hero background",
+      "hint": "The effect behind the text at the top of the home page."
+    },
+    "landing_sections": {
+      "label": "Home page sections",
+      "hint": "Which sections follow the top of the home page, and in what order. Drag the handle on the left or use the arrow buttons. With all of them off, the page is just the top and the footer."
+    },
+    "landing_content": {
+      "label": "Home page texts",
+      "hint": ""
+    },
+    "footer_text": {
+      "label": "Footer text",
+      "hint": "One line of plain text in the home page footer, such as a company name or registration number."
+    },
+    "footer_links": {
+      "label": "Footer links",
+      "hint": "Links in the home page footer, in this order. Addresses start with http(s):// or mailto:."
+    },
+    "show_powered_by": {
+      "label": "Show the open-source note",
+      "hint": "The line “Open source under GPL-3.0” in the home page footer."
     },
     "stop_register": {
       "label": "Allow sign-ups",
@@ -474,6 +517,50 @@
     "subscribe_leak_action": {
       "notify": "Notify (email the user; Telegram to admins and the bound user)",
       "rotate": "Notify and rotate the link"
+    },
+    "logo_display": {
+      "icon_text": "Icon and name",
+      "image": "Image only"
+    },
+    "brand_accent": {
+      "blue": "Blue",
+      "indigo": "Indigo",
+      "purple": "Purple",
+      "pink": "Pink",
+      "red": "Red",
+      "orange": "Orange",
+      "green": "Green",
+      "teal": "Teal",
+      "graphite": "Graphite"
+    },
+    "landing_hero_effect": {
+      "network": "Network",
+      "particles": "Particles",
+      "aurora": "Aurora",
+      "none": "None"
+    },
+    "landing_sections": {
+      "features": "Features",
+      "routing": "Routing demo",
+      "plans": "Plans",
+      "steps": "Steps",
+      "clients": "Clients",
+      "faq": "Questions",
+      "cta": "Call to action"
+    },
+    "landing_icon": {
+      "shield": "Shield",
+      "route": "Routing",
+      "devices": "Devices",
+      "bolt": "Bolt",
+      "globe": "Globe",
+      "lock": "Lock",
+      "sparkles": "Sparkles",
+      "gauge": "Gauge",
+      "server": "Server",
+      "support": "Support",
+      "wallet": "Wallet",
+      "play": "Play"
     }
   },
   "validation": {
@@ -520,6 +607,88 @@
   },
   "subscribe": {
     "rulesets": "Manage rule sets"
+  },
+  "appearance": {
+    "list": {
+      "up": "Move “{name}” up",
+      "down": "Move “{name}” down",
+      "remove": "Delete “{name}”",
+      "moved": "“{name}” is now number {position} of {count}",
+      "removed": "“{name}” deleted",
+      "count": "{used}/{max}"
+    },
+    "image": {
+      "choose": "Choose image",
+      "replace": "Replace image",
+      "remove": "Remove",
+      "drop": "or drop a file here",
+      "url": "Image URL",
+      "uploading": "Uploading…",
+      "uploaded": "Uploaded. Save the settings to use it",
+      "builtIn": "Not set: the built-in icon is used",
+      "sameAsLogo": "Not set: same as the logo",
+      "on": {
+        "light": "On the light appearance",
+        "dark": "On the dark appearance"
+      },
+      "badType": "Only PNG, JPEG, WebP, ICO and SVG images work here",
+      "tooLarge": "The file is too large ({size}); the limit is {max}",
+      "broken": "The image does not load. Check the address"
+    },
+    "errors": {
+      "required": "Required",
+      "link": "Enter an address that starts with http(s):// or mailto:",
+      "image": "Enter an image address that starts with http(s)://, or upload an image"
+    },
+    "links": {
+      "item": "Link {n}",
+      "add": "Add link",
+      "label": "Name",
+      "url": "Address"
+    },
+    "content": {
+      "tabWithErrors": "{name} (has errors)",
+      "limit": "The limit of {max} characters is reached",
+      "builtIn": "The built-in content is shown.",
+      "copyBuiltIn": "Start from the built-in content",
+      "card": "Card {n}",
+      "addCard": "Add card",
+      "question": "Question {n}",
+      "addQuestion": "Add question",
+      "groups": {
+        "hero": "Top of the page",
+        "features": "Features",
+        "plans": "Plans",
+        "faq": "Questions",
+        "cta": "Call to action"
+      },
+      "fields": {
+        "eyebrow": "Eyebrow",
+        "title": "Headline",
+        "highlight": "Highlighted part",
+        "subtitle": "Subtitle",
+        "cta_primary": "Primary button",
+        "cta_secondary": "Secondary button",
+        "features_title": "Section title",
+        "plans_title": "Section title",
+        "plans_subtitle": "Section subtitle",
+        "cta_title": "Title",
+        "cta_body": "Text",
+        "icon": "Icon",
+        "item_title": "Card title",
+        "item_body": "Card text",
+        "q": "Question",
+        "a": "Answer"
+      }
+    },
+    "preview": {
+      "title": "Preview",
+      "open": "Open the site",
+      "light": "Light preview of the {name} home page",
+      "dark": "Dark preview of the {name} home page",
+      "signUp": "Sign up",
+      "poweredBy": "Open source under GPL-3.0"
+    }
   },
   "leave": {
     "title": "Leave this page?",
@@ -658,6 +827,24 @@
       },
       "updates": {
         "title": "Updates"
+      }
+    },
+    "appearance": {
+      "logo": {
+        "title": "Logo and icon"
+      },
+      "colour": {
+        "title": "Colour"
+      },
+      "landing": {
+        "title": "Home page"
+      },
+      "content": {
+        "title": "Home page texts",
+        "help": "Written per language, as plain text. An empty field shows the built-in text (the grey text in the input). Cards and questions replace the whole built-in list as soon as you add one."
+      },
+      "footer": {
+        "title": "Home page footer"
       }
     },
     "register": {

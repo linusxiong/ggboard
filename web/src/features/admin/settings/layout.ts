@@ -11,6 +11,7 @@ import {
   Globe,
   Lock,
   Mail,
+  Palette,
   Receipt,
   Rss,
   Send,
@@ -24,6 +25,7 @@ import type { SettingDef, SettingGroupMeta } from '@/lib/api/types'
 /** Sidebar symbol + background (raw system color utility: icons only). */
 export const GROUP_ICON: Record<string, { icon: LucideIcon; tint: string }> = {
   site: { icon: Globe, tint: 'bg-system-blue' },
+  appearance: { icon: Palette, tint: 'bg-system-purple' },
   register: { icon: UserPlus, tint: 'bg-system-green' },
   subscribe: { icon: Rss, tint: 'bg-system-orange' },
   order: { icon: Receipt, tint: 'bg-system-teal' },
@@ -56,11 +58,19 @@ export const GROUP_SECTIONS: Record<
   ReadonlyArray<{ id: string; keys: readonly string[]; help?: boolean }>
 > = {
   site: [
-    { id: 'identity', keys: ['app_name', 'app_description', 'logo', 'app_url', 'tos_url'] },
+    { id: 'identity', keys: ['app_name', 'app_description', 'app_url', 'tos_url'] },
     { id: 'region', keys: ['default_locale', 'currency', 'currency_symbol'] },
     { id: 'privacy', keys: ['show_info_to_user'] },
     // The result and 「立即检查」 are on /admin/system (UpdateCard).
     { id: 'updates', keys: ['update_check'] },
+  ],
+  // docs/BRANDING.md; next to the sections the page shows a live preview (appearance/Preview).
+  appearance: [
+    { id: 'logo', keys: ['logo', 'logo_dark', 'logo_display', 'favicon'] },
+    { id: 'colour', keys: ['brand_accent'] },
+    { id: 'landing', keys: ['landing_hero_effect', 'landing_sections'] },
+    { id: 'content', help: true, keys: ['landing_content'] },
+    { id: 'footer', keys: ['footer_text', 'footer_links', 'show_powered_by'] },
   ],
   register: [
     {
@@ -184,6 +194,9 @@ export const GROUP_SECTIONS: Record<
  * of the same group; otherwise it stays visible but disabled.
  */
 export const DEPENDS_ON: Record<string, { parent: string; when: (v: Record<string, unknown>) => boolean }> = {
+  // Both only change how the site's own logo is shown.
+  logo_dark: { parent: 'logo', when: (v) => typeof v.logo === 'string' && v.logo.trim() !== '' },
+  logo_display: { parent: 'logo', when: (v) => typeof v.logo === 'string' && v.logo.trim() !== '' },
   email_whitelist_suffix: {
     parent: 'email_whitelist_enable',
     when: (v) => v.email_whitelist_enable === true,
@@ -232,6 +245,9 @@ export const DEPENDS_ON: Record<string, { parent: string; when: (v: Record<strin
   geoip_download_url: { parent: 'geoip_enable', when: (v) => v.geoip_enable === true },
   geoip_version_url: { parent: 'geoip_enable', when: (v) => v.geoip_enable === true },
 }
+
+/** Keys whose dependents need the full width (one below the other instead of side by side). */
+export const STACKED_KEYS: ReadonlySet<string> = new Set(['logo'])
 
 /** Unit adornment (`units.<id>` in admin-settings.json) per integer key. */
 export const UNITS: Record<string, string> = {

@@ -1425,6 +1425,14 @@ export interface SettingDef {
   url?: boolean
   /** A non-empty value must be a bare e-mail address (validated by the server). */
   email?: boolean
+  /** A non-empty value must be an http(s) URL or the path of an uploaded image (`/brand/…`). */
+  image?: boolean
+  /** Longest string, in characters. */
+  max_len?: number
+  /** A string without line breaks. */
+  single_line?: boolean
+  /** Repeated elements of a `strings` value are dropped. */
+  unique?: boolean
 }
 export interface SettingGroupMeta {
   name: string

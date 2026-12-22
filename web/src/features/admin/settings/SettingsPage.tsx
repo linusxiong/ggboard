@@ -9,18 +9,29 @@ import { SaveBar } from '@/components/form/SaveBar'
 import { PageShell } from '@/components/PageShell'
 import { useLocale, useT } from '@/i18n'
 import { adminApi, isApiError } from '@/lib/api'
-import { adminPlansQuery, qk } from '@/lib/api/queries'
-import type { AdminSettingsResponse, SettingDef, SettingGroupMeta } from '@/lib/api/types'
+import { adminPlansQuery, guestConfigQuery, qk } from '@/lib/api/queries'
+import type { AdminSettingsResponse, Locale, SettingDef, SettingGroupMeta } from '@/lib/api/types'
 import { cx } from '@/lib/cn'
 import { errorMessage } from '@/lib/errors'
 import { toast } from '@/lib/toast'
 import { RULESETS_FULL_KEY } from '@/features/admin/rulesets/catalog'
+import { CONTENT_LOCALES, errorsBelow, validateAppearance, withoutBlankRows } from './appearance/model'
+import { Preview } from './appearance/Preview'
 import { GeoIPDatabase } from './GeoIPDatabase'
-import { DEPENDS_ON, FALLBACK_ICON, GROUP_HELP, GROUP_ICON, type RowModel, sectionsOf } from './layout'
+import {
+  DEPENDS_ON,
+  FALLBACK_ICON,
+  GROUP_HELP,
+  GROUP_ICON,
+  type RowModel,
+  sectionsOf,
+  STACKED_KEYS,
+} from './layout'
 import { ResendWebhook } from './ResendWebhook'
 import { ServerSnippets } from './ServerSnippets'
 import { SettingField, type SettingFieldContext } from './SettingField'
-import { buildGroups, dirtyPatch, type Edits, flattenValues, isGroupDirty } from './settingsMeta'
+import { buildGroups, dirtyPatch, type Edits, flattenValues, isGroupDirty, sameValue } from './settingsMeta'
+import './settings.css'
 import { TelegramActions } from './TelegramActions'
 import { TestMailDialog } from './TestMailDialog'
 
@@ -39,7 +50,7 @@ interface SettingsPageProps {
   mailTemplatesLink?: ReactNode
 }
 
-/** Phones: the group list is a horizontal chip strip — keep the selected chip in view (no page scroll). */
+/** Phones and tablets: the group list is a horizontal strip — keep the selected chip in view (no page scroll). */
 function revealOnPhone(li: HTMLLIElement | null) {
   const strip = li?.parentElement
   if (!li || !strip || strip.scrollWidth <= strip.clientWidth) return
@@ -93,7 +104,7 @@ export function SettingsPage({
   const plans = useQuery(adminPlansQuery())
 
   const groups = useMemo(() => (settings.data ? buildGroups(settings.data) : []), [settings.data])
-  // Phones: the group strip's scroll bar is hidden, so its edges fade while there is more to scroll.
+  // Phones and tablets: the group strip's scroll bar is hidden, so its edges fade while there is more to scroll.
   const stripRef = useRef<HTMLUListElement>(null)
   useScrollFade(stripRef, groups.length)
   const initial = useMemo(
@@ -105,6 +116,7 @@ export function SettingsPage({
   const [saving, setSaving] = useState<string | null>(null)
   const [tokenRevealed, setTokenRevealed] = useState(false)
   const [testOpen, setTestOpen] = useState(false)
+  const [contentLocale, setContentLocale] = useState<Locale>(locale)
 
   const values = useMemo(() => ({ ...initial, ...edits }), [initial, edits])
   const active = groups.find((g) => g.name === group) ?? groups[0]
@@ -120,35 +132,64 @@ export function SettingsPage({
     values,
     tokenRevealed,
     setTokenRevealed,
+    contentLocale,
+    setContentLocale,
   }
 
-  const setValue = (key: string, value: unknown) => {
+  /** Errors are keyed by setting, or by a path below it (`landing_content.en.title`). */
+  const keyOf = (path: string) => path.split('.', 1)[0]!
+  const dropErrors = (drop: (path: string) => boolean) =>
+    setErrors((e) =>
+      Object.keys(e).some(drop) ? Object.fromEntries(Object.entries(e).filter(([k]) => !drop(k))) : e,
+    )
+
+  const setValue = (key: string, value: unknown, path?: string) => {
     setEdits((e) => ({ ...e, [key]: value }))
-    setErrors((e) => {
-      if (!e[key]) return e
-      const next = { ...e }
-      delete next[key]
-      return next
-    })
+    const changed = path ? `${key}.${path}` : key
+    dropErrors((p) => p === key || p === changed || p.startsWith(`${changed}.`))
+  }
+
+  /** Shows problems at their inputs: the texts' language tab with the first problem comes to the front. */
+  const showErrors = (problems: Record<string, string>) => {
+    const own = errorsBelow(problems, 'landing_content')
+    const broken = CONTENT_LOCALES.filter((l) => Object.keys(errorsBelow(own, l)).length > 0)
+    if (broken[0] && !broken.includes(contentLocale)) setContentLocale(broken[0])
+    setErrors((e) => ({ ...e, ...problems }))
+    focusFirstInvalid(formRef.current)
   }
 
   const discard = (g: SettingGroupMeta) => {
     const keys = new Set(g.keys.map((d) => d.key))
     setEdits((e) => Object.fromEntries(Object.entries(e).filter(([k]) => !keys.has(k))))
-    setErrors((e) => Object.fromEntries(Object.entries(e).filter(([k]) => !keys.has(k))))
+    dropErrors((p) => keys.has(keyOf(p)))
   }
 
   const save = async (g: SettingGroupMeta) => {
-    const { patch, errors: problems } = dirtyPatch(g, initial, edits, {
-      json: t('validation.json'),
-      number: t('validation.number'),
-      min: (min) => t('validation.min', { min }),
-      max: (max) => t('validation.max', { max }),
-    })
+    // Rows added and left empty go first, so row 2 on the page is item 2 of what is checked and sent.
+    const drafts = Object.fromEntries(Object.entries(edits).map(([k, v]) => [k, withoutBlankRows(k, v)]))
+    setEdits(drafts)
+    const own = new Set(g.keys.map((d) => d.key))
+    dropErrors((p) => own.has(keyOf(p)))
+    const { patch, errors: problems } = dirtyPatch(
+      g,
+      initial,
+      drafts,
+      {
+        json: t('validation.json'),
+        number: t('validation.number'),
+        min: (min) => t('validation.min', { min }),
+        max: (max) => t('validation.max', { max }),
+      },
+      (key, value) =>
+        validateAppearance(key, value, {
+          required: t('appearance.errors.required'),
+          link: t('appearance.errors.link'),
+          image: t('appearance.errors.image'),
+        }),
+    )
     if (Object.keys(problems).length) {
-      setErrors((e) => ({ ...e, ...problems }))
       toast.error(t('validation.fix'))
-      focusFirstInvalid(formRef.current)
+      showErrors(problems)
       return
     }
     if (Object.keys(patch).length === 0) {
@@ -164,22 +205,21 @@ export function SettingsPage({
       )
       discard(g)
       toast.success(t('save.saved', { group: groupTitle(g.name) }))
-      // Public settings (site name, logo, currency…) reach the shells through /guest/config;
+      // Public settings (site name, logo, accent, currency…) reach this very window through /guest/config. It is
+      // asked for, not only marked stale: no component may be reading it, as the document brought the brand along.
       // `update_check` switches the sidebar's update dot.
       await Promise.all([
         qc.invalidateQueries({ queryKey: qk.admin.settings() }),
-        qc.invalidateQueries({ queryKey: qk.guest.config() }),
+        qc.query({ ...guestConfigQuery(), staleTime: 0 }).catch(() => undefined),
         'update_check' in patch ? qc.invalidateQueries({ queryKey: qk.admin.update() }) : undefined,
       ])
     } catch (e) {
       if (isApiError(e) && Object.keys(e.errors).length) {
         const fieldErrors: Record<string, string> = {}
         for (const [k, msgs] of Object.entries(e.errors)) if (msgs[0]) fieldErrors[k] = msgs[0]
-        setErrors((prev) => ({ ...prev, ...fieldErrors }))
-        const known = new Set(g.keys.map((d) => d.key))
-        const stray = Object.keys(fieldErrors).filter((k) => !known.has(k))
+        const stray = Object.keys(fieldErrors).filter((k) => !own.has(keyOf(k)))
         toast.error(stray.length ? `${stray.join(', ')}: ${fieldErrors[stray[0]!]}` : t('validation.fix'))
-        focusFirstInvalid(formRef.current)
+        showErrors(fieldErrors)
       } else {
         toast.error(errorMessage(e))
       }
@@ -200,8 +240,10 @@ export function SettingsPage({
       key={def.key}
       def={def}
       value={values[def.key]}
-      onChange={(v) => setValue(def.key, v)}
+      onChange={(v, path) => setValue(def.key, v, path)}
       error={errors[def.key]}
+      nestedErrors={errorsBelow(errors, def.key)}
+      unsaved={!sameValue(values[def.key], initial[def.key])}
       ctx={ctx}
     />
   )
@@ -223,7 +265,7 @@ export function SettingsPage({
           <div
             className={cx(
               'grid gap-4 animate-enter',
-              shown.length > 1 && 'sm:grid-cols-2',
+              shown.length > 1 && !STACKED_KEYS.has(def.key) && 'sm:grid-cols-2',
               shown.length === 3 && 'lg:grid-cols-3',
             )}
           >
@@ -255,7 +297,7 @@ export function SettingsPage({
           </div>
         </div>
       ) : (
-        <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 md:grid-cols-[220px_minmax(0,1fr)] md:gap-8">
+        <div className="gg-settings grid grid-cols-[minmax(0,1fr)] items-start gap-6 md:grid-cols-[220px_minmax(0,1fr)] md:gap-8">
           {/* ------------------------------------------------ group list */}
           <nav aria-label={t('groupsLabel')} className="-mx-4 md:sticky md:top-22 md:mx-0">
             <ul
@@ -340,49 +382,57 @@ export function SettingsPage({
               ) : null}
             </header>
 
-            {sectionsOf(active).map((section) => {
-              const base = section.id ? `sections.${active.name}.${section.id}` : null
-              const title =
-                section.id === 'other' ? optional('sections.other.title') : base && optional(`${base}.title`)
-              const help = base && section.help ? optional(`${base}.help`) : undefined
-              const headingId = `settings-${active.name}-${section.id ?? 'main'}`
-              return (
-                <section
-                  key={section.id ?? 'main'}
-                  aria-labelledby={title ? headingId : undefined}
-                  className="flex flex-col gap-2"
-                >
-                  {title ? (
-                    <div className="px-1">
-                      <TitleWithHelp help={help} subject={title}>
-                        <h3 id={headingId} className="text-headline text-label">
-                          {title}
-                        </h3>
-                      </TitleWithHelp>
+            <GroupBody
+              preview={
+                active.name === 'appearance' ? <Preview values={values} locale={contentLocale} /> : null
+              }
+            >
+              {sectionsOf(active).map((section) => {
+                const base = section.id ? `sections.${active.name}.${section.id}` : null
+                const title =
+                  section.id === 'other'
+                    ? optional('sections.other.title')
+                    : base && optional(`${base}.title`)
+                const help = base && section.help ? optional(`${base}.help`) : undefined
+                const headingId = `settings-${active.name}-${section.id ?? 'main'}`
+                return (
+                  <section
+                    key={section.id ?? 'main'}
+                    aria-labelledby={title ? headingId : undefined}
+                    className="flex flex-col gap-2"
+                  >
+                    {title ? (
+                      <div className="px-1">
+                        <TitleWithHelp help={help} subject={title}>
+                          <h3 id={headingId} className="text-headline text-label">
+                            {title}
+                          </h3>
+                        </TitleWithHelp>
+                      </div>
+                    ) : null}
+                    <div className="inset-group shadow-card [--separator-inset:20px] sm:[--separator-inset:24px]">
+                      {section.rows.map(renderRow)}
                     </div>
-                  ) : null}
-                  <div className="inset-group shadow-card [--separator-inset:20px] sm:[--separator-inset:24px]">
-                    {section.rows.map(renderRow)}
-                  </div>
-                  {active.name === 'subscribe' && section.id === 'geoip' ? (
-                    <GeoIPDatabase dirty={dirtyGroups.has('subscribe')} />
-                  ) : null}
-                  {active.name === 'email' &&
-                  section.id === 'inbound' &&
-                  values.email_ticket_enable === true ? (
-                    <ResendWebhook
-                      appUrl={asText(values.app_url)}
-                      dirty={dirtyGroups.has('email') || dirtyGroups.has('site')}
-                      hasSecret={asText(initial.resend_webhook_secret) !== ''}
-                      onFieldErrors={(fieldErrors) => {
-                        setErrors((prev) => ({ ...prev, ...fieldErrors }))
-                        focusFirstInvalid(formRef.current)
-                      }}
-                    />
-                  ) : null}
-                </section>
-              )
-            })}
+                    {active.name === 'subscribe' && section.id === 'geoip' ? (
+                      <GeoIPDatabase dirty={dirtyGroups.has('subscribe')} />
+                    ) : null}
+                    {active.name === 'email' &&
+                    section.id === 'inbound' &&
+                    values.email_ticket_enable === true ? (
+                      <ResendWebhook
+                        appUrl={asText(values.app_url)}
+                        dirty={dirtyGroups.has('email') || dirtyGroups.has('site')}
+                        hasSecret={asText(initial.resend_webhook_secret) !== ''}
+                        onFieldErrors={(fieldErrors) => {
+                          setErrors((prev) => ({ ...prev, ...fieldErrors }))
+                          focusFirstInvalid(formRef.current)
+                        }}
+                      />
+                    ) : null}
+                  </section>
+                )
+              })}
+            </GroupBody>
 
             {active.name === 'server' ? (
               <ServerSnippets
@@ -416,6 +466,17 @@ export function SettingsPage({
       )}
       <TestMailDialog isOpen={testOpen} onOpenChange={setTestOpen} unsaved={dirtyGroups.has('email')} />
     </PageShell>
+  )
+}
+
+/** The sections of a group; the appearance group has its live preview beside them (below on narrow windows). */
+function GroupBody({ children, preview }: { children: ReactNode; preview: ReactNode }) {
+  if (!preview) return children
+  return (
+    <div className="gg-appearance">
+      <div className="flex min-w-0 flex-col gap-8">{children}</div>
+      {preview}
+    </div>
   )
 }
 

@@ -112,6 +112,7 @@ export interface TextAreaInputProps extends BaseProps {
   rows?: number
   placeholder?: string
   monospace?: boolean
+  maxLength?: number
 }
 
 export function TextAreaInput({
@@ -127,6 +128,7 @@ export function TextAreaInput({
   rows = 4,
   placeholder,
   monospace,
+  maxLength,
 }: TextAreaInputProps) {
   return (
     <TextField
@@ -145,6 +147,7 @@ export function TextAreaInput({
       <TextArea
         rows={rows}
         placeholder={placeholder}
+        maxLength={maxLength}
         spellCheck={monospace ? false : undefined}
         className={cx('w-full', monospace && 'font-mono text-footnote')}
       />

@@ -74,7 +74,12 @@ export function RoutesPage() {
           header: t('routes.action'),
           enableSorting: false,
           cell: (c) => (
-            <Chip size="sm" variant="soft" color={c.getValue() === 'block' ? 'danger' : 'accent'}>
+            <Chip
+              size="sm"
+              variant="soft"
+              color={c.getValue() === 'block' ? 'danger' : 'accent'}
+              className="gg-info"
+            >
               {t(`routes.actions.${c.getValue()}`)}
             </Chip>
           ),

@@ -35,14 +35,14 @@ export function useRowReorder({ ids, getLabel, onReorder, isDisabled }: RowReord
       const next = reorderIds(ids, [...e.keys].map(String), String(key), dropPosition)
       if (!sameOrder(next, ids)) onReorder(next)
     },
-    // The indicator is a 0-height table row between two rows; the active one draws a 2 px systemBlue
+    // The indicator is a 0-height table row between two rows; the active one draws a 2 px accent
     // insertion line, absolutely positioned so it never shifts the rows (no jitter while dragging).
     renderDropIndicator: (target) => (
       <DropIndicator target={target}>
         {({ isDropTarget }) =>
           isDropTarget ? (
             <div className="relative h-0">
-              <div className="absolute inset-x-2 -top-px h-0.5 rounded-full bg-system-blue" />
+              <div className="absolute inset-x-2 -top-px h-0.5 rounded-full bg-tint" />
             </div>
           ) : null
         }

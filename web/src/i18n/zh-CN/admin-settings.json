@@ -9,6 +9,9 @@
     "site": {
       "title": "站点"
     },
+    "appearance": {
+      "title": "外观"
+    },
     "register": {
       "title": "注册与登录"
     },
@@ -53,10 +56,6 @@
       "label": "站点地址",
       "hint": "面板的访问地址（不含结尾 /），用于订阅链接、支付回调与邮件中的链接。"
     },
-    "logo": {
-      "label": "Logo 地址",
-      "hint": "可选。正方形的 SVG 或 PNG，使用 https 地址；替换顶栏、侧边栏、登录页与邮件页眉中的内置图标。"
-    },
     "tos_url": {
       "label": "服务条款地址",
       "hint": "注册页显示的服务条款链接，留空则不显示。"
@@ -80,6 +79,50 @@
     "update_check": {
       "label": "检查面板更新",
       "hint": "每天向 GitHub 查询一次最新正式版，不发送站点信息；关闭后不再访问 GitHub。有新版本时在「系统状态」和侧边栏提示。"
+    },
+    "logo": {
+      "label": "Logo",
+      "hint": "替换顶栏、侧边栏、登录页与邮件页眉中的内置图标。支持 PNG、JPEG、WebP、ICO 与 SVG，不超过 512 KB，每边不超过 4096 像素。上传后还要保存设置才会生效。上传的 SVG 在邮件中不显示（Gmail 与 Outlook 不支持），改用站点名称；需要邮件显示 Logo 请用 PNG。"
+    },
+    "logo_dark": {
+      "label": "深色外观的 Logo",
+      "hint": "深色外观下代替 Logo，适合浅色或反白的版本。留空则两种外观都用上面的 Logo。"
+    },
+    "logo_display": {
+      "label": "Logo 显示方式",
+      "hint": "“图标与名称”把图片显示为 28 像素的正方形，旁边是站点名称。“仅图片”适合带文字的横向 Logo：高 28 像素，最宽 160 像素，不再显示站点名称。"
+    },
+    "favicon": {
+      "label": "网站图标",
+      "hint": "浏览器标签页、手机主屏幕与安装后的图标。建议上传正方形 PNG（例如 512 × 512）：iOS 的主屏幕图标不支持 SVG。留空则使用 Logo；没有 Logo 时使用内置图标。"
+    },
+    "brand_accent": {
+      "label": "强调色",
+      "hint": "按钮、链接、选中状态与焦点框的颜色。每种颜色都有浅色和深色两组数值，保证文字清晰可读。"
+    },
+    "landing_hero_effect": {
+      "label": "首屏背景",
+      "hint": "首页首屏文字背后的动效。"
+    },
+    "landing_sections": {
+      "label": "首页板块",
+      "hint": "首屏之下显示哪些板块、按什么顺序显示。拖动左侧的手柄或用箭头按钮调整顺序；全部关闭时首页只有首屏与页脚。"
+    },
+    "landing_content": {
+      "label": "首页文案",
+      "hint": ""
+    },
+    "footer_text": {
+      "label": "页脚文字",
+      "hint": "首页页脚中的一行纯文本，例如公司名称或备案号。"
+    },
+    "footer_links": {
+      "label": "页脚链接",
+      "hint": "首页页脚中的链接，按这里的顺序显示。地址以 http(s):// 或 mailto: 开头。"
+    },
+    "show_powered_by": {
+      "label": "显示开源声明",
+      "hint": "首页页脚中“基于 GPL-3.0 开源”的一行。"
     },
     "stop_register": {
       "label": "开放注册",
@@ -474,6 +517,50 @@
     "subscribe_leak_action": {
       "notify": "通知（邮件给用户，Telegram 给管理员与已绑定用户）",
       "rotate": "通知并重置订阅"
+    },
+    "logo_display": {
+      "icon_text": "图标与名称",
+      "image": "仅图片"
+    },
+    "brand_accent": {
+      "blue": "蓝色",
+      "indigo": "靛蓝",
+      "purple": "紫色",
+      "pink": "粉色",
+      "red": "红色",
+      "orange": "橙色",
+      "green": "绿色",
+      "teal": "青色",
+      "graphite": "石墨"
+    },
+    "landing_hero_effect": {
+      "network": "网络",
+      "particles": "粒子",
+      "aurora": "极光",
+      "none": "无"
+    },
+    "landing_sections": {
+      "features": "功能特点",
+      "routing": "分流演示",
+      "plans": "套餐",
+      "steps": "使用步骤",
+      "clients": "客户端",
+      "faq": "常见问题",
+      "cta": "结尾号召"
+    },
+    "landing_icon": {
+      "shield": "盾牌",
+      "route": "分流",
+      "devices": "设备",
+      "bolt": "闪电",
+      "globe": "地球",
+      "lock": "锁",
+      "sparkles": "星光",
+      "gauge": "仪表",
+      "server": "服务器",
+      "support": "客服",
+      "wallet": "钱包",
+      "play": "播放"
     }
   },
   "validation": {
@@ -520,6 +607,88 @@
   },
   "subscribe": {
     "rulesets": "管理规则集"
+  },
+  "appearance": {
+    "list": {
+      "up": "上移“{name}”",
+      "down": "下移“{name}”",
+      "remove": "删除“{name}”",
+      "moved": "“{name}”现在是第 {position} 项，共 {count} 项",
+      "removed": "已删除“{name}”",
+      "count": "{used}/{max}"
+    },
+    "image": {
+      "choose": "选择图片",
+      "replace": "更换图片",
+      "remove": "移除",
+      "drop": "或把文件拖到这里",
+      "url": "图片地址",
+      "uploading": "正在上传…",
+      "uploaded": "已上传，保存设置后生效",
+      "builtIn": "未设置，使用内置图标",
+      "sameAsLogo": "未设置，与 Logo 相同",
+      "on": {
+        "light": "浅色外观下的效果",
+        "dark": "深色外观下的效果"
+      },
+      "badType": "只支持 PNG、JPEG、WebP、ICO 或 SVG 图片",
+      "tooLarge": "文件太大（{size}），上限为 {max}",
+      "broken": "图片加载失败，请检查地址"
+    },
+    "errors": {
+      "required": "请填写",
+      "link": "请输入 http(s):// 或 mailto: 开头的地址",
+      "image": "请输入 http(s):// 开头的图片地址，或上传图片"
+    },
+    "links": {
+      "item": "链接 {n}",
+      "add": "添加链接",
+      "label": "名称",
+      "url": "地址"
+    },
+    "content": {
+      "tabWithErrors": "{name}（有错误）",
+      "limit": "已达到 {max} 个字符的上限",
+      "builtIn": "正在使用内置内容。",
+      "copyBuiltIn": "以内置内容为基础编辑",
+      "card": "卡片 {n}",
+      "addCard": "添加卡片",
+      "question": "问题 {n}",
+      "addQuestion": "添加问题",
+      "groups": {
+        "hero": "首屏",
+        "features": "功能特点",
+        "plans": "套餐",
+        "faq": "常见问题",
+        "cta": "结尾号召"
+      },
+      "fields": {
+        "eyebrow": "眉标",
+        "title": "标题",
+        "highlight": "标题强调部分",
+        "subtitle": "副标题",
+        "cta_primary": "主按钮",
+        "cta_secondary": "次按钮",
+        "features_title": "板块标题",
+        "plans_title": "板块标题",
+        "plans_subtitle": "板块副标题",
+        "cta_title": "号召标题",
+        "cta_body": "号召正文",
+        "icon": "图标",
+        "item_title": "卡片标题",
+        "item_body": "卡片正文",
+        "q": "问题",
+        "a": "回答"
+      }
+    },
+    "preview": {
+      "title": "预览",
+      "open": "打开网站",
+      "light": "{name} 首页的浅色预览",
+      "dark": "{name} 首页的深色预览",
+      "signUp": "注册",
+      "poweredBy": "基于 GPL-3.0 开源"
+    }
   },
   "leave": {
     "title": "离开此页面？",
@@ -658,6 +827,24 @@
       },
       "updates": {
         "title": "版本更新"
+      }
+    },
+    "appearance": {
+      "logo": {
+        "title": "Logo 与图标"
+      },
+      "colour": {
+        "title": "颜色"
+      },
+      "landing": {
+        "title": "首页"
+      },
+      "content": {
+        "title": "首页文案",
+        "help": "每种语言分别填写，只支持纯文本。留空的字段显示内置文案（输入框里的灰色文字）；卡片和常见问题只要添加了，就会代替整组内置内容。"
+      },
+      "footer": {
+        "title": "首页页脚"
       }
     },
     "register": {

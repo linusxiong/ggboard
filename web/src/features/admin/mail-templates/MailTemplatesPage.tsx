@@ -142,7 +142,7 @@ export function MailTemplatesPage({
                   label: t(`mailTemplates.locales.${l}`),
                   adornment: active.locales[l]?.custom ? (
                     <span
-                      className="size-1.5 rounded-full bg-system-blue"
+                      className="size-1.5 rounded-full bg-tint"
                       role="img"
                       aria-label={t('mailTemplates.status.custom')}
                     />

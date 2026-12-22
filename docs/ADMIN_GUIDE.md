@@ -42,8 +42,8 @@ Passwords need at least 8 characters. Database tables are migrated automatically
 
 ## 2. Settings tour
 
-The admin **Settings** page (`/admin/settings`) has 10 groups, in this order: **Site, Sign-up & sign-in, Subscription,
-Orders, Invites & commission, Node connection, Email, Client apps, Security, Telegram**. Each group is
+The admin **Settings** page (`/admin/settings`) has 11 groups, in this order: **Site, Appearance, Sign-up & sign-in,
+Subscription, Orders, Invites & commission, Node connection, Email, Client apps, Security, Telegram**. Each group is
 divided into sections. Fields that depend on a switch or a drop-down (allowed email domains, sign-ups per IP, CAPTCHA
 keys, SMTP host, distribution rates and so on) only appear once the switch is on. Each group is saved on its own with
 **Save** (⌘/Ctrl+S); unsaved edits are kept when you switch groups.
@@ -56,7 +56,6 @@ with the UI label in parentheses.
 | --- | --- | --- |
 | `app_name` | `GG Bond` | Page titles, the header and sidebar, link previews and the installed-app name, emails, subscription file names |
 | `app_description` | empty | Description for search engines and link previews (every page's meta description); empty keeps the built-in one |
-| `logo` | empty | Square image (SVG or PNG, https) in place of the built-in mark in the header, the sidebar, the sign-in pages and the e-mail header; the browser-tab icon stays the built-in one |
 | `tos_url` | empty | Terms-of-service link on the landing and sign-up pages |
 | `app_url` | empty | **Required**. The site URL, without a trailing `/` |
 | `currency` / `currency_symbol` | `CNY` / `¥` | ISO 4217 code and symbol; all amounts are stored in cents |
@@ -65,8 +64,41 @@ with the UI label in parentheses.
 | `update_check` | `true` | Asks GitHub once a day for the newest stable release and shows it under **System** (nothing about the site is sent); off = no requests to GitHub, and the sidebar dot and the dashboard banner stay away |
 
 Link settings (`app_url`, `logo`, `tos_url`, `telegram_discuss_link`, the client download URLs and the GeoIP URLs) take a
-full `http(s)` address; without a scheme, `https://` is added. After an upgrade, a value saved earlier that is not such an
-address (a relative path, `tg://`, `mailto:`) is ignored and the field shows empty: enter it again as a full URL.
+full `http(s)` address; without a scheme, `https://` is added. `logo` also takes the path of an uploaded image (see
+**Appearance**). After an upgrade, a value saved earlier that is not such an address (a relative path, `tg://`,
+`mailto:`) is ignored and the field shows empty: enter it again as a full URL.
+
+### Appearance `appearance`
+
+The page has five sections: **Logo and icon**, **Colour**, **Home page**, **Home page texts** and **Home page footer**.
+Next to them (below them on a phone) is a live preview of the home page's header, headline, buttons and footer, in light
+and in dark, so you see a change before you save it. **Open the site** opens the home page in a new tab.
+
+| Key (UI label) | Default | Description |
+| --- | --- | --- |
+| `logo` (Logo) | empty | Replaces the built-in mark in the header, the sidebar, the sign-in pages and the e-mail header |
+| `logo_dark` (Logo for dark appearance) | empty | Appears once there is a logo. Used instead of it in dark appearance; empty = the same image in both |
+| `logo_display` (Logo style) | `icon_text` | Appears once there is a logo. `icon_text`: a 28 px square icon next to the site name; `image`: only the image, 28 px high and at most 160 px wide, for a word mark |
+| `favicon` (Site icon) | empty | The icon in browser tabs, on home screens and of the installed app; empty = the logo, or the built-in icon without one |
+| `brand_accent` (Accent colour) | `blue` | The colour of buttons, links, selections and focus rings, on the user pages and in the admin. One of `blue` `indigo` `purple` `pink` `red` `orange` `green` `teal` `graphite`, each with its own light and dark values so that text keeps its contrast |
+| `landing_hero_effect` (Hero background) | `network` | The effect at the top of the home page: `network`, `particles`, `aurora` or `none` |
+| `landing_sections` (Home page sections) | all | Which sections follow the top of the home page, and in what order: drag the handle on the left or use the ↑ ↓ buttons (they work from the keyboard); the switch shows or hides a section. With all of them off, the page is just the top and the footer |
+| `landing_content` (Home page texts) | `{}` | The texts of the top of the page, the feature cards, the plans, the questions and the call to action, separately for Simplified Chinese and English. Plain text only; an empty field uses the built-in text (the grey text in the input). At most 6 cards and 12 questions; they replace the whole built-in list once you add one. **Start from the built-in content** fills in the built-in list for you to edit |
+| `footer_text` (Footer text) | empty | One line in the home page footer, such as a company name or registration number, at most 300 characters |
+| `footer_links` (Footer links) | `[]` | Links in the home page footer, at most 8, each with a name and an address that starts with `http(s)://` or `mailto:` |
+| `show_powered_by` (Show the open-source note) | `true` | The line "Open source under GPL-3.0" in the home page footer |
+
+**Images** (`logo`, `logo_dark`, `favicon`): click **Choose image**, drop a file on the box, or enter the https address of an
+image.
+
+- PNG, JPEG, WebP, ICO or SVG, up to 512 KB and 4096 px a side. An SVG with scripts, event attributes or references to
+  other files is refused.
+- An upload only stores the file; the site uses it once you click **Save**.
+- For the site icon, a square PNG works best (512 × 512, for example): iOS ignores SVG for home-screen icons.
+- Upload a PNG if e-mails should show the logo: Gmail and Outlook do not display SVG, so e-mails show the site name in
+  place of an uploaded SVG. E-mails also need `app_url` to show an uploaded image.
+- Uploaded images live in the database and are part of its backup; they need no extra directory or volume. An image that
+  is no longer used is removed by a later upload, 24 hours at the earliest after its last use.
 
 ### Sign-up and sign-in `register`
 
