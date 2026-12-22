@@ -10,8 +10,9 @@ One new table (`site_assets`, uploaded images), two new indexes on `orders` and 
 
 ### Added
 
-- A new home page: a first screen with a live background (three to choose from, or none), an interactive diagram of how rules route traffic, plans with a billing period switch, a demo of the first steps, the supported clients and answers to common questions. Visitors can pause its motion, the choice is remembered, and the system's reduced-motion setting is respected.
+- A new home page: a first screen with a live background (three to choose from, or none), an interactive diagram of how rules route traffic, plans with a billing period switch, a demo of the first steps, the supported clients with their logos, and answers to common questions. Visitors can pause its motion, the choice is remembered, and the system's reduced-motion setting is respected.
 - **Settings → Appearance**: upload a logo, a logo for dark mode and a site icon (or give their addresses), show the logo as an icon with the name or as a word mark, pick one of nine accent colours and the background of the first screen, reorder or hide the sections of the home page, write their texts per language, and set the footer's text and links. A live preview shows light and dark next to the form.
+- The questions on the home page have a page of their own in the admin (**FAQ**, administrators only): edit, add, delete and reorder them per language, show or hide the section, or go back to the built-in ones.
 - Uploaded images are stored in the database, so backups and `ggboard db copy` include them and nothing has to be mounted.
 
 ### Changed
