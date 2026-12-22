@@ -140,7 +140,7 @@
   --color-secondary-system-background: var(--bg-system-secondary);
   --color-tertiary-system-background: var(--bg-system-tertiary);
 
-  --color-fill: var(--fill);
+  --color-fill-primary: var(--fill-primary);
   --color-fill-secondary: var(--fill-secondary);
   --color-fill-tertiary: var(--fill-tertiary);
   --color-fill-quaternary: var(--fill-quaternary);
@@ -213,7 +213,7 @@
   --label-orange-soft: #ba3000;
   --label-red-soft: #ae0011;
 
-  --fill: rgb(120 120 128 / 0.2);
+  --fill-primary: rgb(120 120 128 / 0.2);
   --fill-secondary: rgb(120 120 128 / 0.16);
   --fill-tertiary: rgb(118 118 128 / 0.12);
   --fill-quaternary: rgb(116 116 128 / 0.08);
@@ -260,6 +260,9 @@
   --muted: var(--label-secondary);
   --default: var(--fill-tertiary);
   --default-foreground: var(--label);
+  /* Secondary fields. HeroUI owns this name since 3.2.9; systemFill is `--fill-primary`. */
+  --fill: var(--default);
+  --fill-hover: var(--default-hover);
   --accent: var(--tint);
   --accent-foreground: var(--tint-foreground);
   --success: var(--sys-green);
@@ -330,7 +333,7 @@
     --label-green-soft: #30d158;
     --label-orange-soft: #ffa00d;
     --label-red-soft: #ff817b;
-    --fill: rgb(120 120 128 / 0.36);
+    --fill-primary: rgb(120 120 128 / 0.36);
     --fill-secondary: rgb(120 120 128 / 0.32);
     --fill-tertiary: rgb(118 118 128 / 0.24);
     --fill-quaternary: rgb(118 118 128 / 0.18);
@@ -391,7 +394,7 @@
   --label-green-soft: #30d158;
   --label-orange-soft: #ffa00d;
   --label-red-soft: #ff817b;
-  --fill: rgb(120 120 128 / 0.36);
+  --fill-primary: rgb(120 120 128 / 0.36);
   --fill-secondary: rgb(120 120 128 / 0.32);
   --fill-tertiary: rgb(118 118 128 / 0.24);
   --fill-quaternary: rgb(118 118 128 / 0.18);
@@ -645,8 +648,8 @@
   }
   .button--secondary {
     --button-bg: var(--fill-secondary);
-    --button-bg-hover: var(--fill);
-    --button-bg-pressed: var(--fill);
+    --button-bg-hover: var(--fill-primary);
+    --button-bg-pressed: var(--fill-primary);
     --button-fg: var(--label);
   }
   .button--tertiary {

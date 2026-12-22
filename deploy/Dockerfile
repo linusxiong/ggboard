@@ -9,10 +9,10 @@
 
 # ---- frontend ----
 # The SPA is architecture-independent, so it is built (and cached) once, natively, for every target platform.
-FROM --platform=$BUILDPLATFORM node:24-alpine@sha256:c20202e30389495313c0525dea9595a486ff2b09dda6bdf40bf95706e2498a54 AS web
+FROM --platform=$BUILDPLATFORM node:24-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f AS web
 WORKDIR /src/web
 # Chromium prerenders the public routes at build time (web/scripts/prerender.mjs); build stage only.
-RUN apk add --no-cache chromium && npm install -g pnpm@12.4.1
+RUN apk add --no-cache chromium && npm install -g pnpm@12.30.1
 ENV CHROME_PATH=/usr/bin/chromium
 COPY web/package.json web/pnpm-lock.yaml web/pnpm-workspace.yaml ./
 RUN pnpm install --frozen-lockfile
@@ -20,7 +20,7 @@ COPY web/ ./
 RUN pnpm build
 
 # ---- backend ----
-FROM --platform=$BUILDPLATFORM golang:1.27-alpine@sha256:116c17d8c68fa18fe4d06e6701246279c4640780f2b45d91282fa33b3bc8e3b1 AS build
+FROM --platform=$BUILDPLATFORM golang:1.27-alpine@sha256:8a75a689dd0c842764e6df05ff6d8a06fd2c2824f3668352f747bef28e6b39fa AS build
 WORKDIR /src
 ENV CGO_ENABLED=0
 COPY go.mod go.sum ./

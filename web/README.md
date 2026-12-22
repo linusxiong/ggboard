@@ -378,7 +378,7 @@ import { SegmentedControl, SegmentedTabs } from '@/components/SegmentedControl'
 | page / card / nested | `bg-canvas` (systemGroupedBackground), `bg-elevated` / `surface-card` (card + radius + shadow), `bg-elevated-secondary`, `inset-group`                                                                                                                                                                                                                                            |
 | text                 | `text-label`, `text-label-secondary` (AA-safe 80 %), `text-label-tertiary`, `text-label-blue/green/orange/red` (HIG increased-contrast, for text)                                                                                                                                                                                                                                 |
 | raw system colors    | `bg-system-blue` … `text-system-gray-6` — **icons, dots, progress only** (they fail 4.5:1 as text)                                                                                                                                                                                                                                                                                |
-| fills / lines        | `bg-fill(-secondary/-tertiary/-quaternary)`, `border-hairline`, `hairline-t/-b`, `glass glass-border-b` (frosted bars)                                                                                                                                                                                                                                                            |
+| fills / lines        | `bg-fill-primary/-secondary/-tertiary/-quaternary`, `border-hairline`, `hairline-t/-b`, `glass glass-border-b` (frosted bars)                                                                                                                                                                                                                                                     |
 | type                 | `text-large-title`, `text-title1/2/3`, `text-headline`, `text-body`, `text-callout`, `text-subhead`, `text-footnote`, `text-caption`, `text-caption2`                                                                                                                                                                                                                             |
 | radii / motion       | `rounded-card` 20 px, `rounded-button` 12 px, `rounded-input` 10 px, `ease-apple-out`, `animate-enter` (not on LCP elements)                                                                                                                                                                                                                                                      |
 | micro-interactions   | `pressable` (tappable cards/rows: 0.98 press), `shimmer` (skeleton placeholders), `--ease-spring` (sheets), `gg-swap-icon` (two stacked icons trade places on `data-on`), `gg-appear` + `useAppearAfterMount` (items added after first paint rise in), `gg-clamp` (10 rem preview that opens by height), `<details>` open by height — app.css only                                |
@@ -420,14 +420,14 @@ No hex colors in components. Dark mode follows the OS; `useUiStore().setTheme('l
   `components/icons/inline.tsx`) and no React Query; HeroUI React components, React Aria, lucide and React Query load with
   the authenticated shells.
 - HeroUI CSS is per component (`scripts/heroui-css.ts` attaches each component's stylesheet to its JS module); in a
-  native element use `import 'heroui-css:button'`. The entry (global) CSS stays ≈ 16–17 KB gzip (16.7 kB on 2026-11-15).
+  native element use `import 'heroui-css:button'`. The entry (global) CSS stays ≈ 16–17 KB gzip (16.5 kB on 2026-12-21).
 - **The entry CSS has to fit the first TCP round trip.** A new connection delivers about 14.6 kB (10 segments) before it
   waits for an acknowledgement, so a render-blocking response of 14.7 kB costs one more round trip than one of 14.5 kB:
-  150 ms of FCP and LCP on Lighthouse's slow 4G. The entry CSS is 13,777 B of Brotli (2026-12-21) plus its headers, so
-  it has a few hundred bytes to spare. Anything only signed-in pages use belongs in `app.css` or with its component, and
-  the landing page's own rules in `routes/-landing/landing.css`, not in `styles/index.css`. Check a change with
-  `ls -l dist/assets/index-*.css.br`, and compare the metrics with the previous build, not only the score (MISTAKES #308,
-  #313).
+  150 ms of FCP and LCP on Lighthouse's slow 4G. With its headers the entry CSS is 14.3 kB on the wire (13,819 B of
+  Brotli on 2026-12-21), so it has about 300 B to spare. Anything only signed-in pages use belongs in `app.css` or with
+  its component, and the landing page's own rules in `routes/-landing/landing.css`, not in `styles/index.css`. Check a
+  change with `ls -l dist/assets/index-*.css.br`, and compare the metrics with the previous build, not only the score
+  (MISTAKES #308, #313).
 - Each HeroUI component stylesheet is its own Tailwind build, and Tailwind writes a theme variable only into the build
   that uses it. `scripts/heroui-css.ts` therefore gives every component the theme variables it reads with a bare
   `var()`, and keeps HeroUI's overlay keyframes out of the entry CSS (`docs/FRONTEND.md` §2, Mechanics). `pnpm build`
@@ -519,10 +519,7 @@ MISTAKES #71); the single-select segmented control is a `radio` group.
   held back. `minimumReleaseAgeExclude` is for an urgent fix only and is removed again afterwards (no entries now).
   Dependabot proposes updates weekly with its own cooldown (`.github/dependabot.yml`, CONTRIBUTING.md → Dependencies).
   Node ≥ 22 (`engines`).
-- Four overrides are left in that file, each with its reason next to it: `basic-ftp` 6.2.6 for the proxy agents of
+- Three overrides are left in that file, each with its reason next to it: `basic-ftp` 6.2.6 for the proxy agents of
   LHCI and Puppeteer (5.x has open advisories), `minimatch` 11.x (the only patched line) and `cross-spawn` 7.1.2 for
-  eslint, and `chrome-launcher` 0.15.2 in place of the 0.13 LHCI asks for, because glob 7 (via rimraf 3) breaks on
-  minimatch 11.
-  LHCI 0.16 made the others unnecessary (uuid, tmp, body-parser, puppeteer-core, the proxy agent of
-  `@puppeteer/browsers`). Remove an override when upstream provides a safe version: delete it, run `pnpm install`,
+  eslint. LHCI 0.18 made the one for `chrome-launcher` unnecessary. Remove an override when upstream provides a safe version: delete it, run `pnpm install`,
   and validate with `pnpm audit` (including dev dependencies), `pnpm exec lhci healthcheck`, build and Lighthouse.

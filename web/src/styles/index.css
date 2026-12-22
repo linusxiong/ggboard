@@ -8,7 +8,6 @@
 @layer theme, base, components, gg-overrides, utilities;
 
 @import 'tailwindcss';
-@import 'tw-animate-css';
 
 /*
  * HeroUI v3 foundations (selective import, see heroui.com/docs → Theming → Import strategies).

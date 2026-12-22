@@ -6,6 +6,15 @@ Notable changes to GG Bond (ggboard), per version. The format follows [Keep a Ch
 
 ## [Unreleased]
 
+### Changed
+
+- HeroUI is updated to 3.2.9, TanStack Query and Virtual to 5.108.9 and 3.15.4, motion to 15.0.3, lucide-react to 1.94.0, marked to 18.4.2 and `@simplewebauthn/browser` to 14.2.0; on the server, stripe-go to 87.3.0, goldmark to 1.8.8 and golang.org/x/crypto to 0.62.0. Pages look and behave the same, except that in Markdown a web address written directly after a Latin letter is no longer turned into a link. After a space or Chinese text it still is.
+- The release image is built with Node 24.24.0 and pnpm 12.30.1.
+
+### Security
+
+- The build and test tools are updated past every advisory `pnpm audit` knows (parse5 and semver) and several that only the packages' own repositories list. One is left: [GHSA-973r-whhp-p5hg](https://github.com/lxsmnsyc/seroval/security/advisories/GHSA-973r-whhp-p5hg) in seroval, published on 2026-12-21. TanStack Router installs it for server-side rendering, which the panel does not use, and the built frontend does not contain it.
+
 ## [1.2.4] - 2026-12-14
 
 The panel tells administrators when a new version is out, a browser tab left on an older version after an upgrade offers to reload and no longer runs into an error page, and Chinese headings no longer break inside a word. No database schema change. Two settings are added (`update_check` and the hidden `update_state`), and `panel_update` is added once to a saved Telegram event list. Unless **Check for panel updates** is off, the server now sends one request a day to `api.github.com`. Going back to 1.2.3: it does not know `panel_update`, so it uses the default event list until the list is saved again without that event.
