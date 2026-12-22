@@ -176,6 +176,8 @@ export const mountGlobe: Mount = (host) => {
       cosP = Math.cos(TILT + pitch.value)
 
       const shades = Array.from({ length: SHADES }, () => new Path2D())
+      // Below this radius a dot covers so few pixels that a square of the same area looks the same, for half the work.
+      const small = 1.7 / ctx.getTransform().a
       for (let i = 0; i < dots.length; i += 3) {
         const x = dots[i]!
         const y = dots[i + 1]!
@@ -192,8 +194,11 @@ export const mountGlobe: Mount = (host) => {
         const r = (0.55 + depth * 0.85) * (0.4 + 0.6 * smooth(wave))
         const px = cx + (x * cosT + z * sinT) * radius
         const shade = shades[Math.min(SHADES - 1, Math.floor(depth * SHADES))]!
-        shade.moveTo(px + r, py)
-        shade.arc(px, py, r, 0, 7)
+        if (r < small) shade.rect(px - r * 0.886, py - r * 0.886, r * 1.772, r * 1.772)
+        else {
+          shade.moveTo(px + r, py)
+          shade.arc(px, py, r, 0, 7)
+        }
       }
       ctx.fillStyle = colors.dot ?? ''
       shades.forEach((path, i) => {
