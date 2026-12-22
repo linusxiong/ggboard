@@ -106,6 +106,9 @@ const (
 	maxFeatures    = 6
 	maxFAQ         = 12
 	maxFooterLinks = 8
+	// maxLandingKiB bounds all texts together as stored. The limits per text allow more (long Chinese texts in both
+	// languages), but the value column is a TEXT, which holds 64 KiB on MySQL.
+	maxLandingKiB = 60
 )
 
 // add appends a message on one part of a value.
@@ -185,6 +188,9 @@ func checkLandingContent(v any) (any, error) {
 	}
 	if len(errs) > 0 {
 		return nil, errs
+	}
+	if b, err := json.Marshal(out); err != nil || len(b) > maxLandingKiB<<10 {
+		return nil, fmt.Errorf("the texts of all languages together must be at most %d KiB", maxLandingKiB)
 	}
 	return out, nil
 }

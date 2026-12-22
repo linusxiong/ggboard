@@ -59,6 +59,29 @@ describe('boot payload', () => {
       expect(fetchMock).not.toHaveBeenCalled()
     })
 
+    it('are made again after the first page load, so an old tab does not use the data of its HTML', async () => {
+      const fetchMock = mockApi({ 'GET /guest/config': { ...GUEST_CONFIG, app_name: 'Now' } })
+      embed({ config: { ...GUEST_CONFIG, app_name: 'Then' } })
+      window.history.replaceState(null, '', '/no-such-page')
+      const { router } = await import('@/router')
+      await router.load()
+      expect(document.getElementById('gg-data')).toBeNull()
+      expect(fetchMock).not.toHaveBeenCalled()
+      const data = await import('@/lib/publicData')
+      await expect(data.getGuestConfig()).resolves.toMatchObject({ app_name: 'Now' })
+      window.history.replaceState(null, '', '/')
+    })
+
+    it('leave the newest config, whoever asked for it', async () => {
+      mockApi({ 'GET /guest/config': { ...GUEST_CONFIG, app_name: 'Saved' } })
+      embed({ config: { ...GUEST_CONFIG, app_name: 'Old' } })
+      const data = await import('@/lib/publicData')
+      await expect(data.getGuestConfig()).resolves.toMatchObject({ app_name: 'Old' })
+      const { config } = await import('@/lib/api/guest')
+      await config()
+      await expect(data.getGuestConfig()).resolves.toMatchObject({ app_name: 'Saved' })
+    })
+
     it('fetch the plans alone when the server left them out', async () => {
       const fetchMock = mockApi({
         'GET /guest/plans': [makePlan({ id: 1, name: 'Lite' }), makePlan({ id: 2, name: 'Pro' })],

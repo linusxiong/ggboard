@@ -102,6 +102,7 @@ var messagesZH = map[string]string{
 	"must be the whsec_ signing secret of the Resend webhook": "必须为 Resend Webhook 的 whsec_ 签名密钥",
 
 	// Appearance settings and uploaded images (internal/settings/appearance.go, internal/service/siteasset)
+	"the texts of all languages together must be at most {} KiB": "所有语言的文字合计不能超过 {} KiB（一个汉字占 3 字节）",
 	"unknown locale": "未知的语言",
 	"unknown field":  "未知的字段",
 	"must be an http(s) URL or an uploaded image":                            "必须为 http(s) 网址或已上传的图片",

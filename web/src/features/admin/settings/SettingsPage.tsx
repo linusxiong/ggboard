@@ -203,7 +203,10 @@ export function SettingsPage({
       qc.setQueryData<AdminSettingsResponse>(SETTINGS_KEY, (old) =>
         old ? applyPatch(old, groups, patch) : old,
       )
-      discard(g)
+      // What was sent is saved. An edit made since then, or an upload that finished since then, stays unsaved.
+      setEdits((e) =>
+        Object.fromEntries(Object.entries(e).filter(([k, v]) => !own.has(k) || !sameValue(v, drafts[k]))),
+      )
       toast.success(t('save.saved', { group: groupTitle(g.name) }))
       // Public settings (site name, logo, accent, currency…) reach this very window through /guest/config. It is
       // asked for, not only marked stale: no component may be reading it, as the document brought the brand along.

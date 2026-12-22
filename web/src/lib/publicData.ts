@@ -9,7 +9,8 @@
  * The Go server puts both answers into the HTML (`<script type="application/json" id="gg-data">`,
  * docs/BRANDING.md §5): the config on every page, the plans on the landing page. They are used instead of the
  * two requests, so nothing the first commit needs is still on its way. Without the block (Vite dev server, an
- * older binary) or with one that cannot be read, the requests are made as before.
+ * older binary) or with one that cannot be read, the requests are made as before. The block answers the first page
+ * load only (router.tsx removes it then): a visitor who signs out hours later gets the config of that moment.
  */
 import * as guestApi from '@/lib/api/guest'
 import type { GuestConfig, Plan } from '@/lib/api/types'
@@ -30,8 +31,11 @@ let configPromise: Promise<GuestConfig> | null = null
 let plansPromise: Promise<Plan[]> | null = null
 
 export function getGuestConfig(): Promise<GuestConfig> {
+  // Prefer a newer answer to the kept one: the signed-in pages ask too, e.g. after an administrator saved the settings.
+  if (configPromise) return guestApi.newest.config ? Promise.resolve(guestApi.newest.config) : configPromise
+  guestApi.newest.config = null
   const { config } = bootData()
-  configPromise ??= config
+  configPromise = config
     ? Promise.resolve(config)
     : guestApi.config().catch((error: unknown) => {
         configPromise = null
@@ -58,6 +62,7 @@ export const bootPlans = (): Plan[] | undefined => bootData().plans
 /** Drops everything kept so far, as a new page load does (tests). */
 export function forgetPublicData(): void {
   boot = undefined
+  guestApi.newest.config = null
   configPromise = null
   plansPromise = null
 }

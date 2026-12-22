@@ -173,8 +173,23 @@ func TestLandingContent(t *testing.T) {
 	if fe := fieldErrors(t, s.Set(map[string]any{"landing_content": []any{}})); len(fe["landing_content"]) != 1 {
 		t.Errorf("a list: %v", fe)
 	}
+	// Every text at its limit: one language fits the value column on MySQL (64 KiB), two Chinese ones do not.
+	full := func(c string) map[string]any {
+		x := func(n int) string { return strings.Repeat(c, n) }
+		return map[string]any{
+			"eyebrow": x(60), "title": x(80), "highlight": x(80), "subtitle": x(300), "cta_primary": x(80), "cta_secondary": x(80),
+			"features_title": x(80), "plans_title": x(80), "plans_subtitle": x(300), "cta_title": x(80), "cta_body": x(300),
+			"features": many(6, map[string]any{"title": x(80), "body": x(300)}), "faq": many(12, map[string]any{"q": x(120), "a": x(1000)}),
+		}
+	}
+	if fe := fieldErrors(t, s.Set(map[string]any{"landing_content": map[string]any{"zh-CN": full("字"), "en": full("字")}})); len(fe["landing_content"]) != 1 {
+		t.Errorf("too much text: %v", fe)
+	}
 	if !reflect.DeepEqual(s.LandingContent(), want) {
 		t.Fatal("a refused value was saved")
+	}
+	if err := s.Set(map[string]any{"landing_content": map[string]any{"zh-CN": full("字")}}); err != nil {
+		t.Errorf("one full language: %v", err)
 	}
 
 	fe = fieldErrors(t, s.Set(map[string]any{"footer_links": []any{

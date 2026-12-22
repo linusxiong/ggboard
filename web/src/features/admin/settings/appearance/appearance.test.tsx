@@ -61,7 +61,7 @@ function json(data: unknown, status = 200) {
 
 /** What the fake server holds and what it answers next. */
 let stored: Record<string, unknown>
-let putAnswer: () => Response
+let putAnswer: () => Response | Promise<Response>
 let uploadAnswer: () => Response
 let puts: Array<Record<string, unknown>>
 let uploads: Array<{ type: string | null; body: unknown }>
@@ -91,9 +91,10 @@ beforeEach(() => {
       if (url.includes('/admin/settings') && method === 'PUT') {
         const patch = JSON.parse(init?.body as string) as Record<string, unknown>
         puts.push(patch)
-        const answer = putAnswer()
-        if (answer.ok) stored = { ...stored, ...patch }
-        return Promise.resolve(answer)
+        return Promise.resolve(putAnswer()).then((answer) => {
+          if (answer.ok) stored = { ...stored, ...patch }
+          return answer
+        })
       }
       if (url.includes('/admin/settings')) {
         const response: AdminSettingsResponse = {
@@ -171,6 +172,34 @@ describe('image settings', () => {
     await waitFor(() => expect(form.queryByText(/^Uploaded\./)).toBeNull())
     // The window that saved it shows it without a reload.
     await waitFor(() => expect(useSiteStore.getState().logo).toBe(URL_PATH))
+  })
+
+  it('keeps what is edited or uploaded while a save is running', async () => {
+    const { form, user } = await openPage()
+    let finish = () => {}
+    putAnswer = () =>
+      new Promise((resolve) => {
+        finish = () => resolve(json(true))
+      })
+    const footer = form.getByRole('textbox', { name: 'Footer text' })
+    await user.type(footer, 'Acme')
+    await user.click(save(form))
+    await waitFor(() => expect(puts).toEqual([{ footer_text: 'Acme' }]))
+    await user.type(footer, ' Ltd')
+    await user.upload(
+      fileInputOf(form, 'Logo'),
+      new File(['<svg></svg>'], 'a.svg', { type: 'image/svg+xml' }),
+    )
+    await waitFor(() => expect(urlOf(form, 'Logo')).toHaveValue(URL_PATH))
+    finish()
+
+    await waitFor(() => expect(stored.footer_text).toBe('Acme'))
+    await waitFor(() => expect(save(form)).toBeEnabled())
+    expect(footer).toHaveValue('Acme Ltd')
+    expect(urlOf(form, 'Logo')).toHaveValue(URL_PATH)
+    putAnswer = () => json(true)
+    await user.click(save(form))
+    await waitFor(() => expect(puts[1]).toEqual({ footer_text: 'Acme Ltd', logo: URL_PATH }))
   })
 
   it('takes a dropped file', async () => {

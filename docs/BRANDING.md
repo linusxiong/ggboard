@@ -26,12 +26,12 @@ the served HTML then report `""` and `icon_text`, whatever is stored. A stored v
 ## 2. Uploaded images
 
 - `POST /api/v1/admin/site/assets` (admin only, not staff): the raw file as the request body, `Content-Type` = its type. PNG, JPEG, WebP, ICO or
-  SVG, at most 512 KiB and 4096 px a side; the type is decided by the bytes, never by the header alone. Answer `{url: "/brand/<hash>.<ext>", content_type, size, width, height}`
+  SVG, at most 512 KiB; PNG, JPEG and WebP at most 4096 px a side; the type is decided by the bytes, never by the header alone. Answer `{url: "/brand/<hash>.<ext>", content_type, size, width, height}`
   (`width`/`height` 0 when unknown). Uploading does not change a setting: the admin saves the returned `url` with `PUT /admin/settings`.
 - An SVG is accepted when it is well-formed XML with an SVG root and has no DOCTYPE or entities, no `script`, `foreignObject` or HTML elements, no `on…`
   attributes (nor an animation that sets one), and no reference to another file: `href` and `url()` may point to `#ids` or `data:` raster images only.
 - A refused file is a 400 with the reason on the field `file`; more than 512 KiB is 413, a form or JSON body 415.
-- Stored in the database (table `site_assets`), so backups, `ggboard db copy` and multi-container installs need no extra volume. `<hash>` is a content hash:
+- Stored in the database (table `site_assets`), so backups and `ggboard db copy` include them and containers need no extra volume. `<hash>` is a content hash:
   the same file twice is one row. Rows no setting refers to are deleted on a later upload once their last upload or use is more than 24 hours ago.
 - `GET /brand/<hash>.<ext>` (public, outside `/api`): `Cache-Control: public, max-age=31536000, immutable`, `X-Content-Type-Options: nosniff` and a
   `Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; sandbox` so an SVG opened directly runs nothing; `ETag`, `HEAD`, ranges, gzip for SVG. Unknown → 404, never the SPA.
@@ -56,7 +56,7 @@ the served HTML then report `""` and `icon_text`, whatever is stored. A stored v
 
 Every field is optional. Missing or `""` = the built-in text of that locale; a missing or empty `features` / `faq` = the built-in list. Values are plain
 text (rendered as text, never as HTML or Markdown), trimmed. Limits: titles and buttons 80 characters, `eyebrow` 60, `subtitle`, `body`, `plans_subtitle`,
-`cta_body` 300, `q` 120, `a` 1000; at most 6 `features` and 12 `faq`. `icon` is one of `shield` `route` `devices` `bolt` `globe` `lock` `sparkles`
+`cta_body` 300, `q` 120, `a` 1000; at most 6 `features` and 12 `faq`; all texts together at most 60 KiB as stored (a `TEXT` column holds 64 KiB on MySQL). `icon` is one of `shield` `route` `devices` `bolt` `globe` `lock` `sparkles`
 `gauge` `server` `support` `wallet` `play`; an empty one is saved as `sparkles`. Only `subtitle`, `plans_subtitle`, `cta_body`, `body` and `a` may have
 line breaks. A feature needs a `title`, a question an answer and the other way round; rows without any text are dropped. Unknown locales, fields and icons are
 field errors (`landing_content.zh-CN.features.0.icon`). A save replaces the whole value; empty texts are not stored, so `GET` returns only what is set.
@@ -98,7 +98,8 @@ the HTML:
 - The documents are rebuilt only when their inputs change (settings version, plan snapshot, file), kept with their gzip encoding, and carry a matching `ETag`. Text from the settings is escaped and never searched
   for slots or the built-in name.
 
-Without the block (`vite` dev server, an old binary) the frontend falls back to the two requests.
+Without the block (`vite` dev server, an old binary) the frontend falls back to the two requests. It uses the block for the first page load only and then
+removes it (`web/src/router.tsx`): a tab that stays open asks again, and an answer to `/guest/config` always replaces older data.
 
 ## 6. Plan snapshot (`plansvc.GuestCache`)
 
